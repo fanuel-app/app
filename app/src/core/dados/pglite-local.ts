@@ -1,0 +1,339 @@
+// Adaptador LOCAL (fase A): Postgres rodando no navegador (PGlite), guardado no IndexedDB.
+// Nada sai deste aparelho. Ver ADR-0002 e ADR-0003.
+import { PGlite } from '@electric-sql/pglite';
+import type { Copia, RepositorioDados } from './repositorio';
+import type {
+  Atribuicao, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, NovoEncontro, ConfigGrupo, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, PessoaParecida,
+  ResumoGrupo, ResumoImportacao, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo,
+} from './tipos';
+import { TURMA_DO_GRUPO } from './tipos';
+import type { Comparacao, TipoConferencia } from './tipos';
+import { garantirBase } from './base';
+import * as pessoas from './pglite-pessoas';
+import { dadosPainel } from './pglite-painel';
+import * as faltas from './pglite-faltas';
+import * as chamadas from './pglite-chamada';
+import { hojeIso } from '../datas';
+import * as conexoes from './pglite-conexoes';
+import type { Dataset, Linha } from './seed-ficticio';
+
+// As mesmas migrations SQL que irão para o Supabase na fase B.
+const MIGRATIONS = import.meta.glob('../../../../db/migrations/*.sql', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+
+/** Ordem de carga respeitando as chaves estrangeiras. */
+const ORDEM_TABELAS = [
+  'grupos', 'anos', 'ministerios', 'pessoas', 'pessoas_documentos', 'responsaveis', 'consentimentos', 'equipe_membros',
+  'crisma_matriculas', 'grupo_participantes', 'casas', 'casa_membros', 'salinhas', 'salinha_membros', 'celulas', 'celula_membros',
+  'eventos', 'presencas', 'avaliacoes_servo', 'participacoes', 'importacoes', 'importacao_itens',
+  'planilhas_conectadas', 'planilha_respostas', 'contatos_familia', 'carteira_acompanhamento', 'pares_conferidos',
+] as const;
+
+export class RepositorioPGliteLocal implements RepositorioDados {
+  private db: PGlite | null = null;
+  private readonly dataDir?: string;
+  /** `dataDir`: 'idb://fanuel' no navegador; vazio = memória (testes). */
+  constructor(dataDir?: string) {
+    this.dataDir = dataDir;
+  }
+
+  private get pg(): PGlite {
+    if (!this.db) throw new Error('Banco ainda não iniciado. Chame iniciar() antes.');
+    return this.db;
+  }
+
+  private iniciando: Promise<void> | null = null;
+
+  /** Idempotente: chamadas simultâneas esperam a mesma inicialização. */
+  iniciar(): Promise<void> {
+    this.iniciando ??= this.abrirEMigrar();
+    return this.iniciando;
+  }
+
+  private async abrirEMigrar(): Promise<void> {
+    this.db = await PGlite.create(this.dataDir);
+    gravarAoFimDaTransacao(this.db);
+    await this.pg.exec(`create table if not exists _migrations (nome text primary key, aplicada_em timestamptz not null default now())`);
+    const feitas = new Set((await this.pg.query<{ nome: string }>(`select nome from _migrations`)).rows.map((r) => r.nome));
+    for (const caminho of Object.keys(MIGRATIONS).sort()) {
+      const nome = caminho.split('/').pop()!;
+      if (feitas.has(nome)) continue;
+      await this.pg.transaction(async (tx) => {
+        await tx.exec(MIGRATIONS[caminho]);
+        await tx.query(`insert into _migrations (nome) values ($1)`, [nome]);
+      });
+    }
+    await this.pg.transaction((tx) => garantirBase(tx));
+    await this.atualizarEstatisticas();
+  }
+
+  /** O PGlite não tem autovacuum: sem isto, as consultas com muitas junções ficam centenas de vezes mais lentas. */
+  private async atualizarEstatisticas(): Promise<void> {
+    await this.pg.exec('analyze');
+  }
+
+  async estado(): Promise<EstadoDados> {
+    const r = await this.pg.query<{ pessoas: number; presencas: number }>(
+      `select (select count(*) from pessoas where deleted_at is null)::int as pessoas, (select count(*) from presencas where deleted_at is null)::int as presencas`,
+    );
+    const { pessoas, presencas } = r.rows[0];
+    return { pessoas, presencas, vazio: pessoas === 0 };
+  }
+
+  /** Apaga pessoas e todo o resto. Os grupos e ministérios voltam, para dar para importar em seguida. */
+  async apagarTudo(): Promise<void> {
+    await this.esvaziar();
+    await this.pg.transaction((tx) => garantirBase(tx));
+  }
+
+  private async esvaziar(): Promise<void> {
+    const tabelas = [...ORDEM_TABELAS].reverse().join(', ');
+    await this.pg.exec(`truncate ${tabelas} cascade`);
+  }
+
+  async carregarFicticios(): Promise<void> {
+    // Carregado só quando usado: o gerador (faker) é pesado e não precisa ir no pacote principal.
+    const { gerarDatasetFicticio } = await import('./seed-ficticio');
+    await this.carregarDataset(gerarDatasetFicticio({ hoje: new Date() }));
+  }
+
+  /** Carrega um conjunto de linhas, tabela por tabela, numa única transação. */
+  async carregarDataset(d: Dataset): Promise<void> {
+    await this.esvaziar();
+    await this.pg.transaction(async (tx) => {
+      for (const tabela of ORDEM_TABELAS) {
+        const linhas = d[tabela] ?? [];
+        for (let i = 0; i < linhas.length; i += 2000) {
+          const lote = linhas.slice(i, i + 2000);
+          const colunas = colunasDe(lote);
+          const lista = colunas.map((c) => `"${c}"`).join(', ');
+          await tx.query(`insert into ${tabela} (${lista}) select ${lista} from json_populate_recordset(null::${tabela}, $1)`, [JSON.stringify(lote)]);
+        }
+      }
+    });
+    await this.atualizarEstatisticas();
+  }
+
+  /** `ano`: ano escolhido no app; sem ano = o ano ativo. */
+  async resumoGrupo(grupo: SlugGrupo, anoEscolhido?: number): Promise<ResumoGrupo> {
+    const g = await this.pg.query<{ id: string; config: ConfigGrupo }>(`select id, config from grupos where slug = $1`, [grupo]);
+    const a = await this.pg.query<{ id: string; ano: number }>(
+      `select id, ano from anos where ($1::int is null and ativo) or ano = $1::int order by ativo desc limit 1`, [anoEscolhido ?? null]);
+    const ano = a.rows[0];
+    if (!g.rows[0] || !ano) {
+      return { grupo, ano: anoEscolhido ?? new Date().getFullYear(), participantesAtivos: 0, sairam: 0, servos: 0, presencaMediaRecente: null, emRisco: 0, proximoEncontro: null };
+    }
+    const grupoId = g.rows[0].id;
+    const limite = g.rows[0].config?.limite_faltas ?? 5;
+    const r = await this.pg.query<{ ativos: number; sairam: number; servos: number; risco: number; media: number | null }>(
+      `with turma as (
+         select t.pessoa_id, t.status from (
+           select pessoa_id, status from crisma_matriculas where ano_id = $2 and deleted_at is null and $3 = 'matricula_crisma'
+           union all
+           select pessoa_id, status from grupo_participantes where grupo_id = $1 and ano_id = $2 and deleted_at is null and $3 = 'participantes'
+         ) t join pessoas p on p.id = t.pessoa_id where p.deleted_at is null
+       ), recentes as (
+         select id from eventos where grupo_id = $1 and ano_id = $2 and tipo = 'encontro' and data_inicio <= $5::date and deleted_at is null
+           and exists (select 1 from presencas x where x.evento_id = eventos.id and x.status = 'presente' and x.deleted_at is null)
+         order by data_inicio desc limit 4
+       ), faltas as (
+         select pr.pessoa_id, count(*) filter (where pr.status = 'falta') as f
+         from presencas pr join eventos e on e.id = pr.evento_id
+         where e.grupo_id = $1 and e.ano_id = $2 and pr.deleted_at is null and e.deleted_at is null group by pr.pessoa_id
+       )
+       select
+         (select count(*) from turma where status in ('ativo','crismado'))::int as ativos,
+         (select count(*) from turma where status in ('desistente','intercambio','saiu'))::int as sairam,
+         (select count(distinct em.pessoa_id) from equipe_membros em join pessoas p on p.id = em.pessoa_id where em.grupo_id = $1 and em.ano_id = $2 and em.deleted_at is null and p.deleted_at is null)::int as servos,
+         (select count(*) from turma t join faltas f using (pessoa_id) where t.status = 'ativo' and f.f > $4)::int as risco,
+         (select avg(case when status in ('presente','atraso') then 1.0 else 0 end) from presencas x join pessoas p on p.id = x.pessoa_id where p.deleted_at is null and x.deleted_at is null and x.evento_id in (select id from recentes))::float as media`,
+      [grupoId, ano.id, TURMA_DO_GRUPO[grupo], limite, hojeIso()],
+    );
+    const p = await this.pg.query<{ id: string; data: string; nome: string; conteudo: string | null }>(
+      `select id, to_char(data_inicio, 'YYYY-MM-DD') as data, nome, conteudo from eventos
+       where grupo_id = $1 and ano_id = $2 and data_inicio >= $3::date and deleted_at is null order by data_inicio limit 1`,
+      [grupoId, ano.id, hojeIso()],
+    );
+    const x = r.rows[0];
+    return {
+      grupo, ano: ano.ano, participantesAtivos: x.ativos, sairam: x.sairam, servos: x.servos,
+      presencaMediaRecente: x.media, emRisco: x.risco, proximoEncontro: p.rows[0] ?? null,
+    };
+  }
+  async servosDoAno(anoEscolhido?: number): Promise<ServoResumo[]> {
+    const r = await this.pg.query<{ servos: ServoResumo[] | null }>(
+      `with ano as (select id from anos where ($1::int is null and ativo) or ano = $1::int order by ativo desc limit 1),
+       servico as (
+         select em.pessoa_id, g.slug as grupo,
+                -- o papel mais alto da pessoa naquele grupo
+                (array_agg(em.papel order by case em.papel when 'coord_geral' then 1 when 'coord_ministerio' then 2 else 3 end))[1] as papel,
+                coalesce(array_agg(distinct m.nome) filter (where m.nome is not null and m.tipo <> 'coordenacao'), '{}') as ministerios,
+                (select json_build_object('recomendacao', a.recomendacao, 'pontosFortes', a.pontos_fortes, 'aDesenvolver', a.a_desenvolver, 'observacao', a.observacao)
+                   from avaliacoes_servo a where a.pessoa_id = em.pessoa_id and a.grupo_id = em.grupo_id and a.ano_id = em.ano_id and a.deleted_at is null) as avaliacao
+         from equipe_membros em
+         join grupos g on g.id = em.grupo_id
+         left join ministerios m on m.id = em.ministerio_id
+         where em.ano_id = (select id from ano) and em.deleted_at is null
+         group by em.pessoa_id, g.slug, em.grupo_id, em.ano_id
+       )
+       select json_agg(json_build_object(
+                'pessoaId', p.id, 'nome', p.nome,
+                'idade', extract(year from age(p.data_nascimento))::int,
+                'servicos', (select json_agg(json_build_object('grupo', s.grupo, 'papel', s.papel, 'ministerios', s.ministerios, 'avaliacao', s.avaliacao) order by s.grupo) from servico s where s.pessoa_id = p.id)
+              ) order by p.nome_busca) as servos
+       from pessoas p
+       where p.deleted_at is null and exists (select 1 from servico s where s.pessoa_id = p.id)`,
+      [anoEscolhido ?? null],
+    );
+    return r.rows[0]?.servos ?? [];
+  }
+
+  async retiros(): Promise<RetiroInfo[]> {
+    const r = await this.pg.query<RetiroInfo>(
+      `select e.id, g.slug || ':' || e.serie || ':' || a.ano as chave, g.slug as grupo, e.serie, e.nome, a.ano, to_char(e.data_inicio, 'YYYY-MM-DD') as data,
+              (select count(*) from participacoes p where p.evento_id = e.id and p.tipo = 'participante' and p.deleted_at is null)::int as participantes,
+              (select count(*) from participacoes p where p.evento_id = e.id and p.tipo = 'servo' and coalesce(p.funcao, '') <> 'Intercessão' and p.deleted_at is null)::int as servos,
+              (select count(*) from participacoes p where p.evento_id = e.id and p.tipo = 'servo' and p.funcao = 'Intercessão' and p.deleted_at is null)::int as intercessores
+       from eventos e join grupos g on g.id = e.grupo_id join anos a on a.id = e.ano_id
+       where e.tipo = 'retiro' and e.serie is not null and e.deleted_at is null
+       order by a.ano desc, e.data_inicio`,
+    );
+    return r.rows;
+  }
+
+  async anos(): Promise<number[]> {
+    // Só anos com algum dado (equipe, turma, participantes ou evento).
+    const r = await this.pg.query<{ ano: number }>(
+      `select a.ano from anos a where a.deleted_at is null and (exists (select 1 from equipe_membros e where e.ano_id = a.id)
+         or exists (select 1 from crisma_matriculas c where c.ano_id = a.id and c.deleted_at is null)
+         or exists (select 1 from grupo_participantes gp where gp.ano_id = a.id and gp.deleted_at is null)
+         or exists (select 1 from eventos v where v.ano_id = a.id))
+       order by a.ano desc`);
+    return r.rows.map((x) => x.ano);
+  }
+
+  async buscarPorCondicoes(condicoes: Condicao[]): Promise<PessoaFiltrada[]> {
+    if (condicoes.length === 0) return [];
+    const params: unknown[] = [];
+    const p = (v: unknown) => {
+      params.push(v);
+      return '$' + params.length;
+    };
+    const positivas: string[] = [];
+    const negativas: string[] = [];
+    for (const c of condicoes) {
+      if (c.tipo === 'crismou') {
+        positivas.push(`select cm.pessoa_id from crisma_matriculas cm join anos a on a.id = cm.ano_id where cm.status = 'crismado' and a.ano = ${p(c.ano)} and cm.deleted_at is null`);
+      } else if (c.tipo === 'na_equipe') {
+        positivas.push(`select em.pessoa_id from equipe_membros em join grupos g on g.id = em.grupo_id join anos a on a.id = em.ano_id where g.slug = ${p(c.grupo)} and a.ano = ${p(c.ano)} and em.deleted_at is null`);
+      } else {
+        const tipo = c.tipo === 'participou' || c.tipo === 'nao_participou' ? 'participante' : 'servo';
+        const serie = c.serie === 'qualquer' ? '' : ` and e.serie = ${p(c.serie)}`;
+        const sql = `select pa.pessoa_id from participacoes pa join eventos e on e.id = pa.evento_id join grupos g on g.id = e.grupo_id join anos a on a.id = e.ano_id
+                     where pa.tipo = '${tipo}' and g.slug = ${p(c.grupo)} and a.ano = ${p(c.ano)}${serie} and pa.deleted_at is null and coalesce(pa.status_inscricao, '') <> 'cancelado'`;
+        (c.tipo.startsWith('nao_') ? negativas : positivas).push(sql);
+      }
+    }
+    // Só condições negativas: parte de todas as pessoas. O distinct abaixo vale para uma condição só (quem foi a vários retiros).
+    const base = positivas.length ? positivas.map((q) => `(${q})`).join(' intersect ') : `(select id as pessoa_id from pessoas where deleted_at is null)`;
+    const ids = negativas.length ? `${base} except ${negativas.map((q) => `(${q})`).join(' except ')}` : base;
+    const r = await this.pg.query<PessoaFiltrada>(
+      `with ids as (select distinct pessoa_id from (${ids}) x), ativo as (select id from anos where ativo limit 1)
+       select p.id as "pessoaId", p.nome, extract(year from age(p.data_nascimento))::int as idade,
+              (select max(a.ano) from crisma_matriculas cm join anos a on a.id = cm.ano_id where cm.pessoa_id = p.id and cm.status = 'crismado') as "anoCrisma",
+              coalesce((select array_agg(distinct g.slug) from equipe_membros em join grupos g on g.id = em.grupo_id
+                        where em.pessoa_id = p.id and em.ano_id = (select id from ativo) and em.deleted_at is null), '{}') as "gruposNoAno"
+       from pessoas p join ids on ids.pessoa_id = p.id
+       where p.deleted_at is null
+       order by p.nome_busca`,
+      params,
+    );
+    return r.rows;
+  }
+
+  // ---------- Pessoas e importação (P1): implementação em pglite-pessoas.ts ----------
+  pessoasDoGrupo(grupo: SlugGrupo, ano: number): Promise<PessoaLista[]> { return pessoas.pessoasDoGrupo(this.pg, grupo, ano); }
+  ficha(pessoaId: string, ano: number, grupo: SlugGrupo): Promise<Ficha | null> { return pessoas.ficha(this.pg, pessoaId, ano, grupo); }
+  criarPessoa(dados: PessoaEntrada, grupo: SlugGrupo, ano: number): Promise<string> { return pessoas.criarPessoa(this.pg, dados, grupo, ano); }
+  atualizarPessoa(pessoaId: string, dados: PessoaEntrada): Promise<void> { return pessoas.atualizarPessoa(this.pg, pessoaId, dados); }
+  apagarPessoa(pessoaId: string): Promise<void> { return pessoas.apagarPessoa(this.pg, pessoaId, true); }
+  restaurarPessoa(pessoaId: string): Promise<void> { return pessoas.apagarPessoa(this.pg, pessoaId, false); }
+  mapeamentoLembrado(assinatura: string): Promise<Record<string, string> | null> { return pessoas.mapeamentoLembrado(this.pg, assinatura); }
+  pessoasParecidas(linhas: PessoaEntrada[]): Promise<PessoaParecida[][]> { return pessoas.pessoasParecidas(this.pg, linhas); }
+  async importar(pedido: PedidoImportacao): Promise<ResumoImportacao> {
+    const r = await pessoas.importar(this.pg, pedido);
+    if (pedido.linhas.length > 50) await this.atualizarEstatisticas();
+    return r;
+  }
+  comparacao(grupo: SlugGrupo, ano: number): Promise<Comparacao> { return pessoas.comparacao(this.pg, grupo, ano); }
+  conferirPar(a: string, b: string, tipo: TipoConferencia): Promise<void> { return pessoas.conferirPar(this.pg, a, b, tipo); }
+  desfazerConferencia(a: string, b: string, tipo: TipoConferencia): Promise<void> { return pessoas.desfazerConferencia(this.pg, a, b, tipo); }
+  importacoes(grupo: SlugGrupo): Promise<ResumoImportacao[]> { return pessoas.importacoes(this.pg, grupo); }
+  desfazerImportacao(importacaoId: string): Promise<void> { return pessoas.desfazerImportacao(this.pg, importacaoId); }
+
+  // ---------- Chamada ----------
+  encontros(grupo: SlugGrupo, ano: number): Promise<Encontro[]> { return chamadas.encontros(this.pg, grupo, ano); }
+  chamada(eventoId: string): Promise<Chamada | null> { return chamadas.chamada(this.pg, eventoId); }
+  marcarPresencas(eventoId: string, marcas: Marca[]): Promise<void> { return chamadas.marcarPresencas(this.pg, eventoId, marcas); }
+  criarEncontro(n: NovoEncontro): Promise<string> { return chamadas.criarEncontro(this.pg, n); }
+  apagarEncontro(id: string): Promise<void> { return chamadas.apagarEncontro(this.pg, id, true); }
+  restaurarEncontro(id: string): Promise<void> { return chamadas.apagarEncontro(this.pg, id, false); }
+
+  // ---------- Saída e faltas ----------
+  marcarSaida(pessoaId: string, grupo: SlugGrupo, ano: number, s: Saida): Promise<void> { return faltas.situacaoNaTurma(this.pg, pessoaId, grupo, ano, s); }
+  voltarParaTurma(pessoaId: string, grupo: SlugGrupo, ano: number): Promise<void> { return faltas.situacaoNaTurma(this.pg, pessoaId, grupo, ano, null); }
+  faltas(grupo: SlugGrupo, ano: number): Promise<PainelFaltas> { return faltas.painelFaltas(this.pg, grupo, ano, hojeIso()); }
+  contatos(pessoaId: string, grupo: SlugGrupo, ano: number): Promise<Contato[]> { return faltas.contatos(this.pg, pessoaId, grupo, ano); }
+  registrarContato(c: NovoContato): Promise<string> { return faltas.registrarContato(this.pg, c); }
+  apagarContato(id: string): Promise<void> { return faltas.apagarContato(this.pg, id); }
+
+  secretaria(grupo: SlugGrupo, ano: number): Promise<ServoSecretaria[]> { return faltas.secretaria(this.pg, grupo, ano); }
+  atribuir(grupo: SlugGrupo, ano: number, itens: Atribuicao[]): Promise<void> { return faltas.atribuir(this.pg, grupo, ano, itens); }
+
+  painel(grupo: SlugGrupo, ano: number): Promise<DadosPainel> { return dadosPainel(this.pg, grupo, ano, hojeIso()); }
+
+  // ---------- Planilhas conectadas ----------
+  planilhasConectadas(grupo: SlugGrupo): Promise<PlanilhaConectada[]> { return conexoes.planilhasConectadas(this.pg, grupo); }
+  conectarPlanilha(c: NovaConexao): Promise<string> { return conexoes.conectarPlanilha(this.pg, c); }
+  desconectarPlanilha(id: string): Promise<void> { return conexoes.desconectarPlanilha(this.pg, id); }
+  respostasTratadas(id: string): Promise<Set<string>> { return conexoes.respostasTratadas(this.pg, id); }
+  registrarSincronizacao(id: string): Promise<void> { return conexoes.registrarSincronizacao(this.pg, id); }
+  entradaDaPessoa(pessoaId: string): Promise<PessoaEntrada> { return pessoas.entradaDaPessoa(this.pg, pessoaId); }
+
+  // ---------- Cópia de tudo ----------
+  async exportarTudo(): Promise<Copia> {
+    const tabelas: Copia['tabelas'] = {};
+    for (const t of ORDEM_TABELAS) {
+      const r = await this.pg.query<{ linhas: Record<string, unknown>[] }>(`select coalesce(json_agg(x), '[]'::json) as linhas from ${t} x`);
+      tabelas[t] = r.rows[0].linhas;
+    }
+    return { app: 'fanuel', versao: 1, exportadaEm: new Date().toISOString(), tabelas };
+  }
+
+  async importarTudo(copia: Copia): Promise<void> {
+    if (copia?.app !== 'fanuel' || copia.versao !== 1 || typeof copia.tabelas !== 'object') {
+      throw new Error('Este arquivo não é uma cópia do app do Fanuel.');
+    }
+    const conhecidas = new Set<string>(ORDEM_TABELAS);
+    const tabelas = Object.fromEntries(Object.entries(copia.tabelas).filter(([t]) => conhecidas.has(t)));
+    await this.carregarDataset(tabelas as Dataset);
+  }
+}
+
+/**
+ * PGlite 0.6: `transaction()` confirma (COMMIT) sem copiar para o IndexedDB; a cópia só acontece na operação seguinte.
+ * Quem fecha a aba logo depois perde a última gravação. Aqui toda transação só termina depois de copiada.
+ */
+function gravarAoFimDaTransacao(db: PGlite): void {
+  const original = db.transaction.bind(db);
+  db.transaction = (async (f: Parameters<typeof original>[0]) => {
+    const r = await original(f);
+    await db.syncToFs();
+    return r;
+  }) as typeof db.transaction;
+}
+
+function colunasDe(lote: Linha[]): string[] {
+  const c = new Set<string>();
+  for (const l of lote) for (const k of Object.keys(l)) c.add(k);
+  return [...c];
+}

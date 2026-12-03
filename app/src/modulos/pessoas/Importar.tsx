@@ -1,0 +1,265 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Aviso, Botao } from '../../design-system/componentes';
+import { Icone } from '../../design-system/icones';
+import { useApp } from '../../core/contexto';
+import { anosDeDestino } from '../../core/anos';
+import { baixarArquivo } from '../../core/arquivos';
+import { lerArquivo, type Planilha } from '../../core/importacao/planilha';
+import {
+  NOME_PARTICIPANTE, doGrupo,
+  type DecisaoLinha, type ResumoImportacao, type SlugGrupo,
+} from '../../core/dados/tipos';
+import { assinatura, mapearColunas, type CampoFicha } from './campos';
+import { analisarLinhas, decisoesIniciais, type Analise } from './analise';
+import { ColunasPlanilha } from './ColunasPlanilha';
+import { PassoRepetidas, Resumo } from './PassoRepetidas';
+
+type Passo = 'arquivo' | 'colunas' | 'repetidas' | 'confirmar' | 'pronto';
+const PASSOS: [Passo, string][] = [['arquivo', 'Arquivo'], ['colunas', 'Conferir colunas'], ['repetidas', 'Pessoas repetidas'], ['confirmar', 'Confirmar']];
+
+/** Assistente de importação em 4 passos: arquivo → conferir colunas → "parece ser a mesma pessoa?" → confirmar. */
+export function Importar({ grupo }: { grupo: SlugGrupo }) {
+  const { dados, ano, anos, atualizarEstado } = useApp();
+  const [passo, setPasso] = useState<Passo>('arquivo');
+  const [arquivo, setArquivo] = useState<string>('');
+  const [planilha, setPlanilha] = useState<Planilha | null>(null);
+  const [mapa, setMapa] = useState<Record<string, CampoFicha>>({});
+  const [lembrado, setLembrado] = useState(false);
+  const [anoDestino, setAnoDestino] = useState(ano);
+  const [analise, setAnalise] = useState<Analise | null>(null);
+  const [decisoes, setDecisoes] = useState<DecisaoLinha[]>([]);
+  const [erro, setErro] = useState<string | null>(null);
+  const [ocupado, setOcupado] = useState<string | null>(null);
+  const [resultado, setResultado] = useState<ResumoImportacao | null>(null);
+  const [feitas, setFeitas] = useState<ResumoImportacao[]>([]);
+  const topo = useRef<HTMLDivElement>(null);
+
+  useEffect(() => { dados.importacoes(grupo).then(setFeitas); }, [dados, grupo, resultado]);
+  const primeiro = useRef(true);
+  useEffect(() => {
+    // Ao trocar de passo, volta para o topo (mas não ao abrir a tela).
+    if (primeiro.current) { primeiro.current = false; return; }
+    topo.current?.scrollIntoView({ block: 'start' });
+  }, [passo]);
+  const turma = NOME_PARTICIPANTE[grupo];
+  const opcoesAno = anosDeDestino(anos, ano);
+
+  // ---------- Passo 1: arquivo ----------
+  const escolher = async (f: File | undefined) => {
+    if (!f) return;
+    setErro(null);
+    setOcupado('Lendo a planilha…');
+    try {
+      const p = await lerArquivo(f);
+      if (p.linhas.length === 0) throw new Error('A planilha só tem o cabeçalho, sem nenhuma resposta.');
+      const salvo = await dados.mapeamentoLembrado(assinatura(p.cabecalhos));
+      setArquivo(f.name);
+      setPlanilha(p);
+      setMapa(mapearColunas(p.cabecalhos, salvo));
+      setLembrado(!!salvo);
+      setPasso('colunas');
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : 'Não consegui ler este arquivo.');
+    } finally {
+      setOcupado(null);
+    }
+  };
+
+  // ---------- Passo 2 → 3: converte e procura pessoas parecidas ----------
+  const analisar = async () => {
+    if (!planilha) return;
+    setOcupado('Procurando pessoas que já estão no app…');
+    const a = await analisarLinhas(dados, planilha, mapa);
+    setAnalise(a);
+    setDecisoes(decisoesIniciais(a));
+    setOcupado(null);
+    setPasso('repetidas');
+  };
+
+  // ---------- Passo 4: importar ----------
+  const importar = async () => {
+    if (!planilha || !analise) return;
+    setOcupado('Importando… Não feche esta página.');
+    try {
+      const r = await dados.importar({
+        grupo, ano: anoDestino, arquivo, assinatura: assinatura(planilha.cabecalhos),
+        mapeamento: Object.fromEntries(Object.entries(mapa).filter(([, c]) => c !== 'ignorar')),
+        linhas: analise.linhas.map((l, i) => ({ linha: l.linha, dados: l.dados, decisao: decisoes[i] })),
+      });
+      await atualizarEstado();
+      setResultado(r);
+      setPasso('pronto');
+    } catch (e) {
+      console.error(e);
+      setErro('A importação não deu certo e nada foi salvo. Tente de novo.');
+    } finally {
+      setOcupado(null);
+    }
+  };
+
+  const desfazer = async (id: string) => {
+    setOcupado('Desfazendo…');
+    await dados.desfazerImportacao(id);
+    await atualizarEstado();
+    setFeitas(await dados.importacoes(grupo));
+    if (resultado?.id === id) setResultado({ ...resultado, desfeitaEm: new Date().toISOString() });
+    setOcupado(null);
+  };
+
+  const recomecar = () => { setPasso('arquivo'); setPlanilha(null); setAnalise(null); setResultado(null); setErro(null); };
+  const indice = PASSOS.findIndex(([p]) => p === passo);
+
+  return (
+    <div className="tela importar" ref={topo}>
+      <Link to=".." relative="path" className="voltar"><Icone nome="voltar" />Pessoas</Link>
+      <div>
+        <h1 className="titulo-1" style={{ margin: 0 }}>Importar planilha</h1>
+        <p className="apoio">Respostas de um formulário de inscrição {doGrupo(grupo)}. Tudo acontece neste aparelho: a planilha não é enviada para lugar nenhum.</p>
+      </div>
+
+      {passo !== 'pronto' && (
+        <ol className="passos" aria-label="Passos da importação">
+          {PASSOS.map(([p, t], i) => (
+            <li key={p} className={`passos__item${i < indice ? ' passos__item--feito' : ''}${i === indice ? ' passos__item--atual' : ''}`} aria-current={i === indice ? 'step' : undefined}>
+              <span className="passos__num">{i < indice ? <Icone nome="check" /> : i + 1}</span><span className="passos__nome">{t}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {erro && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>}
+      {ocupado && <p className="carregando" role="status">{ocupado}</p>}
+
+      {passo === 'arquivo' && !ocupado && (
+        <>
+          <section className="cartao">
+            <label className="fnl-campo" htmlFor="ano-destino">
+              <span className="fnl-campo__rotulo">As pessoas entram na turma de</span>
+              <select id="ano-destino" className="fnl-campo__entrada" value={anoDestino} onChange={(e) => setAnoDestino(Number(e.target.value))}>
+                {opcoesAno.map((a) => <option key={a} value={a}>{a}</option>)}
+              </select>
+              <span className="fnl-campo__ajuda">Cada linha vira uma ficha (ou atualiza a ficha que já existe) e entra como {turma.um.toLowerCase()} {doGrupo(grupo)} nesse ano.</span>
+            </label>
+          </section>
+          <section className="cartao">
+            <h2 className="titulo-3" style={{ margin: 0 }}>Pelo link da planilha</h2>
+            <p className="apoio">Conecte a planilha do Google uma vez e o app traz as respostas novas sozinho, sem baixar nada.</p>
+            <Link to="../planilhas" relative="path" className="fnl-btn fnl-btn--principal importar__baixar"><Icone nome="trocar" />Conectar planilha</Link>
+          </section>
+          <section className="cartao">
+            <h2 className="titulo-3" style={{ margin: 0 }}>Escolher o arquivo</h2>
+            <label className="arquivo">
+              <input type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={(e) => escolher(e.target.files?.[0])} />
+              <Icone nome="upload" />
+              <span><strong>Escolher a planilha</strong><br /><span className="apoio">Arquivo .xlsx (Excel) ou .csv</span></span>
+            </label>
+          </section>
+          <section className="cartao">
+            <h2 className="titulo-3" style={{ margin: 0 }}>Como baixar as respostas</h2>
+            <ol className="lista-passos">
+              <li>No formulário, abra a aba <strong>Respostas</strong> e toque em <strong>Ver no Planilhas</strong>.</li>
+              <li>Na planilha, vá em <strong>Arquivo › Fazer download › Microsoft Excel (.xlsx)</strong>.</li>
+              <li>Volte aqui e escolha o arquivo baixado.</li>
+            </ol>
+            <p className="apoio">Quer só testar? <button type="button" className="link" onClick={() => baixarExemplo(dados, grupo, ano)}>Baixe uma planilha de exemplo</button> com pessoas inventadas.</p>
+          </section>
+          <ImportacoesFeitas feitas={feitas} aoDesfazer={desfazer} />
+        </>
+      )}
+
+      {passo === 'colunas' && planilha && !ocupado && (
+        <>
+          <Aviso tipo={lembrado ? 'sucesso' : 'info'} titulo={lembrado
+            ? 'Usamos as mesmas escolhas da última importação desta planilha'
+            : `Reconhecemos ${Object.values(mapa).filter((c) => c !== 'ignorar').length} de ${planilha.cabecalhos.length} colunas`}>
+            {arquivo} · {planilha.linhas.length} {planilha.linhas.length === 1 ? 'resposta' : 'respostas'}. Confira para onde vai cada coluna. O que estiver como “Não importar” fica de fora.
+          </Aviso>
+          <ColunasPlanilha planilha={planilha} mapa={mapa} aoMudar={setMapa} />
+          <div className="formulario__acoes">
+            <Botao largo onClick={analisar} disabled={!Object.values(mapa).includes('nome')}>Continuar</Botao>
+            <Botao variante="discreto" onClick={recomecar}>Escolher outro arquivo</Botao>
+          </div>
+        </>
+      )}
+
+      {passo === 'repetidas' && analise && !ocupado && (
+        <PassoRepetidas analise={analise} decisoes={decisoes} setDecisoes={setDecisoes} aoVoltar={() => setPasso('colunas')} aoContinuar={() => setPasso('confirmar')} />
+      )}
+
+      {passo === 'confirmar' && analise && !ocupado && (
+        <>
+          <section className="cartao">
+            <h2 className="titulo-3" style={{ margin: 0 }}>Pronto para importar</h2>
+            <Resumo decisoes={decisoes} />
+            <p className="apoio">As pessoas entram como {turma.varios.toLowerCase()} {doGrupo(grupo)} em <strong>{anoDestino}</strong>. Fichas atualizadas recebem o que veio preenchido na planilha; o que veio em branco não apaga nada.</p>
+            <p className="apoio">Se algo sair errado, dá para desfazer a importação inteira depois.</p>
+          </section>
+          <div className="formulario__acoes">
+            <Botao largo onClick={importar} disabled={!decisoes.some((d) => d.tipo !== 'ignorar')}>Importar agora</Botao>
+            <Botao variante="discreto" onClick={() => setPasso('repetidas')}>Voltar</Botao>
+          </div>
+        </>
+      )}
+
+      {passo === 'pronto' && resultado && !ocupado && (
+        <>
+          {resultado.desfeitaEm ? (
+            <Aviso tipo="info" titulo="Importação desfeita">As fichas criadas foram apagadas e as atualizadas voltaram como estavam.</Aviso>
+          ) : (
+            <Aviso tipo="sucesso" titulo="Importação concluída">
+              {resultado.criadas} {resultado.criadas === 1 ? 'ficha nova' : 'fichas novas'}, {resultado.atualizadas} {resultado.atualizadas === 1 ? 'atualizada' : 'atualizadas'}
+              {resultado.ignoradas ? ` e ${resultado.ignoradas} ${resultado.ignoradas === 1 ? 'linha ficou' : 'linhas ficaram'} de fora` : ''}.
+            </Aviso>
+          )}
+          <div className="formulario__acoes">
+            <Link to=".." relative="path" className="fnl-btn fnl-btn--principal fnl-btn--largo">Ver as pessoas</Link>
+            {!resultado.desfeitaEm && <Botao variante="secundario" icone="voltar" onClick={() => desfazer(resultado.id)}>Desfazer importação</Botao>}
+            <Botao variante="discreto" onClick={recomecar}>Importar outra planilha</Botao>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function ImportacoesFeitas({ feitas, aoDesfazer }: { feitas: ResumoImportacao[]; aoDesfazer: (id: string) => void }) {
+  const [confirmar, setConfirmar] = useState<string | null>(null);
+  if (feitas.length === 0) return null;
+  return (
+    <section className="cartao">
+      <h2 className="titulo-3" style={{ margin: 0 }}>Importações feitas</h2>
+      <ul className="importacoes">
+        {feitas.slice(0, 10).map((i) => (
+          <li key={i.id}>
+            <div>
+              <span className="importacoes__arquivo">{i.arquivo}</span>
+              <span className="apoio">
+                {new Date(i.feitaEm + 'Z').toLocaleDateString('pt-BR')} · turma de {i.ano} · {i.criadas} novas, {i.atualizadas} atualizadas
+                {i.desfeitaEm ? ' · desfeita' : ''}
+              </span>
+            </div>
+            {!i.desfeitaEm && (confirmar === i.id ? (
+              <span className="importacoes__confirmar">
+                <span className="apoio">As fichas voltam a como eram antes desta importação. O que foi editado nelas depois também se perde.</span>
+                <span className="linha-botoes">
+                  <Botao variante="perigo" onClick={() => { setConfirmar(null); aoDesfazer(i.id); }}>Sim, desfazer</Botao>
+                  <Botao variante="discreto" onClick={() => setConfirmar(null)}>Cancelar</Botao>
+                </span>
+              </span>
+            ) : <Botao variante="discreto" onClick={() => setConfirmar(i.id)}>Desfazer</Botao>)}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Planilha de exemplo com pessoas inventadas (algumas já existem no app, para mostrar o passo "mesma pessoa"). */
+async function baixarExemplo(dados: ReturnType<typeof useApp>['dados'], grupo: SlugGrupo, ano: number) {
+  const { gerarPlanilhaExemplo } = await import('./exemplo');
+  const existentes = (await dados.pessoasDoGrupo(grupo, ano)).slice(0, 6);
+  const fichas = (await Promise.all(existentes.map((p) => dados.ficha(p.id, ano, grupo)))).filter((f) => f !== null);
+  baixarArquivo(`exemplo-inscricoes-${grupo}.csv`, gerarPlanilhaExemplo(fichas), 'text/csv;charset=utf-8');
+}
+

@@ -1,0 +1,24 @@
+# Módulo: dados
+
+> Camada 1 (técnica).
+
+## Para que serve
+É a única porta de entrada para os dados. As telas usam a interface `RepositorioDados` (`repositorio.ts`) e nunca falam direto com o banco ([ADR-0002](../../../../docs/tecnica/adr/0002-prototipo-local-adaptadores.md)).
+
+## Arquivos
+| Arquivo | O que faz |
+|---|---|
+| `repositorio.ts` | Interface: `iniciar`, `estado`, `carregarFicticios`, `apagarTudo`, `resumoGrupo` |
+| `pglite-local.ts` | Adaptador da fase A: PGlite no navegador (`idb://fanuel`). Aplica as migrations de `db/migrations/` em ordem e registra cada uma em `_migrations` |
+| `seed-ficticio.ts` | Gera dados **fictícios** determinísticos (semente fixa): 653 crismandos (544 ativos), 8 casas, 9 salinhas, 35 células, encontros de domingo, 2 retiros, equipes de todos os grupos. É carregado só quando usado (import dinâmico) |
+| `pglite-pessoas.ts` | Pessoas, ficha e importação (P1), usado por `pglite-local.ts` |
+| `tipos.ts` | Tipos de domínio e a lista de grupos |
+| `pglite-local.test.ts` | Testes: migrations, carga e resumo da Crisma |
+
+## Regras
+- Uma tabela ou coluna nova entra por **migration nova** em `db/migrations/` (skill `migration-sql`), nunca editando uma antiga.
+- Uma operação nova entra primeiro na interface e depois no adaptador. Na fase B, também no adaptador Supabase.
+- Os dados fictícios nunca usam pessoas reais.
+
+## Fase B
+Criar `supabase.ts` implementando a mesma interface (cópia local + atualização por `updated_at` + escrita online) e trocar a instância em `core/contexto.tsx`.

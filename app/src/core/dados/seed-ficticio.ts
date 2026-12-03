@@ -1,0 +1,322 @@
+// Gera dados FICTÍCIOS realistas para o protótipo (nomes, telefones e CPFs inventados).
+// Inspirado no tamanho real da Crisma 2026 (~650 inscritos, ~544 ativos, casas, salinhas, células).
+// Nunca use dados reais aqui: o repositório é público.
+import { fakerPT_BR as faker } from '@faker-js/faker';
+import { CONFIG, MINISTERIOS_BASE, NOME_MINISTERIO, tiposDeMinisterio } from './base';
+import type { SlugGrupo } from './tipos';
+import { GRUPOS } from './tipos';
+
+export type Linha = Record<string, unknown>;
+export type Dataset = Record<string, Linha[]>;
+
+const uuid = () => faker.string.uuid();
+import { normalizar as semAcento } from '../importacao/texto';
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+
+/** CPF fictício com dígitos verificadores válidos. */
+export function cpfFicticio(): string {
+  const n = Array.from({ length: 9 }, () => faker.number.int({ min: 0, max: 9 }));
+  const dv = (base: number[]) => {
+    const s = base.reduce((acc, d, i) => acc + d * (base.length + 1 - i), 0);
+    const r = (s * 10) % 11;
+    return r === 10 ? 0 : r;
+  };
+  n.push(dv(n));
+  n.push(dv(n));
+  return n.join('');
+}
+
+const telefone = () => '319' + faker.string.numeric(8);
+
+const CASAS = [
+  { nome: 'Eucaristia', cor: 'amarelo' },
+  { nome: 'Juventude', cor: 'verde' },
+  { nome: 'Cruz', cor: 'vermelho' },
+  { nome: 'Virgem Maria', cor: 'roxo' },
+];
+const SALINHAS = ['Anjos', 'Graças', 'La Salette', 'Rainha', 'Lourdes', 'Aparecida', 'Guadalupe', 'Piedade', 'São José'];
+const REGIOES = ['Buritis', 'Belvedere', 'Vila da Serra', 'Vale do Sereno', 'Sion', 'Serra', 'Centro', 'Gutierrez', 'Nova Suíça', 'Savassi', 'Lourdes', 'Funcionários', 'Cidade Jardim', 'Santo Agostinho'];
+const DIAS_CELULA = ['segunda', 'terça', 'quarta', 'quinta'];
+const TEMAS = ['Pregação: Quem é Jesus', 'Salinha', 'Pregação: Espírito Santo', 'Salinha', 'Pregação: Igreja', 'Salinha', 'Pregação: Bioética', 'Salinha', 'Pregação: Castidade', 'Salinha', 'Pregação: Vocação'];
+
+export interface OpcoesSeed {
+  ano?: number;
+  hoje?: Date;
+  semente?: number;
+}
+
+export function gerarDatasetFicticio(op: OpcoesSeed = {}): Dataset {
+  const ano = op.ano ?? 2026;
+  const hoje = op.hoje ?? new Date(`${ano}-11-28T12:00:00`);
+  faker.seed(op.semente ?? 2026);
+
+  const d: Dataset = {
+    grupos: [], anos: [], ministerios: [], pessoas: [], pessoas_documentos: [], responsaveis: [], consentimentos: [],
+    equipe_membros: [], crisma_matriculas: [], casas: [], casa_membros: [], salinhas: [], salinha_membros: [],
+    celulas: [], celula_membros: [], eventos: [], presencas: [], avaliacoes_servo: [], participacoes: [],
+  };
+
+  const anoId = uuid();
+  d.anos.push({ id: anoId, ano, ativo: true });
+
+  const grupoId: Record<string, string> = {};
+  const minId: Record<string, Record<string, string>> = {};
+  for (const g of GRUPOS) {
+    grupoId[g.slug] = uuid();
+    d.grupos.push({ id: grupoId[g.slug], slug: g.slug, nome: g.nome, dia_semana: g.dia, config: CONFIG[g.slug] });
+    minId[g.slug] = {};
+    tiposDeMinisterio(g.slug).forEach((tipo, ordem) => {
+      const id = uuid();
+      minId[g.slug][tipo] = id;
+      d.ministerios.push({ id, grupo_id: grupoId[g.slug], nome: NOME_MINISTERIO[tipo], tipo, ordem });
+    });
+  }
+
+  const novaPessoa = (idadeMin: number, idadeMax: number, extra: Linha = {}) => {
+    const genero = faker.helpers.arrayElement(['feminino', 'masculino'] as const);
+    const primeiro = faker.person.firstName(genero === 'feminino' ? 'female' : 'male');
+    const nome = `${primeiro} ${faker.person.lastName()} ${faker.person.lastName()}`;
+    const nasc = faker.date.birthdate({ mode: 'age', min: idadeMin, max: idadeMax, refDate: hoje });
+    const p = {
+      id: uuid(), nome, nome_busca: semAcento(nome), data_nascimento: iso(nasc), telefone: telefone(), genero,
+      bairro: faker.helpers.arrayElement(REGIOES), ...extra,
+    };
+    d.pessoas.push(p);
+    d.pessoas_documentos.push({ id: uuid(), pessoa_id: p.id, cpf: cpfFicticio(), origem: 'importacao' });
+    return p;
+  };
+
+  // ---------- Servos (um "banco" compartilhado entre os grupos) ----------
+  const servos = Array.from({ length: 220 }, () => novaPessoa(17, 32));
+  let s = 0;
+  const proximoServo = () => servos[s++ % servos.length];
+  const equipe = (slug: SlugGrupo, papel: string, ministerio: string | null, pessoa = proximoServo()) => {
+    d.equipe_membros.push({ id: uuid(), pessoa_id: pessoa.id, grupo_id: grupoId[slug], ano_id: anoId, ministerio_id: ministerio ? minId[slug][ministerio] : null, papel });
+    return pessoa;
+  };
+  d.equipe_membros.push({ id: uuid(), pessoa_id: proximoServo().id, grupo_id: null, ano_id: anoId, ministerio_id: null, papel: 'coord_geral_fanuel' });
+  for (const g of GRUPOS) {
+    const nServos = g.slug === 'crisma' ? 50 : g.slug === 'inter' ? 28 : 18;
+    for (let i = 0; i < (g.slug === 'master' ? 2 : 3); i++) equipe(g.slug, 'coord_geral', 'coordenacao');
+    for (const m of MINISTERIOS_BASE.slice(1)) equipe(g.slug, 'coord_ministerio', m);
+    if (minId[g.slug].celulas) equipe(g.slug, 'coord_ministerio', 'celulas');
+    for (let i = 0; i < nServos; i++) equipe(g.slug, 'servo', faker.helpers.arrayElement(MINISTERIOS_BASE.slice(1)));
+  }
+
+  // ---------- Crisma: turma, casas, salinhas, células ----------
+  const crisma = grupoId.crisma;
+  const casaIds: { id: string; nome: string }[] = [];
+  for (const c of CASAS) for (const sub of ['claro', 'escuro'] as const) {
+    const id = uuid();
+    casaIds.push({ id, nome: c.nome });
+    d.casas.push({ id, grupo_id: crisma, ano_id: anoId, nome: c.nome, cor: sub === 'claro' ? `casa-${c.cor}` : `casa-${c.cor}-escuro`, subdivisao: sub });
+  }
+  const salinhaIds = SALINHAS.map((nome) => {
+    const id = uuid();
+    d.salinhas.push({ id, grupo_id: crisma, ano_id: anoId, nome });
+    for (let i = 0; i < 2; i++) {
+      const cat = equipe('crisma', 'servo', 'catequese');
+      d.salinha_membros.push({ id: uuid(), salinha_id: id, pessoa_id: cat.id, funcao: 'catequista' });
+    }
+    return id;
+  });
+  const celulaIds = Array.from({ length: 35 }, (_, i) => {
+    const id = uuid();
+    const dia = DIAS_CELULA[Math.min(3, Math.floor(i / 9))];
+    d.celulas.push({ id, ministerio_id: minId.crisma.celulas, ano_id: anoId, numero: i + 1, regiao: faker.helpers.arrayElement(REGIOES), dia_semana: dia, frequencia: 'semanal' });
+    for (let k = 0; k < 3; k++) {
+      const lider = equipe('crisma', 'servo', 'celulas');
+      d.celula_membros.push({ id: uuid(), celula_id: id, pessoa_id: lider.id, funcao: 'conduz' });
+    }
+    return id;
+  });
+
+  // Encontros de domingo (fev–nov) + retiros, que contam como encontro.
+  const encontros: { id: string; data: string; retiro: boolean }[] = [];
+  const primeiro = new Date(`${ano}-02-08T12:00:00`);
+  for (let w = 0, t = 0; w < 44; w++) {
+    const dt = new Date(primeiro.getTime() + w * 7 * 86400000);
+    if ([7, 12, 21, 22, 23, 24, 29].includes(w)) continue; // feriados, férias de julho
+    const conteudo = TEMAS[t++ % TEMAS.length];
+    const formato = conteudo === 'Salinha' ? 'salinhas' : 'pregacao';
+    const id = uuid();
+    d.eventos.push({ id, grupo_id: crisma, ano_id: anoId, tipo: 'encontro', formato, nome: 'Encontro de domingo', conteudo, data_inicio: iso(dt) });
+    encontros.push({ id, data: iso(dt), retiro: false });
+  }
+  for (const r of [{ serie: 'kerigma', nome: 'Kerigma', ini: `${ano}-05-01`, fim: `${ano}-05-03` }, { serie: 'jovens_sarados', nome: 'Jovens Sarados', ini: `${ano}-09-18`, fim: `${ano}-09-20` }]) {
+    const id = uuid();
+    d.eventos.push({ id, grupo_id: crisma, ano_id: anoId, tipo: 'retiro', serie: r.serie, nome: r.nome, data_inicio: r.ini, data_fim: r.fim });
+    encontros.push({ id, data: r.ini, retiro: true });
+  }
+  encontros.sort((a, b) => a.data.localeCompare(b.data));
+  const passados = encontros.filter((e) => e.data <= iso(hoje));
+
+  const TOTAL_INSCRITOS = 653;
+  const SAIRAM = 109;
+  for (let i = 0; i < TOTAL_INSCRITOS; i++) {
+    const p = novaPessoa(14, 17, { escola: faker.helpers.arrayElement(['Colégio Santo Agostinho', 'Colégio Loyola', 'Colégio Magnum', 'Colégio Santa Marcelina', 'Escola Estadual Central', 'Colégio Bernoulli']) });
+    for (const ordem of [1, 2]) d.responsaveis.push({ id: uuid(), pessoa_id: p.id, ordem, nome: faker.person.fullName(), telefone: telefone(), parentesco: ordem === 1 ? 'mãe' : 'pai', no_grupo_de_pais: faker.datatype.boolean(0.8) });
+    d.consentimentos.push({ id: uuid(), pessoa_id: p.id, tipo: 'dados', concedido: true, data: `${ano}-02-01`, origem: 'importacao', dado_por_responsavel: true });
+    const saiu = i < SAIRAM;
+    const saidaIdx = saiu ? faker.number.int({ min: 1, max: Math.max(1, passados.length - 1) }) : passados.length;
+    d.crisma_matriculas.push({
+      id: uuid(), pessoa_id: p.id, ano_id: anoId,
+      status: saiu ? faker.helpers.arrayElement(['desistente', 'desistente', 'desistente', 'intercambio']) : 'ativo',
+      data_saida: saiu ? passados[saidaIdx]?.data ?? null : null,
+      motivo_saida: saiu ? faker.helpers.arrayElement(['Horário de treino', 'Mudou de cidade', 'Intercâmbio', 'Não informou']) : null,
+    });
+    d.casa_membros.push({ id: uuid(), casa_id: casaIds[i % casaIds.length].id, pessoa_id: p.id });
+    d.salinha_membros.push({ id: uuid(), salinha_id: salinhaIds[i % salinhaIds.length], pessoa_id: p.id, funcao: 'crismando' });
+    d.celula_membros.push({ id: uuid(), celula_id: celulaIds[i % celulaIds.length], pessoa_id: p.id, funcao: 'participante' });
+    // Presença: cada crismando tem uma "assiduidade" própria.
+    // A maioria vem quase sempre; uma minoria (~15%) falta bastante, como nas planilhas reais.
+    const assiduidade = faker.datatype.boolean(0.85) ? faker.number.float({ min: 0.88, max: 0.99 }) : faker.number.float({ min: 0.6, max: 0.86 });
+    passados.slice(0, saidaIdx).forEach((e) => {
+      const r = faker.number.float({ min: 0, max: 1 });
+      const status = e.retiro ? (r < 0.85 ? 'presente' : 'falta') : r < assiduidade ? (r < assiduidade - 0.06 ? 'presente' : 'atraso') : r < assiduidade + 0.04 ? 'justificada' : 'falta';
+      d.presencas.push({ id: uuid(), evento_id: e.id, pessoa_id: p.id, status });
+      if (e.retiro && status === 'presente') d.participacoes.push({ id: uuid(), evento_id: e.id, pessoa_id: p.id, tipo: 'participante', status_inscricao: 'confirmado' });
+    });
+  }
+  // Avaliações de servos (proposta): ~60% dos servos já avaliados pela coordenação geral do grupo.
+  const coordDoGrupo = new Map<string, string>();
+  for (const m of d.equipe_membros) if (m.papel === 'coord_geral' && !coordDoGrupo.has(String(m.grupo_id))) coordDoGrupo.set(String(m.grupo_id), String(m.pessoa_id));
+  const avaliados = new Set<string>();
+  const FORTES = ['Muito disponível', 'Acolhe bem os participantes', 'Organizado com prazos', 'Liderança tranquila', 'Criativo nas dinâmicas', 'Pontual e comprometido'];
+  const DESENVOLVER = ['Avisar antes quando vai faltar', 'Assumir mais iniciativa', 'Cuidar da comunicação com a equipe', 'Equilibrar com os estudos'];
+  for (const m of d.equipe_membros) {
+    if (!m.grupo_id || m.papel === 'coord_geral' || m.papel === 'coord_geral_fanuel') continue;
+    const chave = `${m.pessoa_id}|${m.grupo_id}`;
+    if (avaliados.has(chave) || !faker.datatype.boolean(0.6)) continue;
+    avaliados.add(chave);
+    d.avaliacoes_servo.push({
+      id: uuid(), pessoa_id: m.pessoa_id, grupo_id: m.grupo_id, ano_id: anoId, avaliador_pessoa_id: coordDoGrupo.get(String(m.grupo_id)) ?? null,
+      recomendacao: faker.helpers.weightedArrayElement([{ value: 'continuar', weight: 6 }, { value: 'trocar_grupo', weight: 2 }, { value: 'trocar_ministerio', weight: 1 }, { value: 'pausar', weight: 1 }]),
+      pontos_fortes: faker.helpers.arrayElement(FORTES), a_desenvolver: faker.helpers.arrayElement(DESENVOLVER),
+    });
+  }
+  gerarHistorico(d, { ano, hoje, anoId, grupoId, equipePorGrupo: equipePorGrupo(d), servos, novaPessoa });
+  return d;
+}
+
+/** Quem está na equipe de cada grupo no ano ativo. */
+function equipePorGrupo(d: Dataset): Map<string, string[]> {
+  const m = new Map<string, string[]>();
+  for (const e of d.equipe_membros) {
+    if (!e.grupo_id) continue;
+    const lista = m.get(String(e.grupo_id)) ?? [];
+    if (!lista.includes(String(e.pessoa_id))) lista.push(String(e.pessoa_id));
+    m.set(String(e.grupo_id), lista);
+  }
+  return m;
+}
+
+/** Nomes de exemplo dos retiros de cada grupo (a confirmar). Crisma: Kerigma e Jovens Sarados (reais). */
+const RETIROS_POR_GRUPO: Record<SlugGrupo, { serie: string; nome: string; mes: string }[]> = {
+  crisma: [{ serie: 'kerigma', nome: 'Kerigma', mes: '05-01' }, { serie: 'jovens_sarados', nome: 'Jovens Sarados', mes: '09-18' }],
+  perse: [{ serie: 'mandamentos', nome: 'Mandamentos', mes: '04-17' }, { serie: 'milagres', nome: 'Milagres', mes: '10-09' }],
+  goff: [{ serie: 'ecclesiae', nome: 'Ecclesiae', mes: '03-20' }, { serie: 'raizes', nome: 'Raízes', mes: '08-14' }],
+  master: [{ serie: 'master_1', nome: 'Retiro Master 1', mes: '06-05' }, { serie: 'master_2', nome: 'Retiro Master 2', mes: '11-06' }],
+  inter: [],
+  acorda: [],
+};
+
+/** Primeiro ano com dados no app. */
+const PRIMEIRO_ANO = 2025;
+
+interface CtxHistorico {
+  ano: number; hoje: Date; anoId: string; grupoId: Record<string, string>;
+  equipePorGrupo: Map<string, string[]>;
+  servos: { id: unknown; data_nascimento: unknown }[];
+  novaPessoa: (min: number, max: number, extra?: Linha) => Linha;
+}
+
+/**
+ * Histórico fictício para os filtros prontos ("caminho do servo"):
+ * o ano de 2025 (início dos dados do app), quem crismou em 2025, retiros de 2025 e 2026 de todos os grupos e quem participou/serviu.
+ * Segue o caminho real: crisma → retiros do Goff → serve na Persê → dá célula de Crisma → equipe.
+ */
+function gerarHistorico(d: Dataset, c: CtxHistorico) {
+  const anoIdPor = new Map<number, string>([[c.ano, c.anoId]]);
+  // Os dados do app começam em 2025: não existe histórico anterior.
+  for (let a = PRIMEIRO_ANO; a < c.ano; a++) {
+    const id = uuid();
+    anoIdPor.set(a, id);
+    d.anos.push({ id, ano: a, ativo: false });
+  }
+  const crismou = (pessoaId: unknown, ano: number) =>
+    d.crisma_matriculas.push({ id: uuid(), pessoa_id: pessoaId, ano_id: anoIdPor.get(ano), status: 'crismado' });
+
+  // Servos crismaram antes de 2025: esse histórico não existe no app.
+  // Turma que crismou no ano passado: parte está no Goff, parte já serve na Persê.
+  const jovens = Array.from({ length: 300 }, () => c.novaPessoa(16, 18));
+  for (const j of jovens) crismou(j.id, c.ano - 1);
+
+  // Retiros de 2025 e 2026 de todos os grupos (os da Crisma 2026 já existem).
+  const retiro = new Map<string, { id: string; passou: boolean }>();
+  for (const a of [c.ano - 1, c.ano]) {
+    for (const g of GRUPOS) {
+      for (const r of RETIROS_POR_GRUPO[g.slug]) {
+        if (g.slug === 'crisma' && a === c.ano) {
+          const ex = d.eventos.find((e) => e.serie === r.serie && e.ano_id === c.anoId);
+          if (ex) retiro.set(`${g.slug}:${r.serie}:${a}`, { id: String(ex.id), passou: String(ex.data_inicio) <= iso(c.hoje) });
+          continue;
+        }
+        const id = uuid();
+        const ini = `${a}-${r.mes}`;
+        d.eventos.push({ id, grupo_id: c.grupoId[g.slug], ano_id: anoIdPor.get(a), tipo: 'retiro', serie: r.serie, nome: r.nome, data_inicio: ini });
+        retiro.set(`${g.slug}:${r.serie}:${a}`, { id, passou: ini <= iso(c.hoje) });
+      }
+    }
+  }
+  const ja = new Set<string>();
+  const part = (chave: string, pessoaId: unknown, tipo: 'participante' | 'servo', funcao?: string) => {
+    const r = retiro.get(chave);
+    if (!r || !r.passou) return;
+    const k = `${r.id}|${pessoaId}`;
+    if (ja.has(k)) return;
+    ja.add(k);
+    d.participacoes.push({ id: uuid(), evento_id: r.id, pessoa_id: pessoaId, tipo, funcao: funcao ?? null, status_inscricao: 'confirmado' });
+  };
+  for (const p of d.participacoes) ja.add(`${p.evento_id}|${p.pessoa_id}`);
+
+  // Turma de 2025: retiros da Crisma em 2025; depois Goff em 2026; quem foi ao Goff pode servir na Persê.
+  for (const j of jovens) {
+    for (const r of RETIROS_POR_GRUPO.crisma) if (faker.datatype.boolean(0.85)) part(`crisma:${r.serie}:${c.ano - 1}`, j.id, 'participante');
+    let foiGoff = false;
+    for (const r of RETIROS_POR_GRUPO.goff) if (faker.datatype.boolean(0.55)) { part(`goff:${r.serie}:${c.ano}`, j.id, 'participante'); foiGoff = true; }
+    if (foiGoff) for (const r of RETIROS_POR_GRUPO.perse) if (faker.datatype.boolean(0.35)) part(`perse:${r.serie}:${c.ano}`, j.id, 'servo', 'Servo de retiro');
+  }
+  // Equipes de 2025: as mesmas pessoas, sorteadas de novo entre os grupos (para dar para comparar os anos).
+  const anoPassado = anoIdPor.get(c.ano - 1)!;
+  const ministeriosDo = new Map<string, { id: unknown; tipo: unknown }[]>();
+  for (const m of d.ministerios) {
+    const l = ministeriosDo.get(String(m.grupo_id)) ?? [];
+    l.push({ id: m.id, tipo: m.tipo });
+    ministeriosDo.set(String(m.grupo_id), l);
+  }
+  const pool = faker.helpers.shuffle(c.servos.slice(30));
+  let k = 0;
+  for (const g of GRUPOS) {
+    const ms = ministeriosDo.get(c.grupoId[g.slug]) ?? [];
+    const coord = ms.find((m) => m.tipo === 'coordenacao');
+    const outros = ms.filter((m) => m.tipo !== 'coordenacao');
+    const n = g.slug === 'crisma' ? 45 : g.slug === 'inter' ? 25 : 16;
+    for (let i = 0; i < n; i++) {
+      const pessoa = pool[k++ % pool.length];
+      const papel = i < 2 ? 'coord_geral' : i < 2 + outros.length ? 'coord_ministerio' : 'servo';
+      const min = papel === 'coord_geral' ? coord : outros[i % outros.length];
+      d.equipe_membros.push({ id: uuid(), pessoa_id: pessoa.id, grupo_id: c.grupoId[g.slug], ano_id: anoPassado, ministerio_id: min?.id ?? null, papel });
+    }
+  }
+
+  // Equipes servem nos retiros do próprio grupo; a Inter intercede em retiros de todos os grupos.
+  for (const a of [c.ano - 1, c.ano]) {
+    for (const g of GRUPOS) {
+      const equipe = c.equipePorGrupo.get(c.grupoId[g.slug]) ?? [];
+      for (const r of RETIROS_POR_GRUPO[g.slug]) for (const pid of equipe) if (faker.datatype.boolean(a === c.ano ? 0.75 : 0.5)) part(`${g.slug}:${r.serie}:${a}`, pid, 'servo');
+    }
+    const inter = c.equipePorGrupo.get(c.grupoId.inter) ?? [];
+    for (const g of GRUPOS) for (const r of RETIROS_POR_GRUPO[g.slug]) for (const pid of inter) if (faker.datatype.boolean(0.25)) part(`${g.slug}:${r.serie}:${a}`, pid, 'servo', 'Intercessão');
+  }
+}

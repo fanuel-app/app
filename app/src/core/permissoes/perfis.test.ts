@@ -1,0 +1,51 @@
+// @vitest-environment jsdom
+import { describe, expect, it } from 'vitest';
+import { ehNucleo, gruposVisiveis, lerPerfilSalvo, PERFIS_DEMONSTRACAO, podeFazerChamada, podeUsarFiltros, podeVerContatos, podeVerGrupo, rotuloPerfil } from './perfis';
+
+describe('perfis', () => {
+  it('coordenação geral de qualquer grupo é do Núcleo e vê todos os grupos', () => {
+    const coord = { tipo: 'coord_geral', grupo: 'perse' } as const;
+    expect(ehNucleo(coord)).toBe(true);
+    expect(gruposVisiveis(coord)).toHaveLength(6);
+    expect(podeUsarFiltros(coord)).toBe(true);
+    expect(gruposVisiveis({ tipo: 'coord_geral_fanuel' })).toHaveLength(6);
+    expect(ehNucleo({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'secretaria' })).toBe(false);
+  });
+  it('secretaria vê só o próprio grupo', () => {
+    const p = { tipo: 'coord_ministerio', grupo: 'perse', ministerio: 'secretaria' } as const;
+    expect(podeVerGrupo(p, 'perse')).toBe(true);
+    expect(podeVerGrupo(p, 'crisma')).toBe(false);
+  });
+  it('não existe perfil de servo; quem tinha escolhido volta para a escolha do perfil', () => {
+    expect(PERFIS_DEMONSTRACAO.map((p) => rotuloPerfil(p.perfil)).join()).not.toMatch(/servo/i);
+    localStorage.setItem('fanuel.perfil', JSON.stringify({ tipo: 'servo', grupo: 'perse' }));
+    expect(lerPerfilSalvo()).toBeNull();
+    localStorage.removeItem('fanuel.perfil');
+  });
+  it('secretaria vê contatos; coordenação de células não', () => {
+    expect(podeVerContatos({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'secretaria' })).toBe(true);
+    expect(podeVerContatos({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'celulas' })).toBe(false);
+  });
+  it('rótulos usam o vocabulário do grupo', () => {
+    expect(rotuloPerfil({ tipo: 'coord_geral_fanuel' })).toBe('Coordenação geral do Fanuel');
+    expect(rotuloPerfil({ tipo: 'coord_geral', grupo: 'perse' })).toBe('Coordenação geral · Persê');
+  });
+  it('só a Secretaria da Crisma faz chamada', () => {
+    expect(podeFazerChamada({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'secretaria' }, 'crisma')).toBe(true);
+    expect(podeFazerChamada({ tipo: 'coord_geral', grupo: 'crisma' }, 'crisma')).toBe(false);
+    expect(podeFazerChamada({ tipo: 'coord_geral_fanuel' }, 'crisma')).toBe(false);
+    expect(podeFazerChamada({ tipo: 'coord_ministerio', grupo: 'perse', ministerio: 'secretaria' }, 'perse')).toBe(false);
+  });
+});
+
+describe('editar pessoas', () => {
+  it('coordenação geral do grupo, do Fanuel e a secretaria do grupo editam; outros ministérios e grupos não', async () => {
+    const { podeEditarPessoas } = await import('./perfis');
+    expect(podeEditarPessoas({ tipo: 'coord_geral', grupo: 'crisma' }, 'crisma')).toBe(true);
+    expect(podeEditarPessoas({ tipo: 'coord_geral', grupo: 'crisma' }, 'perse')).toBe(false);
+    expect(podeEditarPessoas({ tipo: 'coord_geral_fanuel' }, 'goff')).toBe(true);
+    expect(podeEditarPessoas({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'secretaria' }, 'crisma')).toBe(true);
+    expect(podeEditarPessoas({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'acolhida' }, 'crisma')).toBe(false);
+    expect(podeEditarPessoas({ tipo: 'coord_ministerio', grupo: 'perse', ministerio: 'secretaria' }, 'crisma')).toBe(false);
+  });
+});

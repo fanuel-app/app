@@ -1,0 +1,98 @@
+/* Fanuel: gerado de tokens.json por scripts/gerar-tokens.mjs. Não edite à mão. */
+:root {
+  --page: #F5F6FA;
+  --surface: #FFFFFF;
+  --surface-sunken: #ECEFF4;
+  --border: #D6DBE4;
+  --border-strong: #8A93A6;
+  --ink: #16203A;
+  --ink-muted: #4A546C;
+  --ink-subtle: #5E677D;
+  --on-color: #FFFFFF;
+  --fanuel-marinho: #172B52;
+  --fanuel-azul: #2F55A0;
+  --fanuel-azul-hover: #24457F;
+  --fanuel-azul-tint: #E6ECF7;
+  --fanuel-vermelho: #C8231B;
+  --fanuel-turquesa: #2890B0;
+  --focus: #1E7FA0;
+  --degrade-azul: #3B61A8;
+  --degrade-vermelho: #CE2A2E;
+  --noite-azul: #0E1830;
+  --noite-vermelho: #4A1218;
+  --grupo-perse: #2F6B45;
+  --grupo-perse-tint: #E7F1EA;
+  --grupo-crisma: #123A5C;
+  --grupo-crisma-tint: #E5EDF5;
+  --grupo-goff: #8A3A3F;
+  --grupo-goff-tint: #F6E9EA;
+  --grupo-master: #1E5550;
+  --grupo-master-tint: #E3F0EE;
+  --grupo-inter: #4A3F7A;
+  --grupo-inter-tint: #ECE9F6;
+  --grupo-acorda: #8A4A1E;
+  --grupo-acorda-tint: #F6ECE3;
+  --grupo-celulas: #735C38;
+  --grupo-celulas-tint: #F3EEE3;
+  --success: #1B6E45;
+  --success-tint: #E3F2E9;
+  --warning: #8A5100;
+  --warning-tint: #FFF1D6;
+  --danger: #AD2219;
+  --danger-tint: #FCE7E5;
+  --info: #1A6680;
+  --info-tint: #E1F1F7;
+  --casa-amarelo: #F7D774;
+  --casa-amarelo-escuro: #A87900;
+  --casa-verde: #A6DDB2;
+  --casa-verde-escuro: #2B7A44;
+  --casa-vermelho: #F5A39C;
+  --casa-vermelho-escuro: #B3261E;
+  --casa-roxo: #CDB6EE;
+  --casa-roxo-escuro: #6B3FA0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --toque-minimo: 44px;
+  --controle: 48px;
+  --linha-lista: 64px;
+  --conteudo-max: 1120px;
+  --shadow-raised: 0 1px 2px rgba(22, 32, 58, 0.08), 0 1px 1px rgba(22, 32, 58, 0.04);
+  --shadow-overlay: 0 12px 32px rgba(22, 32, 58, 0.18), 0 2px 6px rgba(22, 32, 58, 0.08);
+  --font-ui: Figtree, "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-marca: Cinzel, "Trajan Pro", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --font-perse: "Lobster Two", "Brush Script MT", cursive;
+  --font-crisma: Chomsky, UnifrakturMaguntia, "Old English Text MT", serif;
+  --font-goff: Outfit, Figtree, system-ui, sans-serif;
+  --font-master: Marcellus, Cinzel, Georgia, serif;
+  --font-inter: "Bodoni Moda", Didot, Georgia, serif;
+  --font-acorda: Cinzel, Georgia, serif;
+  --font-celulas: Antonio, "Arial Narrow", sans-serif;
+}
+
+.titulo-1 { font-family: var(--font-ui); font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.01em; }
+.titulo-2 { font-family: var(--font-ui); font-size: 22px; line-height: 28px; font-weight: 700; }
+.titulo-3 { font-family: var(--font-ui); font-size: 18px; line-height: 24px; font-weight: 600; }
+.corpo { font-family: var(--font-ui); font-size: 16px; line-height: 24px; font-weight: 400; }
+.corpo-forte { font-family: var(--font-ui); font-size: 16px; line-height: 24px; font-weight: 600; }
+.apoio { font-family: var(--font-ui); font-size: 14px; line-height: 20px; font-weight: 400; }
+.rotulo { font-family: var(--font-ui); font-size: 13px; line-height: 16px; font-weight: 600; letter-spacing: 0.04em; }
+.numero { font-family: var(--font-ui); font-size: 40px; line-height: 44px; font-weight: 700; }
+.marca-titulo { font-family: var(--font-marca); font-size: 32px; line-height: 40px; font-weight: 500; letter-spacing: 0.06em; }
+.marca-versiculo { font-family: var(--font-marca); font-size: 16px; line-height: 24px; font-weight: 400; letter-spacing: 0.08em; }
+.nome-perse { font-family: var(--font-perse); font-size: 28px; line-height: 32px; font-weight: 700; font-style: italic; }
+.nome-crisma { font-family: var(--font-crisma); font-size: 28px; line-height: 32px; font-weight: 400; }
+.nome-goff { font-family: var(--font-goff); font-size: 26px; line-height: 32px; font-weight: 700; letter-spacing: 0.02em; }
+.nome-master { font-family: var(--font-master); font-size: 26px; line-height: 32px; font-weight: 400; letter-spacing: 0.04em; }
+.nome-inter { font-family: var(--font-inter); font-size: 28px; line-height: 32px; font-weight: 500; }
+.nome-acorda { font-family: var(--font-acorda); font-size: 26px; line-height: 32px; font-weight: 500; letter-spacing: 0.04em; }
+.nome-celulas { font-family: var(--font-celulas); font-size: 30px; line-height: 32px; font-weight: 400; }

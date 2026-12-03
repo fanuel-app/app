@@ -1,0 +1,131 @@
+import { createHashRouter, Navigate, RouterProvider, useParams } from 'react-router-dom';
+import { Aviso } from './design-system/componentes';
+import { useApp } from './core/contexto';
+import { Moldura } from './core/layout/Moldura';
+import { GRUPOS, type SlugGrupo } from './core/dados/tipos';
+import { ehNucleo, grupoInicial, podeEditarPessoas, podeFazerChamada, podeFazerOrcamento, podeVerFaltas, podeVerFinanceiro, podeVerGrupo } from './core/permissoes/perfis';
+import { TelaEntrada } from './modulos/entrada/TelaEntrada';
+import { InicioGrupo } from './modulos/inicio/InicioGrupo';
+import { InicioNucleo } from './modulos/inicio/InicioNucleo';
+import { EmBreve } from './modulos/em-breve/EmBreve';
+import { DadosAparelho } from './modulos/dados-aparelho/DadosAparelho';
+import { Ajuda } from './modulos/ajuda/Ajuda';
+import { ServosNucleo } from './modulos/servos/ServosNucleo';
+import { FiltrosProntos } from './modulos/filtros/FiltrosProntos';
+import { Retiros } from './modulos/retiros/Retiros';
+import { MeusCrismandos } from './modulos/crismandos/MeusCrismandos';
+import { Distribuir } from './modulos/crismandos/Distribuir';
+import { Painel } from './modulos/painel/Painel';
+import { Faltas } from './modulos/faltas/Faltas';
+import { Encontros } from './modulos/chamada/Encontros';
+import { FazerChamada } from './modulos/chamada/FazerChamada';
+import { Pessoas } from './modulos/pessoas/Pessoas';
+import { FichaPessoa } from './modulos/pessoas/FichaPessoa';
+import { FormularioPessoa } from './modulos/pessoas/FormularioPessoa';
+import { Planilhas } from './modulos/pessoas/Planilhas';
+import { useSincronizacaoAutomatica } from './modulos/pessoas/estadoSync';
+import { Importar } from './modulos/pessoas/Importar';
+import { Conferencia } from './modulos/pessoas/Conferencia';
+
+const ehGrupo = (s?: string): s is SlugGrupo => GRUPOS.some((g) => g.slug === s);
+
+/** Rota de grupo: confere o perfil e monta a moldura com a faixa do grupo. */
+type PaginaGrupo = 'inicio' | 'pessoas' | 'conferir' | 'pessoa' | 'pessoa-nova' | 'pessoa-editar' | 'importar' | 'planilhas' | 'chamada' | 'fazer-chamada' | 'faltas' | 'painel' | 'crismandos' | 'distribuir' | 'equipe' | 'financeiro' | 'orcamento' | 'retiros';
+const SO_QUEM_EDITA_PESSOAS: PaginaGrupo[] = ['pessoa-nova', 'pessoa-editar', 'importar', 'planilhas', 'conferir'];
+
+function RotaGrupo({ pagina }: { pagina: PaginaGrupo }) {
+  const { grupo, pessoa, evento } = useParams();
+  const { perfil } = useApp();
+  const pode = !!perfil && ehGrupo(grupo) && podeEditarPessoas(perfil, grupo);
+  useSincronizacaoAutomatica(ehGrupo(grupo) ? grupo : 'crisma', pode);
+  if (!perfil) return <Navigate to="/" replace />;
+  if (!ehGrupo(grupo) || !podeVerGrupo(perfil, grupo)) return <Navigate to="/" replace />;
+  if ((pagina === 'chamada' || pagina === 'fazer-chamada') && !podeFazerChamada(perfil, grupo)) return <Navigate to={`/g/${grupo}`} replace />;
+  if ((pagina === 'faltas' || pagina === 'painel' || pagina === 'crismandos' || pagina === 'distribuir') && !podeVerFaltas(perfil, grupo)) return <Navigate to={`/g/${grupo}`} replace />;
+  if (pagina === 'financeiro' && !podeVerFinanceiro(perfil, grupo)) return <Navigate to={`/g/${grupo}`} replace />;
+  if (pagina === 'orcamento' && !podeFazerOrcamento(perfil, grupo)) return <Navigate to={`/g/${grupo}`} replace />;
+  if (SO_QUEM_EDITA_PESSOAS.includes(pagina) && !podeEditarPessoas(perfil, grupo)) return <Navigate to={`/g/${grupo}/pessoas`} replace />;
+  return (
+    <Moldura grupo={grupo}>
+      {pagina === 'inicio' && <InicioGrupo grupo={grupo} />}
+      {pagina === 'retiros' && <Retiros grupo={grupo} />}
+      {pagina === 'pessoas' && <Pessoas grupo={grupo} />}
+      {pagina === 'pessoa' && <FichaPessoa key={pessoa} grupo={grupo} pessoaId={pessoa!} />}
+      {pagina === 'pessoa-nova' && <FormularioPessoa grupo={grupo} />}
+      {pagina === 'pessoa-editar' && <FormularioPessoa key={pessoa} grupo={grupo} pessoaId={pessoa!} />}
+      {pagina === 'planilhas' && <Planilhas grupo={grupo} />}
+      {pagina === 'conferir' && <Conferencia grupo={grupo} />}
+      {pagina === 'importar' && <Importar grupo={grupo} />}
+      {pagina === 'chamada' && <Encontros grupo={grupo} />}
+      {pagina === 'crismandos' && <MeusCrismandos grupo={grupo} />}
+      {pagina === 'distribuir' && <Distribuir grupo={grupo} />}
+      {pagina === 'painel' && <Painel grupo={grupo} />}
+      {pagina === 'faltas' && <Faltas grupo={grupo} />}
+      {pagina === 'fazer-chamada' && <FazerChamada key={evento} grupo={grupo} eventoId={evento!} />}
+      {pagina === 'financeiro' && <EmBreve titulo="Financeiro" versao="C5" icone="dinheiro">Os orçamentos de todos os ministérios num lugar só: previsto × gasto por ministério, entradas × saídas, saldo e reembolsos pendentes. A coordenação geral aprova cada orçamento.</EmBreve>}
+      {pagina === 'orcamento' && <EmBreve titulo="Orçamento" versao="C5" icone="dinheiro">O orçamento do seu ministério: itens previstos, gastos com comprovante e PIX para reembolso. Ele é enviado para a coordenação geral aprovar.</EmBreve>}
+      {pagina === 'equipe' && <EmBreve titulo="Equipe" versao="P3" icone="cracha">Equipe do ano por ministério, células e quem tem acesso a quê.</EmBreve>}
+    </Moldura>
+  );
+}
+
+function Inicio() {
+  const { perfil } = useApp();
+  if (!perfil) return <TelaEntrada />;
+  const g = grupoInicial(perfil);
+  return <Navigate to={g ? `/g/${g}` : '/nucleo'} replace />;
+}
+
+function SoNucleo({ children }: { children: React.ReactNode }) {
+  const { perfil } = useApp();
+  if (!perfil || !ehNucleo(perfil)) return <Navigate to="/" replace />;
+  return <Moldura grupo={null}>{children}</Moldura>;
+}
+
+function Comum({ children }: { children: React.ReactNode }) {
+  const { perfil } = useApp();
+  if (!perfil) return <Navigate to="/" replace />;
+  return <Moldura grupo={null}>{children}</Moldura>;
+}
+
+const router = createHashRouter([
+  { path: '/', element: <Inicio /> },
+  { path: '/nucleo', element: <SoNucleo><InicioNucleo /></SoNucleo> },
+  { path: '/nucleo/servos', element: <SoNucleo><ServosNucleo /></SoNucleo> },
+  { path: '/nucleo/filtros', element: <SoNucleo><FiltrosProntos /></SoNucleo> },
+  { path: '/dados', element: <Comum><DadosAparelho /></Comum> },
+  { path: '/ajuda', element: <Comum><Ajuda /></Comum> },
+  { path: '/g/:grupo', element: <RotaGrupo pagina="inicio" /> },
+  { path: '/g/:grupo/retiros', element: <RotaGrupo pagina="retiros" /> },
+  { path: '/g/:grupo/pessoas', element: <RotaGrupo pagina="pessoas" /> },
+  { path: '/g/:grupo/pessoas/nova', element: <RotaGrupo pagina="pessoa-nova" /> },
+  { path: '/g/:grupo/pessoas/importar', element: <RotaGrupo pagina="importar" /> },
+  { path: '/g/:grupo/pessoas/planilhas', element: <RotaGrupo pagina="planilhas" /> },
+  { path: '/g/:grupo/pessoas/conferir', element: <RotaGrupo pagina="conferir" /> },
+  { path: '/g/:grupo/pessoas/:pessoa', element: <RotaGrupo pagina="pessoa" /> },
+  { path: '/g/:grupo/pessoas/:pessoa/editar', element: <RotaGrupo pagina="pessoa-editar" /> },
+  { path: '/g/:grupo/chamada', element: <RotaGrupo pagina="chamada" /> },
+  { path: '/g/:grupo/chamada/:evento', element: <RotaGrupo pagina="fazer-chamada" /> },
+  { path: '/g/:grupo/crismandos', element: <RotaGrupo pagina="crismandos" /> },
+  { path: '/g/:grupo/crismandos/distribuir', element: <RotaGrupo pagina="distribuir" /> },
+  { path: '/g/:grupo/painel', element: <RotaGrupo pagina="painel" /> },
+  { path: '/g/:grupo/faltas', element: <RotaGrupo pagina="faltas" /> },
+  { path: '/g/:grupo/equipe', element: <RotaGrupo pagina="equipe" /> },
+  { path: '/g/:grupo/financeiro', element: <RotaGrupo pagina="financeiro" /> },
+  { path: '/g/:grupo/orcamento', element: <RotaGrupo pagina="orcamento" /> },
+  { path: '*', element: <Navigate to="/" replace /> },
+]);
+
+export default function App() {
+  const { pronto, erro } = useApp();
+  if (erro) return <div className="tela-cheia"><Aviso tipo="erro" titulo="Algo deu errado">{erro}</Aviso></div>;
+  if (!pronto) {
+    return (
+      <div className="tela-cheia carregando-inicial" role="status">
+        <img src={`${import.meta.env.BASE_URL}marca/fanuel-chamas.png`} alt="" width={120} />
+        <p>Preparando os dados neste aparelho…</p>
+      </div>
+    );
+  }
+  return <RouterProvider router={router} />;
+}

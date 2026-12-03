@@ -1,0 +1,339 @@
+// Tipos de domínio compartilhados pelas telas. Vocabulário do docs/glossario.md.
+
+export type SlugGrupo = 'perse' | 'crisma' | 'goff' | 'master' | 'inter' | 'acorda';
+
+export const GRUPOS: { slug: SlugGrupo; nome: string; dia: string }[] = [
+  { slug: 'perse', nome: 'Persê', dia: 'terça' },
+  { slug: 'crisma', nome: 'Crisma', dia: 'domingo' },
+  { slug: 'goff', nome: 'Goff', dia: 'quinta' },
+  { slug: 'master', nome: 'Master', dia: 'quarta' },
+  { slug: 'inter', nome: 'Inter', dia: 'terça' },
+  { slug: 'acorda', nome: 'Acorda', dia: 'fim de semana' },
+];
+
+/** Módulos de tela que cada grupo usa. A chamada (presença nos encontros) existe só na Crisma. */
+const MODULOS_DO_GRUPO: Record<SlugGrupo, ('chamada' | 'pessoas' | 'equipe')[]> = {
+  perse: ['pessoas', 'equipe'],
+  crisma: ['chamada', 'pessoas', 'equipe'],
+  goff: ['pessoas', 'equipe'],
+  master: ['pessoas', 'equipe'],
+  inter: ['pessoas', 'equipe'],
+  acorda: ['pessoas', 'equipe'],
+};
+export const temChamada = (g: SlugGrupo) => MODULOS_DO_GRUPO[g].includes('chamada');
+/** Aba Retiros: em todos os grupos com retiro e na Inter (que intercede em todos). O Acorda tem ações, não retiros. */
+export const temRetiros = (g: SlugGrupo) => g !== 'acorda';
+
+/** "da Crisma", "do Goff": nome do grupo com a preposição certa. */
+export function doGrupo(slug: SlugGrupo): string {
+  const feminino: SlugGrupo[] = ['perse', 'crisma', 'inter'];
+  return `${feminino.includes(slug) ? 'da' : 'do'} ${nomeDoGrupo(slug)}`;
+}
+
+export function nomeDoGrupo(slug: SlugGrupo): string {
+  return GRUPOS.find((g) => g.slug === slug)?.nome ?? slug;
+}
+
+/** Configuração por grupo e ano (coluna grupos.config). Regras do grupo vivem aqui, não nas telas. */
+export interface ConfigGrupo {
+  /** Quem é da turma deste grupo é considerado desta paróquia. */
+  paroquia?: string;
+  limite_faltas?: number;
+  chamada_por?: 'casa' | 'salinha' | 'celula' | 'turma';
+  retiro_conta_como_encontro?: boolean;
+  alertas_faltas?: { seguidas?: number; faixas?: number[] };
+  modulos?: string[];
+}
+
+export interface ResumoGrupo {
+  grupo: SlugGrupo;
+  ano: number;
+  participantesAtivos: number;
+  sairam: number;
+  servos: number;
+  presencaMediaRecente: number | null; // 0–1, últimos 4 encontros
+  emRisco: number; // acima do limite de faltas
+  proximoEncontro: { id: string; data: string; nome: string; conteudo: string | null } | null;
+}
+
+export interface EstadoDados {
+  pessoas: number;
+  presencas: number;
+  vazio: boolean;
+}
+
+export type Recomendacao = 'continuar' | 'trocar_grupo' | 'trocar_ministerio' | 'pausar';
+export const NOME_RECOMENDACAO: Record<Recomendacao, string> = {
+  continuar: 'Continuar', trocar_grupo: 'Trocar de grupo', trocar_ministerio: 'Trocar de ministério', pausar: 'Pausar',
+};
+export type PapelEquipe = 'coord_geral_fanuel' | 'coord_geral' | 'coord_ministerio' | 'servo';
+export const NOME_PAPEL: Record<PapelEquipe, string> = {
+  coord_geral_fanuel: 'Coordenação geral do Fanuel', coord_geral: 'Coordenação geral', coord_ministerio: 'Coordenação de ministério', servo: 'Servo',
+};
+
+/** Um servo num grupo no ano (uma pessoa pode ter várias linhas, uma por grupo). */
+export interface ServicoNoGrupo {
+  grupo: SlugGrupo;
+  papel: PapelEquipe;
+  ministerios: string[];
+  avaliacao: { recomendacao: Recomendacao; pontosFortes: string | null; aDesenvolver: string | null; observacao: string | null } | null;
+}
+export interface ServoResumo {
+  pessoaId: string;
+  nome: string;
+  idade: number | null;
+  servicos: ServicoNoGrupo[];
+}
+
+// ---------- Filtros por histórico ("caminho do servo") ----------
+export interface RetiroInfo {
+  id: string; chave: string; grupo: SlugGrupo; serie: string; nome: string; ano: number; data: string;
+  participantes: number; servos: number; intercessores: number;
+}
+
+/** Grupos que têm retiros próprios. A Inter não tem retiro próprio: intercede nos retiros de todos. */
+export const GRUPOS_COM_RETIRO: SlugGrupo[] = ['perse', 'crisma', 'goff', 'master'];
+
+/** "qualquer" = qualquer retiro daquele grupo naquele ano. */
+export type Condicao =
+  | { tipo: 'crismou'; ano: number }
+  | { tipo: 'participou' | 'serviu' | 'nao_participou' | 'nao_serviu'; grupo: SlugGrupo; serie: string | 'qualquer'; ano: number }
+  | { tipo: 'na_equipe'; grupo: SlugGrupo; ano: number };
+
+export interface PessoaFiltrada {
+  pessoaId: string;
+  nome: string;
+  idade: number | null;
+  anoCrisma: number | null;
+  gruposNoAno: SlugGrupo[]; // equipes em que serve no ano ativo
+}
+
+// ---------- Pessoas (P1) ----------
+
+/** Onde ficam os participantes de cada grupo no ano. A Crisma tem matrícula própria (status, saída, crismado). */
+export const TURMA_DO_GRUPO: Record<SlugGrupo, 'matricula_crisma' | 'participantes'> = {
+  perse: 'participantes', crisma: 'matricula_crisma', goff: 'participantes', master: 'participantes', inter: 'participantes', acorda: 'participantes',
+};
+/** Como chamar quem participa do grupo (nas telas). */
+export const NOME_PARTICIPANTE: Record<SlugGrupo, { um: string; varios: string }> = {
+  perse: { um: 'Participante', varios: 'Participantes' }, crisma: { um: 'Crismando', varios: 'Crismandos' },
+  goff: { um: 'Participante', varios: 'Participantes' }, master: { um: 'Participante', varios: 'Participantes' },
+  inter: { um: 'Participante', varios: 'Participantes' }, acorda: { um: 'Voluntário', varios: 'Voluntários' },
+};
+
+export interface ResponsavelEntrada { nome: string; parentesco?: string | null; telefone?: string | null; email?: string | null }
+
+/** Dados de uma ficha para criar ou atualizar (formulário e importação usam o mesmo formato). */
+export interface PessoaEntrada {
+  nome: string;
+  apelido?: string | null;
+  dataNascimento?: string | null; // AAAA-MM-DD
+  telefone?: string | null; // só dígitos, com DDD
+  genero?: 'feminino' | 'masculino' | null;
+  escola?: string | null;
+  bairro?: string | null;
+  rua?: string | null;
+  paroquia?: string | null;
+  batizado?: boolean | null;
+  batismoParoquia?: string | null;
+  primeiraComunhao?: boolean | null;
+  comunhaoParoquia?: string | null;
+  observacoes?: string | null;
+  cpf?: string | null; // só dígitos
+  responsaveis?: ResponsavelEntrada[]; // até 2, na ordem
+  consentimentoDados?: boolean | null;
+  consentimentoImagem?: boolean | null;
+}
+
+/** "turma" = crismando (Crisma) ou participante (outros grupos); "equipe" = servo; "retiro" = foi a um retiro do grupo. */
+export type Vinculo = 'turma' | 'equipe' | 'retiro';
+
+/** Uma linha da lista de Pessoas de um grupo num ano. */
+export interface PessoaLista {
+  id: string;
+  nome: string;
+  nomeBusca: string;
+  idade: number | null;
+  telefone: string | null;
+  vinculos: Vinculo[];
+  /** Situação na turma: ativo, saiu ou crismado. Null se a pessoa não é da turma. */
+  situacao: 'ativo' | 'saiu' | 'crismado' | null;
+  saida: { data: string | null; motivo: string | null } | null;
+  ministerios: string[];
+  casa: { nome: string; cor: string; subdivisao: string | null } | null;
+}
+
+export interface ItemHistorico {
+  ano: number;
+  grupo: SlugGrupo;
+  tipo: 'turma' | 'equipe' | 'retiro_participante' | 'retiro_servo';
+  descricao: string;
+}
+
+export interface Ficha {
+  id: string;
+  nome: string;
+  apelido: string | null;
+  dataNascimento: string | null;
+  idade: number | null;
+  telefone: string | null;
+  genero: 'feminino' | 'masculino' | null;
+  escola: string | null;
+  bairro: string | null;
+  rua: string | null;
+  paroquia: string | null;
+  /** A paróquia vem da configuração do grupo e não se edita na ficha. */
+  paroquiaFixa: boolean;
+  batizado: boolean | null;
+  batismoParoquia: string | null;
+  primeiraComunhao: boolean | null;
+  comunhaoParoquia: string | null;
+  observacoes: string | null;
+  cpf: string | null;
+  responsaveis: (ResponsavelEntrada & { ordem: number })[];
+  consentimentos: { tipo: 'dados' | 'imagem'; concedido: boolean; data: string | null }[];
+  /** Agrupamentos da Crisma no ano escolhido. */
+  casa: { nome: string; cor: string; subdivisao: string | null } | null;
+  salinha: string | null;
+  celula: string | null;
+  /** Presença nos encontros do grupo no ano escolhido (só onde há chamada). */
+  presenca: { presentes: number; atrasos: number; faltas: number; justificadas: number } | null;
+  /** Situação na turma do grupo, no ano escolhido. Null se não é da turma. */
+  turma: SituacaoTurma | null;
+  historico: ItemHistorico[];
+  atualizadoEm: string;
+}
+
+// ---------- Importação ----------
+
+export type DecisaoLinha = { tipo: 'nova' } | { tipo: 'atualizar'; pessoaId: string } | { tipo: 'ignorar' };
+
+export interface LinhaImportacao {
+  linha: number; // número da linha na planilha (a primeira resposta é a linha 2)
+  dados: PessoaEntrada;
+  decisao: DecisaoLinha;
+}
+
+export interface PedidoImportacao {
+  grupo: SlugGrupo;
+  ano: number;
+  arquivo: string;
+  assinatura: string;
+  mapeamento: Record<string, string>;
+  linhas: LinhaImportacao[];
+  /** Inscrição num retiro em vez da turma. */
+  retiro?: { eventoId: string; tipo: 'participante' | 'servo' } | null;
+  /** Veio de uma planilha conectada: marca estas respostas como tratadas na mesma operação. */
+  conexao?: { id: string; impressoes: string[] };
+}
+
+/** Planilha do Google que o app acompanha. */
+export interface PlanilhaConectada {
+  id: string;
+  grupo: SlugGrupo;
+  ano: number;
+  nome: string;
+  googleId: string;
+  gid: number | null;
+  mapeamento: Record<string, string>;
+  retiro: { eventoId: string; nome: string; tipo: 'participante' | 'servo' } | null;
+  sincronizadaEm: string | null;
+}
+export type NovaConexao = Omit<PlanilhaConectada, 'id' | 'retiro' | 'sincronizadaEm'> & { retiro: PedidoImportacao['retiro'] };
+
+export interface PessoaParecida {
+  pessoaId: string;
+  nome: string;
+  dataNascimento: string | null;
+  /**
+   * cpf = mesmo CPF e nome compatível; nome_nascimento = nome idêntico e mesmo nascimento: o app junta sozinho.
+   * cpf_outro_nome (ex.: irmãos com o CPF da mãe) e nome (nome parecido, ex.: gêmeos): a pessoa decide.
+   */
+  motivo: 'cpf' | 'nome_nascimento' | 'cpf_outro_nome' | 'nome';
+}
+
+export interface ResumoImportacao {
+  id: string;
+  grupo: SlugGrupo;
+  ano: number;
+  arquivo: string;
+  feitaEm: string;
+  linhas: number;
+  criadas: number;
+  atualizadas: number;
+  ignoradas: number;
+  desfeitaEm: string | null;
+}
+
+// ---------- Chamada (P2) ----------
+export type StatusPresenca = 'presente' | 'atraso' | 'falta' | 'justificada';
+export const NOME_STATUS: Record<StatusPresenca, string> = { presente: 'Presente', atraso: 'Atraso', falta: 'Falta', justificada: 'Justificada' };
+
+export interface Encontro {
+  id: string; data: string; tipo: 'encontro' | 'retiro'; formato: 'pregacao' | 'salinhas' | 'reposicao' | null; nome: string; conteudo: string | null;
+  /** Presentes inclui atrasos. */
+  presentes: number; marcados: number; semMarcar: number;
+}
+export interface NovoEncontro { grupo: SlugGrupo; ano: number; data: string; nome: string; formato: 'pregacao' | 'salinhas'; conteudo?: string | null }
+
+export interface PessoaChamada {
+  id: string; nome: string; nomeBusca: string;
+  /** Casa, salinha ou célula, conforme a configuração do grupo. */
+  divisao: string; cor: string | null; apoio: string[];
+  status: StatusPresenca | null; motivo: string | null;
+  /** Faltas antes deste encontro, no ano. Justificada não conta nem interrompe as seguidas. */
+  faltas: number; seguidas: number;
+  saiu: boolean;
+}
+export interface Chamada {
+  id: string; grupo: SlugGrupo; ano: number; data: string; nome: string; conteudo: string | null;
+  por: 'casa' | 'salinha' | 'celula' | 'turma'; limiteFaltas: number | null; alertaSeguidas: number | null; pessoas: PessoaChamada[];
+}
+export interface Marca { pessoaId: string; status: StatusPresenca | null; motivo?: string | null }
+
+// ---------- Saída da turma e faltas (P2) ----------
+export interface SituacaoTurma { situacao: 'ativo' | 'saiu' | 'crismado'; intercambio: boolean; data: string | null; motivo: string | null }
+export interface Saida { intercambio: boolean; data: string; motivo: string | null }
+
+export type ResultadoContato = 'feito' | 'sem_resposta' | 'retornar' | 'dispensado';
+export interface Contato {
+  id: string; data: string; meio: 'ligacao' | 'whatsapp' | 'pessoalmente' | null; quem: 'crismando' | 'responsavel_1' | 'responsavel_2' | null;
+  resultado: ResultadoContato; observacao: string | null; feitoPor: string | null; faltasNaEpoca: number;
+}
+export type NovoContato = Omit<Contato, 'id'> & { pessoaId: string; grupo: SlugGrupo; ano: number };
+
+/** Todos da turma, com as faltas até hoje e quem acompanha. */
+export interface FaltasPessoa {
+  id: string; nome: string; nomeBusca: string; divisao: string; cor: string | null; apoio: string[];
+  faltas: number; seguidas: number; atrasos: number; justificadas: number;
+  /** Servo da secretaria que acompanha. Null se ninguém, ou se quem acompanhava saiu da secretaria. */
+  servoId: string | null;
+  ultimoContato: { data: string; resultado: ResultadoContato; faltasNaEpoca: number; feitoPor: string | null } | null;
+}
+export interface PainelFaltas { por: Chamada['por']; seguidas: number | null; faixas: number[]; pessoas: FaltasPessoa[] }
+
+// ---------- Meus crismandos (P2) ----------
+export interface ServoSecretaria { id: string; nome: string }
+export interface Atribuicao { pessoaId: string; servoId: string | null }
+
+// ---------- Painel (P2) ----------
+export interface PessoaPainel {
+  id: string; nome: string; situacao: 'ativo' | 'saiu' | 'crismado'; saiuEm: string | null; motivo: string | null;
+  idade: number | null; bairro: string | null; divisao: string; cor: string | null; retiros: string[];
+}
+export interface EncontroPainel {
+  id: string; data: string; tipo: 'encontro' | 'retiro'; nome: string; conteudo: string | null;
+  /** Por casa (ou outra divisão): quem veio (com atraso) e quem tinha marca. Vazio = sem chamada salva. */
+  divisoes: Record<string, { vieram: number; total: number }>;
+}
+export interface DadosPainel { por: Chamada['por']; hoje: string; pessoas: PessoaPainel[]; eventos: EncontroPainel[] }
+
+// ---------- Repetidas e irmãos ----------
+export interface PessoaComparavel {
+  id: string; nome: string; dataNascimento: string | null; telefone: string | null; cpf: string | null;
+  responsaveis: { nome: string; telefone: string | null; email: string | null }[];
+  /** Está na turma do grupo no ano escolhido. */
+  naTurma: boolean;
+}
+export type TipoConferencia = 'pessoas_diferentes' | 'nao_sao_irmaos' | 'irmaos';
+export interface Comparacao { pessoas: PessoaComparavel[]; conferidos: { a: string; b: string; tipo: TipoConferencia }[] }

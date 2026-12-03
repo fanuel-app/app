@@ -1,0 +1,111 @@
+import type {
+  Comparacao, TipoConferencia,
+  Atribuicao, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, NovoEncontro, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, PessoaParecida,
+  ResumoGrupo, ResumoImportacao, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo,
+} from './tipos';
+
+/** Todas as tabelas, linha por linha ("Exportar tudo" / "Importar tudo"). */
+export interface Copia {
+  app: 'fanuel';
+  versao: 1;
+  exportadaEm: string;
+  tabelas: Record<string, Record<string, unknown>[]>;
+}
+
+/**
+ * Interface única de dados (ADR-0002). As telas só falam com ela.
+ * Fase A: adaptador local (PGlite no navegador). Fase B: adaptador Supabase, com a mesma interface.
+ */
+export interface RepositorioDados {
+  /** Abre o banco e aplica as migrations pendentes. */
+  iniciar(): Promise<void>;
+  estado(): Promise<EstadoDados>;
+  /** Apaga tudo e carrega os dados fictícios de demonstração. */
+  carregarFicticios(): Promise<void>;
+  /** Apaga todos os dados deste aparelho (mantém a estrutura). */
+  apagarTudo(): Promise<void>;
+  resumoGrupo(grupo: SlugGrupo, ano?: number): Promise<ResumoGrupo>;
+  /** Todos os servos do ano ativo, com onde servem e a avaliação de cada grupo (Núcleo). */
+  servosDoAno(ano?: number): Promise<ServoResumo[]>;
+  /** Retiros de todos os grupos e anos (para montar filtros). */
+  retiros(): Promise<RetiroInfo[]>;
+  /** Anos com dados (mais recente primeiro). */
+  anos(): Promise<number[]>;
+  /** Pessoas que atendem TODAS as condições. */
+  buscarPorCondicoes(condicoes: Condicao[]): Promise<PessoaFiltrada[]>;
+
+  // ---------- Pessoas (P1) ----------
+  /** Pessoas ligadas ao grupo no ano: turma (crismandos/participantes), equipe e quem foi aos retiros. */
+  pessoasDoGrupo(grupo: SlugGrupo, ano: number): Promise<PessoaLista[]>;
+  /** A ficha completa. `ano` escolhe casa, salinha, célula e presença. Null se não existe ou foi apagada. */
+  ficha(pessoaId: string, ano: number, grupo: SlugGrupo): Promise<Ficha | null>;
+  /** Cria uma ficha (e põe a pessoa na turma do grupo no ano). Devolve o id. */
+  criarPessoa(dados: PessoaEntrada, grupo: SlugGrupo, ano: number): Promise<string>;
+  atualizarPessoa(pessoaId: string, dados: PessoaEntrada): Promise<void>;
+  /** Apaga a ficha (soft delete). `restaurarPessoa` desfaz. */
+  apagarPessoa(pessoaId: string): Promise<void>;
+  restaurarPessoa(pessoaId: string): Promise<void>;
+
+  // ---------- Repetidas e irmãos ----------
+  /** O que é preciso para comparar as fichas entre si, e o que já foi conferido. */
+  comparacao(grupo: SlugGrupo, ano: number): Promise<Comparacao>;
+  /** Guarda que o app errou sobre um par. */
+  conferirPar(a: string, b: string, tipo: TipoConferencia): Promise<void>;
+  /** Desfaz uma conferência (o par volta a ser avaliado só pelo app). */
+  desfazerConferencia(a: string, b: string, tipo: TipoConferencia): Promise<void>;
+
+  // ---------- Importação guiada ----------
+  /** O mapeamento de colunas usado da última vez numa planilha com as mesmas colunas. */
+  mapeamentoLembrado(assinatura: string): Promise<Record<string, string> | null>;
+  /** Para cada linha, quem já existe e parece ser a mesma pessoa (CPF, nome + nascimento, ou nome parecido). */
+  pessoasParecidas(linhas: PessoaEntrada[]): Promise<PessoaParecida[][]>;
+  importar(pedido: PedidoImportacao): Promise<ResumoImportacao>;
+  importacoes(grupo: SlugGrupo): Promise<ResumoImportacao[]>;
+  /** Desfaz tudo o que a importação fez: apaga as fichas criadas e volta as atualizadas como estavam. */
+  desfazerImportacao(importacaoId: string): Promise<void>;
+
+  // ---------- Chamada (P2) ----------
+  /** Encontros do ano (e retiros, se contam como encontro), do mais novo para o mais antigo. */
+  encontros(grupo: SlugGrupo, ano: number): Promise<Encontro[]>;
+  chamada(eventoId: string): Promise<Chamada | null>;
+  /** Grava as marcas. `status: null` tira a marcação. */
+  marcarPresencas(eventoId: string, marcas: Marca[]): Promise<void>;
+  criarEncontro(n: NovoEncontro): Promise<string>;
+  /** Só encontro sem chamada. */
+  apagarEncontro(id: string): Promise<void>;
+  restaurarEncontro(id: string): Promise<void>;
+
+  // ---------- Saída e faltas (P2) ----------
+  /** Marca que a pessoa saiu da turma. */
+  marcarSaida(pessoaId: string, grupo: SlugGrupo, ano: number, s: Saida): Promise<void>;
+  /** Volta para a turma. */
+  voltarParaTurma(pessoaId: string, grupo: SlugGrupo, ano: number): Promise<void>;
+  faltas(grupo: SlugGrupo, ano: number): Promise<PainelFaltas>;
+  contatos(pessoaId: string, grupo: SlugGrupo, ano: number): Promise<Contato[]>;
+  registrarContato(c: NovoContato): Promise<string>;
+  apagarContato(id: string): Promise<void>;
+
+  /** Quem é da secretaria do grupo no ano. */
+  secretaria(grupo: SlugGrupo, ano: number): Promise<ServoSecretaria[]>;
+  /** Define quem acompanha cada pessoa. `servoId: null` = ninguém. */
+  atribuir(grupo: SlugGrupo, ano: number, itens: Atribuicao[]): Promise<void>;
+
+  /** Números da turma no ano (painel). */
+  painel(grupo: SlugGrupo, ano: number): Promise<DadosPainel>;
+
+  // ---------- Planilhas conectadas ----------
+  planilhasConectadas(grupo: SlugGrupo): Promise<PlanilhaConectada[]>;
+  conectarPlanilha(c: NovaConexao): Promise<string>;
+  /** Para de acompanhar. As fichas que já entraram ficam. */
+  desconectarPlanilha(id: string): Promise<void>;
+  /** Impressões digitais das respostas já tratadas. */
+  respostasTratadas(id: string): Promise<Set<string>>;
+  registrarSincronizacao(id: string): Promise<void>;
+  /** Ficha no formato de entrada, para comparar com a planilha. */
+  entradaDaPessoa(pessoaId: string): Promise<PessoaEntrada>;
+
+  // ---------- Cópia de tudo ----------
+  exportarTudo(): Promise<Copia>;
+  /** Substitui todos os dados deste aparelho pela cópia. */
+  importarTudo(copia: Copia): Promise<void>;
+}

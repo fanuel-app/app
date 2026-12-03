@@ -1,0 +1,25 @@
+/** A data de hoje neste aparelho (AAAA-MM-DD). Não usa UTC: depois das 21h em Brasília, o UTC já é o dia seguinte. */
+export function hojeIso(d = new Date()): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+const FORMATOS = {
+  /** "sábado, 8 de fevereiro" */
+  longo: { weekday: 'long', day: 'numeric', month: 'long' },
+  /** "8 de fevereiro" */
+  diaMes: { day: 'numeric', month: 'long' },
+  /** "sáb., 08/02" */
+  curto: { weekday: 'short', day: '2-digit', month: '2-digit' },
+  /** "08/02" */
+  numerico: { day: '2-digit', month: '2-digit' },
+  /** "sábado" */
+  semana: { weekday: 'long' },
+} satisfies Record<string, Intl.DateTimeFormatOptions>;
+
+/** Data AAAA-MM-DD escrita em português. Meio-dia evita cair no dia anterior por causa do fuso. */
+export function dataEscrita(iso: string, formato: keyof typeof FORMATOS): string {
+  return new Date(`${iso}T12:00:00`).toLocaleDateString('pt-BR', FORMATOS[formato]);
+}
+
+/** 0,482 → "48%"; sem valor → "—". */
+export const porcentagem = (x: number | null) => (x == null ? '—' : `${Math.round(x * 100)}%`);

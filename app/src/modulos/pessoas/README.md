@@ -1,0 +1,58 @@
+# Módulo: pessoas
+
+> Camada 1 (técnica).
+
+## Para que serve
+Lista de pessoas de um grupo no ano, ficha da pessoa, cadastro e importação guiada de planilhas.
+
+## Grupos que usam
+Todos. Onde fica a turma de cada grupo é configuração: `TURMA_DO_GRUPO` em `core/dados/tipos.ts` (Crisma → `crisma_matriculas`; demais → `grupo_participantes`).
+
+## Telas
+| Rota | Tela | Perfis que acessam | Artigo do manual |
+|---|---|---|---|
+| `/g/:grupo/pessoas` | `Pessoas.tsx` | todos do grupo e o Núcleo | `encontrar-uma-pessoa.md` |
+| `/g/:grupo/pessoas/:pessoa` | `FichaPessoa.tsx` | todos do grupo e o Núcleo | `encontrar-uma-pessoa.md` |
+| `/g/:grupo/pessoas/nova`, `/:pessoa/editar` | `FormularioPessoa.tsx` | quem edita | `cadastrar-ou-editar-ficha.md` |
+| `/g/:grupo/pessoas/importar` | `Importar.tsx` | quem edita | `importar-planilha.md` |
+| `/g/:grupo/pessoas/planilhas` | `Planilhas.tsx` | quem edita | `conectar-planilha.md` |
+
+## Dados
+Tabelas `pessoas`, `pessoas_documentos`, `responsaveis`, `consentimentos`, `crisma_matriculas`, `grupo_participantes`, `importacoes`, `importacao_itens` ([modelo](../../../../docs/tecnica/dados/modelo.md)). Migration `20261129000001_importacoes.sql`. Implementação em `core/dados/pglite-pessoas.ts`. Leitura de CSV e XLSX em `core/importacao/planilha.ts` ([ADR-0005](../../../../docs/tecnica/adr/0005-leitura-de-planilhas-sem-biblioteca.md)).
+
+## Permissões (fase A: só na tela)
+| Perfil | Ver lista e ficha | Contatos, CPF, observações | Histórico | Criar, editar, importar, apagar |
+|---|---|---|---|---|
+| Coordenação geral do grupo | sim | sim | todos os grupos | no próprio grupo |
+| Coordenação geral do Fanuel | sim | sim | todos os grupos | em todos |
+| Secretaria | próprio grupo | sim | todos os grupos | no próprio grupo |
+| Outras coordenações de ministério | próprio grupo | não | todos os grupos | não |
+
+A ficha é aberta pelo id. Na fase B, a RLS precisa impedir abrir a ficha de alguém de outro grupo pelo endereço.
+
+## Repetidas e irmãos
+`semelhantes.ts` é função pura sobre `dados.comparacao()`. Repetida exige nome parecido (mesmo primeiro nome) mais um dado em comum, ou mesmo CPF. Homônimos com CPF e nascimento diferentes não entram. Irmãos: contato do responsável (ignorado se aparece em mais de 6 pessoas) ou nome completo do responsável mais um sobrenome em comum. Irmãos confirmados (`pares_conferidos.tipo = 'irmaos'`) sempre formam família, mesmo sem dado em comum, e deixam de ser apontados como repetidos (gêmeos). `Familia.pendentes` são as ligações ainda não confirmadas; vazio = família confirmada. A ficha e as Faltas usam isso. `AdicionarIrmao` (aba Família da ficha) grava `irmaos` para um par sem dado em comum; o Desfazer usa `desfazerConferencia`.
+
+## Regras de negócio
+1. Busca tolerante a acento, começo de palavra e 1–2 letras erradas: `core/importacao/texto.ts`.
+2. O mesmo schema Zod (`schemas.ts`) valida o formulário e cada linha da importação.
+3. Reconhecimento de colunas: `campos.ts`. Só vira autorização uma coluna que fale de dados ou de imagem; compromissos ("concordo com o limite de faltas") ficam de fora.
+4. **Juntar sozinho** só com nome idêntico e mesmo nascimento, ou mesmo CPF e nome compatível. Nome parecido (gêmeos, erro de digitação) e mesmo CPF com outro nome (irmãos com o CPF da mãe) vão para a pessoa decidir; sem decisão, entra ficha nova.
+5. Atualizar pela planilha: valor preenchido substitui; vazio não apaga.
+6. Resposta repetida na própria planilha: vale a última.
+7. Desfazer devolve as fichas ao estado anterior à importação. Edições feitas depois também se perdem (a tela avisa).
+8. Quem já saiu da turma continua como "saiu" se aparecer numa planilha do mesmo ano.
+
+## Planilhas conectadas
+Regras e cuidados com a chave na [ADR-0007](../../../../docs/tecnica/adr/0007-planilhas-conectadas-com-conta-de-servico.md). `sincronizar.ts` (regras), `estadoSync.ts` (quando roda), `core/google/` (chave e leitura).
+
+## Testes
+`sincronizar.test.ts`, `core/google/google.test.ts`, `campos.test.ts`, `importacao.test.ts` (ponta a ponta, 650 linhas, gêmeos e irmãos), `core/importacao/planilha.test.ts`, `core/dados/pglite-local.test.ts`.
+
+## Pendências
+- **A validar:** conta de serviço e planilha reais.
+- Avisar quando uma linha some da planilha. Pagamento, camisa, restrição alimentar, vagas e lista de espera do retiro (C1).
+- **A validar:** .xlsx baixado do Google Planilhas e do Excel (o teste usa um arquivo montado no próprio teste).
+- Baixar em .xlsx (hoje, CSV). Testes Playwright e prints automáticos.
+- Marcar que saiu, com data e motivo (P2). Lixeira de fichas apagadas (fase B).
+- Formulário: escolher "Não informado" não apaga uma autorização já dada.

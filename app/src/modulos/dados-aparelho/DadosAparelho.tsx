@@ -1,0 +1,114 @@
+import { useState } from 'react';
+import { Aviso, Botao, CartaoNumero } from '../../design-system/componentes';
+import { useApp } from '../../core/contexto';
+import { baixarArquivo } from '../../core/arquivos';
+import { hojeIso } from '../../core/datas';
+import { esquecerChave } from '../../core/google/chave';
+import { esquecerToken } from '../../core/google/planilhas';
+import type { Copia } from '../../core/dados/repositorio';
+
+type Retorno = { tipo: 'sucesso' | 'erro'; titulo: string } | null;
+
+/** Dados guardados neste aparelho (modo demonstração). */
+export function DadosAparelho() {
+  const { dados, estado, atualizarEstado } = useApp();
+  const [ocupado, setOcupado] = useState(false);
+  const [retorno, setRetorno] = useState<Retorno>(null);
+  const [confirmarApagar, setConfirmarApagar] = useState(false);
+  const [copia, setCopia] = useState<{ nome: string; conteudo: Copia } | null>(null);
+
+  const executar = async (acao: () => Promise<void>, sucesso: string) => {
+    setOcupado(true);
+    setRetorno(null);
+    try {
+      await acao();
+      await atualizarEstado();
+      setRetorno({ tipo: 'sucesso', titulo: sucesso });
+    } catch (e) {
+      console.error(e);
+      setRetorno({ tipo: 'erro', titulo: 'Não deu certo. Recarregue a página e tente de novo.' });
+    } finally {
+      setOcupado(false);
+      setConfirmarApagar(false);
+    }
+  };
+
+  const exportar = async () => {
+    const c = await dados.exportarTudo();
+    baixarArquivo(`fanuel-copia-${hojeIso()}.json`, JSON.stringify(c), 'application/json');
+    setRetorno({ tipo: 'sucesso', titulo: 'Cópia baixada. Guarde o arquivo em lugar seguro.' });
+  };
+
+  const escolherCopia = async (f: File | undefined) => {
+    if (!f) return;
+    setRetorno(null);
+    try {
+      const conteudo = JSON.parse(await f.text()) as Copia;
+      if (conteudo?.app !== 'fanuel') throw new Error();
+      setCopia({ nome: f.name, conteudo });
+    } catch {
+      setRetorno({ tipo: 'erro', titulo: 'Este arquivo não é uma cópia do app do Fanuel.' });
+    }
+  };
+
+  return (
+    <div className="tela">
+      <div>
+        <h1 className="titulo-1" style={{ margin: 0 }}>Dados deste aparelho</h1>
+        <p className="apoio">No protótipo, tudo fica guardado só neste navegador. Outra pessoa, em outro computador, não vê o que você mudou aqui.</p>
+      </div>
+      {retorno && <Aviso tipo={retorno.tipo} titulo={retorno.titulo} />}
+      <section className="grade-numeros">
+        <CartaoNumero rotulo="Pessoas" valor={(estado?.pessoas ?? 0).toLocaleString('pt-BR')} contexto="neste aparelho" />
+        <CartaoNumero rotulo="Presenças" valor={(estado?.presencas ?? 0).toLocaleString('pt-BR')} contexto="registradas" />
+      </section>
+      <section className="cartao">
+        <h2 className="titulo-3" style={{ margin: 0 }}>Dados fictícios</h2>
+        <p className="apoio">Pessoas inventadas, no tamanho real da Crisma, para testar e demonstrar. Carregar de novo substitui tudo o que está neste aparelho.</p>
+        <Botao variante="secundario" disabled={ocupado} onClick={() => executar(async () => { localStorage.removeItem('fanuel.apagouDados'); await dados.carregarFicticios(); }, 'Dados fictícios carregados')}>
+          {ocupado ? 'Carregando…' : 'Carregar dados fictícios'}
+        </Botao>
+      </section>
+      <section className="cartao">
+        <h2 className="titulo-3" style={{ margin: 0 }}>Levar para outro aparelho</h2>
+        <p className="apoio">“Exportar tudo” baixa um arquivo com todos os dados deste aparelho. No outro computador, abra o app e use “Importar tudo” com esse arquivo.</p>
+        <Aviso tipo="atencao" titulo="O arquivo tem dados pessoais">
+          Guarde num lugar só seu (pendrive ou Drive com acesso restrito). Não mande em grupos e nunca coloque no GitHub.
+        </Aviso>
+        <div className="linha-botoes">
+          <Botao variante="secundario" icone="baixar" disabled={ocupado} onClick={exportar}>Exportar tudo</Botao>
+          {!copia && (
+            <label className="fnl-btn fnl-btn--discreto arquivo-botao">
+              <input type="file" accept=".json,application/json" className="sr-only" onChange={(e) => { void escolherCopia(e.target.files?.[0]); e.target.value = ''; }} />
+              Importar tudo
+            </label>
+          )}
+        </div>
+        {copia && (
+          <>
+            <Aviso tipo="atencao" titulo={`Substituir tudo pelo arquivo ${copia.nome}?`}>
+              Tudo o que está neste aparelho hoje some e entra o que está na cópia ({(copia.conteudo.tabelas.pessoas?.length ?? 0).toLocaleString('pt-BR')} pessoas,
+              exportada em {new Date(copia.conteudo.exportadaEm).toLocaleDateString('pt-BR')}).
+            </Aviso>
+            <div className="linha-botoes">
+              <Botao variante="perigo" disabled={ocupado} onClick={() => executar(async () => { localStorage.removeItem('fanuel.apagouDados'); await dados.importarTudo(copia.conteudo); setCopia(null); }, 'Cópia importada')}>Sim, substituir</Botao>
+              <Botao variante="discreto" onClick={() => setCopia(null)}>Cancelar</Botao>
+            </div>
+          </>
+        )}
+      </section>
+      <section className="cartao">
+        <h2 className="titulo-3" style={{ margin: 0 }}>Apagar tudo</h2>
+        <p className="apoio">Remove todas as pessoas, presenças, planilhas conectadas e a chave do Google deste aparelho. Não dá para desfazer.</p>
+        {!confirmarApagar ? (
+          <Botao variante="perigo" disabled={ocupado} onClick={() => setConfirmarApagar(true)}>Apagar dados deste aparelho</Botao>
+        ) : (
+          <div className="linha-botoes">
+            <Botao variante="perigo" disabled={ocupado} onClick={() => executar(async () => { localStorage.setItem('fanuel.apagouDados', '1'); await dados.apagarTudo(); await esquecerChave(); esquecerToken(); }, 'Dados apagados deste aparelho')}>Sim, apagar tudo</Botao>
+            <Botao variante="discreto" onClick={() => setConfirmarApagar(false)}>Cancelar</Botao>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

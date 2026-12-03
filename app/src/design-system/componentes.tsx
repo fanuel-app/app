@@ -1,0 +1,124 @@
+// Componentes do design system em React. Cada um segue a prévia e as diretrizes
+// do artefato Design System Fanuel (https://claude.ai/artifact/2QjymJ5ofYseu7t82Nb68Z).
+import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import type { SlugGrupo } from '../core/dados/tipos';
+import { Icone, type NomeIcone } from './icones';
+
+const marca = (arquivo: string) => `${import.meta.env.BASE_URL}marca/${arquivo}`;
+
+type VarianteBotao = 'principal' | 'secundario' | 'discreto' | 'perigo';
+export function Botao({ variante = 'principal', largo, icone, children, className = '', ...resto }:
+  { variante?: VarianteBotao; largo?: boolean; icone?: NomeIcone; children: ReactNode } & ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button type="button" className={`fnl-btn fnl-btn--${variante}${largo ? ' fnl-btn--largo' : ''} ${className}`} {...resto}>
+      {icone && <Icone nome={icone} />}
+      {children}
+    </button>
+  );
+}
+
+type TipoAviso = 'info' | 'sucesso' | 'atencao' | 'erro';
+const ICONE_AVISO: Record<TipoAviso, NomeIcone> = { info: 'info', sucesso: 'check', atencao: 'alerta', erro: 'alerta' };
+export function Aviso({ tipo, titulo, children, acao }: { tipo: TipoAviso; titulo: string; children?: ReactNode; acao?: ReactNode }) {
+  return (
+    <div className={`fnl-aviso fnl-aviso--${tipo}`} role={tipo === 'erro' ? 'alert' : 'status'}>
+      <Icone nome={ICONE_AVISO[tipo]} />
+      <div className="fnl-aviso__texto">
+        <div className="fnl-aviso__titulo">{titulo}</div>
+        {children && <div className="fnl-aviso__corpo">{children}</div>}
+      </div>
+      {acao}
+    </div>
+  );
+}
+
+export function EstadoVazio({ icone, titulo, children, acao }: { icone: NomeIcone; titulo: string; children?: ReactNode; acao?: ReactNode }) {
+  return (
+    <div className="fnl-vazio">
+      <div className="fnl-vazio__icone"><Icone nome={icone} /></div>
+      <p className="fnl-vazio__titulo">{titulo}</p>
+      {children && <p className="fnl-vazio__texto">{children}</p>}
+      {acao}
+    </div>
+  );
+}
+
+export function CartaoNumero({ rotulo, valor, contexto, alerta }: { rotulo: string; valor: string; contexto?: ReactNode; alerta?: boolean }) {
+  return (
+    <div className="fnl-kpi">
+      <div className="fnl-kpi__rotulo">{rotulo}</div>
+      <div className="fnl-kpi__valor">{valor}</div>
+      {contexto && <div className={`fnl-kpi__contexto${alerta ? ' fnl-kpi__contexto--alerta' : ''}`}>{contexto}</div>}
+    </div>
+  );
+}
+
+export function EtiquetaGrupo({ grupo, children }: { grupo: SlugGrupo | 'celulas'; children: ReactNode }) {
+  return <span className={`fnl-grupo fnl-grupo--${grupo}`}>{children}</span>;
+}
+
+/** Barra do Fanuel com o nome oficial (imagem). Sempre no topo. */
+export function TopoApp({ aoAbrirMenu, aoAjuda, contexto, paraInicio }: { aoAbrirMenu?: () => void; aoAjuda?: () => void; contexto?: ReactNode; paraInicio?: string }) {
+  const nome = <img className="fnl-topo__marca" src={marca('fanuel-palavra-branca.png')} alt="Fanuel" />;
+  return (
+    <header className="fnl-topo">
+      {aoAbrirMenu && (
+        <button className="fnl-topo__icone" type="button" aria-label="Abrir menu" onClick={aoAbrirMenu}><Icone nome="menu" /></button>
+      )}
+      {paraInicio ? <Link to={paraInicio} className="fnl-topo__inicio" aria-label="Fanuel: ir para o início">{nome}</Link> : nome}
+      <span className="fnl-topo__espaco" />
+      {contexto && <span className="topo-contexto">{contexto}</span>}
+      {aoAjuda && (
+        <button className="fnl-topo__icone" type="button" aria-label="Ajuda desta tela" onClick={aoAjuda}><Icone nome="ajuda" /></button>
+      )}
+    </header>
+  );
+}
+
+const NOME_EXIBIDO: Record<SlugGrupo, string> = { perse: 'persê', crisma: 'crisma', goff: 'GOFF', master: 'MASTER', inter: 'inter', acorda: 'ACORDA' };
+
+/** Faixa do grupo, logo abaixo do topo: cor do ano + fonte do nome do grupo. */
+export function CabecalhoGrupo({ grupo, ano, papel, aoTrocar, seletorAno }: { grupo: SlugGrupo; ano: number; papel: string; aoTrocar?: () => void; seletorAno?: ReactNode }) {
+  return (
+    <div className="fnl-cab" style={{ ['--grupo' as string]: `var(--grupo-${grupo})` }}>
+      <div style={{ display: 'grid', gap: 6 }}>
+        <h1 className={`fnl-cab__nome fnl-nome-${grupo}`} style={{ margin: 0 }}>{NOME_EXIBIDO[grupo]}</h1>
+        <span className="fnl-cab__papel">
+          {papel}
+          {aoTrocar && <> · <button className="fnl-cab__trocar" type="button" onClick={aoTrocar}>trocar perfil</button></>}
+        </span>
+      </div>
+      <span className="fnl-cab__meta">{seletorAno ?? <span className="fnl-cab__ano">{ano}</span>}</span>
+    </div>
+  );
+}
+
+/** Logo das chamas do Fanuel. `alt` vazio quando o texto ao lado já diz "Fanuel". */
+export function LogoChamas({ className, alt }: { className: string; alt: string }) {
+  return <img className={className} src={marca('fanuel-chamas.png')} alt={alt} />;
+}
+
+/** Seletor de ano em formato de etiqueta. `escuro`: sobre a faixa do grupo ou o topo. */
+export function SeletorAno({ anos, ano, aoMudar, escuro, id = 'seletor-ano' }: { anos: number[]; ano: number; aoMudar: (a: number) => void; escuro?: boolean; id?: string }) {
+  return (
+    <label className={`fnl-ano${escuro ? ' fnl-ano--escuro' : ''}`} htmlFor={id}>
+      <span className="fnl-ano__rotulo">Ano</span>
+      <select id={id} className="fnl-ano__select" value={ano} onChange={(e) => aoMudar(Number(e.target.value))} aria-label="Ano">
+        {(anos.includes(ano) ? anos : [ano, ...anos]).map((a) => <option key={a} value={a}>{a}</option>)}
+      </select>
+    </label>
+  );
+}
+
+/** Campo de escolha com rótulo visível. `opcoes`: pares [valor, texto]. */
+export function Seletor({ id, rotulo, valor, aoMudar, opcoes }: { id: string; rotulo: string; valor: string; aoMudar: (v: string) => void; opcoes: [string, string][] }) {
+  return (
+    <label className="fnl-campo" htmlFor={id}>
+      <span className="fnl-campo__rotulo">{rotulo}</span>
+      <select id={id} className="fnl-campo__entrada" value={valor} onChange={(e) => aoMudar(e.target.value)}>
+        {opcoes.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+      </select>
+    </label>
+  );
+}
