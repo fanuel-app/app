@@ -1,0 +1,13 @@
+# Registro de decisões (ADRs)
+
+Cada decisão importante vira um arquivo numerado. As ADRs não são apagadas: se uma decisão mudar, cria-se uma nova ADR que **substitui** a anterior, e a antiga recebe o status "substituída". Template: [../../templates/adr.md](../../templates/adr.md).
+
+| # | Decisão | Status |
+|---|---|---|
+| [0001](0001-stack.md) | Stack do aplicativo | aceita |
+| [0002](0002-prototipo-local-adaptadores.md) | Protótipo local + camada de dados por adaptadores | aceita |
+| [0003](0003-pglite-no-navegador.md) | PGlite como banco local do protótipo | aceita |
+| [0007](0007-planilhas-conectadas-com-conta-de-servico.md) | Planilhas conectadas com conta de serviço do Google | aceita |
+| [0006](0006-importar-pelo-link-da-planilha.md) | Importar pelo link da planilha, sem abrir a planilha | substituída pela 0007 |
+| [0005](0005-leitura-de-planilhas-sem-biblioteca.md) | Ler planilhas sem biblioteca externa | aceita |
+| [0004](0004-interface-sem-framework-de-css.md) | CSS do design system e rotas por hash (ajusta a 0001) | aceita |

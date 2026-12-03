@@ -1,0 +1,195 @@
+# Modelo de dados
+
+> **Status: rascunho v3** (estrutura completa das pastas 2025/2026 da Crisma).
+> **Status anterior: rascunho v2.** Refinado com a [análise das planilhas atuais](analise-planilhas-atuais.md) em 2026-11-28. Os itens marcados como **(a confirmar)** dependem de resposta da coordenação.
+> Usa o vocabulário do [glossário](../../glossario.md).
+
+## Colunas padrão (toda tabela)
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `id` | uuid | Gerado no cliente, para que dois aparelhos nunca criem o mesmo ID |
+| `created_at` | timestamptz | Preenchido pelo banco |
+| `updated_at` | timestamptz | Atualizado por trigger. A atualização incremental usa esta coluna |
+| `deleted_at` | timestamptz null | Soft delete: nada é apagado de verdade |
+| `updated_by` | uuid null | Usuário que alterou por último (fase B) |
+
+## Diagrama (visão geral)
+
+```
+pessoas ─┬─< consentimentos
+         ├── pessoas_saude, pessoas_filiacao (acesso restrito)
+         ├─< sacramentos
+         ├─< casa_membros >── casas (Crisma)
+         ├─< carteira_acompanhamento (servo → crismando)
+         ├── pessoas_documentos (CPF, acesso restrito)
+         ├─< responsaveis
+         ├─< contatos_familia
+         ├─< pendencia_entregas >── pendencias_evento >── eventos
+         ├─< salinha_membros >── salinhas (Crisma)
+         ├─< equipe_membros >── ministerios >── grupos
+         │        │                                │
+         │        └── anos ────────────────────────┤
+         ├─< participacoes >── eventos >───────────┘
+         ├─< presencas >────── eventos (tipo encontro)
+         ├─< crisma_matriculas >── anos
+         └─< celula_membros >── celulas >── ministerios (tipo celulas)
+importacoes (log + mapeamento de colunas por formulário)
+```
+
+## Tabelas
+
+### `pessoas`: cadastro único
+nome, nome_normalizado (sem acentos e em minúsculas, usado na busca), apelido, data_nascimento, telefone (só dígitos com DDD, ex.: `31999999999`), escola, bairro, rua (rua e número), regiao, paroquia, batizado, batismo_paroquia, primeira_comunhao, primeira_comunhao_paroquia, foto_drive_id (só o ID do arquivo no Drive, sem imagem no banco), observacoes. A coluna `email` existe, mas o app não usa mais (só `responsaveis.email`). `grupos.config.paroquia`: quem foi da turma do grupo é mostrado como dessa paróquia (Crisma: Paróquia Bom Jesus do Vale).
+- **Duplicados**, por ordem de confiança:
+  1. **CPF**, quando os dois registros têm: junta automaticamente, com relatório;
+  2. telefone normalizado;
+  3. nome aproximado + data de nascimento.
+
+  Nos itens 2 e 3, o sistema só **sugere** ("parece ser a mesma pessoa?") e nunca junta sozinho.
+
+### `pessoas_documentos`: CPF separado e protegido
+pessoa_id, cpf (só os 11 dígitos, validado pelo dígito verificador), rg (texto livre, usado, por exemplo, na lista do ônibus), origem (`form` | `importacao` | `manual`).
+- **Por que existe:** hoje o CPF é o identificador usado para cruzar planilhas, então ele é a melhor chave de deduplicação. Também é um dado sensível (LGPD), por isso fica numa **tabela à parte**, com regra de acesso própria.
+- **Quem vê:** só a coordenação geral do grupo, a secretaria (`coord_ministerio` do ministério secretaria) e o Núcleo.
+- **Na tela, aparece mascarado** (`***.456.789-**`). O botão "mostrar" fica só para quem tem permissão.
+- Não aparece em listas, exportações comuns, prints ou painéis. Só entra na exportação "Exportar tudo", com aviso.
+- **Limitação conhecida:** guardar o CPF "embaralhado" (hash) em vez do número não protegeria de verdade. Há só ~1 bilhão de CPFs possíveis, então dá para descobrir o original por força bruta. Por isso a proteção vem da tabela separada com acesso restrito, não do hash.
+- O CPF também é **opcional**: a pessoa pode existir sem ele (ex.: servos antigos).
+
+### `responsaveis`: até 2 por pessoa (menores)
+pessoa_id, ordem (1 | 2), nome, telefone, email, parentesco, observacao, no_grupo_de_pais (bool: entrou no grupo de WhatsApp dos pais).
+
+### `pessoas_saude`: dados sensíveis de saúde (acesso restrito)
+pessoa_id, restricao_alimentar, necessidades_especiais, medicamentos, observacao. Visível só para a coordenação, a secretaria e quem coordena o retiro.
+
+### `pessoas_filiacao` (usado na Celebração)
+pessoa_id, nome_mae, nome_pai, cidade_nascimento.
+
+### `sacramentos`
+pessoa_id, tipo (`batismo` | `primeira_eucaristia` | `crisma`), recebeu (bool), paroquia, data, certidao_drive_id, certidao_conferida (bool). A lista "crismandos sem sacramento" vira um filtro desta tabela.
+
+### `irmaos`
+pessoa_a_id, pessoa_b_id. Útil para separar ou juntar irmãos em casas, salinhas e células, e para contato com a família.
+
+### `contatos_familia`: registro de ligações e mensagens (migration 20261129000003)
+pessoa_id, grupo_id, ano_id, evento_id (opcional), motivo (`faltas` | `retiro` | `entrega_pendente` | `outro`), meio (`ligacao` | `whatsapp` | `pessoalmente`), quem_atendeu (`crismando` | `responsavel_1` | `responsavel_2`), resultado (`feito` | `sem_resposta` | `retornar` | `dispensado`), observacao, feito_por_nome (fase A), faltas_na_epoca, data. Acesso: secretaria e coordenações gerais.
+
+### `modelos_mensagem`
+grupo_id, nome, texto com campos (`{nome}`, `{faltas}`, `{limite_faltas}`, `{data}`). Na tela, o botão "Enviar pelo WhatsApp" abre o WhatsApp com o texto preenchido. Nada é enviado automaticamente.
+
+### `consentimentos`
+pessoa_id, tipo (`dados` | `imagem`), concedido (bool), data, origem (`form` | `importacao` | `manual`), dado_por_responsavel (bool).
+
+### `grupos`
+slug (`perse`, `crisma`, `goff`, `master`, `inter`, `acorda`), nome, dia_semana, config (jsonb: módulos ativos e regras, ex.: `{ "presenca": true, "retiro_obrigatorio": 1, "limite_faltas": 3, "celulas": { "frequencia": "semanal" } }`).
+
+### `anos`
+ano (int), ativo (bool).
+
+### `ministerios`
+grupo_id, nome, tipo (`secretaria` | `braco` | `midia` | `decoracao` | `acolhida` | `animacao` | `musica` | `coordenacao` | `celulas` | `outro`), ordem.
+
+### `equipe_membros`: de onde saem as permissões
+pessoa_id, grupo_id, ano_id, ministerio_id (null para a coordenação geral), papel (`coord_geral_fanuel` | `coord_geral` | `coord_ministerio` | `servo`).
+- `servo` diz que a pessoa serve na equipe; **não dá acesso ao app**. Entram só a secretaria e as coordenações (2026-11-29).
+- **Núcleo** = `coord_geral` de qualquer grupo no ano ativo, mais `coord_geral_fanuel`.
+
+### `celulas` e `celula_membros`
+- `celulas`: ministerio_id (tipo `celulas`), ano_id, numero (ex.: 1–35, único no ano), regiao (texto livre, ex.: "buritis 1"), dia_semana, frequencia (`semanal` | `quinzenal`), endereco, link_mapa (opcional), lotacao_ideal (opcional).
+- `celula_membros`: celula_id, pessoa_id, funcao (`conduz` | `participante`), entrou_em, saiu_em. A troca de célula fecha o vínculo antigo e abre um novo, o que guarda o histórico.
+- `pedidos_troca_celula`: pessoa_id, celula_atual_id, celula_desejada_id, motivo, status (`pendente` | `feito` | `recusado`). A tela mostra a lotação das duas células.
+
+### `casas` e `casa_membros` (Crisma): o terceiro agrupamento
+A turma do ano é dividida em **4 casas** (Eucaristia, Juventude, Cruz, Virgem Maria), cada uma com subdivisão **Claro** e **Escuro**.
+- `casas`: grupo_id, ano_id, nome, cor (token do design system), subdivisao (`claro` | `escuro` | null).
+- `casa_membros`: casa_id, pessoa_id.
+- As casas organizam o credenciamento dos retiros, o controle de faltas e as cores dos crachás.
+- **O crismando pertence ao mesmo tempo a 1 casa + 1 salinha + 1 célula.**
+
+### `carteira_acompanhamento`: cada servo da secretaria acompanha seus crismandos (migration 20261129000004)
+servo_pessoa_id, pessoa_id, grupo_id, ano_id, contexto (`geral` | `faltas` | `retiro` | `celebracao`; hoje só `geral`). Uma pessoa tem um servo por grupo, ano e contexto. Acesso: secretaria e coordenações gerais.
+
+### `salinhas` e `salinha_membros` (Crisma)
+Os encontros de domingo da Crisma têm dois formatos: **pregação** (todos juntos, uma pessoa fala) ou **salinhas** (os crismandos se dividem em subgrupos fixos para a catequese).
+- `salinhas`: grupo_id, ano_id, nome (ex.: títulos de Nossa Senhora e de santos).
+- `salinha_membros`: salinha_id, pessoa_id, funcao (`catequista` | `crismando`).
+- Os **catequistas** são servos da equipe da Crisma. **A confirmar:** se "catequese" é um ministério próprio ou se os catequistas vêm de vários ministérios.
+- A chamada é feita **pela Secretaria** (por casa, em 2026), mesmo nos encontros em formato `salinhas`.
+
+### `eventos`
+grupo_id, ano_id, tipo (`encontro` | `retiro` | `acao` | `celebracao`), nome, data_inicio, data_fim, local, vagas, tema (catequese).
+- `formato` (encontros): `pregacao` | `salinhas` | `reposicao`. Também guarda `conteudo` (tema ou nome de quem pregou, como na linha da planilha de chamadas).
+- `serie` (só para retiros): identifica o retiro que se repete todo ano com o mesmo nome. Exemplos: na Crisma, `kerigma` e `jovens_sarados`; nos outros grupos, outros nomes. Com isso dá para comparar "Kerigma 2025 × Kerigma 2026" e calcular o retiro obrigatório ("fez pelo menos um entre as séries X e Y"). A tabela `series_retiro` (grupo_id, slug, nome) guarda os nomes por grupo.
+
+### `participacoes`
+evento_id, pessoa_id, tipo (`participante` | `servo`), funcao, status_inscricao (`inscrito` | `confirmado` | `lista_espera` | `cancelado`), status_pagamento (`pago` | `pendente` | `isento` | null).
+
+### `pendencias_evento` e `pendencia_entregas`: checklist genérico por participante
+Generaliza o "Saco Chorão": envelope da família, autorização assinada, pagamento, item a levar.
+- `pendencias_evento`: evento_id, nome (ex.: "Envelope da família"), prazo, obrigatoria.
+- `pendencia_entregas`: pendencia_id, pessoa_id, status (`pendente` | `entregue` | `atrasado` | `dispensado`), conferido_por, observacao.
+
+O painel do evento mostra o que falta por casa, célula ou salinha, gera a lista de atrasados e liga com `contatos_familia` e os modelos de mensagem.
+- Pendências também podem ser **do ano** (sem evento): inscrição na célula, certidões, grupo de pais. Nesse caso, `evento_id` é null e `ano_id` + `grupo_id` são preenchidos.
+
+### Retiros: campos da participação
+`participacoes` ganha: tamanho_camisa, nome_cracha (servos), funcao_retiro (servos: secretaria da casa X, fila, braço...), casa_id (crismando), lote (`1` | `2` | ...), valor, desconto, parcelado (bool), comprovante_drive_id, autorizacao_responsavel (bool), brindes (bool), observacoes_logistica (dias, saída mais cedo).
+- **Check-in:** `checkins` (participacao_id, tipo `chegada` | `saida`, horario, feito_por).
+- **Lista de espera:** status_inscricao `lista_espera` + ordem. A ação "chamar da lista" muda o status e registra o contato.
+
+### Celebração
+Evento do tipo `celebracao` com várias **datas/turnos** (`evento_sessoes`: evento_id, data, descricao). Na participação: sessao_id escolhida, padrinho_nome, padrinho_telefone, padrinho_requisitos_ok (bool), padrinho_presente (bool), confessou (bool), horario_confissao, pegou_camisa (bool). Crisma de adultos = mesma estrutura, com outro público.
+
+### Início dos dados
+Os dados do app começam em **2025**. Não haverá importação de anos anteriores: quem crismou antes de 2025, por exemplo, não terá esse registro.
+
+### Histórico e filtros prontos
+- Quem **crismou** em cada ano: `crisma_matriculas` com `status = 'crismado'` no `ano_id` daquele ano (um registro de `anos` por ano).
+- Quem **participou** ou **serviu** num retiro: `participacoes.tipo` (`participante` | `servo`) no evento de tipo `retiro`, identificado por `grupo + serie + ano`.
+- A busca (`buscarPorCondicoes`) cruza as condições com `intersect` e as condições "não…" com `except`. Os nomes dos retiros dos outros grupos nos dados fictícios (Mandamentos, Milagres, Ecclesiae, Raízes, Retiro Master 1/2) são **exemplos, a confirmar**.
+
+### `avaliacoes_servo` (migration 0002)
+pessoa_id, grupo_id, ano_id, avaliador_pessoa_id, recomendacao (`continuar` | `trocar_grupo` | `trocar_ministerio` | `pausar`), pontos_fortes, a_desenvolver, observacao. Uma por pessoa, grupo e ano. Sem nota numérica. Acesso: Núcleo e coordenação geral do grupo.
+
+### Finanças (C5, mas o modelo já fica previsto)
+- `orcamentos`: grupo_id, ano_id, evento_id (opcional), ministerio_id, status (`rascunho` | `enviado` | `aprovado` | `devolvido`), aprovado_por, observacao_coordenacao.
+- `orcamento_itens`: orcamento_id, item, descricao, valor_previsto, fornecedor.
+- O lançamento (`lancamentos`, abaixo) aponta para o `orcamento_item_id` quando for um gasto previsto.
+- `lancamentos`: grupo_id, evento_id (opcional), ministerio_id, tipo (`entrada` | `saida`), categoria, descricao, valor, data, quem_pagou_ou_recebeu, chave_pix, status (`pendente` | `pago` | `reembolsado`), comprovante_drive_id.
+- As entradas de inscrição podem ser geradas a partir de `participacoes` (lote, valor, desconto).
+- Resumo calculado por view, sem fórmulas manuais.
+
+### Documentos gerados
+Crachás (com a cor da casa), etiquetas, listas por casa, salinha ou célula, carômetro, declarações (participação/conclusão), lista do ônibus. São gerados a partir de filtros, como PDF no navegador. O carômetro e outros documentos com fotos saem via Apps Script, conforme o roadmap.
+
+### `presencas`
+evento_id (encontro ou encontro de célula), pessoa_id, status (`presente` | `atraso` | `falta` | `justificada`), motivo_justificativa, observacao.
+- **Divisão da chamada** é configurável por grupo/ano em `grupos.config.chamada_por` (`casa` | `salinha` | `celula` | `turma`). Na Crisma de 2026, a chamada foi feita **por casa**: cada secrê faz a chamada da sua casa e o total soma as casas.
+- **Os retiros contam como encontro** na contagem de faltas (configurável em `grupos.config.retiro_conta_como_encontro`).
+- **Faixas de alerta** (configuráveis, hoje: 3 seguidas, 5, mais de 5, mais de 10) ficam em `grupos.config.alertas_faltas`. Cada alerta tem um status de tratamento (`pendente` | `contatado` | `resolvido` | `ignorar`, ex.: "já é crismado"), registrado em `contatos_familia`.
+- **Reposição (Intensivão):** evento do tipo `encontro` com `formato = 'reposicao'`. A presença nele abate faltas conforme regra configurável (**a confirmar**).
+
+### `crisma_matriculas`
+pessoa_id, ano_id, status (`ativo` | `desistente` | `intercambio` | `crismado`), data_saida, motivo_saida, disponibilidade (texto: rotina e restrições de horário, como na aba "Obs").
+- O limite de faltas fica em `grupos.config.limite_faltas` (hoje **5** na Crisma, segundo a mensagem-modelo).
+
+### `grupo_participantes` (migration 20261129000001)
+pessoa × grupo × ano, status (`ativo` | `saiu`), data_saida, motivo_saida. Participantes dos grupos que não são a Crisma.
+
+### `importacoes` e `importacao_itens` (migration 20261129000001)
+- `importacoes`: grupo_id, ano_id, tipo, arquivo, assinatura (colunas normalizadas, para lembrar o mapeamento), mapeamento (jsonb), linhas, criadas, atualizadas, ignoradas, desfeita_em.
+- `importacao_itens`: o que cada linha fez (`criada` | `atualizada` | `ignorada`), `antes` (como a ficha estava; contém dado pessoal, inclusive CPF) e `criados`. É o que permite **desfazer**. Na fase B, `importacao_itens` precisa da mesma restrição de acesso de `pessoas_documentos` e de um prazo de guarda.
+
+### `planilhas_conectadas` e `planilha_respostas` (migration 20261129000002)
+- `planilhas_conectadas`: grupo_id, ano_id, evento_id (retiro; vazio = turma), tipo_inscricao (`participante` | `servo`), nome, google_id, aba_gid, mapeamento, sincronizada_em. **Nunca guarda a chave do Google.**
+- `planilha_respostas`: planilha_id, impressao (SHA-256 da resposta já tratada).
+
+### Fase B
+`usuarios` (auth ↔ pessoa, `manutencao_tecnica`), `alteracoes` (auditoria, 12 meses), `acessos` (1 por usuário por dia), `erros_app`, `sistema_status`.
+
+## Views de painéis (planejadas)
+`vw_presenca_semanal`, `vw_retencao_crisma`, `vw_retiro_obrigatorio`, `vw_servos_por_ministerio`, `vw_participacao_retiros`, `vw_resumo_celulas` (substitui a aba "Resumo": quantidade, pedidos de saída/entrada, final, inscritos no retiro), `vw_pendencias_evento`. Na fase B, todas usam `security_invoker = true` para respeitar o RLS.
+
+## pares_conferidos
+pessoa_a, pessoa_b (pessoa_a é o menor id), tipo (`pessoas_diferentes` | `nao_sao_irmaos` | `irmaos`). Guarda o que alguém conferiu: avisos errados e irmãos confirmados. `irmaos` e `nao_sao_irmaos` do mesmo par se anulam (vale a última resposta). Repetidas e irmãos detectados não são gravados: são calculados na hora. Acesso (fase B): quem pode editar as pessoas.

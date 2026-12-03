@@ -1,0 +1,37 @@
+---
+titulo: Como conferir repetidas e irmãos
+perfis: [coord_geral, coord_ministerio]
+telas: [/g/:grupo/pessoas/conferir, /g/:grupo/pessoas/:pessoa]
+video: "não tem"
+atualizado_em: 2026-12-02
+---
+
+# Como conferir repetidas e irmãos
+
+**Para que serve:** achar inscrições repetidas e saber quem é irmão.
+
+**Quem pode fazer:** coordenação geral do grupo, secretaria e coordenação geral do Fanuel.
+
+## Passo a passo
+
+1. Abra **Pessoas** e toque em **Repetidas e irmãos**. Quando há fichas parecidas, aparece também um aviso com o botão **Conferir**.
+2. Em **Podem ser a mesma pessoa**, toque em cada nome para comparar as fichas.
+   - É a mesma pessoa: abra a ficha que está sobrando e toque em **Apagar ficha**.
+   - São duas pessoas: toque em **São pessoas diferentes**.
+3. Em **Irmãos**, veja as famílias.
+   - São irmãos: toque em **Confirmar irmãos**. A família fica marcada como **Irmãos confirmados**.
+   - O app errou: toque em **Não são irmãos**.
+
+**Pronto!** Na ficha, em **Família**, aparecem os irmãos. Em **Faltas**, ao abrir uma pessoa, aparecem os irmãos confirmados, para ligar para a família uma vez só.
+
+## Como o app descobre
+
+- **Repetida:** mesmo CPF, ou nome igual ou muito parecido junto com o mesmo nascimento, celular ou responsável.
+- **Irmãos:** mesmo celular ou e-mail de responsável, ou o mesmo nome de responsável junto com o mesmo sobrenome. Neste último caso, confira, porque pode ser coincidência.
+
+## Bom saber
+
+- O app nunca junta nem apaga fichas sozinho por causa destes avisos.
+- Antes de apagar uma ficha, veja se ela tem algo que a outra não tem.
+- **São pessoas diferentes**, **Confirmar irmãos** e **Não são irmãos** ainda não têm **Desfazer**. Para voltar atrás em irmãos, toque no botão contrário (um anula o outro).
+- O app não achou um irmão (por exemplo, outro responsável e outro celular)? Abra a ficha, toque em **Família** e em **Adicionar irmão**. Digite o nome e toque na pessoa. Ela já entra como irmã confirmada, e aparece **Desfazer** logo em seguida.

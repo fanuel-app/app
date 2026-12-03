@@ -1,0 +1,82 @@
+# Novidades / Changelog
+
+Cada versão tem duas partes:
+- **Para quem usa:** linguagem simples. Esta parte vira as "Novidades desta versão" dentro do app.
+- **Técnico:** para quem mantém o sistema.
+
+O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/).
+
+## [Não lançado]
+
+### Para quem usa
+- **Correção:** em **Filtros prontos**, quem foi a mais de um retiro aparecia repetido e era contado duas vezes.
+- **Repetidas e irmãos:** o app aponta fichas que podem ser da mesma pessoa e mostra quem é irmão, também na ficha. Dá para **Confirmar irmãos** e, na ficha, **Adicionar irmão** que o app não achou: a ficha e a lista de Faltas mostram os irmãos, para ligar para a família uma vez só. A planilha conectada avisa quem respondeu mais de uma vez.
+- **Ficha:** agora guarda **rua e número** e os **sacramentos** (batismo e Primeira Comunhão, com a paróquia). Quem é da Crisma aparece como da **Paróquia Bom Jesus do Vale**. A pessoa não tem mais campo de e-mail; os responsáveis continuam com o deles.
+- **Inscrições do ano que vem:** ao conectar uma planilha, agora dá para escolher o **Ano** da turma.
+- **Correção:** depois de **Apagar dados deste aparelho**, o app não deixava importar planilhas. Agora deixa, e o seletor de ano não fica mais em branco.
+- **Não existe mais o perfil Servo.** Entram no app a secretaria e as coordenações. Quem serve continua aparecendo na equipe.
+- **Correção:** o início contava na turma quem já tinha sido apagado. Agora bate com o painel. E, nos outros grupos, o início mostra os participantes importados e o botão **Importar planilha**.
+- **Painel da Crisma:** presença por encontro e por casa, quem fez os retiros, saídas por mês e motivos, idade e bairros, para a turma toda ou por casa.
+- **Meus crismandos:** cada servo da secretaria vê a sua lista, com quem precisa de contato primeiro. Dá para dividir cada casa por igual entre os servos e filtrar as faltas por quem acompanha.
+- **Marcar que saiu** na ficha, com dia, motivo e intercâmbio, e **Voltar para a turma**.
+- **Faltas:** faixas (mais de 10, mais de 5, 5, 3 seguidas), por casa, com telefones e registro de contato. Quem falta de novo volta para a lista.
+- **Chamada (P2, primeira parte):** a secretaria da Crisma faz a chamada por casa no celular, marcando só quem faltou (quem fica sem marca está presente), com atraso, justificada com motivo, busca e alerta de faltas. Dá para criar encontros e corrigir os que já passaram.
+- **Correção importante:** a última alteração feita logo antes de fechar o app podia se perder. Agora tudo é gravado na hora.
+- O app ficou mais rápido para abrir o início e as Pessoas.
+- **Pessoas (P1):** lista com busca que aceita erro de digitação, filtros, visões salvas e **Baixar planilha**; ficha com Dados, Família e Histórico; cadastro e edição; apagar com **Desfazer**.
+- **Importar planilha** em 4 passos, lembrando as colunas, perguntando quando parece a mesma pessoa e com **Desfazer importação**.
+- **Planilhas conectadas:** cole o link da planilha do Google uma vez e as respostas novas entram sozinhas, na turma ou num retiro. Dúvidas e diferenças esperam alguém conferir ([ADR-0007](tecnica/adr/0007-planilhas-conectadas-com-conta-de-servico.md)).
+- **Exportar tudo / Importar tudo** em Dados.
+- Nas telas Dados e Ajuda, o menu tem o caminho de volta para o grupo. Cada tela abre no topo.
+- **Núcleo → Servos:** todos os servos do ano, com filtros (grupo, ministério, papel, quem serve em mais de um grupo), totais, distribuição por grupo e recomendações. Cada servo abre mostrando onde serve e a avaliação de cada grupo.
+- **Filtros prontos** (Núcleo e coordenação geral): buscas pelo histórico, como "Prontos para servir na Persê" (crismou no ano passado, foi a um retiro do Goff e ainda não serviu na Persê) ou "Fizeram os dois retiros da Crisma". Também dá para montar um filtro com frases simples e salvar (no protótipo, fica salvo só neste aparelho).
+- **Aba "Retiros" para todos os perfis** (exceto no Acorda, que tem ações): os retiros do ano com data, participantes, servos e intercessão. Na Inter, aparecem os retiros de todos os grupos.
+- No celular, quando há mais de 5 abas, a barra mostra 4 e um botão **"Mais"** com as demais.
+- **Seletor de ano** na faixa do grupo e nas páginas do Núcleo. O ano escolhido vale para o app inteiro (início dos grupos, Núcleo, Servos, Filtros prontos). Os dados fictícios ganharam as equipes de 2025 para comparar.
+- **Núcleo = coordenações gerais.** O perfil "Núcleo" do protótipo foi juntado: a coordenação geral de cada grupo entra no próprio grupo e tem as páginas do Núcleo no menu. Para quem coordena o Fanuel inteiro, existe a "Coordenação geral do Fanuel".
+- O nome FANUEL no topo leva para a tela inicial.
+- O nome do grupo na faixa ficou maior.
+- A Chamada aparece só para a Secretaria da Crisma (é o único grupo com chamada).
+- Abas "Financeiro" (coordenação geral) e "Orçamento" (coordenação de ministério) como "em breve".
+
+### Técnico
+- Skill `codigo-e-commits`: boas práticas de código, checagens e checklist de segurança antes do commit, padrão de mensagem `área: o que muda`.
+- Limpeza: removidas dependências sem uso (`dexie`, `@testing-library/*`, `fake-indexeddb`, `jsdom`) e CSS sem uso; `Seletor` e `LogoChamas` no design system; `dataEscrita` e `porcentagem` em `core/datas.ts` no lugar de cópias em cada tela. `buscarPorCondicoes` devolve cada pessoa uma vez.
+- `modulos/pessoas/semelhantes.ts` (regras), tela `Conferencia`, migration `20261201000002_pares_conferidos`.
+- Migration `20261201000003_irmaos_confirmados`: tipo `irmaos` em `pares_conferidos`; `Familia.pendentes`; `conferirPar` anula o tipo contrário; `desfazerConferencia`; `AdicionarIrmao` na ficha.
+- Migration `20261201000001_sacramentos_endereco`; `grupos.config.paroquia`; colunas da ficha gravadas por uma lista única (`COLUNAS`). Importar registra o erro no console.
+- `core/dados/base.ts`: grupos, regras e ministérios existem mesmo sem dados (`garantirBase` ao abrir e após apagar). `core/anos.ts`: anos de destino.
+- `Perfil` sem `servo`; `podeVerHistoricoCompleto` removida. Perfil antigo salvo no aparelho volta para a escolha.
+- Módulo `painel`, `pglite-painel.ts` e `design-system/graficos.tsx` (sem biblioteca de gráficos).
+- Migration `20261129000004_carteira_acompanhamento`; módulo `crismandos`; `LinhaFaltas` compartilhada.
+- Migration `20261129000003_contatos_familia`; módulo `faltas`; `pglite-faltas.ts`; `podeVerFaltas`.
+- Módulo `chamada` e `pglite-chamada.ts`. `gravarAoFimDaTransacao`: no PGlite 0.6.1, `transaction()` não copiava para o IndexedDB até a operação seguinte. `analyze` ao abrir e após cargas grandes (de 9 s para 0,03 s na lista de encontros). "Hoje" usa a data do aparelho (`core/datas.ts`), não UTC. Presenças desmarcadas não contam nos resumos.
+- Migration `20261129000002_planilhas_conectadas`; `core/google` (chave e Sheets API); `modulos/pessoas/sincronizar.ts`; `.gitignore` bloqueia chaves e cópias de dados.
+- Migration `20261129000001_importacoes` (`grupo_participantes`, `importacoes`, `importacao_itens`); módulo `pessoas`; `core/importacao` ([ADR-0005](tecnica/adr/0005-leitura-de-planilhas-sem-biblioteca.md)); `podeEditarPessoas` e `podeVerHistoricoCompleto`; a rota `/nucleo` agora exige ser do Núcleo.
+- Dados fictícios com histórico a partir de 2025, quando começam os dados do app ( turma que crismou em 2025, retiros de 2025/2026 de todos os grupos, participações e serviço); `retiros()`, `anos()` e `buscarPorCondicoes()` no repositório.
+- Migration 0002 `avaliacoes_servo`; `servosDoAno()` no repositório; permissões `podeFazerChamada`, `podeVerFinanceiro`, `podeFazerOrcamento`.
+
+## [0.1.0] P0: Fundação do protótipo (2026-11-28)
+
+### Para quem usa
+- Primeira versão do protótipo: abre pelo navegador e pode ser instalada como aplicativo.
+- Tela de entrada para escolher como ver o sistema (Núcleo, coordenação, secretaria ou servo).
+- Início de cada grupo com os números do ano. Na Crisma: turma atual, presença recente, em risco e equipe.
+- Início do Núcleo com todos os grupos.
+- Tela "Dados deste aparelho": carregar os dados fictícios ou apagar tudo.
+- Pessoas, Chamada e Equipe aparecem como "em breve" (chegam no P1, P2 e P3).
+
+### Técnico
+- App em `app/` (Vite + React + TypeScript + PWA), com o banco PGlite no navegador ([ADR-0003](tecnica/adr/0003-pglite-no-navegador.md)) e o CSS do design system ([ADR-0004](tecnica/adr/0004-interface-sem-framework-de-css.md)).
+- Primeira migration SQL em `db/migrations/` (serve no PGlite e no Supabase).
+- Camada de dados com interface única (`RepositorioDados`), perfis simulados e gerador de dados fictícios (653 crismandos, casas, salinhas, 35 células, encontros e retiros).
+- Testes (Vitest) e workflow de publicação no GitHub Pages.
+
+### Técnico (preparação, antes do P0)
+- Estrutura inicial de documentação, glossário, templates, ADRs 0001–0002 e skills do projeto.
+- Análise da estrutura das planilhas atuais da Crisma (`docs/tecnica/dados/analise-planilhas-atuais.md`) e modelo de dados v2: responsáveis, contatos com a família, modelos de mensagem, pedidos de troca de célula, salinhas e pendências por evento.
+- Modelo v2.1: formato do encontro (pregação/salinhas), catequistas, séries de retiro (Kerigma, Jovens Sarados) e CPF em `pessoas_documentos` (acesso restrito, deduplicação).
+- Modelo v3, a partir da estrutura completa das pastas da Crisma: casas, carteira de acompanhamento, atraso/justificada e faixas de alerta, sacramentos, saúde (restrito), irmãos, campos de retiro (lote, camisa, crachá, check-in), celebração (sessões, padrinhos, confissão), finanças e documentos gerados.
+- Design System Fanuel publicado (artefato): tokens a partir dos posts 2026 (base Fanuel + camada por grupo), 11 componentes de referência, logos. Link na skill `design-system`.
+- Design System v2: capa e topo do app com o nome FANUEL oficial (imagem), 6 opções de ícone e 6 telas de exemplo (entrada, início do grupo, chamada, ficha, painel da Crisma, importação).
+- Design System: tema do ano fora da identidade fixa; "Onde Vi a Face de Deus" na capa e na tela de entrada (arte oficial); ícone do app definido (opção C); "Marcar que saiu" no lugar de "desistente"; prévias rodando ao vivo.

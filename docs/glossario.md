@@ -1,0 +1,57 @@
+# Glossário
+
+Termos usados **igualmente** nas telas, no código de domínio e em toda a documentação. Se um termo novo surgir, adicione aqui antes de usá-lo.
+
+| Termo | Significado | No código | Evitar |
+|---|---|---|---|
+| **Fanuel** | O grupo de jovens como um todo | — | — |
+| **App** | O sistema do Fanuel, do jeito que as pessoas o chamam e usam (instalado no celular ou no computador) | — | "sistema", "plataforma" (na tela) |
+| **Grupo** | Cada frente do Fanuel: Persê, Crisma, Goff, Master, Inter, Acorda | `grupos` | "setor", "departamento" |
+| **Persê** | Grupo de 10 a 15 anos. Encontros às terças e 2 retiros/ano | `perse` | — |
+| **Crisma** | Preparação de 1 ano para o sacramento. Encontros aos domingos, 2 retiros, presença controlada | `crisma` | — |
+| **Goff** | Grupo pós-crisma, de 15 a 20 anos. Encontros às quintas | `goff` | — |
+| **Master** | Grupo 20+. Encontros às quartas | `master` | — |
+| **Inter** (Intercessão) | Grupo interno de oração. Só os servos participam. Participa dos retiros | `inter` | — |
+| **Acorda** | Grupo de caridade. Ações nos fins de semana, com vagas | `acorda` | — |
+| **Ano** | Temporada. Equipes, turmas e células pertencem a um ano | `anos` | "ciclo", "período" |
+| **Pessoa** | Qualquer pessoa que já passou pelo Fanuel (participante ou servo) | `pessoas` | "registro", "usuário", "cadastro" (como substantivo) |
+| **Ficha da pessoa** | Tela única com tudo sobre uma pessoa | — | "perfil", "detalhe do registro" |
+| **Servo** | Quem serve na equipe de um grupo num ano | papel `servo` (não é perfil de acesso) | "voluntário", "staff" |
+| **Equipe** | Conjunto de servos de um grupo num ano | `equipe_membros` | "time" |
+| **Ministério** | Divisão interna da equipe: secretaria, braço, mídia, decoração, acolhida, animação, música, coordenação, células | `ministerios` | "área", "departamento" |
+| **Coordenação geral (do grupo)** | 2 ou 3 pessoas que coordenam um grupo num ano | papel `coord_geral` | "admin", "gestor" |
+| **Coordenação de ministério** | Quem coordena um ministério dentro da equipe | papel `coord_ministerio` | — |
+| **Coordenador geral do Fanuel** | Coordenação acima de todos os grupos | papel `coord_geral_fanuel` | — |
+| **Núcleo** | Todas as coordenações gerais dos grupos + o coordenador geral do Fanuel. É o nível mais alto de acesso | derivado de `equipe_membros` | **"admin"** |
+| **Manutenção técnica** | Quem mantém o sistema funcionando. Papel técnico, fora da hierarquia do grupo | flag `manutencao_tecnica` | "admin", "superusuário" |
+| **Célula** | Encontro em casa, com ~20 pessoas, por região. Na Crisma é semanal; no Goff e no Master, quinzenal. É um ministério da equipe | `celulas` | — |
+| **Encontro** | Reunião semanal de um grupo | evento tipo `encontro` | "aula", "sessão" |
+| **Retiro** | Evento maior do grupo (2 por ano na maioria) | evento tipo `retiro` | — |
+| **Ação** | Atividade do Acorda | evento tipo `acao` | — |
+| **Chamada** | Marcar quem faltou num encontro; quem fica sem marca está presente. **Só existe na Crisma e só a Secretaria faz** | `presencas` | "check", "registro de frequência" |
+| **Saiu** | Situação de quem deixou o grupo no ano (com data e motivo). Botão: "Marcar que saiu" | `status = 'desistente'` | "desistente" (na tela) |
+| **Crismando** | Pessoa matriculada na Crisma no ano | `crisma_matriculas` | "aluno" |
+| **Salinha** | Subgrupo fixo da catequese da Crisma, usado nos encontros de domingo em formato "salinhas". É conduzido por catequistas e é diferente da célula | `salinhas` | — |
+| **Casa** | Divisão da turma da Crisma em 4 (Eucaristia, Juventude, Cruz, Virgem Maria), cada uma com Claro e Escuro. Usada no credenciamento, nos crachás (cores) e no controle de faltas | `casas` | "equipe" (já tem outro sentido) |
+| **Secrê** | Ministério da secretaria (forma usada no dia a dia) | ministério `secretaria` | — |
+| **Meus crismandos** (carteira) | Crismandos que um servo da secretaria acompanha | `carteira_acompanhamento` | — |
+| **Intensivão** | Encontro de reposição para quem tem muitas faltas | `formato = 'reposicao'` | — |
+| **Credenciamento** | Recepção e conferência na chegada do retiro | `checkins` | "check-in" (na tela) |
+| **Lote** | Faixa de preço da inscrição no retiro (1º lote, 2º lote) | `participacoes.lote` | — |
+| **Pregação** | Encontro de domingo da Crisma com todos juntos e uma pessoa falando | `eventos.formato = 'pregacao'` | — |
+| **Catequista** | Servo da Crisma que conduz uma salinha | `salinha_membros.funcao = 'catequista'` | "professor" |
+| **Kerigma / Jovens Sarados** | Os dois retiros da Crisma, com esses nomes todo ano | `eventos.serie` | — |
+| **Pendência (de evento)** | Algo que cada participante precisa entregar ou fazer, como o envelope da família no retiro | `pendencias_evento` | "tarefa" |
+| **Contato com a família** | Ligação ou mensagem para os responsáveis, registrada na ficha | `contatos_familia` | — |
+| **Avaliação do servo** | Registro da coordenação geral sobre cada servo no ano: recomendação para o próximo ano (continuar, trocar de grupo, trocar de ministério, pausar), pontos fortes, a desenvolver | `avaliacoes_servo` | "nota" |
+| **Caminho do servo** | Sequência típica: crismou → retiros do Goff → serve na Persê → dá célula de Crisma → entra em equipe | — | — |
+| **Filtro pronto** | Busca salva por histórico, em frases: "crismou em 2025 e foi a um retiro do Goff em 2026 e não serviu na Persê" | — | "query", "segmento" (na tela) |
+| **Carômetro** | Documento com fotos e nomes de um grupo de pessoas | — | — |
+| **Visão salva** | Filtros da lista de Pessoas guardados com um nome, só naquele aparelho | — | "view" |
+| **Participante** | Quem participa de um grupo num ano sem ser da equipe. Na Crisma é crismando; no Acorda a tela usa "voluntário" (**a confirmar**) | `grupo_participantes` | "membro" |
+| **Planilha conectada** | Planilha do Google que o app acompanha pelo link, sem alterar | `planilhas_conectadas` | "sync", "integração" |
+| **Faixa de faltas** | Grupo de alerta pela quantidade de faltas (3 seguidas, 5, mais de 5, mais de 10) | `alertas_faltas` | "nível de risco" |
+| **Importar** | Trazer respostas de um Google Form (planilha) para o app | `importacoes` | "upload", "carga" |
+| **Ano (seletor)** | O ano que o app está mostrando. Escolhido uma vez, vale para todas as telas | contexto `ano` | "período", "exercício" |
+| **Atualizado há…** | Indicador de quando a cópia local foi atualizada | — | "sincronizar" (na tela) |
+| **Modo demonstração** | Protótipo em que os dados ficam só no computador | — | — |

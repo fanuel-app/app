@@ -1,0 +1,436 @@
+# Roadmap: Sistema Fanuel
+
+> Plano aprovado em 28/11/2026. Mudanças de rumo viram ADR em `docs/tecnica/adr/` e são refletidas aqui.
+
+## Contexto
+
+O Fanuel tem várias frentes: Persê, Crisma, Goff, Master, Inter, Acorda, e as Células dentro da Crisma, do Goff e do Master. Cada uma tem coordenação e equipe de servos, que mudam todo ano. Hoje os dados chegam por Google Forms e ficam espalhados em planilhas que pouca gente sabe manter. Com o crescimento (centenas de pessoas por encontro, até 750 por retiro), cruzar informações virou um problema.
+
+O objetivo é um sistema único, amigável para quem não é técnico e fácil de estender com regras próprias de cada grupo. Ele será entregue em versões pequenas. O projeto começa do zero.
+
+**Decisões já tomadas com a usuária**
+- **Protótipo primeiro, sem login e sem servidor.** O objetivo é mostrar um protótipo bom ao coordenador geral. Só depois ele cria as contas institucionais (Google Cloud etc.) e entram o login e o banco compartilhado.
+- **Login individual** (Google como principal e código por e-mail como alternativa), com papel definido por grupo e por ano. Entra na fase de produção.
+- **Forms continuam.** Os dados entram por **importação guiada** de planilha/CSV. Automação via Apps Script fica para depois.
+- **Offline:** consulta sem internet e edição online. Edição offline fica para o final.
+- **Primeiros focos:** Crisma (primeira entrada de dados reais) e Equipes de servos.
+- **Células** são um *ministério* dentro das equipes da Crisma, do Goff e do Master, com particularidades. Quem coordena as células é coordenação de ministério, não coordenação geral.
+- **Fotos não ficam no Supabase.** Ficam no Drive com acesso restrito, e o carômetro é um documento exportado.
+- **Nada preso à conta pessoal da usuária.** Tudo é criado de forma transferível para a futura conta do Fanuel, com as mesmas permissões.
+- **Painéis e análises** fazem parte do escopo.
+- **Gestão de usuários e permissões** fica na área das coordenações.
+- **Vocabulário:** não se usa "admin". O nível mais alto é o **Núcleo**: todas as coordenações gerais dos grupos mais o coordenador geral do Fanuel.
+- **Saúde técnica** (banco, backup, estabilidade) fica num painel separado, para quem mantém o sistema.
+- A infra do documento de planejamento continua valendo na fase de produção (Supabase Free sa-east-1, PWA no GitHub Pages, cópia local, migrations, backup em repositório privado), com os ajustes da seção 2.
+
+---
+
+## 0. Na prática: o que é e como as pessoas acessam
+
+- **O que é, tecnicamente:** um **aplicativo web instalável** (PWA). Abre pelo navegador, mas pode ser "instalado" e vira um ícone na área de trabalho do Windows ou na tela inicial do celular. Depois de instalado, abre como um programa, em janela própria e sem barra de endereço.
+- **Como acessa:** **por um link.** O endereço inicial gratuito fica como `https://fanuel-sistema.github.io/` (o nome exato depende da Organization). Opcionalmente, mais tarde, um domínio próprio, como `app.fanuel.com.br`. O domínio `.com.br` custa por ano, então seria o único custo, e é opcional.
+- **Ninguém acessa o GitHub.** O GitHub é só onde o código fica guardado e de onde o site é servido. Os usuários nunca veem o GitHub nem precisam de conta lá. O repositório ser público quer dizer que **o código** é visível, não os dados.
+- **Primeiro uso:**
+  - **No protótipo:** abrir o link e usar. Os dados ficam naquele computador.
+  - **Na produção:** abrir o link, clicar em "Entrar com Google" e já cair na tela do seu grupo com o seu papel.
+  - **Em ambos:** o app sugere "Instalar" no Chrome/Edge. No iPhone, o caminho é Compartilhar → "Adicionar à Tela de Início", com um mini tutorial dentro do app.
+- **Atualizações:** quando sai uma versão nova, o app mostra "Nova versão disponível, toque para atualizar". Ninguém reinstala nada.
+- **Nome:** "sistema" está correto, mas para os usuários vale um nome próprio, como "Portal Fanuel" ou "Fanuel App". **A decidir com você.** O nome do link e do ícone sai daí.
+
+---
+
+## 1. Princípios do produto (valem para todas as versões)
+
+1. **Fale como o grupo fala.** Use "Ficha da pessoa", "Chamada", "Retiro", "Equipe", "Ministério". Nunca "registro", "entidade" ou "sincronizar banco".
+2. **A ficha da pessoa é o centro.** Uma ficha única reúne dados, retiros que a pessoa fez, onde serviu e em qual ministério, presença e célula.
+3. **Visões prontas em vez de planilha crua.** Filtros salvos com nome, por exemplo "Crismandos com 3+ faltas".
+4. **Desfazer em vez de "tem certeza?".** A exclusão é soft delete, com botão "Desfazer" e lixeira.
+5. **Uma ação principal por tela**, com botões grandes. No celular, o foco é chamada, busca e cadastro rápido.
+6. **Regras por grupo são configuração, não código duplicado.** A configuração de cada grupo liga ou desliga módulos e regras.
+7. **Permissão mora no banco (RLS),** não na tela. Isso vale a partir da fase de produção.
+
+---
+
+## 2. Estratégia em fases
+
+```
+FASE A: PROTÓTIPO (sem login, sem servidor)   →  demonstração ao coordenador geral
+FASE B: PRODUÇÃO (contas, login, banco)       →  uso real pela Crisma e pelas equipes
+FASE C: EXPANSÃO (demais módulos)
+```
+
+### 2.1 Como o protótipo funciona sem login e sem servidor
+
+- O app é publicado no GitHub Pages (só o código) e **todos os dados ficam no navegador do computador que está usando** (IndexedDB).
+- Isso permite **importar as planilhas reais da Crisma para a demonstração sem que os dados saiam do computador.** Nada vai para servidor nem para o repositório público.
+- Um aviso fixo informa: "Modo demonstração: os dados estão só neste computador".
+- Também há um botão "Carregar dados fictícios", para demonstrar sem dados reais.
+- Um seletor **"Ver como: Núcleo / Coordenação geral do grupo / Secretaria"** simula os dois ambientes e as permissões, para mostrar como cada perfil vai enxergar o sistema.
+- Limitação: no protótipo, cada computador tem a sua cópia. **Não há compartilhamento entre aparelhos.** O botão "Exportar/Importar tudo" permite passar os dados de um computador a outro para a demonstração.
+
+### 2.2 Como evitar retrabalho na passagem para a produção
+
+- **Camada de dados com "adaptadores".** As telas nunca falam direto com o armazenamento. Elas usam um módulo `dados/` com uma interface única. No protótipo, o adaptador é **local**. Na produção, entra o adaptador **Supabase** (cópia local + sincronização), e as telas não mudam.
+- **Proposta a validar no P0: PGlite** (Postgres de verdade rodando no navegador, persistido em IndexedDB).
+  - **Vantagem:** as **mesmas migrations SQL** e as **mesmas views dos painéis** servem no protótipo e no Supabase. Até as políticas de RLS podem ser testadas localmente.
+  - **Risco:** o projeto ainda está em versões 0.x e a biblioteca pesa alguns MB.
+  - **Teste no P0:** desempenho com ~20 mil pessoas e ~100 mil presenças fictícias.
+  - **Alternativa** se o teste não for bem: Dexie com schemas Zod, e as migrations SQL escritas na fase B.
+- O modelo de dados (seção 4) já é desenhado pensando no Postgres: UUID gerado no cliente, `updated_at`, `deleted_at`.
+
+### 2.3 Login (fase B), em resumo
+
+- **Por que o e-mail é um ponto de atenção:**
+  - O login individual exige que o sistema confirme que a pessoa é dona do e-mail.
+  - O serviço de e-mail embutido no Supabase é só para testes. Ele envia poucos e-mails por hora e, pelo que sei, só para a equipe do projeto. **A confirmar.**
+  - Por isso ele não dá conta de convidar dezenas de servos.
+- **Proposta:**
+  1. **"Entrar com Google"** como principal. Não envia e-mail e exige um projeto gratuito no Google Cloud, que o coordenador cria na fase B.
+  2. **Código por e-mail** enviado por um Gmail dedicado ao sistema, como alternativa. O limite diário é de algumas centenas de envios. **Número a confirmar.**
+- Só entra quem a coordenação cadastrou na equipe.
+
+### 2.4 Fotos e carômetro
+
+- **Nenhuma imagem no Supabase.** O banco guarda só o **ID do arquivo no Drive**, um texto curto.
+- **Onde ficam as fotos:** numa pasta do Drive **compartilhada só com quem deve ver**. Nunca "qualquer pessoa com o link".
+- **Como entram:** o Form com upload já salva a foto no Drive. Na importação, o app extrai o ID a partir do link que vem na planilha.
+- **Como funciona o "Gerar carômetro":**
+  1. No app, a pessoa filtra quem entra no carômetro (grupo, célula, equipe de retiro).
+  2. O app gera a lista.
+  3. Um **Google Apps Script** numa planilha-modelo do Drive monta um **Slides/PDF** com as fotos em grade.
+  4. O script roda com o acesso de quem clica: quem não tem acesso à pasta de fotos não consegue gerar.
+- **Limitação:** o app não mostra a foto na tela. Mostrar exigiria permissões "restritas" do Google, com processo de verificação. Fica para avaliar no futuro.
+- **A validar** com uma prova de conceito usando fotos fictícias: os limites de execução do Apps Script para carômetros grandes (~750 fotos). **Não testei.**
+
+### 2.5 Contas: transferíveis desde o início
+
+- **Regra:** nada é criado como "pessoal". Tudo fica dentro de uma organização ou projeto que aceite mais donos.
+
+| Serviço | Quando e como criar | Como passar para o Fanuel |
+|---|---|---|
+| GitHub | **Já na fase A**, uma **Organization** gratuita (ex.: `fanuel-sistema`), com os repositórios dentro dela | Convidar a conta Fanuel como **Owner** |
+| Supabase | Fase B, uma **Organization "Fanuel"** com 2 projetos (produção e testes) | Convidar a conta Fanuel como **Owner** |
+| Google Cloud (login Google) | Fase B, criado pelo coordenador ou pela conta Fanuel | Já nasce lá. Se for criado por outra pessoa, adicionar a conta Fanuel como **Owner** no IAM |
+| Gmail de envio | Fase B, uma conta **dedicada ao sistema** | Trocar a senha e a recuperação para as do Fanuel |
+| Drive (fotos, modelos de Forms) | Pastas na conta dedicada ou em Drive compartilhado | Transferir a propriedade. **A confirmar no momento** |
+| Núcleo / manutenção técnica no app | O papel vem do banco e aceita várias pessoas | Incluir a pessoa ou a conta Fanuel no Núcleo ou na manutenção técnica |
+
+- **Atenção ao limite do Supabase:** são 2 projetos gratuitos por pessoa, somando todas as organizações em que ela é Owner ou Admin.
+- **Documento `docs/operacao/contas-e-acessos.md`:** inventário das contas e um **checklist de transferência**. Nenhuma senha no repositório.
+
+### 2.6 Consentimento LGPD e padronização dos Forms (entregável paralelo, começa já)
+
+- **Modelos de Form por tipo:** inscrição em grupo, inscrição em retiro, ação do Acorda, cadastro de servo. Todos usam os mesmos nomes de campo, o que deixa a importação automática.
+- **Bloco de consentimento**, com sugestão de texto:
+  - finalidade;
+  - dados coletados e quem acessa;
+  - tempo de guarda;
+  - contato para correção ou exclusão.
+- **Menores de 18:** dados e consentimento do responsável.
+- **Uso de imagem:** pergunta **separada e opcional**.
+- Os textos são sugestões. **Recomendo revisão jurídica** (assessoria da paróquia ou arquidiocese).
+
+---
+
+## 3. Stack e estrutura do repositório
+
+- **Frontend:**
+  - React + TypeScript + Vite, `vite-plugin-pwa`, TanStack Router (hash history, por causa do Pages), TanStack Query e TanStack Table;
+  - React Hook Form + Zod (o mesmo schema valida o formulário e a importação);
+  - PGlite (ou Dexie), date-fns em pt-BR;
+  - biblioteca de gráficos (Recharts ou ECharts, a decidir no P0) com a paleta do design system;
+  - leitura de CSV/XLSX (Papa Parse e SheetJS) para a importação.
+- **UI / design system:** shadcn/ui (Radix + Tailwind). Os componentes ficam no repositório, e o tema é definido por **design tokens** (CSS variables). O catálogo fica no **Storybook**, publicado em `/storybook`.
+- **Backend (fase B):** Supabase (Postgres + Auth + RLS), migrations com a Supabase CLI e tipos gerados.
+- **Qualidade:**
+  - Vitest;
+  - testes de SQL/RLS (pgTAP no Supabase de testes ou direto no PGlite);
+  - Playwright nos fluxos críticos, em telas de PC e de celular;
+  - ESLint + Prettier;
+  - acessibilidade com axe no Storybook.
+
+```
+fanuel/
+├─ CLAUDE.md                    # convenções do projeto para o Claude
+├─ app/src/
+│  ├─ design-system/            # tokens, componentes base, padrões (FichaPessoa, Filtros, Chamada, KPI, Gráficos)
+│  ├─ core/
+│  │  ├─ dados/                 # interface única + adaptadores (local | supabase)
+│  │  ├─ permissoes/            # papéis; no protótipo, o seletor "ver como"
+│  │  └─ importacao/            # assistente de importação reutilizável
+│  ├─ modulos/<modulo>/         # pessoas/, equipes/, crisma/, paineis/, acessos/, saude-tecnica/...
+│  │   └─ {rotas, telas, componentes, consultas, schemas, README.md}
+│  └─ grupos/                   # configuração por grupo
+├─ db/
+│  ├─ migrations/               # SQL (PGlite no protótipo → Supabase na produção)
+│  ├─ views/                    # views dos painéis
+│  ├─ tests/
+│  └─ seed/                     # gerador de dados FICTÍCIOS
+├─ docs/  {tecnica/ (adr/, dados/), operacao/, manual/, visual/, videos/, acessos/, glossario.md, roadmap.md, CHANGELOG.md}
+├─ .claude/ {skills/, agents/}
+├─ apps-script/                 # carômetro e (futuro) envio automático dos Forms
+└─ .github/workflows/           # deploy, testes; backup e monitoramento na fase B
+```
+
+**Padrão de extensão:** um módulo novo leva migration, política de acesso com teste, schema Zod, telas, README do módulo e entrada no manual. Esse padrão vira a skill `nova-funcionalidade`.
+
+---
+
+## 4. Modelo de dados (rascunho, a refinar com o Drive da Crisma)
+
+Toda tabela tem `id uuid`, `created_at`, `updated_at`, `deleted_at` e `updated_by`.
+
+- **pessoas_documentos:** CPF, a chave de cruzamento atual, numa tabela separada com acesso restrito e exibição mascarada.
+- **pessoas:** nome, apelido, nascimento, telefone, e-mail, responsável (menores), bairro/região, paróquia, `foto_drive_id`, observações.
+- **consentimentos:** pessoa × tipo (`dados`, `imagem`) × data × origem × responsável.
+- **grupos:** Persê, Crisma, Goff, Master, Inter, Acorda, com `config` (módulos ativos e regras).
+- **anos** (temporadas).
+- **ministerios:** catálogo por grupo (secretaria, braço, mídia, decoração, acolhida, animação, música, coordenação, **células**), cada um com um `tipo`.
+- **equipe_membros:** pessoa × grupo × ano × ministério × papel (`coord_geral`, `coord_ministerio`, `servo`). As permissões saem daqui.
+- **Células (ministério com particularidades):**
+  - A tabela `celulas` (região, dia, frequência, endereço) pertence ao ministério Células de um grupo/ano.
+  - Quem conduz são servos desse ministério. A coordenação de células é `coord_ministerio`.
+  - Os participantes ficam em `celula_membros`.
+  - Quem conduz vê só a própria célula. A coordenação de células vê todas as células do grupo.
+- **eventos:** `encontro`, `retiro`, `acao`, `celebracao`, por grupo/ano, com data, local e vagas.
+- **participacoes:** pessoa × evento × (`participante` | `servo`), com função e status de inscrição/pagamento.
+- **presencas:** pessoa × encontro × (`presente`, `falta`, `justificada`).
+- **crisma_matriculas:** pessoa × ano × status (`ativo`, `desistente`, `intercambio`, `crismado`), data de saída e motivo.
+- **importacoes:** log de cada importação, com o mapeamento de colunas salvo por formulário.
+- **Fase B:**
+  - `usuarios` (login ↔ pessoa, flag `manutencao_tecnica`). O Núcleo não é uma flag: sai de `equipe_membros`, com papel `coord_geral` em qualquer grupo no ano atual, ou `coord_geral_fanuel`;
+  - `alteracoes` (auditoria dos campos alterados, guardada por 12 meses);
+  - `acessos` (1 linha por usuário por dia);
+  - `erros_app` (com limite);
+  - `sistema_status` (último backup, tamanho do banco).
+- **Painéis:** views SQL (`security_invoker`, para respeitar o RLS na produção), por exemplo `vw_presenca_semanal`, `vw_retencao_crisma`, `vw_servos_por_ministerio`.
+
+**Perfis de acesso:**
+
+| Perfil | O que pode |
+|---|---|
+| **Núcleo** (coordenações gerais de todos os grupos + coordenador geral do Fanuel) | Ver todos os grupos, a ficha completa e os painéis gerais. Gerenciar usuários e permissões de qualquer grupo |
+| Coordenação geral do grupo X/ano | Tudo do grupo. Na área "Equipe e acessos", convidar, remover e mudar o papel dos servos do grupo |
+| Coordenação de ministério | Ver o grupo e editar o que é do ministério |
+| Secretaria do grupo | Pessoas, contatos, importação, retiros e equipe do grupo; na Crisma, chamada e faltas. Servo não tem perfil de acesso (2026-11-29) |
+| Manutenção técnica (você + 1 pessoa de confiança) | Painel de saúde técnica. Papel técnico, sem relação com hierarquia do grupo |
+
+A coordenação geral de cada grupo faz parte do Núcleo, então vê os outros grupos. **A confirmar com você:** se alguma coordenação deve ver só o próprio grupo, isso vira configuração.
+
+O histórico completo da pessoa, entre todos os grupos, fica visível só para as coordenações. Os "2 ambientes" saem do papel da pessoa: é o mesmo app, com menu e permissões diferentes.
+
+---
+
+## 5. Versões entregáveis
+
+### Paralelo, desde já: Forms padronizados e textos de consentimento (2.6)
+
+### FASE A: Protótipo (sem login, dados no navegador)
+
+**P0: Fundação**: ✅ entregue em 2026-11-28 (v0.1.0). A publicação aguarda a Organization no GitHub.
+- Organization no GitHub, repositório público, CLAUDE.md, licença e e-mail privado nos commits.
+- Teste do PGlite vs Dexie, com decisão registrada em ADR.
+- Design system v1:
+  - tokens com as cores do Fanuel, tipografia, espaçamento e alvos de toque ≥ 44px;
+  - componentes base, KPI e gráficos;
+  - Storybook publicado.
+- Layout:
+  - menu por grupo e seletor de grupo/ano;
+  - seletor "Ver como" para simular os perfis: Núcleo, Coordenação e Secretaria;
+  - aviso de modo demonstração.
+- PWA instalável e deploy automático no Pages.
+- Gerador de dados fictícios realistas.
+- Docs iniciais e skills iniciais (seção 6).
+- **Entregável:** app no ar com dados fictícios e catálogo de componentes.
+
+**P1: Pessoas + importação guiada**: construído em 2026-11-29; falta validar com as planilhas reais. Baixar lista em XLSX, prints e Playwright ficaram pendentes.
+- Lista de pessoas com busca tolerante a acento e erro de digitação, filtros e visões salvas.
+- Ficha da pessoa, com cadastro e edição amigáveis no celular.
+- **Assistente de importação** em 4 passos:
+  1. arquivo;
+  2. conferir colunas (o mapeamento fica lembrado);
+  3. "parece ser a mesma pessoa?";
+  4. confirmar.
+
+  No fim, um relatório e a opção "desfazer importação".
+- Exportar para CSV/XLSX e "Exportar/Importar tudo".
+- **Entregável:** planilhas reais da Crisma importadas localmente para a demonstração.
+
+**P2: Crisma**: chamada, marcar que saiu, faixas de faltas, Meus crismandos e painel construídos em 2026-11-29; faltam celebração e os demais itens.
+- Turma do ano e cronograma de encontros e de catequese.
+- **Chamada no celular, por casa** (a divisão é configurável): um toque marca presença, com busca e "marcar todos".
+- Status desistente/intercâmbio, com data e motivo.
+- Lista "em risco" de faltas, controle do retiro obrigatório e lista de aptos à celebração com marcação de "crismado".
+- Responsáveis na ficha. **Registro de contatos com a família** (ligação ou mensagem, quem atendeu, observação). **Modelos de mensagem** que abrem o WhatsApp já preenchidos. Esses itens vêm da análise das planilhas atuais.
+- Células da Crisma: distribuição por dia e região, lotação, **pedidos de troca** e resumo automático. Salinhas: encontros de domingo em formato pregação ou salinhas, com catequistas e chamada por salinha. Retiros Kerigma e Jovens Sarados como séries anuais.
+- **Pendências por evento** (ex.: envelope da família no retiro): checklist por participante, com lista de atrasados.
+- **Casas** (Eucaristia, Juventude, Cruz, Virgem Maria, cada uma com Claro e Escuro) e **"Meus crismandos"**: a carteira de acompanhamento de cada servo da secretaria, com alertas por faixa de faltas (3 seguidas, 5, >5, >10). Ausências incluem atraso e justificada. Os retiros contam como encontro.
+- Sacramentos (batismo e primeira eucaristia, certidões) e lista de espera da inscrição.
+- **Painel da Crisma (piloto dos dashboards):**
+  - presença por semana;
+  - funil entraram → ativos → saíram;
+  - idade e região;
+  - situação do retiro obrigatório.
+
+**P3: Equipes de servos**
+- Equipe por grupo/ano com ministérios, incluindo o ministério Células e suas células.
+- Coordenadores de ministério.
+- "Copiar equipe do ano passado".
+- Histórico de serviço na ficha.
+- **Avaliação dos servos** pela coordenação geral do grupo (formulário), alimentando a página "Servos" do Núcleo.
+- Tela **"Equipe e acessos"** na área das coordenações: quem tem acesso, com qual papel, e quando entrou pela última vez. No protótipo é simulada; na produção, controla o acesso de verdade.
+- Demonstração dos perfis pelo "Ver como".
+- **Entregável da fase A:** demonstração ao coordenador geral, com roteiro e coleta de feedback.
+
+### FASE B: Produção (com o coordenador geral)
+
+**B1: Contas e infraestrutura**
+- Supabase Organization com os projetos de produção e testes.
+- Google Cloud para o login.
+- Gmail dedicado ao envio.
+- Checklist de transferência para a conta Fanuel.
+
+**B2: Banco compartilhado e login**
+- Migrations aplicadas no Supabase.
+- **RLS por perfil, com testes "consegue / não consegue".**
+- Login Google e código por e-mail.
+- Planilhas conectadas: levar a chave do Google do navegador para segredo de servidor e sincronizar com o app fechado (ADR-0007).
+- **Convite gera acesso:** a pessoa é incluída na equipe e o acesso acompanha o ano.
+- O adaptador Supabase substitui o local: cópia local + atualização automática ("Atualizado há 2 min"), com edição online.
+- Migração dos dados: reimportação a partir das planilhas, ou importação do "Exportar tudo" do protótipo.
+
+**B3: Proteção e operação**
+- Backup semanal compactado no repositório privado.
+- Medição do tamanho do banco e alerta de backup parado.
+- Auditoria (`alteracoes`) e registro de acessos.
+- Teste de restauração.
+
+**B4: Uso e movimentação (área das coordenações) + saúde técnica**
+- **Na área das coordenações** (cada coordenação vê o próprio grupo; o Núcleo vê todos):
+  - **Uso:** acessos por dia/semana, por papel; quem nunca entrou; último acesso.
+  - **Movimentação:** últimas alterações (quem, o quê, quando), com filtros; importações; lixeira com opção de restaurar.
+- **No painel de saúde técnica** (manutenção técnica):
+  - **Ocupação:**
+    - tamanho do banco × 500 MB, com projeção;
+    - maiores tabelas.
+  - **Estabilidade:**
+    - último backup;
+    - status dos deploys e Actions;
+    - erros do app;
+    - última atividade (risco de pausa).
+  - **Tráfego:** **a validar** se o Supabase expõe esse número no plano gratuito. Se não expuser, mostro uma estimativa e um link para o painel do Supabase.
+  - Avisos críticos (backup parado, banco perto do limite) aparecem também para o Núcleo.
+- **Entregável da fase B:** a Crisma e as equipes usando o sistema de verdade.
+
+### FASE C: Expansão
+- **C1: Retiros e eventos (todos os grupos)**: a aba "Retiros" já existe no protótipo **para todos os perfis** (lista do ano com data, participantes, servos e intercessão). O que vem a seguir entra nessa aba.
+  - inscrições importadas, vagas, lista de espera e pagamento simples;
+  - equipe do retiro e participação da Inter;
+  - check-in no celular.
+- **C2: Painéis e análises**
+  - painel por grupo e painel geral do Fanuel (pessoas únicas, pessoas em vários grupos, crescimento, regiões);
+  - comparação entre anos;
+  - **explorador simples**: "contar pessoas por ___ filtrando por ___", com opção de salvar e exportar;
+  - opcional: **Looker Studio** com um usuário somente leitura sobre views agregadas.
+- **C3: Células e carômetro**
+  - distribuição por região e chamada da célula;
+  - painel da coordenação de células;
+  - prova de conceito do carômetro e botão **"Gerar carômetro"** (Apps Script → Slides/PDF).
+- **C4: Caminho do servo**: a primeira versão (filtros prontos + montador de condições) já está no protótipo, com dados fictícios. Falta alimentar com dados reais: importação das planilhas de retiros e da Crisma **a partir de 2025** (os dados do app começam em 2025; não há histórico anterior).
+  - elegibilidade ("crismou + retiros do Goff → pode servir na Persê"...);
+  - sugestões de convocação.
+- **C5: Finanças e orçamentos**
+  - **Aba "Orçamento" (coordenação de ministério):** cada ministério monta o orçamento do evento ou do ano, com item, descrição, valor previsto e fornecedor. Depois lança os gastos: valor real, quem pagou, PIX para reembolso e comprovante (link do Drive). Status: previsto → aprovado → pago → reembolsado.
+  - **Aba "Financeiro" (coordenação geral):** junta os orçamentos de todos os ministérios. Mostra previsto × gasto por ministério, entradas (inscrições por lote, descontos, extras) × saídas, saldo, reembolsos pendentes e o que falta aprovar. A coordenação geral aprova ou devolve cada orçamento.
+  - **O Núcleo** vê o resumo financeiro de todos os grupos.
+  - Substitui as planilhas "[K26] Finanças" (abas Base Gastos, Entradas, Gastos, Pagamentos, Resumo), sem fórmulas manuais.
+- **C6: Acorda e Inter**
+  - Acorda: ações com vagas;
+  - Inter: escala de oração.
+- **C7: Automação e offline completo**
+  - Forms → banco via Apps Script, com fila de revisão;
+  - edição offline com fila de envio, começando pela chamada em retiros sem sinal.
+
+Cada versão termina com changelog, atualização do manual do usuário, demonstração e feedback.
+
+---
+
+## 6. Skills, agentes e documentação
+
+**Skills do projeto** (`.claude/skills/`): criadas no P0 e refinadas a cada versão.
+
+| Skill | Para quê |
+|---|---|
+| `documentacao`, `guia-visual`, `roteiro-video` | Ver 6.2 |
+| `nova-funcionalidade` | Roteiro e checklist para um módulo novo seguir o padrão. |
+| `migration-sql` | Migration com colunas padrão, triggers, políticas por perfil e teste correspondente, com checklist de segurança do repositório público. |
+| `design-system` | Tokens e componentes, quando criar um componente novo, regras de usabilidade para não técnicos e textos em PT-BR. |
+| `importacao-forms` | Configurar o mapeamento de um novo Form, com validação e deduplicação. |
+| `novo-painel` | View SQL, teste de permissão, componente de gráfico e texto explicando o indicador. |
+| `release` | Versão, changelog, deploy e checklist pós-deploy. |
+
+**Agentes** (`.claude/agents/`):
+- `revisor-rls`: procura vazamento de dados (repositório público + dados de menores). Ativo a partir da fase B.
+- `revisor-usabilidade`: revisa as telas contra o checklist do design system.
+
+### 6.1 Documentação: um pilar do projeto
+
+A documentação é organizada por **público**. Cada camada tem seu formato, seu lugar e seu template.
+
+| Camada | Para quem | O que contém | Formato e onde fica |
+|---|---|---|---|
+| **1. Técnica** | Quem mantém e desenvolve (você, futuros voluntários, o Claude) | Arquitetura, ADRs (decisões e motivos), modelo e dicionário de dados, README por módulo, padrões de código, CLAUDE.md | Markdown em `docs/tecnica/` e nos módulos |
+| **2. Operação** | Manutenção técnica e Núcleo | Publicar uma versão, restaurar backup, checklist de transferência de contas, o que fazer se o banco encher ou o projeto pausar, virada de ano | Markdown em `docs/operacao/`, passo a passo com prints |
+| **3. Manual de uso** | Coordenações, ministérios, servos | Um artigo por **tarefa** ("Como fazer a chamada", "Como importar as respostas do Form", "Como montar a equipe do ano"), em linguagem simples, com prints, separado por perfil | Markdown em `docs/manual/`, **exibido dentro do app** na página "Ajuda" e por um botão **"?"** em cada tela que abre o artigo daquela tela |
+| **4. Visual e resumida** | Todos, principalmente quem não vai ler o manual | **Guia rápido de 1 página por perfil** (imprimível e para mandar no WhatsApp), "Novidades desta versão" com imagens, **tour de boas-vindas** no primeiro acesso, dicas dentro das telas | PDF/imagem em `docs/visual/`, gerado a partir de um modelo HTML com o visual do design system. Tour e novidades dentro do app |
+| **5. Vídeos tutoriais** | Todos | Vídeos curtos (≤ 2 min, uma tarefa por vídeo) | Roteiro em `docs/videos/`. Vídeo no YouTube (não listado) ou no Drive, com link no artigo do manual correspondente |
+| **6. Acessos** | Núcleo e coordenações | Política de uso dos dados, textos de consentimento, quem vê o quê (tabela de perfis em linguagem simples) | `docs/acessos/` + página no app |
+
+**Como manter tudo atualizado sem esforço manual:**
+- **Prints e gravações automáticas.** Os testes do Playwright, rodando com dados **fictícios**, também geram os prints do manual e as gravações de tela dos fluxos principais. Quando a tela muda, um comando atualiza os prints. Os vídeos usam essas gravações como base, e uma pessoa grava a narração por cima, seguindo o roteiro.
+- **Mapa tela ↔ documentação.** Cada artigo do manual, guia rápido e vídeo declara quais telas cobre. Quando uma tela muda, a skill `documentacao` lista tudo que ficou desatualizado. Vídeos desatualizados ganham o selo "regravar".
+- **"Pronto" inclui documentação.** Uma funcionalidade só está pronta quando as camadas afetadas foram atualizadas. O checklist fica na skill e no template de PR.
+- **Glossário único** (Núcleo, Ministério, Célula, Servo...) usado igualmente nas telas e em todos os documentos.
+
+### 6.2 Skills de documentação
+
+| Skill | Para quê |
+|---|---|
+| `documentacao` | Ponto de entrada. Ao fim de cada mudança, identifica **quais camadas foram afetadas** (pelo mapa tela ↔ doc) e aplica o template certo de cada uma: ADR, README de módulo, dicionário de dados, artigo de manual, entrada de changelog. Regras de linguagem por público: técnica para a camada 1 e simples, sem jargão, para as camadas 3 e 4. |
+| `guia-visual` | Gera o guia rápido de 1 página, as "Novidades da versão" e os textos do tour de boas-vindas, usando o modelo visual do design system. |
+| `roteiro-video` | Gera o roteiro de um tutorial: objetivo, cenas com a tela e a ação, texto de narração, duração-alvo, e quais gravações automáticas usar. Também mantém a lista de vídeos e quais precisam ser regravados. |
+
+**Começa no P0:** estrutura de `docs/`, templates de todas as camadas, glossário, skill `documentacao`. As skills `guia-visual` e `roteiro-video` são criadas no P2, quando já existem telas reais. A demonstração ao coordenador, no fim da fase A, vai acompanhada de um guia rápido e 1 ou 2 vídeos curtos.
+
+---
+
+## 7. Próximos passos imediatos (ao aprovar)
+
+1. **Analisar o Drive da Crisma**, só leitura. Preciso do link ou do nome da pasta. Objetivo: refinar o modelo de dados e os formatos de importação. Nenhum dado real vai para o repositório.
+2. Escrever os docs iniciais: `docs/roadmap.md` (este plano), ADR-001 (stack), ADR-002 (protótipo local + adaptadores) e o modelo de dados.
+3. Criar a estrutura de `docs/` com os templates de todas as camadas e o glossário. Criar as skills `documentacao`, `nova-funcionalidade`, `design-system` e `migration-sql`.
+4. Definir com você a identidade visual (cores e logo) para os tokens.
+5. Fazer o scaffold do P0.
+
+**Fica com você agora:** criar a Organization no GitHub (com 2FA). Todo o resto de contas fica para a fase B, com o coordenador.
+
+---
+
+## 8. Verificação
+
+- **Por versão:**
+  - Vitest;
+  - testes de SQL;
+  - Playwright nos fluxos críticos (importar, chamada, ficha), em telas de PC e celular.
+- **Protótipo:**
+  - importar uma planilha real num computador e conferir as contagens contra a planilha original;
+  - recarregar a página e verificar que os dados continuam lá;
+  - testar no Edge/Chrome do Windows e no celular instalado como app.
+- **Usabilidade:** antes de fechar cada versão, 2 ou 3 servos não técnicos fazem uma tarefa real sem ajuda, como "faça a chamada de hoje".
+- **Documentação:** ao fechar cada versão, a skill `documentacao` confirma que nenhum item do mapa tela ↔ doc ficou desatualizado e que os prints foram regerados. Um servo não técnico segue um artigo do manual sozinho e diz onde travou.
+- **Painéis:** cada indicador é conferido contra uma contagem manual. Na fase B, um servo não pode ver números de outro grupo.
+- **Fase B:**
+  - RLS com teste "consegue / não consegue" para cada perfil;
+  - restauração do backup no projeto de testes;
+  - alerta de backup parado;
+  - medição de volume com `pg_database_size`.

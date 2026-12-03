@@ -1,0 +1,33 @@
+---
+titulo: Como cadastrar ou editar uma ficha
+perfis: [coord_geral, coord_ministerio]
+telas: [/g/:grupo/pessoas/nova, /g/:grupo/pessoas/:pessoa/editar]
+video: "não tem"
+atualizado_em: 2026-12-01
+---
+
+# Como cadastrar ou editar uma ficha
+
+**Para que serve:** incluir uma pessoa ou corrigir os dados dela.
+
+**Quem pode fazer:** coordenação geral do grupo, secretaria e coordenação geral do Fanuel.
+
+## Passo a passo
+
+1. Abra **Pessoas** e toque em **Nova pessoa**. Para corrigir, abra a ficha e toque em **Editar ficha**.
+2. Preencha. Só o nome completo é obrigatório.
+3. Toque em **Cadastrar pessoa** ou **Salvar alterações**.
+
+**Pronto!** A ficha abre com os dados novos.
+
+- Em **Sacramentos**, marque o batismo e a Primeira Comunhão e escreva a paróquia de cada um.
+- Quem é da Crisma aparece como da **Paróquia Bom Jesus do Vale**. Não precisa preencher.
+
+Para tirar alguém das listas, abra a ficha e toque em **Apagar ficha**. Se foi sem querer, toque em **Desfazer** logo em seguida.
+
+## Deu algo errado?
+
+| O que aparece | O que fazer |
+|---|---|
+| "Escreva nome e sobrenome." | Escreva o nome completo |
+| "Este CPF não existe. Confira os números." | Corrija ou deixe em branco |

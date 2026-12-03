@@ -1,0 +1,41 @@
+# Dependências e build
+node_modules/
+dist/
+storybook-static/
+coverage/
+playwright-report/
+test-results/
+
+# Segredos
+.env
+.env.*
+!.env.example
+
+# DADOS REAIS: nunca versionar planilhas ou exportações
+*.csv
+*.xlsx
+*.xls
+*.ods
+exportacao-*.json
+dados-reais/
+!db/seed/**/*.csv
+
+# Sistema / editores
+.DS_Store
+*.log
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.claude/settings.local.json
+.claude/launch.json
+
+# App
+app/dist/
+app/dev-dist/
+
+# Cópias do "Exportar tudo" (dados pessoais) e chaves do Google: NUNCA no repositório
+fanuel-copia-*.json
+*service-account*.json
+*service_account*.json
+chave-google*.json
+*-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f].json

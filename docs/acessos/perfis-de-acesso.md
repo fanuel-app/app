@@ -1,0 +1,36 @@
+# Quem vê o quê
+
+> Versão em linguagem simples. A versão técnica (regras no banco) fica em `docs/tecnica/dados/modelo.md`.
+> **No protótipo** (fase A), estes perfis são apenas simulados pelo seletor "Ver como".
+
+| Perfil | Quem é | O que pode fazer |
+|---|---|---|
+| **Coordenação geral do grupo** (faz parte do **Núcleo**) | 2 ou 3 pessoas por grupo, no ano | Tudo do seu grupo (incluindo convidar, remover e mudar o papel dos servos) **e** as páginas do Núcleo: todos os grupos, Servos (com avaliações) e Filtros prontos. Entra direto no próprio grupo; o Núcleo fica no menu |
+| **Coordenação geral do Fanuel** (faz parte do **Núcleo**) | Quem coordena o Fanuel inteiro, sem um grupo específico | As páginas do Núcleo e todos os grupos. Entra direto no Núcleo |
+| **Coordenação de outros ministérios** (ex.: células): **a confirmar** se vai ter acesso | Quem coordena um ministério | No desenho atual: ver o grupo, sem contatos, e fazer o orçamento do ministério. Não aparece na escolha de perfil do protótipo |
+| **Secretaria** | Servos da secretaria do grupo (todos ou só a coordenação dela: a confirmar) | Pessoas, contatos, importação, retiros e equipe do próprio grupo. Na Crisma, também chamada, faltas, meus crismandos e painel |
+| **Manutenção técnica** | Quem mantém o sistema | Ver a saúde técnica (tamanho do banco, backups, erros). Não é um cargo do grupo |
+
+**Servo não é um perfil de acesso.** Quem serve aparece na equipe, no histórico e nas avaliações, mas só a secretaria e as coordenações entram no app.
+
+**Retiros:** todos os perfis têm a aba Retiros do seu grupo. O que cada nível vê e faz dentro dela será detalhado (a definir com a coordenação).
+
+**O Núcleo não é um perfil à parte:** é o conjunto das coordenações gerais dos grupos e do coordenador geral do Fanuel. Quem coordena um grupo já é do Núcleo.
+
+**Avaliação dos servos:** o Núcleo (todas as coordenações gerais) vê todas; cada coordenação geral escreve as do próprio grupo. Quem está sendo avaliado não vê a avaliação, a menos que seja do Núcleo. O formato (recomendação + pontos fortes + a desenvolver + observação, sem nota) é uma proposta **a definir com o Núcleo**.
+
+**Filtros prontos (histórico de todos os grupos):** Núcleo. Mostram nome, idade, ano do Crisma e onde a pessoa serve; sem contatos.
+
+**Pessoas:** todos do grupo veem a lista e a ficha. Celular, endereço, CPF, sacramentos, contatos dos responsáveis e observações: coordenações gerais e secretaria. Histórico em todos os grupos: todos os perfis que entram no app. Criar, editar, apagar e importar: coordenação geral do grupo, secretaria do grupo e coordenação geral do Fanuel.
+
+**Repetidas e irmãos:** quem edita as pessoas do grupo. A comparação usa as fichas de todos os grupos. Os irmãos na ficha aparecem para quem vê contatos.
+
+**Faltas, contatos com a família e motivo da saída:** secretaria e coordenação geral do grupo, e coordenação geral do Fanuel. Na lista de Pessoas, o motivo da saída aparece para quem vê contatos.
+
+**Painel da turma:** secretaria e coordenação geral do grupo, e coordenação geral do Fanuel.
+
+**Planilhas conectadas:** quem edita as pessoas do grupo, no aparelho que tem a chave do Google. A chave lê todas as planilhas compartilhadas com ela, então fica só em aparelhos de confiança.
+
+**Finanças:** a coordenação geral vê o Financeiro do grupo e aprova os orçamentos; a coordenação de cada ministério monta o orçamento do seu ministério.
+
+

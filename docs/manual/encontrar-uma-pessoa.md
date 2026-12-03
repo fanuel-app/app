@@ -1,0 +1,31 @@
+---
+titulo: Como encontrar uma pessoa
+perfis: [coord_ministerio, coord_geral, nucleo]
+telas: [/g/:grupo/pessoas, /g/:grupo/pessoas/:pessoa]
+video: "não tem"
+atualizado_em: 2026-12-01
+---
+
+# Como encontrar uma pessoa
+
+**Para que serve:** achar alguém do grupo e ver a ficha.
+
+**Quem pode fazer:** todos. Celular, endereço, CPF, sacramentos e observações aparecem só para a coordenação geral e a secretaria.
+
+## Passo a passo
+
+1. Abra **Pessoas** no menu.
+2. Digite o nome em **Buscar pelo nome**. Vale só o começo, sem acento ou com uma letra errada.
+3. Para ver um grupo de pessoas, use **Quem**, **Situação** e **Casa**. No celular, toque antes em **Filtros**.
+4. Toque no nome.
+
+**Pronto!** A ficha abre com **Dados**, **Família** e **Histórico**. Em **Família** aparecem os responsáveis e os irmãos; para incluir um irmão, veja [Como conferir repetidas e irmãos](repetidas-e-irmaos.md).
+
+- **Salvar esta visão** guarda os filtros com um nome, só neste aparelho.
+- **Baixar planilha** baixa a lista que está na tela.
+
+## Deu algo errado?
+
+| O que aparece | O que fazer |
+|---|---|
+| "Ninguém encontrado" | Confira o ano no alto da tela. Quem saiu só aparece com **Situação: Todas** |

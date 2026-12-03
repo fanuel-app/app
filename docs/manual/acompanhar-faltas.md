@@ -1,0 +1,29 @@
+---
+titulo: Como acompanhar as faltas
+perfis: [coord_ministerio, coord_geral, nucleo]
+telas: [/g/:grupo/faltas]
+video: "não tem"
+atualizado_em: 2026-11-29
+---
+
+# Como acompanhar as faltas
+
+**Para que serve:** ver quem está faltando muito e anotar com quem já falaram.
+
+**Quem pode fazer:** a secretaria e a coordenação geral da Crisma, e a coordenação geral do Fanuel.
+
+## Passo a passo
+
+1. Abra **Faltas** no menu, ou toque em **Em risco** no início.
+2. Toque numa faixa (**Mais de 10**, **Mais de 5**, **5 faltas** ou **3 seguidas**) para ver só ela. Dá para escolher a casa.
+3. Toque no nome. Aparecem os telefones da pessoa e dos responsáveis.
+4. Depois de falar, toque em **Registrar contato**, escolha como foi e toque em **Salvar contato**.
+
+**Pronto!** A pessoa sai da lista. Se foi sem querer, toque em **Desfazer**.
+
+## Bom saber
+
+- Quem faltar de novo depois da conversa volta para a lista, como **Faltou de novo**.
+- **Não precisa acompanhar** serve, por exemplo, para quem já é crismado.
+- Em **Mostrar › Todos** aparece quem já foi contatado.
+- Escreva só o necessário na observação.
