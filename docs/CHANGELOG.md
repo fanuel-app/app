@@ -40,6 +40,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 - Abas "Financeiro" (coordenação geral) e "Orçamento" (coordenação de ministério) como "em breve".
 
 ### Técnico
+- Publicação: Actions atualizadas para versões que rodam em Node 24 (`checkout@v7`, `setup-node@v7`, `upload-pages-artifact@v5`, `deploy-pages@v5`).
 - Skill `codigo-e-commits`: boas práticas de código, checagens e checklist de segurança antes do commit, padrão de mensagem `área: o que muda`.
 - Limpeza: removidas dependências sem uso (`dexie`, `@testing-library/*`, `fake-indexeddb`, `jsdom`) e CSS sem uso; `Seletor` e `LogoChamas` no design system; `dataEscrita` e `porcentagem` em `core/datas.ts` no lugar de cópias em cada tela. `buscarPorCondicoes` devolve cada pessoa uma vez.
 - `modulos/pessoas/semelhantes.ts` (regras), tela `Conferencia`, migration `20261201000002_pares_conferidos`.
