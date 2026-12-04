@@ -13,7 +13,7 @@ O design system foi criado como artefato (**Design System Fanuel**) com tokens e
   - `componentes.css` é a cópia dos estilos dos componentes do artefato;
   - componentes React finos em `componentes.tsx`.
   - Sem Tailwind e sem shadcn/ui por enquanto. Radix (acessibilidade de menus e diálogos) entra quando um componente precisar.
-- **Rotas:** `react-router-dom` 6 com `createHashRouter`. O GitHub Pages só serve arquivos, e o hash evita o truque do `404.html`. O react-router é mais conhecido que o TanStack Router.
+- **Rotas:** `react-router-dom` com `createHashRouter` (versão 6 na decisão; 7 desde dezembro de 2026, por correções de segurança, sem mudar o código). O GitHub Pages só serve arquivos, e o hash evita o truque do `404.html`. O react-router é mais conhecido que o TanStack Router.
 - **Catálogo:** o próprio artefato Design System Fanuel faz o papel do Storybook, com prévias, diretrizes e telas de exemplo.
 
 ## Consequências
