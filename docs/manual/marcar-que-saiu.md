@@ -1,6 +1,7 @@
 ---
 titulo: Como marcar que alguém saiu
 perfis: [coord_ministerio, coord_geral, nucleo]
+grupos: [crisma]
 telas: [/g/:grupo/pessoas/:pessoa]
 video: "não tem"
 atualizado_em: 2026-11-29
@@ -19,7 +20,7 @@ atualizado_em: 2026-11-29
 
 ![A ficha com o botão Marcar que saiu em destaque](img/marcar-que-saiu-1.jpg)
 
-3. Na Crisma, escolha **Saiu** ou **Intercâmbio**. Confira o dia e, se quiser, o motivo.
+3. Escolha **Saiu** ou **Intercâmbio**. Confira o dia e, se quiser, o motivo.
 
 ![O quadro Marcar que saiu preenchido](img/marcar-que-saiu-2.jpg)
 

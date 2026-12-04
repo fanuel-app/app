@@ -12,7 +12,6 @@ A página **Ajuda** do app mostra estes artigos, nesta ordem e com estes título
 - [Como encontrar uma pessoa](encontrar-uma-pessoa.md)
 - [Como cadastrar ou editar uma ficha](cadastrar-ou-editar-ficha.md)
 - [Como conferir repetidas e irmãos](repetidas-e-irmaos.md)
-- [Como marcar que alguém saiu](marcar-que-saiu.md)
 - [Como ver o carômetro](ver-o-carometro.md)
 
 ### Planilhas e formulários
@@ -24,6 +23,7 @@ A página **Ajuda** do app mostra estes artigos, nesta ordem e com estes título
 ### Crisma
 - [Como fazer a chamada](fazer-a-chamada.md)
 - [Como acompanhar as faltas](acompanhar-faltas.md)
+- [Como marcar que alguém saiu](marcar-que-saiu.md)
 - [Como acompanhar os meus crismandos](meus-crismandos.md)
 - [Como ver o painel](ver-o-painel.md)
 

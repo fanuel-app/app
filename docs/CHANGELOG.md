@@ -9,6 +9,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 ## [Não lançado]
 
 ### Para quem usa
+- **Marcar que saiu** agora aparece só na ficha de quem é da Crisma. Nos outros grupos o botão não aparece, e o artigo do manual fica na seção Crisma da Ajuda.
 - **Ajuda com o passo a passo:** a aba **Ajuda** da barra lateral agora reúne os manuais de cada tarefa, separados por assunto e com busca. Cada perfil vê os que servem para ele. No celular, o **?** do topo abre direto o artigo da tela em que você está. Cada passo dos artigos tem o seu print, recortado só na parte que importa e com o botão do passo destacado (dados fictícios).
 - **Núcleo › Servos:** ao abrir um servo, o botão **Ver ficha completa** leva para a ficha da pessoa. O **voltar** da ficha retorna para a lista de Servos.
 - **Que formulário é este?** A importação agora começa perguntando se é a **inscrição no grupo**, **num retiro** ou **de servos**. Nos retiros, escolha o retiro (ou crie um que ainda não está no app) e se quem respondeu vai fazer ou servir. Os servos entram na equipe do ano, ainda sem ministério. A planilha conectada também pode ser de servos.
