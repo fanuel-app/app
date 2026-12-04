@@ -17,7 +17,13 @@ atualizado_em: 2026-12-03
 1. Abra **Carômetro** no menu. No celular, ele fica em **Mais**.
 2. Em **Quem aparece**, escolha os crismandos (ou participantes), os servos, ou os dois.
 3. Em **Separar por**, escolha **Casa**, **Salinha**, **Célula**, **Ministério** ou **Ordem alfabética**. **Ministério** aparece quando há servos na tela; quem serve em mais de um ministério aparece em cada um.
+
+![Os campos Buscar, Quem aparece e Separar por](img/ver-o-carometro-1.jpg)
+
 4. Toque no nome de uma casa (ou salinha, ou célula) para ir direto até ela.
+
+![Os nomes das casas no alto e as fotos da casa Cruz](img/ver-o-carometro-2.jpg)
+
 5. Para achar alguém, digite o nome ou o apelido em **Buscar pelo nome ou apelido**.
 6. Toque na foto para abrir a ficha da pessoa.
 

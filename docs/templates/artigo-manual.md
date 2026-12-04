@@ -19,7 +19,9 @@ atualizado_em: AAAA-MM-DD
 ## Passo a passo
 
 1. Abra o menu **<nome exato do botão>**.
-   ![descrição do print](./img/<arquivo>.png)
+
+![descrição do print deste passo](img/<artigo>-<número>.jpg)
+
 2. Toque em **<botão>**.
 3. ...
 

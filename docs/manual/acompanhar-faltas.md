@@ -17,8 +17,16 @@ atualizado_em: 2026-11-29
 
 1. Abra **Faltas** no menu, ou toque em **Em risco** no início.
 2. Toque numa faixa (**Mais de 10**, **Mais de 5**, **5 faltas** ou **3 seguidas**) para ver só ela. Dá para escolher a casa.
+
+![As faixas de faltas, com uma escolhida](img/acompanhar-faltas-1.jpg)
+
 3. Toque no nome. Aparecem os telefones da pessoa e dos responsáveis.
+
+![Uma pessoa aberta, com os telefones e o botão Registrar contato](img/acompanhar-faltas-2.jpg)
+
 4. Depois de falar, toque em **Registrar contato**, escolha como foi e toque em **Salvar contato**.
+
+![O quadro do contato, com o botão Salvar contato](img/acompanhar-faltas-3.jpg)
 
 **Pronto!** A pessoa sai da lista. Se foi sem querer, toque em **Desfazer**.
 

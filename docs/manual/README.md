@@ -2,7 +2,7 @@
 
 Um artigo por **tarefa**, em linguagem simples, separado por perfil. Os artigos também aparecem dentro do app, em **Ajuda** e no botão **?** de cada tela.
 
-Template: [../templates/artigo-manual.md](../templates/artigo-manual.md). Os prints ficam em `manual/img/`, são gerados automaticamente e usam só dados fictícios.
+Template: [../templates/artigo-manual.md](../templates/artigo-manual.md). Os prints ficam em `manual/img/`, um por passo (`<artigo>-<número>.jpg`), logo abaixo do passo que mostram. São recortes da tela de celular, com o botão do passo destacado em amarelo, e usam só dados fictícios. Para refazer todos: `npm run prints` em `app/` (roteiro em `app/e2e/prints.spec.ts`).
 
 ## Artigos
 

@@ -15,8 +15,16 @@ atualizado_em: 2026-12-01
 ## Passo a passo
 
 1. Abra **Pessoas** e toque em **Nova pessoa**. Para corrigir, abra a ficha e toque em **Editar ficha**.
+
+![O botão Nova pessoa, em destaque](img/cadastrar-ou-editar-ficha-1.jpg)
+
 2. Preencha. Só o nome completo é obrigatório.
+
+![O formulário com nome, apelido, nascimento e celular](img/cadastrar-ou-editar-ficha-2.jpg)
+
 3. Toque em **Cadastrar pessoa** ou **Salvar alterações**.
+
+![A ficha nova, logo depois de cadastrar](img/cadastrar-ou-editar-ficha-3.jpg)
 
 **Pronto!** A ficha abre com os dados novos.
 
