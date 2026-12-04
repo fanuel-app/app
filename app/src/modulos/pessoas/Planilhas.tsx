@@ -10,7 +10,7 @@ import { esquecerToken, lerPlanilhaGoogle } from '../../core/google/planilhas';
 import { lerLinkPlanilha } from '../../core/importacao/linkGoogle';
 import type { Planilha } from '../../core/importacao/planilha';
 import { MOTIVO } from './analise';
-import { assinatura, mapearColunas, rotuloCampo, type CampoFicha } from './campos';
+import { assinatura, mapearColunas, rotuloCampo, TEXTO_COLUNAS, type CampoFicha } from './campos';
 import { ColunasPlanilha } from './ColunasPlanilha';
 import { sincronizarAgora, useEstadosSync } from './estadoSync';
 import { formatarData, formatarTelefone } from './formato';
@@ -191,7 +191,7 @@ function Conectar({ grupo, chave, aoConectar, aoCancelar }: { grupo: SlugGrupo; 
       </label>
       {lida && (
         <>
-          <p className="apoio"><strong>{lida.nome}</strong> · {lida.planilha.linhas.length} respostas. Confira para onde vai cada coluna.</p>
+          <p className="apoio"><strong>{lida.nome}</strong> · {lida.planilha.linhas.length} respostas. Confira para onde vai cada coluna. {TEXTO_COLUNAS}</p>
           <ColunasPlanilha planilha={lida.planilha} mapa={mapa} aoMudar={setMapa} />
         </>
       )}

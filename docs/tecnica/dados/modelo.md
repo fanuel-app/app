@@ -181,6 +181,12 @@ pessoa × grupo × ano, status (`ativo` | `saiu`), data_saida, motivo_saida. Par
 - `importacoes`: grupo_id, ano_id, tipo, arquivo, assinatura (colunas normalizadas, para lembrar o mapeamento), mapeamento (jsonb), linhas, criadas, atualizadas, ignoradas, desfeita_em.
 - `importacao_itens`: o que cada linha fez (`criada` | `atualizada` | `ignorada`), `antes` (como a ficha estava; contém dado pessoal, inclusive CPF) e `criados`. É o que permite **desfazer**. Na fase B, `importacao_itens` precisa da mesma restrição de acesso de `pessoas_documentos` e de um prazo de guarda.
 
+### Foto na ficha
+`pessoas.foto_drive_id` guarda só o código do arquivo no Drive, tirado do link do upload do Form (`open?id=`, `uc?id=`, `/file/d/<id>/`; com vários links, vale o primeiro; link que não é do Drive vira aviso e não grava). A ficha mostra só "tem / não tem": o app nunca baixa nem guarda a imagem. Planilha conectada não troca uma foto que já existe (não vira dúvida); importação de arquivo troca.
+
+### `inscricao_respostas` (migration 20261203000001)
+pessoa_id, grupo_id, ano_id, evento_id (retiro; vazio = turma), campo (`ano_escolar` ou vazio), pergunta (título da coluna), resposta. Respostas do formulário que não são campo da ficha. Desfazíveis pela importação. **Fase B:** pode ter dado sensível (saúde, se o Form perguntar), então precisa do acesso restrito de `pessoas_documentos`.
+
 ### `planilhas_conectadas` e `planilha_respostas` (migration 20261129000002)
 - `planilhas_conectadas`: grupo_id, ano_id, evento_id (retiro; vazio = turma), tipo_inscricao (`participante` | `servo`), nome, google_id, aba_gid, mapeamento, sincronizada_em. **Nunca guarda a chave do Google.**
 - `planilha_respostas`: planilha_id, impressao (SHA-256 da resposta já tratada).

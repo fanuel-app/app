@@ -1,7 +1,7 @@
 import { Aviso } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import type { Planilha } from '../../core/importacao/planilha';
-import { CAMPOS, lerData, rotuloCampo, type CampoFicha } from './campos';
+import { CAMPOS, lerData, ROTULO_RESPOSTA, rotuloCampo, type CampoFicha } from './campos';
 import { formatarData } from './formato';
 
 /** Para onde vai cada coluna da planilha. */
@@ -11,8 +11,8 @@ export function ColunasPlanilha({ planilha, mapa, aoMudar }: { planilha: Planilh
       <ul className="colunas">
         {planilha.cabecalhos.map((c, i) => {
           const bruto = planilha.linhas.find((l) => l[i])?.[i] ?? '';
-            const exemplo = mapa[c] === 'dataNascimento' ? formatarData(lerData(bruto)) || bruto : bruto;
-          const usado = new Set(Object.entries(mapa).filter(([k]) => k !== c).map(([, v]) => v));
+          const exemplo = mapa[c] === 'dataNascimento' ? formatarData(lerData(bruto)) || bruto : bruto;
+          const usado = new Set(Object.entries(mapa).filter(([k, v]) => k !== c && v !== 'resposta').map(([, v]) => v));
           return (
             <li key={c} className={`colunas__item${mapa[c] === 'ignorar' ? ' colunas__item--fora' : ''}`}>
               <div className="colunas__origem">
@@ -23,6 +23,7 @@ export function ColunasPlanilha({ planilha, mapa, aoMudar }: { planilha: Planilh
               <label className="fnl-campo colunas__destino">
                 <span className="sr-only">Campo da ficha para “{c}”</span>
                 <select className="fnl-campo__entrada" value={mapa[c]} onChange={(e) => aoMudar({ ...mapa, [c]: e.target.value as CampoFicha })}>
+                  <option value="resposta">{ROTULO_RESPOSTA}</option>
                   <option value="ignorar">Não importar</option>
                   {[...new Set(CAMPOS.map((x) => x.parte))].map((parte) => (
                     <optgroup key={parte} label={parte}>

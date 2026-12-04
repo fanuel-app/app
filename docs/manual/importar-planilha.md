@@ -3,7 +3,7 @@ titulo: Como importar uma planilha
 perfis: [coord_geral, coord_ministerio]
 telas: [/g/:grupo/pessoas/importar]
 video: "não tem"
-atualizado_em: 2026-12-01
+atualizado_em: 2026-12-03
 ---
 
 # Como importar uma planilha
@@ -20,10 +20,14 @@ Para usar só o link, sem baixar, veja [Como conectar uma planilha](conectar-pla
 2. No app, abra **Pessoas** e toque em **Importar planilha**.
 3. Escolha o ano da turma e toque em **Escolher a planilha**.
 4. Confira para onde vai cada coluna e toque em **Continuar**.
+   - O app escolhe sozinho o que reconhece (nome, nascimento, **Ano escolar**…).
+   - **Foto (link do Drive):** a coluna do upload da foto no Form. O app guarda só onde a foto está no Drive e mostra na ficha se a pessoa **tem** ou **não tem** foto. A foto em si não aparece no app.
+   - **Guardar como resposta da inscrição:** a pergunta e a resposta aparecem na ficha, em **Inscrição**. É o que acontece com as perguntas que não são da ficha, como "Já participou do Fanuel?" ou outras observações.
+   - **Não importar:** fica de fora (ex.: carimbo de data/hora, comprovantes).
 5. Em **Parece ser a mesma pessoa?**, responda os casos de dúvida. Se você não mudar nada, entra uma ficha nova.
 6. Toque em **Continuar** e depois em **Importar agora**.
 
-O app guarda o endereço, o batismo e a Primeira Comunhão. O e-mail de quem preencheu não entra: na ficha, só os responsáveis têm e-mail.
+O app guarda o endereço, o batismo, a Primeira Comunhão e as respostas da inscrição. O e-mail de quem preencheu não entra: na ficha, só os responsáveis têm e-mail.
 
 **Pronto!** Aparece quantas fichas são novas e quantas foram atualizadas. Apague o arquivo da pasta Downloads, porque ele tem dados pessoais.
 

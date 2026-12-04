@@ -16,6 +16,7 @@ Termos usados **igualmente** nas telas, no código de domínio e em toda a docum
 | **Ano** | Temporada. Equipes, turmas e células pertencem a um ano | `anos` | "ciclo", "período" |
 | **Pessoa** | Qualquer pessoa que já passou pelo Fanuel (participante ou servo) | `pessoas` | "registro", "usuário", "cadastro" (como substantivo) |
 | **Ficha da pessoa** | Tela única com tudo sobre uma pessoa | — | "perfil", "detalhe do registro" |
+| **Respostas da inscrição** | O que a pessoa respondeu no formulário e não é campo da ficha (ex.: ano escolar, "já participou do Fanuel?"). Fica na ficha, por grupo e ano | `inscricao_respostas` | "campos extras", "metadados" |
 | **Servo** | Quem serve na equipe de um grupo num ano | papel `servo` (não é perfil de acesso) | "voluntário", "staff" |
 | **Equipe** | Conjunto de servos de um grupo num ano | `equipe_membros` | "time" |
 | **Ministério** | Divisão interna da equipe: secretaria, braço, mídia, decoração, acolhida, animação, música, coordenação, células | `ministerios` | "área", "departamento" |

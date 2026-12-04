@@ -111,8 +111,9 @@ export function FichaPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoaId: s
               {(ficha.salinha || ficha.celula) && <Dado rotulo="Salinha">{ficha.salinha}</Dado>}
               {(ficha.salinha || ficha.celula) && <Dado rotulo="Célula">{ficha.celula}</Dado>}
               {contatos && <Dado rotulo="Observações">{ficha.observacoes}</Dado>}
+              <Dado rotulo="Foto">{ficha.temFoto ? 'Tem (no Drive)' : 'Não tem'}</Dado>
             </dl>
-            {!contatos && <p className="apoio">Celular, endereço, CPF, sacramentos e observações aparecem só para a coordenação e a secretaria.</p>}
+            {!contatos && <p className="apoio">Celular, endereço, CPF, sacramentos, observações e respostas da inscrição aparecem só para a coordenação e a secretaria.</p>}
           </section>
 
           {contatos && (
@@ -124,6 +125,15 @@ export function FichaPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoaId: s
               </dl>
             </section>
           )}
+
+          {contatos && ficha.inscricoes.map((i) => (
+            <section key={i.titulo} className="cartao">
+              <h2 className="titulo-3" style={{ margin: 0 }}>{i.titulo}</h2>
+              <dl className="ficha-dados ficha-dados--empilhado">
+                {i.respostas.map((r) => <Dado key={r.pergunta} rotulo={r.campo === 'ano_escolar' ? 'Ano escolar' : r.pergunta}>{r.resposta}</Dado>)}
+              </dl>
+            </section>
+          ))}
 
           {ficha.presenca && (
             <section aria-label={`Presença em ${ano}`}>

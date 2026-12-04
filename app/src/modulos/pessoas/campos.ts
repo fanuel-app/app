@@ -1,18 +1,21 @@
 // Como as colunas de uma planilha (respostas de Google Form) viram campos da ficha.
 // O app reconhece sozinho os nomes mais comuns; a pessoa confere no passo 2 da importação.
 import { digitos, normalizar } from '../../core/importacao/texto';
-import type { PessoaEntrada, ResponsavelEntrada } from '../../core/dados/tipos';
+import type { PessoaEntrada, RespostaInscricao, ResponsavelEntrada } from '../../core/dados/tipos';
 import { cpfValido, validarPessoa } from './schemas';
 
 export type CampoFicha =
-  | 'nome' | 'apelido' | 'dataNascimento' | 'telefone' | 'cpf' | 'genero' | 'escola' | 'bairro' | 'rua' | 'paroquia' | 'observacoes'
+  | 'nome' | 'apelido' | 'dataNascimento' | 'telefone' | 'cpf' | 'genero' | 'escola' | 'bairro' | 'rua' | 'paroquia' | 'observacoes' | 'foto'
   | 'sacramentos' | 'batizado' | 'batismoParoquia' | 'primeiraComunhao' | 'comunhaoParoquia'
   | 'resp1Nome' | 'resp1Parentesco' | 'resp1Telefone' | 'resp1Email'
   | 'resp2Nome' | 'resp2Parentesco' | 'resp2Telefone' | 'resp2Email'
   | 'consentimentoDados' | 'consentimentoImagem'
+  | 'anoEscolar'
+  /** Guardada na inscrição, com a pergunta original. Várias colunas podem ir para cá. */
+  | 'resposta'
   | 'ignorar';
 
-export const CAMPOS: { chave: Exclude<CampoFicha, 'ignorar'>; rotulo: string; parte: string }[] = [
+export const CAMPOS: { chave: Exclude<CampoFicha, 'ignorar' | 'resposta'>; rotulo: string; parte: string }[] = [
   { chave: 'nome', rotulo: 'Nome completo', parte: 'Pessoa' },
   { chave: 'apelido', rotulo: 'Como gosta de ser chamado', parte: 'Pessoa' },
   { chave: 'dataNascimento', rotulo: 'Data de nascimento', parte: 'Pessoa' },
@@ -24,6 +27,7 @@ export const CAMPOS: { chave: Exclude<CampoFicha, 'ignorar'>; rotulo: string; pa
   { chave: 'rua', rotulo: 'Rua e número', parte: 'Pessoa' },
   { chave: 'paroquia', rotulo: 'Paróquia', parte: 'Pessoa' },
   { chave: 'observacoes', rotulo: 'Observações', parte: 'Pessoa' },
+  { chave: 'foto', rotulo: 'Foto (link do Drive)', parte: 'Pessoa' },
   { chave: 'sacramentos', rotulo: 'Batismo e Primeira Comunhão (uma resposta)', parte: 'Sacramentos' },
   { chave: 'batizado', rotulo: 'É batizado', parte: 'Sacramentos' },
   { chave: 'batismoParoquia', rotulo: 'Paróquia do batismo', parte: 'Sacramentos' },
@@ -39,12 +43,18 @@ export const CAMPOS: { chave: Exclude<CampoFicha, 'ignorar'>; rotulo: string; pa
   { chave: 'resp2Email', rotulo: 'E-mail', parte: 'Responsável 2' },
   { chave: 'consentimentoDados', rotulo: 'Autoriza o uso dos dados', parte: 'Autorizações' },
   { chave: 'consentimentoImagem', rotulo: 'Autoriza o uso de imagem', parte: 'Autorizações' },
+  { chave: 'anoEscolar', rotulo: 'Ano escolar', parte: 'Inscrição' },
 ];
+
+export const ROTULO_RESPOSTA = 'Guardar como resposta da inscrição';
+/** Explicação curta das duas opções que não são campo da ficha. */
+export const TEXTO_COLUNAS = `“${ROTULO_RESPOSTA}” aparece na ficha, com a pergunta do formulário. “Não importar” fica de fora.`;
 
 export const rotuloCampo = (c: CampoFicha) => {
   if (c === 'ignorar') return 'Não importar';
+  if (c === 'resposta') return ROTULO_RESPOSTA;
   const x = CAMPOS.find((k) => k.chave === c)!;
-  return x.parte === 'Pessoa' || x.parte === 'Sacramentos' ? x.rotulo : `${x.parte}: ${x.rotulo}`;
+  return x.parte === 'Pessoa' || x.parte === 'Sacramentos' || x.parte === 'Inscrição' ? x.rotulo : `${x.parte}: ${x.rotulo}`;
 };
 
 /** As colunas da planilha, normalizadas: identifica "o mesmo formulário" para lembrar o mapeamento. */
@@ -52,14 +62,16 @@ export const assinatura = (cabecalhos: string[]) => cabecalhos.map(normalizar).j
 
 const tem = (h: string, ...partes: string[]) => partes.some((p) => h.includes(p));
 
-/** Adivinha o campo de uma coluna pelo nome dela. */
+/** Adivinha o campo de uma coluna pelo nome dela. O que não é da ficha fica como resposta da inscrição. */
 export function reconhecer(cabecalho: string): CampoFicha {
   const h = ` ${normalizar(cabecalho)} `;
   if (tem(h, 'carimbo', 'timestamp', 'data hora', 'comprovante', 'foto', 'certidao', 'pagamento')) {
-    return tem(h, 'autoriz', 'consent', 'uso de imagem') && tem(h, 'imagem', 'foto') ? 'consentimentoImagem' : 'ignorar';
+    if (tem(h, 'autoriz', 'consent', 'uso de imagem') && tem(h, 'imagem', 'foto')) return 'consentimentoImagem';
+    // Foto da pessoa (upload no Form). Comprovante e certidão ficam de fora mesmo se falarem em foto.
+    return tem(h, 'foto') && !tem(h, 'comprovante', 'certidao', 'pagamento') ? 'foto' : 'ignorar';
   }
   // Só conta como autorização se falar de dados ou de imagem. "Concordo com o limite de faltas" é compromisso, não autorização de dados.
-  if (tem(h, 'autoriz', 'consent', 'lgpd', 'concordo', 'termo', 'ciente', 'compromet')) {
+  if (tem(h, 'autoriz', 'consent', 'lgpd', 'concordo', 'termo', 'ciente', 'compromet', 'veracidade', 'declaro')) {
     if (tem(h, 'imagem', 'video')) return 'consentimentoImagem';
     return tem(h, 'lgpd', ' dados ') ? 'consentimentoDados' : 'ignorar';
   }
@@ -81,6 +93,8 @@ export function reconhecer(cabecalho: string): CampoFicha {
     return 'ignorar';
   }
   if (tem(h, 'nascimento', 'data de nasc', 'aniversario')) return 'dataNascimento';
+  // Antes de "escola": "ano escolar" também contém "escola".
+  if (tem(h, 'ano escolar', ' serie ', 'ano que cursa', 'ano que esta cursando', 'ano da escola', 'ano na escola', 'escolaridade')) return 'anoEscolar';
   if (tem(h, ' cpf ')) return 'cpf';
   if (tem(h, 'mail')) return 'ignorar'; // a ficha da pessoa não guarda e-mail (só a dos responsáveis)
   if (tem(h, 'celular', 'telefone', 'whats', 'fone')) return 'telefone';
@@ -92,7 +106,7 @@ export function reconhecer(cabecalho: string): CampoFicha {
   if (tem(h, 'paroquia')) return 'paroquia';
   if (tem(h, 'observ')) return 'observacoes';
   if (tem(h, ' nome ')) return 'nome';
-  return 'ignorar';
+  return 'resposta';
 }
 
 /** Mapeamento inicial: o lembrado (mesmas colunas de antes) ou o reconhecido. Cada campo só uma vez. */
@@ -102,8 +116,8 @@ export function mapearColunas(cabecalhos: string[], lembrado?: Record<string, st
   for (const c of cabecalhos) {
     const salvo = lembrado?.[c];
     // Campo lembrado que não existe mais (ex.: e-mail) é reconhecido de novo.
-    let campo = salvo && (salvo === 'ignorar' || CAMPOS.some((k) => k.chave === salvo)) ? (salvo as CampoFicha) : reconhecer(c);
-    if (campo !== 'ignorar' && usados.has(campo)) campo = 'ignorar';
+    let campo = salvo && (salvo === 'ignorar' || salvo === 'resposta' || CAMPOS.some((k) => k.chave === salvo)) ? (salvo as CampoFicha) : reconhecer(c);
+    if (campo !== 'ignorar' && campo !== 'resposta' && usados.has(campo)) campo = 'resposta';
     usados.add(campo);
     mapa[c] = campo;
   }
@@ -140,6 +154,17 @@ export function lerTelefone(v: string): string | null {
   if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
   if (d.length === 12 && d.startsWith('0')) d = d.slice(1);
   return d;
+}
+
+/**
+ * Código do arquivo no Drive, a partir do link do upload do Form (open?id=…, uc?id=…, /file/d/…/view).
+ * Com vários links, vale o primeiro. Link que não é do Drive: null.
+ */
+export function lerDriveId(v: string): string | null {
+  const link = v.split(/[\s,;]+/).find((x) => /^https?:\/\//i.test(x));
+  if (!link || !/^https?:\/\/(drive|docs)\.google\.com\//i.test(link)) return null;
+  const r = /[?&]id=([\w-]{10,})/.exec(link) ?? /\/d\/([\w-]{10,})/.exec(link);
+  return r ? r[1] : null;
 }
 
 /** Só dígitos. Planilhas costumam perder o zero da frente: completa até 11. */
@@ -187,14 +212,21 @@ export interface LinhaConvertida {
   avisos: string[];
   /** Erro que impede importar a linha (ex.: sem nome). */
   erro: string | null;
+  /** O que fica na inscrição, fora da ficha (ano escolar e as outras perguntas). */
+  respostas: RespostaInscricao[];
 }
 
 /** Converte uma linha da planilha para o formato da ficha, com avisos do que não deu para ler. */
 export function converterLinha(valores: string[], cabecalhos: string[], mapa: Record<string, CampoFicha>, linha: number): LinhaConvertida {
   const v: Partial<Record<CampoFicha, string>> = {};
+  const respostas: RespostaInscricao[] = [];
   cabecalhos.forEach((c, i) => {
     const campo = mapa[c];
-    if (campo && campo !== 'ignorar' && valores[i]?.trim()) v[campo] = valores[i].trim();
+    const valor = valores[i]?.trim();
+    if (!campo || campo === 'ignorar' || !valor) return;
+    if (campo === 'anoEscolar') respostas.push({ campo: 'ano_escolar', pergunta: c.trim(), resposta: valor });
+    else if (campo === 'resposta') respostas.push({ campo: null, pergunta: c.trim(), resposta: valor });
+    else v[campo] = valor;
   });
   const avisos: string[] = [];
   const d: PessoaEntrada = { nome: v.nome ? arrumarNome(v.nome) : '' };
@@ -215,6 +247,10 @@ export function converterLinha(valores: string[], cabecalhos: string[], mapa: Re
     else avisos.push(`O CPF "${v.cpf}" não existe. A ficha entra sem CPF.`);
   }
   if (v.genero) d.genero = lerGenero(v.genero);
+  if (v.foto) {
+    d.fotoDriveId = lerDriveId(v.foto);
+    if (!d.fotoDriveId) avisos.push('O link da foto não é do Google Drive. A ficha entra sem foto.');
+  }
   for (const k of ['escola', 'bairro', 'rua', 'paroquia', 'observacoes', 'batismoParoquia', 'comunhaoParoquia'] as const) if (v[k]) d[k] = v[k];
   if (v.sacramentos) {
     const s = lerSacramentos(v.sacramentos);
@@ -251,5 +287,5 @@ export function converterLinha(valores: string[], cabecalhos: string[], mapa: Re
       else (d as unknown as Record<string, unknown>)[raiz] = null;
     }
   }
-  return { linha, dados: d, avisos, erro };
+  return { linha, dados: d, avisos, erro, respostas };
 }

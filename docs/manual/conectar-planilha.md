@@ -3,7 +3,7 @@ titulo: Como conectar uma planilha
 perfis: [coord_geral, coord_ministerio]
 telas: [/g/:grupo/pessoas/planilhas, /g/:grupo/retiros]
 video: "não tem"
-atualizado_em: 2026-12-01
+atualizado_em: 2026-12-03
 ---
 
 # Como conectar uma planilha
@@ -20,6 +20,9 @@ atualizado_em: 2026-12-01
 4. Copie o endereço da planilha, na aba das respostas.
 5. No app, toque em **Conectar planilha**, cole o link, escolha o **Ano** e para onde vão as respostas. Nas inscrições, o **Ano** é o da turma nova (ex.: 2027).
 6. Toque em **Ler planilha**, confira as colunas e toque em **Conectar e trazer as respostas**.
+   - **Guardar como resposta da inscrição:** a pergunta e a resposta aparecem na ficha, em **Inscrição**.
+   - **Foto (link do Drive):** a ficha mostra só se a pessoa tem foto. A foto em si não aparece no app.
+   - **Não importar:** fica de fora.
 
 **Pronto!** O app busca respostas novas ao abrir e a cada 5 minutos, enquanto estiver aberto. Para buscar na hora, toque em **Atualizar agora**.
 
@@ -34,6 +37,7 @@ O cartão da planilha avisa os nomes. No app fica uma ficha só. Confira na plan
 ## Bom saber
 
 - O app nunca muda a planilha.
+- Conectou antes e quer trazer uma coluna que estava como **Não importar**? Desconecte e conecte de novo, escolhendo **Guardar como resposta da inscrição**. Quem já está no app é reconhecido; nos casos de dúvida, o app pergunta.
 - Apagar uma linha da planilha não apaga a pessoa no app.
 - **Desconectar** não apaga ninguém. Para tirar o que entrou, use **Importar planilha › Importações feitas › Desfazer**.
 - No protótipo, cada aparelho tem a sua cópia.

@@ -10,7 +10,7 @@ import {
   NOME_PARTICIPANTE, doGrupo,
   type DecisaoLinha, type ResumoImportacao, type SlugGrupo,
 } from '../../core/dados/tipos';
-import { assinatura, mapearColunas, type CampoFicha } from './campos';
+import { assinatura, mapearColunas, TEXTO_COLUNAS, type CampoFicha } from './campos';
 import { analisarLinhas, decisoesIniciais, type Analise } from './analise';
 import { ColunasPlanilha } from './ColunasPlanilha';
 import { PassoRepetidas, Resumo } from './PassoRepetidas';
@@ -85,7 +85,7 @@ export function Importar({ grupo }: { grupo: SlugGrupo }) {
       const r = await dados.importar({
         grupo, ano: anoDestino, arquivo, assinatura: assinatura(planilha.cabecalhos),
         mapeamento: Object.fromEntries(Object.entries(mapa).filter(([, c]) => c !== 'ignorar')),
-        linhas: analise.linhas.map((l, i) => ({ linha: l.linha, dados: l.dados, decisao: decisoes[i] })),
+        linhas: analise.linhas.map((l, i) => ({ linha: l.linha, dados: l.dados, decisao: decisoes[i], respostas: l.respostas })),
       });
       await atualizarEstado();
       setResultado(r);
@@ -172,8 +172,8 @@ export function Importar({ grupo }: { grupo: SlugGrupo }) {
         <>
           <Aviso tipo={lembrado ? 'sucesso' : 'info'} titulo={lembrado
             ? 'Usamos as mesmas escolhas da última importação desta planilha'
-            : `Reconhecemos ${Object.values(mapa).filter((c) => c !== 'ignorar').length} de ${planilha.cabecalhos.length} colunas`}>
-            {arquivo} · {planilha.linhas.length} {planilha.linhas.length === 1 ? 'resposta' : 'respostas'}. Confira para onde vai cada coluna. O que estiver como “Não importar” fica de fora.
+            : `Reconhecemos ${Object.values(mapa).filter((c) => c !== 'ignorar' && c !== 'resposta').length} de ${planilha.cabecalhos.length} colunas`}>
+            {arquivo} · {planilha.linhas.length} {planilha.linhas.length === 1 ? 'resposta' : 'respostas'}. Confira para onde vai cada coluna. {TEXTO_COLUNAS}
           </Aviso>
           <ColunasPlanilha planilha={planilha} mapa={mapa} aoMudar={setMapa} />
           <div className="formulario__acoes">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { arrumarNome, assinatura, converterLinha, lerCpf, lerData, lerSimNao, lerTelefone, mapearColunas, reconhecer } from './campos';
+import { arrumarNome, assinatura, converterLinha, lerCpf, lerData, lerDriveId, lerSimNao, lerTelefone, mapearColunas, reconhecer } from './campos';
 import { cpfValido } from './schemas';
 
 // Cabeçalhos no estilo dos Google Forms do Fanuel (sem nenhum dado real).
@@ -18,15 +18,51 @@ describe('reconhecer colunas', () => {
     ]);
   });
 
+  it('reconhece a foto e guarda só o código do arquivo no Drive', () => {
+    expect(reconhecer('Foto do crismando')).toBe('foto');
+    expect(reconhecer('Autorizo o uso de imagem e foto')).toBe('consentimentoImagem');
+    expect(reconhecer('Foto do comprovante de pagamento')).toBe('ignorar');
+    const id = '1AbCdEfGhIjKlMnOpQrStUvWxYz_-123';
+    expect(lerDriveId(`https://drive.google.com/open?id=${id}`)).toBe(id);
+    expect(lerDriveId(`https://drive.google.com/uc?export=view&id=${id}`)).toBe(id);
+    expect(lerDriveId(`https://drive.google.com/file/d/${id}/view?usp=sharing`)).toBe(id);
+    expect(lerDriveId(`https://drive.google.com/open?id=${id}, https://drive.google.com/open?id=outroArquivo12345`)).toBe(id);
+    expect(lerDriveId('https://exemplo.com/foto.jpg?id=1AbCdEfGhIjKlMn')).toBeNull();
+    expect(lerDriveId('minha foto')).toBeNull();
+    const cab = ['Nome completo', 'Foto do crismando'];
+    const m = mapearColunas(cab);
+    expect(converterLinha(['Pessoa Inventada', `https://drive.google.com/open?id=${id}`], cab, m, 2).dados.fotoDriveId).toBe(id);
+    const ruim = converterLinha(['Pessoa Inventada', 'https://exemplo.com/foto.jpg'], cab, m, 2);
+    expect(ruim.dados.fotoDriveId).toBeNull();
+    expect(ruim.avisos.some((x) => x.includes('foto'))).toBe(true);
+  });
+
+  it('reconhece o ano escolar e guarda o resto como resposta da inscrição', () => {
+    expect(reconhecer('Ano escolar em 2027')).toBe('anoEscolar');
+    expect(reconhecer('Em que série você está?')).toBe('anoEscolar');
+    expect(reconhecer('Escola onde estuda')).toBe('escola');
+    expect(reconhecer('Já participou de algum grupo do Fanuel?')).toBe('resposta');
+    expect(reconhecer('Confirmação da veracidade das informações')).toBe('ignorar');
+    const cab = ['Nome completo', 'Ano escolar', 'Observações', 'Alguma outra observação?', 'Já participou do Fanuel?'];
+    const m = mapearColunas(cab);
+    expect(cab.map((c) => m[c])).toEqual(['nome', 'anoEscolar', 'observacoes', 'resposta', 'resposta']);
+    const l = converterLinha(['Pessoa Inventada', '9º ano', 'Nada', '', 'Sim, Persê 2024'], cab, m, 2);
+    expect(l.dados.observacoes).toBe('Nada');
+    expect(l.respostas).toEqual([
+      { campo: 'ano_escolar', pergunta: 'Ano escolar', resposta: '9º ano' },
+      { campo: null, pergunta: 'Já participou do Fanuel?', resposta: 'Sim, Persê 2024' },
+    ]);
+  });
+
   it('não confunde compromissos do formulário com autorização de dados', () => {
     expect(reconhecer('Concordo com o limite de 5 faltas')).toBe('ignorar');
     expect(reconhecer('Autorização do responsável para o retiro')).toBe('ignorar');
     expect(reconhecer('Estou ciente da data da celebração')).toBe('ignorar');
   });
 
-  it('usa o mapeamento lembrado e não repete campo', () => {
+  it('usa o mapeamento lembrado e não repete campo (a repetida vira resposta da inscrição)', () => {
     const m = mapearColunas(['Nome', 'Nome do aluno', 'Fone'], { Fone: 'telefone' });
-    expect(m).toEqual({ Nome: 'nome', 'Nome do aluno': 'ignorar', Fone: 'telefone' });
+    expect(m).toEqual({ Nome: 'nome', 'Nome do aluno': 'resposta', Fone: 'telefone' });
     expect(assinatura([' Nome ', 'CELULAR'])).toBe(assinatura(['nome', 'Celular']));
   });
 });

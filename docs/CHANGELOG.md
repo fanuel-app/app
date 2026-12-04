@@ -9,6 +9,8 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 ## [Não lançado]
 
 ### Para quem usa
+- **Foto:** a coluna da foto do Form agora é reconhecida. A ficha mostra se a pessoa **tem** foto no Drive.
+- **Respostas da inscrição:** ao importar ou conectar uma planilha, as perguntas que não são da ficha (ex.: "Já participou do Fanuel?", outras observações) não se perdem mais: escolha **Guardar como resposta da inscrição** e elas aparecem na ficha, em **Inscrição**. O **Ano escolar** é reconhecido sozinho e aparece na lista de Pessoas, no filtro e em **Baixar planilha**.
 - **Correção:** em **Filtros prontos**, quem foi a mais de um retiro aparecia repetido e era contado duas vezes.
 - **Repetidas e irmãos:** o app aponta fichas que podem ser da mesma pessoa e mostra quem é irmão, também na ficha. Dá para **Confirmar irmãos** e, na ficha, **Adicionar irmão** que o app não achou: a ficha e a lista de Faltas mostram os irmãos, para ligar para a família uma vez só. A planilha conectada avisa quem respondeu mais de uma vez.
 - **Ficha:** agora guarda **rua e número** e os **sacramentos** (batismo e Primeira Comunhão, com a paróquia). Quem é da Crisma aparece como da **Paróquia Bom Jesus do Vale**. A pessoa não tem mais campo de e-mail; os responsáveis continuam com o deles.
@@ -40,6 +42,8 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 - Abas "Financeiro" (coordenação geral) e "Orçamento" (coordenação de ministério) como "em breve".
 
 ### Técnico
+- Campo `foto` (`CampoFicha`) → `pessoas.foto_drive_id` via `lerDriveId`. `Ficha.temFoto`. `atualizarPessoa` preserva a foto quando a entrada não traz `fotoDriveId` (o formulário não tem o campo). `diferencas` ignora a foto.
+- Migration `20261203000001_inscricao_respostas`: tabela `inscricao_respostas` (campo `ano_escolar` ou vazio). `CampoFicha` ganha `anoEscolar` e `resposta`; o que `reconhecer` não conhece vira `resposta` (antes, `ignorar`). Gravação desfazível na importação, cópia em **Exportar tudo**, `PessoaLista.anoEscolar` e `Ficha.inscricoes`.
 - Publicação: Actions atualizadas para versões que rodam em Node 24 (`checkout@v7`, `setup-node@v7`, `upload-pages-artifact@v5`, `deploy-pages@v5`).
 - Skill `codigo-e-commits`: boas práticas de código, checagens e checklist de segurança antes do commit, padrão de mensagem `área: o que muda`.
 - Limpeza: removidas dependências sem uso (`dexie`, `@testing-library/*`, `fake-indexeddb`, `jsdom`) e CSS sem uso; `Seletor` e `LogoChamas` no design system; `dataEscrita` e `porcentagem` em `core/datas.ts` no lugar de cópias em cada tela. `buscarPorCondicoes` devolve cada pessoa uma vez.

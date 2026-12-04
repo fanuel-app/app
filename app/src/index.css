@@ -201,6 +201,10 @@ button { font: inherit; }
 .ficha-dados dt { color: var(--ink-muted); }
 .ficha-dados dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
 .ficha-dados__vazio { color: var(--ink-subtle); }
+/* Perguntas longas (respostas da inscrição): pergunta em cima, resposta embaixo. */
+.ficha-dados--empilhado { grid-template-columns: 1fr; gap: 0; }
+.ficha-dados--empilhado dd { margin-bottom: var(--space-3); white-space: pre-line; }
+.ficha-dados--empilhado dd:last-child { margin-bottom: 0; }
 @media (max-width: 420px) { .ficha-dados { grid-template-columns: 1fr; gap: 0; } .ficha-dados dd { margin-bottom: var(--space-2); } }
 .ficha-telefone { display: inline-flex; flex-wrap: wrap; gap: var(--space-3); }
 .ficha-telefone a { color: var(--fanuel-azul); font-weight: 600; }

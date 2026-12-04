@@ -57,4 +57,52 @@ describe('importação de ponta a ponta (dados fictícios)', () => {
       expect(await repo.pessoasDoGrupo(grupo, 2027)).toHaveLength(650);
     }
   }, 120_000);
+
+  it('guarda as respostas da inscrição, troca a que mudou e desfaz', async () => {
+    const repo = new RepositorioPGliteLocal();
+    await repo.iniciar();
+    await repo.carregarDataset(gerarDatasetFicticio({ hoje: new Date('2026-11-28T12:00:00') }));
+    const nome = 'Pessoa Inventada Inscrita';
+    const respostas = (ano: string) => [
+      { campo: 'ano_escolar' as const, pergunta: 'Ano escolar', resposta: ano },
+      { campo: null, pergunta: 'Já participou do Fanuel?', resposta: 'Não' },
+    ];
+    const pedido = (decisao: { tipo: 'nova' } | { tipo: 'atualizar'; pessoaId: string }, ano: string) => ({
+      grupo: 'crisma' as const, ano: 2027, arquivo: 'x.csv', assinatura: 'x', mapeamento: {},
+      linhas: [{ linha: 2, dados: { nome }, decisao, respostas: respostas(ano) }],
+    });
+    const anoEscolar = async () => (await repo.pessoasDoGrupo('crisma', 2027)).find((x) => x.nome === nome)?.anoEscolar;
+
+    const r1 = await repo.importar(pedido({ tipo: 'nova' }, '9º ano'));
+    const id = (await repo.pessoasDoGrupo('crisma', 2027)).find((x) => x.nome === nome)!.id;
+    expect(await anoEscolar()).toBe('9º ano');
+    expect((await repo.ficha(id, 2027, 'crisma'))!.inscricoes).toEqual([{ titulo: 'Inscrição · Crisma 2027', respostas: respostas('9º ano') }]);
+    expect((await repo.exportarTudo()).tabelas.inscricao_respostas).toHaveLength(2);
+
+    const r2 = await repo.importar(pedido({ tipo: 'atualizar', pessoaId: id }, '1º ano do ensino médio'));
+    expect(await anoEscolar()).toBe('1º ano do ensino médio');
+    expect((await repo.ficha(id, 2027, 'crisma'))!.inscricoes[0].respostas).toHaveLength(2);
+
+    await repo.desfazerImportacao(r2.id);
+    expect(await anoEscolar()).toBe('9º ano');
+    await repo.desfazerImportacao(r1.id);
+    expect(await anoEscolar()).toBeUndefined();
+  }, 60_000);
+
+  it('grava a foto, mantém ao editar pelo formulário e desfaz', async () => {
+    const repo = new RepositorioPGliteLocal();
+    await repo.iniciar();
+    await repo.carregarDataset(gerarDatasetFicticio({ hoje: new Date('2026-11-28T12:00:00') }));
+    const id = await repo.criarPessoa({ nome: 'Pessoa Inventada Sem Foto' }, 'crisma', 2026);
+    expect((await repo.ficha(id, 2026, 'crisma'))!.temFoto).toBe(false);
+    const r = await repo.importar({
+      grupo: 'crisma', ano: 2026, arquivo: 'x.csv', assinatura: 'x', mapeamento: {},
+      linhas: [{ linha: 2, dados: { nome: 'Pessoa Inventada Sem Foto', fotoDriveId: 'arquivoInventado123' }, decisao: { tipo: 'atualizar', pessoaId: id } }],
+    });
+    expect((await repo.ficha(id, 2026, 'crisma'))!.temFoto).toBe(true);
+    await repo.atualizarPessoa(id, { nome: 'Pessoa Inventada Com Foto' });
+    expect((await repo.entradaDaPessoa(id)).fotoDriveId).toBe('arquivoInventado123');
+    await repo.desfazerImportacao(r.id);
+    expect((await repo.ficha(id, 2026, 'crisma'))!.temFoto).toBe(false);
+  }, 60_000);
 });

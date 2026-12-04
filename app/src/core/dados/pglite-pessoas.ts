@@ -7,7 +7,7 @@ import { normalizar, semelhancaNomes } from '../importacao/texto';
 import {
   TURMA_DO_GRUPO, temChamada,
   type Comparacao, type PessoaComparavel, type TipoConferencia, type Ficha, type ItemHistorico, type PedidoImportacao, type PessoaEntrada, type PessoaLista, type PessoaParecida,
-  type ResponsavelEntrada, type ResumoImportacao, type SlugGrupo,
+  type ResponsavelEntrada, type RespostaInscricao, type ResumoImportacao, type SlugGrupo,
 } from './tipos';
 
 export type Banco = PGlite | Transaction;
@@ -18,6 +18,8 @@ interface Antes {
   tinhaDocumento: boolean;
   responsaveisApagados: string[];
   consentimentosApagados: string[];
+  /** Respostas da inscrição trocadas pela planilha (cópias antigas não têm). */
+  respostasApagadas?: string[];
 }
 
 const vazio = (v: unknown) => v == null || (typeof v === 'string' && v.trim() === '');
@@ -62,6 +64,12 @@ export async function pessoasDoGrupo(db: Banco, grupo: SlugGrupo, ano: number): 
          and pa.deleted_at is null and coalesce(pa.status_inscricao, '') <> 'cancelado'
      ),
      ids as (select pessoa_id from turma union select pessoa_id from equipe union select pessoa_id from retiro),
+     escolar as (
+       select distinct on (ir.pessoa_id) ir.pessoa_id, ir.resposta
+       from inscricao_respostas ir
+       where ir.grupo_id = (select id from g) and ir.ano_id = (select id from a) and ir.campo = 'ano_escolar' and ir.deleted_at is null
+       order by ir.pessoa_id, ir.evento_id nulls first, ir.created_at desc
+     ),
      casa as (
        select distinct on (cmb.pessoa_id) cmb.pessoa_id, c.nome, c.cor, c.subdivisao
        from casa_membros cmb join casas c on c.id = cmb.casa_id
@@ -73,12 +81,14 @@ export async function pessoasDoGrupo(db: Banco, grupo: SlugGrupo, ano: number): 
          case when e.pessoa_id is not null then 'equipe' end,
          case when r.pessoa_id is not null then 'retiro' end], null) as vinculos,
        t.situacao, case when t.situacao = 'saiu' then json_build_object('data', to_char(t.data_saida, 'YYYY-MM-DD'), 'motivo', t.motivo_saida) end as saida, coalesce(e.ministerios, '{}') as ministerios,
-       case when c.pessoa_id is null then null else json_build_object('nome', c.nome, 'cor', c.cor, 'subdivisao', c.subdivisao) end as casa
+       case when c.pessoa_id is null then null else json_build_object('nome', c.nome, 'cor', c.cor, 'subdivisao', c.subdivisao) end as casa,
+       es.resposta as "anoEscolar"
      from ids join pessoas p on p.id = ids.pessoa_id
      left join (select distinct on (pessoa_id) * from turma) t on t.pessoa_id = p.id
      left join equipe e on e.pessoa_id = p.id
      left join retiro r on r.pessoa_id = p.id
      left join casa c on c.pessoa_id = p.id
+     left join escolar es on es.pessoa_id = p.id
      where p.deleted_at is null
      order by p.nome_busca`,
     [grupo, ano, TURMA_DO_GRUPO[grupo]],
@@ -164,14 +174,25 @@ export async function ficha(db: Banco, pessoaId: string, ano: number, grupo: Slu
      limit 1`, [pessoaId, comTurma]);
   const logico = (v: unknown) => v as boolean | null;
 
+  // Respostas das inscrições: ano escolar primeiro, depois as perguntas na ordem em que entraram.
+  const insc = await db.query<{ titulo: string; respostas: RespostaInscricao[] }>(
+    `select 'Inscrição · ' || coalesce(e.nome, g.nome) || ' ' || a.ano as titulo,
+            json_agg(json_build_object('campo', ir.campo, 'pergunta', ir.pergunta, 'resposta', ir.resposta)
+                     order by ir.campo nulls last, ir.created_at, ir.pergunta) as respostas
+     from inscricao_respostas ir join grupos g on g.id = ir.grupo_id join anos a on a.id = ir.ano_id left join eventos e on e.id = ir.evento_id
+     where ir.pessoa_id = $1 and ir.deleted_at is null
+     group by a.ano, g.nome, e.nome, e.data_inicio
+     order by a.ano desc, e.data_inicio nulls first`, [pessoaId]);
+
   return {
     id: pessoaId, nome: x.nome!, apelido: x.apelido, dataNascimento: x.nasc, idade: x.idade, telefone: x.telefone,
     genero: x.genero as Ficha['genero'], escola: x.escola, bairro: x.bairro, rua: x.rua,
     paroquia: fixa.rows[0]?.paroquia ?? x.paroquia, paroquiaFixa: !!fixa.rows[0],
     batizado: logico(x.batizado), batismoParoquia: x.batismo_paroquia,
     primeiraComunhao: logico(x.primeira_comunhao), comunhaoParoquia: x.primeira_comunhao_paroquia,
-    observacoes: x.observacoes,
+    observacoes: x.observacoes, temFoto: !!x.foto_drive_id,
     cpf: x.cpf, responsaveis: resp.rows, consentimentos: cons.rows,
+    inscricoes: insc.rows,
     casa: ag.rows[0]?.casa ?? null, salinha: ag.rows[0]?.salinha ?? null, celula: ag.rows[0]?.celula ?? null,
     turma: await situacaoDaPessoa(db, pessoaId, grupo, ano), presenca, historico, atualizadoEm: x.atualizado,
   };
@@ -186,6 +207,7 @@ function colunasPessoa(d: PessoaEntrada) {
     bairro: d.bairro || null, rua: d.rua || null, paroquia: d.paroquia || null, observacoes: d.observacoes || null,
     batizado: d.batizado ?? null, batismo_paroquia: d.batismoParoquia || null,
     primeira_comunhao: d.primeiraComunhao ?? null, primeira_comunhao_paroquia: d.comunhaoParoquia || null,
+    foto_drive_id: d.fotoDriveId || null,
   };
 }
 
@@ -260,6 +282,7 @@ async function entradaAtual(db: Banco, pessoaId: string): Promise<PessoaEntrada>
     escola: x.escola, bairro: x.bairro, rua: x.rua, paroquia: x.paroquia, observacoes: x.observacoes, cpf: x.cpf, responsaveis: resp.rows,
     batizado: x.batizado as unknown as boolean | null, batismoParoquia: x.batismo_paroquia,
     primeiraComunhao: x.primeira_comunhao as unknown as boolean | null, comunhaoParoquia: x.primeira_comunhao_paroquia,
+    fotoDriveId: x.foto_drive_id,
   };
 }
 
@@ -278,6 +301,29 @@ async function porNoRetiro(db: Banco, pessoaId: string, eventoId: string, tipo: 
      on conflict (evento_id, pessoa_id) do update set deleted_at = null, tipo = excluded.tipo, status_inscricao = 'inscrito'
      where t.deleted_at is not null returning t.id`, [crypto.randomUUID(), eventoId, pessoaId, tipo]);
   return r.rows[0] ? { tabela: 'participacoes', id: r.rows[0].id } : null;
+}
+
+/**
+ * Grava as respostas da inscrição. Resposta igual à que já está fica como está; diferente substitui a anterior
+ * (a anterior é apagada e volta se a importação for desfeita).
+ */
+async function gravarRespostas(db: Banco, pessoaId: string, grupoId: string, anoId: string, eventoId: string | null,
+  respostas: RespostaInscricao[], criados: Criado[], apagadas: string[]) {
+  for (const r of respostas) {
+    const atual = await db.query<{ id: string; resposta: string; campo: string | null }>(
+      `select id, resposta, campo from inscricao_respostas where pessoa_id = $1 and grupo_id = $2 and ano_id = $3
+       and evento_id is not distinct from $4 and pergunta = $5 and deleted_at is null`, [pessoaId, grupoId, anoId, eventoId, r.pergunta]);
+    if (atual.rows.length === 1 && atual.rows[0].resposta === r.resposta && atual.rows[0].campo === r.campo) continue;
+    for (const a of atual.rows) {
+      await db.query(`update inscricao_respostas set deleted_at = now() where id = $1`, [a.id]);
+      apagadas.push(a.id);
+    }
+    const id = crypto.randomUUID();
+    await db.query(
+      `insert into inscricao_respostas (id, pessoa_id, grupo_id, ano_id, evento_id, campo, pergunta, resposta) values ($1, $2, $3, $4, $5, $6, $7, $8)`,
+      [id, pessoaId, grupoId, anoId, eventoId, r.campo, r.pergunta, r.resposta]);
+    criados.push({ tabela: 'inscricao_respostas', id });
+  }
 }
 
 /** Planilha por cima da ficha: o que veio preenchido na planilha vale; o que veio vazio mantém o que já existia. */
@@ -342,7 +388,9 @@ export async function criarPessoa(db: PGlite, d: PessoaEntrada, grupo: SlugGrupo
 
 export async function atualizarPessoa(db: PGlite, pessoaId: string, d: PessoaEntrada): Promise<void> {
   await db.transaction(async (tx) => {
-    await aplicarAtualizacao(tx, pessoaId, d, 'manual', d.responsaveis !== undefined);
+    // O formulário não tem a foto: sem ela na entrada, a foto que já existe fica.
+    const foto = d.fotoDriveId === undefined ? (await entradaAtual(tx, pessoaId)).fotoDriveId : d.fotoDriveId;
+    await aplicarAtualizacao(tx, pessoaId, { ...d, fotoDriveId: foto }, 'manual', d.responsaveis !== undefined);
   });
 }
 
@@ -432,6 +480,7 @@ export async function importar(db: PGlite, pedido: PedidoImportacao): Promise<Re
     const id = crypto.randomUUID();
     const grupoId = await idDoGrupo(tx, pedido.grupo);
     const anoId = await idDoAno(tx, pedido.ano);
+    const eventoId = pedido.retiro?.eventoId ?? null;
     const vincular = (pessoaId: string) => (pedido.retiro
       ? porNoRetiro(tx, pessoaId, pedido.retiro.eventoId, pedido.retiro.tipo) : porNaTurma(tx, pessoaId, pedido.grupo, pedido.ano));
     const itens: unknown[][] = [];
@@ -446,6 +495,7 @@ export async function importar(db: PGlite, pedido: PedidoImportacao): Promise<Re
         const f = await inserirFicha(tx, l.dados, 'importacao');
         const t = await vincular(f.id);
         if (t) f.criados.push(t);
+        await gravarRespostas(tx, f.id, grupoId, anoId, eventoId, l.respostas ?? [], f.criados, []);
         criadas++;
         itens.push([crypto.randomUUID(), id, l.linha, f.id, 'criada', null, JSON.stringify(f.criados)]);
       } else {
@@ -457,6 +507,8 @@ export async function importar(db: PGlite, pedido: PedidoImportacao): Promise<Re
         await tx.query(`update pessoas set deleted_at = null where id = $1`, [pessoaId]);
         const t = await vincular(pessoaId);
         if (t) criados.push(t);
+        antes.respostasApagadas = [];
+        await gravarRespostas(tx, pessoaId, grupoId, anoId, eventoId, l.respostas ?? [], criados, antes.respostasApagadas);
         atualizadas++;
         itens.push([crypto.randomUUID(), id, l.linha, pessoaId, 'atualizada', JSON.stringify(antes), JSON.stringify(criados)]);
       }
@@ -486,7 +538,9 @@ async function listarImportacoes(db: Banco, grupo: SlugGrupo, id?: string): Prom
 }
 export const importacoes = (db: Banco, grupo: SlugGrupo) => listarImportacoes(db, grupo);
 
-const TABELAS_DESFAZIVEIS = new Set(['pessoas_documentos', 'responsaveis', 'consentimentos', 'crisma_matriculas', 'grupo_participantes', 'participacoes']);
+const TABELAS_DESFAZIVEIS = new Set([
+  'pessoas_documentos', 'responsaveis', 'consentimentos', 'crisma_matriculas', 'grupo_participantes', 'participacoes', 'inscricao_respostas',
+]);
 
 export async function desfazerImportacao(db: PGlite, importacaoId: string): Promise<void> {
   await db.transaction(async (tx) => {
@@ -514,6 +568,7 @@ export async function desfazerImportacao(db: PGlite, importacaoId: string): Prom
         else await tx.query(`update pessoas_documentos set deleted_at = now() where pessoa_id = $1`, [it.pessoa_id]);
         for (const r of a.responsaveisApagados) await tx.query(`update responsaveis set deleted_at = null where id = $1`, [r]);
         for (const c of a.consentimentosApagados) await tx.query(`update consentimentos set deleted_at = null where id = $1`, [c]);
+        for (const r of a.respostasApagadas ?? []) await tx.query(`update inscricao_respostas set deleted_at = null where id = $1`, [r]);
       }
     }
     await tx.query(`update importacoes set desfeita_em = now() where id = $1`, [importacaoId]);

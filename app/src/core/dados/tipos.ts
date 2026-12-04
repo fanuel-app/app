@@ -139,6 +139,8 @@ export interface PessoaEntrada {
   primeiraComunhao?: boolean | null;
   comunhaoParoquia?: string | null;
   observacoes?: string | null;
+  /** Código do arquivo da foto no Drive. A imagem nunca é guardada nem mostrada pelo app. */
+  fotoDriveId?: string | null;
   cpf?: string | null; // só dígitos
   responsaveis?: ResponsavelEntrada[]; // até 2, na ordem
   consentimentoDados?: boolean | null;
@@ -161,6 +163,8 @@ export interface PessoaLista {
   saida: { data: string | null; motivo: string | null } | null;
   ministerios: string[];
   casa: { nome: string; cor: string; subdivisao: string | null } | null;
+  /** Ano escolar respondido na inscrição deste grupo e ano. */
+  anoEscolar: string | null;
 }
 
 export interface ItemHistorico {
@@ -189,6 +193,8 @@ export interface Ficha {
   primeiraComunhao: boolean | null;
   comunhaoParoquia: string | null;
   observacoes: string | null;
+  /** Só se tem foto no Drive. A imagem não aparece no app. */
+  temFoto: boolean;
   cpf: string | null;
   responsaveis: (ResponsavelEntrada & { ordem: number })[];
   consentimentos: { tipo: 'dados' | 'imagem'; concedido: boolean; data: string | null }[];
@@ -201,6 +207,8 @@ export interface Ficha {
   /** Situação na turma do grupo, no ano escolhido. Null se não é da turma. */
   turma: SituacaoTurma | null;
   historico: ItemHistorico[];
+  /** Respostas das inscrições (formulários), da mais recente para a mais antiga. */
+  inscricoes: { titulo: string; respostas: RespostaInscricao[] }[];
   atualizadoEm: string;
 }
 
@@ -208,10 +216,19 @@ export interface Ficha {
 
 export type DecisaoLinha = { tipo: 'nova' } | { tipo: 'atualizar'; pessoaId: string } | { tipo: 'ignorar' };
 
+/** Resposta do formulário que não é campo da ficha. `campo` marca as que o app usa (filtro, coluna). */
+export interface RespostaInscricao {
+  campo: 'ano_escolar' | null;
+  pergunta: string;
+  resposta: string;
+}
+
 export interface LinhaImportacao {
   linha: number; // número da linha na planilha (a primeira resposta é a linha 2)
   dados: PessoaEntrada;
   decisao: DecisaoLinha;
+  /** Respostas da inscrição (ficam na inscrição do grupo no ano, ou do retiro). */
+  respostas?: RespostaInscricao[];
 }
 
 export interface PedidoImportacao {

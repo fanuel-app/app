@@ -12,8 +12,8 @@ import { podeEditarPessoas, podeVerContatos } from '../../core/permissoes/perfis
 import { semelhantes } from './semelhantes';
 import { formatarData, formatarTelefone } from './formato';
 
-interface Filtros { busca: string; vinculo: 'todos' | 'turma' | 'equipe' | 'retiro'; situacao: 'atuais' | 'sairam' | 'todas'; casa: string }
-const INICIAL: Filtros = { busca: '', vinculo: 'todos', situacao: 'atuais', casa: 'todas' };
+interface Filtros { busca: string; vinculo: 'todos' | 'turma' | 'equipe' | 'retiro'; situacao: 'atuais' | 'sairam' | 'todas'; casa: string; anoEscolar: string }
+const INICIAL: Filtros = { busca: '', vinculo: 'todos', situacao: 'atuais', casa: 'todas', anoEscolar: 'todos' };
 interface Visao { nome: string; filtros: Omit<Filtros, 'busca'> }
 
 const POR_PAGINA = 100;
@@ -32,6 +32,7 @@ function passa(p: PessoaLista, f: Filtros): boolean {
   if (f.situacao === 'atuais' && p.situacao === 'saiu') return false;
   if (f.situacao === 'sairam' && p.situacao !== 'saiu') return false;
   if (f.casa !== 'todas' && (!p.casa || nomeCasa(p.casa) !== f.casa)) return false;
+  if (f.anoEscolar !== 'todos' && p.anoEscolar !== f.anoEscolar) return false;
   return buscaCombina(f.busca, p.nomeBusca);
 }
 
@@ -52,6 +53,8 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
   useEffect(() => { setMostrar(POR_PAGINA); }, [f]);
 
   const casas = useMemo(() => [...new Set((pessoas ?? []).flatMap((p) => (p.casa ? [nomeCasa(p.casa)] : [])))].sort(), [pessoas]);
+  const anosEscolares = useMemo(() => [...new Set((pessoas ?? []).flatMap((p) => (p.anoEscolar ? [p.anoEscolar] : [])))]
+    .sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true })), [pessoas]);
   const filtradas = useMemo(() => (pessoas ?? []).filter((p) => passa(p, f)), [pessoas, f]);
   // Total sem a busca: "3 pessoas de 684" compara com o que os filtros mostram, não com todo mundo.
   const semBusca = useMemo(() => (pessoas ?? []).filter((p) => passa(p, { ...f, busca: '' })).length, [pessoas, f]);
@@ -70,7 +73,7 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
   const contatos = podeVerContatos(perfil);
   const turma = NOME_PARTICIPANTE[grupo];
   const set = <K extends keyof Filtros>(k: K, v: Filtros[K]) => setF((x) => ({ ...x, [k]: v }));
-  const ativos = (['vinculo', 'situacao', 'casa'] as const).filter((k) => f[k] !== INICIAL[k]).length;
+  const ativos = (['vinculo', 'situacao', 'casa', 'anoEscolar'] as const).filter((k) => f[k] !== INICIAL[k]).length;
   const mudou = JSON.stringify(f) !== JSON.stringify(INICIAL);
 
   const desfazerApagar = async () => {
@@ -95,9 +98,9 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
   };
 
   const baixar = () => {
-    const cab = ['Nome', 'Idade', 'Situação', 'Saiu em', ...(contatos ? ['Motivo da saída'] : []), 'Equipe', 'Casa', ...(contatos ? ['Celular'] : [])];
+    const cab = ['Nome', 'Idade', 'Ano escolar', 'Situação', 'Saiu em', ...(contatos ? ['Motivo da saída'] : []), 'Equipe', 'Casa', ...(contatos ? ['Celular'] : [])];
     const linhas = filtradas.map((p) => [
-      p.nome, p.idade, p.situacao === 'saiu' ? 'Saiu' : p.situacao === 'crismado' ? 'Crismou' : p.vinculos.includes('turma') ? turma.um : '', formatarData(p.saida?.data), ...(contatos ? [p.saida?.motivo] : []),
+      p.nome, p.idade, p.anoEscolar, p.situacao === 'saiu' ? 'Saiu' : p.situacao === 'crismado' ? 'Crismou' : p.vinculos.includes('turma') ? turma.um : '', formatarData(p.saida?.data), ...(contatos ? [p.saida?.motivo] : []),
       p.ministerios.join(', ') || (p.vinculos.includes('equipe') ? 'Equipe' : ''), p.casa ? nomeCasa(p.casa) : '', ...(contatos ? [formatarTelefone(p.telefone)] : []),
     ]);
     baixarArquivo(`pessoas-${grupo}-${ano}-${hojeIso()}.csv`, gerarCsv(cab, linhas), 'text/csv;charset=utf-8');
@@ -139,10 +142,10 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
           <span className="sobretitulo">Minhas visões</span>
           <div className="visoes__lista">
             {visoes.map((v) => {
-              const ativa = JSON.stringify({ ...f, busca: '' }) === JSON.stringify({ ...v.filtros, busca: '' });
+              const ativa = JSON.stringify({ ...f, busca: '' }) === JSON.stringify({ ...INICIAL, ...v.filtros, busca: '' });
               return (
                 <span key={v.nome} className={`visoes__item${ativa ? ' visoes__item--ativa' : ''}`}>
-                  <button type="button" onClick={() => setF({ ...v.filtros, busca: f.busca })} aria-pressed={ativa}>{v.nome}</button>
+                  <button type="button" onClick={() => setF({ ...INICIAL, ...v.filtros, busca: f.busca })} aria-pressed={ativa}>{v.nome}</button>
                   <button type="button" className="visoes__apagar" aria-label={`Apagar a visão ${v.nome}`} onClick={() => apagarVisao(v.nome)}><Icone nome="x" /></button>
                 </span>
               );
@@ -168,6 +171,10 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
             opcoes={[['atuais', 'Sem quem saiu'], ['sairam', 'Só quem saiu'], ['todas', 'Todas']]} />
           {casas.length > 0 && (
             <Seletor id="f-casa" rotulo="Casa" valor={f.casa} aoMudar={(v) => set('casa', v)} opcoes={[['todas', 'Todas as casas'], ...casas.map((c) => [c, c] as [string, string])]} />
+          )}
+          {anosEscolares.length > 0 && (
+            <Seletor id="f-ano-escolar" rotulo="Ano escolar" valor={f.anoEscolar} aoMudar={(v) => set('anoEscolar', v)}
+              opcoes={[['todos', 'Todos os anos escolares'], ...anosEscolares.map((a) => [a, a] as [string, string])]} />
           )}
         </div>
         <div className="linha-botoes">
@@ -237,6 +244,7 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
 function descricao(p: PessoaLista, umDaTurma: string, verMotivo: boolean): string {
   const partes: string[] = [];
   if (p.idade != null) partes.push(`${p.idade} anos`);
+  if (p.anoEscolar) partes.push(p.anoEscolar);
   if (p.situacao === 'saiu') partes.push(`Saiu${p.saida?.data ? ` em ${formatarData(p.saida.data)}` : ''}${verMotivo && p.saida?.motivo ? ` (${p.saida.motivo})` : ''}`);
   else if (p.situacao === 'crismado') partes.push('Crismou');
   else if (p.vinculos.includes('turma')) partes.push(umDaTurma);

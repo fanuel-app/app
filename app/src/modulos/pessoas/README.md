@@ -42,6 +42,8 @@ A ficha é aberta pelo id. Na fase B, a RLS precisa impedir abrir a ficha de alg
 6. Resposta repetida na própria planilha: vale a última.
 7. Desfazer devolve as fichas ao estado anterior à importação. Edições feitas depois também se perdem (a tela avisa).
 8. Quem já saiu da turma continua como "saiu" se aparecer numa planilha do mesmo ano.
+9. **Respostas da inscrição** (`inscricao_respostas`): coluna que não é campo da ficha vira `resposta` (padrão para o que `reconhecer` não conhece; várias colunas podem ir para lá). O **Ano escolar** é uma resposta com `campo = 'ano_escolar'`, que aparece na lista (filtro, coluna, linha de apoio). Resposta igual não é regravada; diferente substitui a anterior, que volta se a importação for desfeita (`antes.respostasApagadas`). Ficam na inscrição do grupo/ano (ou do retiro), não na ficha. Coluna repetida de um campo da ficha também vira `resposta`, em vez de se perder.
+10. **Foto:** coluna com "foto" no título (que não seja autorização, comprovante ou certidão) vai para `foto`. `lerDriveId` tira o código do link do Drive para `pessoas.foto_drive_id`. A ficha mostra só se tem foto. Editar pelo formulário não apaga a foto; planilha conectada não troca a que já existe.
 
 ## Planilhas conectadas
 Regras e cuidados com a chave na [ADR-0007](../../../../docs/tecnica/adr/0007-planilhas-conectadas-com-conta-de-servico.md). `sincronizar.ts` (regras), `estadoSync.ts` (quando roda), `core/google/` (chave e leitura).

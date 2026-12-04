@@ -2,7 +2,7 @@
 // Entra sozinho: resposta de gente nova, ou de quem já existe e não contradiz a ficha.
 // Espera alguém conferir: "parece ser a mesma pessoa?" e resposta diferente do que está na ficha.
 import type { RepositorioDados } from '../../core/dados/repositorio';
-import type { LinhaImportacao, PessoaEntrada, PessoaParecida, PlanilhaConectada } from '../../core/dados/tipos';
+import type { LinhaImportacao, PessoaEntrada, PessoaParecida, PlanilhaConectada, RespostaInscricao } from '../../core/dados/tipos';
 import type { Planilha } from '../../core/importacao/planilha';
 import { normalizar } from '../../core/importacao/texto';
 import { analisarLinhas, chaveResposta, ehDuvida } from './analise';
@@ -11,7 +11,7 @@ import { assinatura, converterLinha, type CampoFicha } from './campos';
 type Repo = Pick<RepositorioDados, 'pessoasParecidas' | 'respostasTratadas' | 'registrarSincronizacao' | 'entradaDaPessoa' | 'importar'>;
 export type Leitor = (googleId: string, gid: number | null) => Promise<{ nome: string; planilha: Planilha }>;
 export interface Diferenca { campo: keyof PessoaEntrada; noApp: string; naPlanilha: string }
-export interface Pendente { linha: number; impressao: string; dados: PessoaEntrada; parecidas: PessoaParecida[]; diferencas: Diferenca[]; avisos: string[] }
+export interface Pendente { linha: number; impressao: string; dados: PessoaEntrada; respostas: RespostaInscricao[]; parecidas: PessoaParecida[]; diferencas: Diferenca[]; avisos: string[] }
 export interface ResultadoSync { novas: number; atualizadas: number; pendentes: Pendente[]; semNome: number; avisos: number; repetidas: string[] }
 
 const vazio = (v: unknown) => v == null || v === '';
@@ -27,7 +27,8 @@ async function impressaoDe(valores: string[], cabecalhos: string[], mapa: Record
 export function diferencas(atual: PessoaEntrada, nova: PessoaEntrada): Diferenca[] {
   const r: Diferenca[] = [];
   for (const campo of Object.keys(nova) as (keyof PessoaEntrada)[]) {
-    if (campo === 'nome' || campo === 'responsaveis') continue;
+    // Foto diferente não vira dúvida: fica a do app, e a da planilha só entra se a ficha não tiver.
+    if (campo === 'nome' || campo === 'responsaveis' || campo === 'fotoDriveId') continue;
     const a = atual[campo];
     const n = nova[campo];
     if (vazio(a) || vazio(n) || normalizar(String(a)) === normalizar(String(n))) continue;
@@ -85,12 +86,12 @@ export async function sincronizar(dados: Repo, c: PlanilhaConectada, ler: Leitor
       const atual = p ? await dados.entradaDaPessoa(p.pessoaId) : null;
       const dif = p && atual && !ehDuvida(p) ? diferencas(atual, l.dados) : [];
       if (p && (ehDuvida(p) || dif.length)) {
-        r.pendentes.push({ linha: l.linha, impressao: impressoes[i], dados: l.dados, parecidas: a.parecidas[i], diferencas: dif, avisos: l.avisos });
+        r.pendentes.push({ linha: l.linha, impressao: impressoes[i], dados: l.dados, respostas: l.respostas, parecidas: a.parecidas[i], diferencas: dif, avisos: l.avisos });
         continue;
       }
       entram.push({
         linha: l.linha, dados: p && atual ? soVazios(atual, l.dados) : l.dados,
-        decisao: p ? { tipo: 'atualizar', pessoaId: p.pessoaId } : { tipo: 'nova' },
+        decisao: p ? { tipo: 'atualizar', pessoaId: p.pessoaId } : { tipo: 'nova' }, respostas: l.respostas,
       });
       marcar.push(impressoes[i]);
     }
@@ -112,8 +113,8 @@ export async function resolverPendentes(dados: Repo, c: PlanilhaConectada, escol
   for (const { pendente: p, escolha: e } of escolhidas) {
     if (e.tipo === 'planilha' || e.tipo === 'app') {
       const d = e.tipo === 'planilha' ? p.dados : soVazios(await dados.entradaDaPessoa(e.pessoaId), p.dados);
-      linhas.push({ linha: p.linha, dados: d, decisao: { tipo: 'atualizar', pessoaId: e.pessoaId } });
-    } else linhas.push({ linha: p.linha, dados: p.dados, decisao: { tipo: e.tipo } });
+      linhas.push({ linha: p.linha, dados: d, decisao: { tipo: 'atualizar', pessoaId: e.pessoaId }, respostas: p.respostas });
+    } else linhas.push({ linha: p.linha, dados: p.dados, decisao: { tipo: e.tipo }, respostas: p.respostas });
   }
   if (linhas.length) await dados.importar(pedido(c, linhas, escolhidas.map((x) => x.pendente.impressao)));
 }
