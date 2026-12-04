@@ -1,0 +1,39 @@
+# Confere cada pull request para a main antes de mesclar: tipos, eslint, testes e build.
+# Não publica nada e não usa segredos. Nenhum passo imprime dados (os logs são públicos).
+name: Checar PR
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checar-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  checar:
+    name: Tipos, eslint, testes e build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Instalar dependências
+        run: npm ci
+      - name: Conferir tipos
+        run: npx tsc -b
+      - name: Conferir código (eslint)
+        run: npx eslint src
+      - name: Testes
+        run: npm test
+      - name: Build
+        run: npm run build
