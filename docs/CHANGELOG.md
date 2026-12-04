@@ -49,6 +49,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 - Abas "Financeiro" (coordenação geral) e "Orçamento" (coordenação de ministério) como "em breve".
 
 ### Técnico
+- Checagem em todo pull request para a `main` (`.github/workflows/checar-pr.yml`): `npm ci`, `npx tsc -b`, `npx eslint src`, `npm test` e `npm run build` em `app/`, com Node 22. O resultado aparece no próprio PR. Não publica nada e não usa segredos. Como ler: [docs/operacao/publicar.md](operacao/publicar.md#checagem-no-pull-request).
 - Dependências atualizadas por segurança (`npm audit`): `zod` 3 → 4.6.7, `react-router-dom` 6 → 7.18.6 e `@faker-js/faker` 9 → 10.6.0, sem mudar código. Ficam pendentes `cross-spawn` (só no eslint e no build; a correção 7.1.x saiu há menos de 2 semanas) e `glob`/`minimatch` (dentro de `workbox-build`, do `vite-plugin-pwa`, sem versão corrigida). Os dois rodam só na máquina de quem desenvolve, não no app publicado.
 - Dados fictícios: os primeiros nomes saem de uma lista própria (`NOMES_FEMININOS` e `NOMES_MASCULINOS` em `seed-ficticio.ts`), de gente da idade dos grupos e a maioria bíblicos (Rebeca, Sara, Davi, Samuel…). Sobrenomes e responsáveis continuam vindo do faker.
 - Módulo `ajuda`: `docs/manual/*.md` entram no build e viram a página Ajuda e o botão ? ([ADR-0010](tecnica/adr/0010-manual-dentro-do-app.md)). Frontmatter ganhou `grupos:` (opcional). Ordem e seções vêm do `docs/manual/README.md`.

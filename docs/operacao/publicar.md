@@ -11,6 +11,19 @@ A cada `push` na branch `main`, o workflow `.github/workflows/publicar.yml`:
 
 O link fica como `https://<organizacao>.github.io/<repositorio>/`.
 
+## Checagem no pull request
+Cada mudança entra por um pull request (PR) para a `main`. Em todo PR, o workflow `.github/workflows/checar-pr.yml` roda as mesmas conferências de quem desenvolve: tipos (`tsc`), `eslint`, testes e build. Ele **não publica** nada; quem publica é o push na `main`, depois de mesclar.
+
+Como ler:
+1. Abra o PR no GitHub e desça até o fim da conversa, na caixa das checagens.
+2. **Checar PR / Tipos, eslint, testes e build** mostra:
+   - bolinha amarela: ainda rodando (leva alguns minutos);
+   - ✓ verde: tudo passou, pode mesclar;
+   - ✗ vermelho: algo falhou. **Não mescle.** Clique em **Details** e veja qual passo ficou vermelho (ex.: "Testes").
+3. Cada novo commit no PR roda a checagem de novo e cancela a anterior.
+
+Para exigir o ✓ antes de mesclar (opcional): crie uma regra para a `main` em **Settings → Rules → Rulesets**, com **Require status checks to pass** e a checagem acima (nomes dos menus: a validar).
+
 ## Configuração única (quando a Organization existir)
 1. Crie a Organization no GitHub e o repositório (público) dentro dela.
 2. No repositório, abra **Settings → Pages** e, em **Build and deployment → Source**, escolha **GitHub Actions**.
