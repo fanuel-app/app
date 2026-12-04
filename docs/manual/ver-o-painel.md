@@ -1,6 +1,7 @@
 ---
 titulo: Como ver o painel
 perfis: [coord_geral, coord_ministerio, nucleo]
+grupos: [crisma]
 telas: [/g/:grupo/painel]
 video: "não tem"
 atualizado_em: 2026-11-29
@@ -16,9 +17,20 @@ atualizado_em: 2026-11-29
 
 1. Abra **Painel** no menu, ou **Ver painel** no início.
 2. Para ver uma casa só, escolha em **Casa**.
+
+![O painel de uma casa só](img/ver-o-painel-1.jpg)
+
 3. Em um gráfico de colunas, toque numa coluna para ver o valor.
+
+![O gráfico de presença com o valor de uma coluna](img/ver-o-painel-2.jpg)
+
 4. **Ver em tabela** mostra os mesmos números escritos.
+
+![Os números do gráfico numa tabela](img/ver-o-painel-3.jpg)
+
 5. Em **Quem fez os retiros**, toque em **Ver quem falta** para ver os nomes.
+
+![Quem fez os retiros, com a lista de quem falta](img/ver-o-painel-4.jpg)
 
 ## Como ler
 

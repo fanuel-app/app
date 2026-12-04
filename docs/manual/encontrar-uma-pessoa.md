@@ -16,8 +16,16 @@ atualizado_em: 2026-12-03
 
 1. Abra **Pessoas** no menu.
 2. Digite o nome em **Buscar pelo nome**. Vale só o começo, sem acento ou com uma letra errada.
+
+![A busca com um nome digitado e as pessoas encontradas](img/encontrar-uma-pessoa-1.jpg)
+
 3. Para ver um grupo de pessoas, use **Quem**, **Situação**, **Casa** e **Ano escolar**. No celular, toque antes em **Filtros**.
+
+![Os filtros abertos: Quem, Situação e Casa](img/encontrar-uma-pessoa-2.jpg)
+
 4. Toque no nome.
+
+![O topo da ficha da pessoa](img/encontrar-uma-pessoa-3.jpg)
 
 **Pronto!** A ficha abre com **Dados**, **Família** e **Histórico**. Em **Família** aparecem os responsáveis e os irmãos; para incluir um irmão, veja [Como conferir repetidas e irmãos](repetidas-e-irmaos.md).
 

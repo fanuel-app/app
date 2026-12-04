@@ -15,6 +15,9 @@ atualizado_em: 2026-12-03
 ## Passo a passo
 
 1. Abra **Pessoas** e toque em **Planilhas conectadas**.
+
+![O quadro Ligar o Google neste aparelho](img/conectar-planilha-1.jpg)
+
 2. Toque em **Copiar e-mail**.
 3. Na planilha do Google, toque em **Compartilhar**, cole o e-mail e escolha **Leitor**.
 4. Copie o endereço da planilha, na aba das respostas.

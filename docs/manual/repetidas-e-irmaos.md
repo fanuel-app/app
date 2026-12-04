@@ -15,12 +15,17 @@ atualizado_em: 2026-12-02
 ## Passo a passo
 
 1. Abra **Pessoas** e toque em **Repetidas e irmãos**. Quando há fichas parecidas, aparece também um aviso com o botão **Conferir**.
+
+![O botão Repetidas e irmãos, em destaque](img/repetidas-e-irmaos-1.jpg)
+
 2. Em **Podem ser a mesma pessoa**, toque em cada nome para comparar as fichas.
    - É a mesma pessoa: abra a ficha que está sobrando e toque em **Apagar ficha**.
    - São duas pessoas: toque em **São pessoas diferentes**.
 3. Em **Irmãos**, veja as famílias.
    - São irmãos: toque em **Confirmar irmãos**. A família fica marcada como **Irmãos confirmados**.
    - O app errou: toque em **Não são irmãos**.
+
+![Uma família em Irmãos, com o botão Confirmar irmãos](img/repetidas-e-irmaos-2.jpg)
 
 **Pronto!** Na ficha, em **Família**, aparecem os irmãos. Em **Faltas**, ao abrir uma pessoa, aparecem os irmãos confirmados, para ligar para a família uma vez só.
 

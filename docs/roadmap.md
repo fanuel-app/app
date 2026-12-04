@@ -240,7 +240,7 @@ O histórico completo da pessoa, entre todos os grupos, fica visível só para a
 - Docs iniciais e skills iniciais (seção 6).
 - **Entregável:** app no ar com dados fictícios e catálogo de componentes.
 
-**P1: Pessoas + importação guiada**: construído em 2026-11-29; falta validar com as planilhas reais. Baixar lista em XLSX, prints e Playwright ficaram pendentes.
+**P1: Pessoas + importação guiada**: construído em 2026-11-29; falta validar com as planilhas reais. Baixar lista em XLSX ficou pendente. Prints do manual com Playwright em 2026-12-04; testes de tela com Playwright ainda pendentes.
 - Lista de pessoas com busca tolerante a acento e erro de digitação, filtros e visões salvas.
 - Ficha da pessoa, com cadastro e edição amigáveis no celular.
 - **Assistente de importação** em 4 passos:

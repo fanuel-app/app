@@ -1,0 +1,274 @@
+// Gera os prints do manual (docs/manual/img/): um por passo, recortado só no trecho que importa,
+// com o botão do passo destacado. Usa os dados fictícios num navegador limpo, no tamanho de celular.
+// O relógio fica parado num domingo de encontro, para os prints não mudarem com a data.
+// Nome de cada print: <artigo>-<número>.jpg. Rodar: npm run prints
+import { test, type Locator, type Page } from '@playwright/test';
+
+type Perfil = { tipo: string; grupo?: string; ministerio?: string };
+const SECRETARIA_CRISMA: Perfil = { tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'secretaria' };
+// Caminho a partir de app/, onde o comando roda.
+const PASTA = '../docs/manual/img/';
+const DIA = new Date('2026-12-06T09:30:00-03:00'); // domingo com encontro nos dados fictícios
+const VESPERA = new Date('2026-12-05T20:00:00-03:00'); // os dados fictícios nascem na véspera: a chamada do domingo fica por fazer
+const ALTURA_MAXIMA = 600;
+
+/** Espera a tela terminar de carregar (dados, fontes e imagens). */
+async function pronta(page: Page) {
+  await page.waitForFunction(() => !document.querySelector('.carregando, .carregando-inicial') && document.fonts.status === 'loaded', null, { timeout: 120_000 });
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(300);
+}
+
+/** Abre uma rota do app já com o perfil escolhido (carrega a página do zero: o app lê o perfil ao abrir). */
+async function abrir(page: Page, rota: string, perfil: Perfil = SECRETARIA_CRISMA) {
+  await page.evaluate((p) => localStorage.setItem('fanuel.perfil', JSON.stringify(p)), perfil);
+  await page.goto('about:blank');
+  await page.goto(`/#${rota}`);
+  await pronta(page);
+}
+
+/** Contorno amarelo no que a pessoa deve tocar. */
+async function destacar(...alvos: Locator[]) {
+  for (const a of alvos) {
+    await a.first().evaluate((el: HTMLElement) => {
+      el.dataset.destaque = '1';
+      el.style.outline = '3px solid #E8A317';
+      el.style.outlineOffset = '3px';
+    });
+  }
+}
+
+/** O cartão (ou formulário) mais próximo que contém um texto. */
+function cartaoCom(page: Page, texto: string | RegExp) {
+  return page.getByText(texto).first().locator('xpath=ancestor-or-self::*[contains(concat(" ", @class, " "), " cartao ") or self::form or self::section][1]');
+}
+
+/** Tira o print do trecho que vai de `partes[0]` até a última parte, na largura toda da tela. */
+async function recorte(page: Page, nome: string, ...partes: Locator[]) {
+  await recortar(page, nome, partes, ALTURA_MAXIMA);
+}
+
+/** Igual a recorte(), com outra altura máxima (para um formulário comprido que precisa caber inteiro). */
+async function recortar(page: Page, nome: string, partes: Locator[], alturaMaxima: number) {
+  await pronta(page);
+  const caixas = [];
+  for (const p of partes) {
+    await p.first().scrollIntoViewIfNeeded();
+    caixas.push(await p.first().evaluate((el) => { const r = el.getBoundingClientRect(); return { y: r.top + window.scrollY, fim: r.bottom + window.scrollY }; }));
+  }
+  const y = Math.max(0, Math.min(...caixas.map((c) => c.y)) - 14);
+  const fim = Math.max(...caixas.map((c) => c.fim)) + 14;
+  const largura = await page.evaluate(() => document.documentElement.clientWidth);
+  await page.screenshot({ path: `${PASTA}${nome}.jpg`, type: 'jpeg', quality: 82, fullPage: true, clip: { x: 0, y, width: largura, height: Math.min(fim - y, alturaMaxima) } });
+  await page.evaluate(() => document.querySelectorAll<HTMLElement>('[data-destaque]').forEach((el) => { el.style.outline = ''; el.style.outlineOffset = ''; delete el.dataset.destaque; }));
+}
+
+/** Planilha inventada, no formato de um Google Forms de inscrição. Só existe na memória do teste. */
+function planilhaInventada(repetido: string) {
+  const linhas = [
+    ['Carimbo de data/hora', 'Nome completo do crismando', 'Data de nascimento', 'Celular do crismando (com DDD)', 'Nome do responsável 1', 'Celular do responsável 1', 'Autorizo o uso dos meus dados (LGPD)'],
+    ['01/12/2026 19:02', 'Bianca Ferraz Lopes', '14/03/2011', '(31) 98811-2201', 'Renata Ferraz', '(31) 98811-2200', 'Sim'],
+    ['01/12/2026 19:40', 'Davi Moura Teixeira', '02/08/2011', '(31) 98822-3302', 'Paulo Teixeira', '(31) 98822-3300', 'Sim'],
+    ['02/12/2026 08:15', 'Helena Prado Campos', '25/11/2010', '(31) 98833-4403', 'Sílvia Prado', '(31) 98833-4400', 'Sim'],
+    ['02/12/2026 21:30', repetido, '', '(31) 98844-5504', '', '', 'Sim'],
+  ];
+  return linhas.map((l) => l.map((c) => `"${c}"`).join(',')).join('\n');
+}
+
+test('prints do manual', async ({ page }) => {
+  await page.clock.install({ time: VESPERA });
+  // Nos prints: aviso de demonstração fechado, sem a barra de baixo e com o topo parado (não cobre o recorte).
+  await page.addInitScript(() => {
+    sessionStorage.setItem('fanuel.avisoDemoFechado', '1');
+    document.addEventListener('DOMContentLoaded', () => {
+      const s = document.createElement('style');
+      s.textContent = '.app-inferior { display: none !important; } .app-so-celular, .chamada__rodape, .carometro__indice { position: static !important; box-shadow: none !important; } * { transition: none !important; animation: none !important; caret-color: transparent !important; }';
+      document.head.appendChild(s);
+    });
+  });
+  await page.goto('/'); // primeira visita: o app carrega os dados fictícios
+  await pronta(page);
+  await page.clock.setSystemTime(DIA);
+
+  // ---------- Como encontrar uma pessoa ----------
+  await abrir(page, '/g/crisma/pessoas');
+  const busca = page.getByLabel('Buscar pelo nome');
+  await busca.fill('rebeca');
+  await destacar(busca);
+  await recorte(page, 'encontrar-uma-pessoa-1', cartaoCom(page, 'Buscar pelo nome'), page.locator('.lista-pessoas li').nth(2));
+  await busca.fill('');
+  await page.getByRole('button', { name: /^Filtros/ }).click();
+  await recorte(page, 'encontrar-uma-pessoa-2', cartaoCom(page, 'Buscar pelo nome'));
+  await page.locator('.lista-pessoas a').first().click();
+  await recorte(page, 'encontrar-uma-pessoa-3', page.locator('.ficha-topo'), page.getByRole('tab').first());
+
+  // ---------- Como cadastrar ou editar uma ficha ----------
+  await abrir(page, '/g/crisma/pessoas');
+  await destacar(page.getByRole('link', { name: 'Nova pessoa' }));
+  await recorte(page, 'cadastrar-ou-editar-ficha-1', page.getByRole('heading', { name: 'Pessoas', level: 1 }), page.getByRole('link', { name: 'Repetidas e irmãos' }));
+  await abrir(page, '/g/crisma/pessoas/nova');
+  await page.getByLabel('Nome completo').first().fill('Lívia Andrade Rocha');
+  await page.getByLabel('Como gosta de ser chamado').fill('Lili');
+  await page.getByLabel('Data de nascimento').first().fill('2011-05-17');
+  await page.getByLabel('Celular').first().fill('(31) 98765-1122');
+  await recorte(page, 'cadastrar-ou-editar-ficha-2', page.getByLabel('Nome completo').first().locator('xpath=ancestor::*[contains(@class,"cartao")][1]').locator('xpath=./*[1]'), page.getByLabel('Celular').first());
+  await page.getByRole('button', { name: 'Cadastrar pessoa' }).click();
+  await recorte(page, 'cadastrar-ou-editar-ficha-3', page.locator('.ficha-topo'));
+
+  // ---------- Como conferir repetidas e irmãos ----------
+  await abrir(page, '/g/crisma/pessoas');
+  await destacar(page.getByRole('link', { name: 'Repetidas e irmãos' }));
+  await recorte(page, 'repetidas-e-irmaos-1', page.getByRole('link', { name: 'Nova pessoa' }), page.getByRole('link', { name: 'Repetidas e irmãos' }));
+  await abrir(page, '/g/crisma/pessoas/conferir');
+  const familia = page.getByRole('button', { name: 'Confirmar irmãos' }).first();
+  await destacar(familia);
+  await recorte(page, 'repetidas-e-irmaos-2', page.getByText(/^Irmãos \(/), familia);
+
+  // ---------- Como marcar que alguém saiu ----------
+  await abrir(page, '/g/crisma/pessoas');
+  await page.locator('.lista-pessoas a').filter({ hasText: 'Crismando' }).nth(3).click(); // alguém da turma
+  await pronta(page);
+  const marcar = page.getByRole('button', { name: 'Marcar que saiu' }).first();
+  await destacar(marcar);
+  await recorte(page, 'marcar-que-saiu-1', page.locator('.ficha-topo'), marcar);
+  await marcar.click();
+  await page.getByLabel('Motivo (opcional)').selectOption({ index: 2 });
+  const confirmar = page.locator('form').getByRole('button', { name: 'Marcar que saiu' });
+  await destacar(confirmar);
+  await recorte(page, 'marcar-que-saiu-2', cartaoCom(page, 'Dia em que saiu'));
+  await confirmar.click();
+  await pronta(page);
+  const voltar = page.getByRole('button', { name: 'Voltar para a turma' });
+  await recorte(page, 'marcar-que-saiu-3', page.locator('.ficha-topo'), voltar.locator('xpath=../..'));
+  await voltar.click();
+
+  // ---------- Como ver o carômetro ----------
+  await abrir(page, '/g/crisma/carometro');
+  await recorte(page, 'ver-o-carometro-1', cartaoCom(page, 'Quem aparece'));
+  await recorte(page, 'ver-o-carometro-2', page.locator('.carometro__indice'), page.locator('.carometro__cartao').nth(5));
+
+  // ---------- Como importar uma planilha ----------
+  await abrir(page, '/g/crisma/pessoas');
+  const existente = (await page.locator('.lista-pessoas a strong, .lista-pessoas a .lista-servos__pessoa > :first-child').first().innerText()).trim();
+  await abrir(page, '/g/crisma/pessoas/importar');
+  await recorte(page, 'importar-planilha-1', cartaoCom(page, 'Que formulário é este?'));
+  // O arquivo nasce dentro da página, como se a pessoa o escolhesse.
+  await page.locator('input[type=file]').evaluate((el: HTMLInputElement, texto) => {
+    const dt = new DataTransfer();
+    dt.items.add(new File([texto], 'inscricoes-crisma-2027.csv', { type: 'text/csv' }));
+    el.files = dt.files;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }, planilhaInventada(existente));
+  await pronta(page);
+  const continuar = page.getByRole('button', { name: 'Continuar' });
+  await destacar(continuar);
+  await recorte(page, 'importar-planilha-2', page.locator('.colunas'), continuar);
+  await continuar.click();
+  await pronta(page);
+  await recorte(page, 'importar-planilha-3', page.locator('.repetidas, .repetida__nome').first(), page.getByRole('button', { name: 'Continuar' }));
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await pronta(page);
+  const importarAgora = page.getByRole('button', { name: 'Importar agora' });
+  await destacar(importarAgora);
+  await recorte(page, 'importar-planilha-4', page.locator('.resumo-importacao').first(), importarAgora);
+  await importarAgora.click();
+  await pronta(page);
+  const desfazer = page.getByRole('button', { name: 'Desfazer importação' });
+  await recorte(page, 'importar-planilha-5', page.getByRole('status').first(), desfazer);
+  await desfazer.click();
+  await pronta(page);
+
+  // ---------- Como conectar uma planilha ----------
+  await abrir(page, '/g/crisma/pessoas/planilhas');
+  await recorte(page, 'conectar-planilha-1', cartaoCom(page, 'Ligar o Google neste aparelho'));
+
+  // ---------- Como importar o histórico ----------
+  await abrir(page, '/g/crisma/pessoas/historico');
+  await recorte(page, 'importar-historico-1', cartaoCom(page, 'Ano das planilhas'));
+  await recorte(page, 'importar-historico-2', page.locator('fieldset.repetida__opcoes'));
+
+  // ---------- Como fazer a chamada ----------
+  await abrir(page, '/g/crisma');
+  const fazer = page.getByRole('button', { name: 'Fazer chamada' });
+  await destacar(fazer);
+  await recorte(page, 'fazer-a-chamada-1', cartaoCom(page, 'Fazer chamada'));
+  await fazer.click();
+  await pronta(page);
+  const casa = page.locator('.chamada__divisao').nth(1);
+  await casa.click();
+  await pronta(page);
+  await destacar(casa);
+  await recorte(page, 'fazer-a-chamada-2', page.locator('.chamada__divisoes'), page.locator('.chamada__progresso'));
+  const linhas = page.locator('.chamada__lista > li');
+  const marcarFalta = linhas.nth(1).getByRole('button', { name: /: sem marcar$/ });
+  await marcarFalta.click();
+  await destacar(linhas.nth(1).getByRole('button', { name: /: Falta$/ }));
+  await recorte(page, 'fazer-a-chamada-3', linhas.nth(0), linhas.nth(2));
+  await linhas.nth(3).locator('.chamada__pessoa').click();
+  await recorte(page, 'fazer-a-chamada-4', linhas.nth(3));
+  await linhas.nth(3).locator('.chamada__pessoa').click();
+  const salvar = page.getByRole('button', { name: 'Salvar chamada' });
+  await destacar(salvar);
+  await recorte(page, 'fazer-a-chamada-5', page.locator('.chamada__rodape'));
+  await salvar.click();
+  await pronta(page);
+  await recorte(page, 'fazer-a-chamada-6', page.locator('.chamada__divisoes'), page.locator('.chamada__progresso'));
+
+  // ---------- Como acompanhar as faltas ----------
+  await abrir(page, '/g/crisma/faltas');
+  const faixa = page.locator('.faixas__item').nth(1);
+  await faixa.click();
+  await pronta(page);
+  await recorte(page, 'acompanhar-faltas-1', page.locator('.faixas'));
+  const pessoa = page.locator('.faltas__linha').first();
+  await pessoa.click();
+  await pronta(page);
+  const registrar = page.getByRole('button', { name: 'Registrar contato' });
+  await destacar(registrar);
+  await recorte(page, 'acompanhar-faltas-2', pessoa, registrar);
+  await registrar.click();
+  await page.locator('.faltas__form .opcoes__item').first().click();
+  await destacar(page.getByRole('button', { name: 'Salvar contato' }));
+  await recortar(page, 'acompanhar-faltas-3', [page.locator('.faltas__form')], 760);
+
+  // ---------- Como acompanhar os meus crismandos ----------
+  // Nos dados fictícios ninguém foi distribuído: divide a primeira casa entre 3 servos.
+  await abrir(page, '/g/crisma/crismandos/distribuir');
+  const casaCruz = page.locator('section.cartao').filter({ has: page.locator('.opcoes') }).first();
+  const nomes = (await casaCruz.locator('.opcoes__item').allInnerTexts()).slice(0, 3).map((n) => n.trim());
+  for (const n of nomes) await casaCruz.getByRole('button', { name: n, exact: true }).click();
+  const dividir = casaCruz.getByRole('button', { name: /^Dividir/ });
+  await destacar(dividir);
+  await recorte(page, 'meus-crismandos-3', casaCruz);
+  await dividir.click();
+  await pronta(page);
+  await recorte(page, 'meus-crismandos-4', casaCruz);
+  await abrir(page, '/g/crisma/crismandos');
+  await page.locator('#quem-sou').selectOption({ label: nomes[0] });
+  await pronta(page);
+  await recorte(page, 'meus-crismandos-1', cartaoCom(page, 'Quem é você?'), page.locator('.grade-numeros').first());
+  await recorte(page, 'meus-crismandos-2', page.locator('.lista-servos').first().locator('li').first(), page.locator('.lista-servos').first().locator('li').nth(3));
+
+  // ---------- Como ver o painel ----------
+  await abrir(page, '/g/crisma/painel');
+  await page.locator('#painel-divisao').selectOption({ index: 1 });
+  await pronta(page);
+  await recorte(page, 'ver-o-painel-1', page.locator('label[for=painel-divisao]'), page.locator('.grade-numeros').first());
+  await page.locator('#painel-divisao').selectOption({ index: 0 });
+  const colunas = page.locator('.colunas-g').first();
+  await colunas.scrollIntoViewIfNeeded();
+  await colunas.locator('.colunas-g__col').nth(4).click();
+  await recorte(page, 'ver-o-painel-2', colunas.locator('xpath=ancestor::*[contains(@class,"cartao")][1]'));
+  const tabela = page.locator('details.grafico__tabela').first();
+  await tabela.locator('summary').click();
+  await recorte(page, 'ver-o-painel-3', tabela);
+  await tabela.locator('summary').click();
+  const faltam = page.locator('details', { hasText: 'Ver quem falta' }).first();
+  await faltam.locator('summary').click();
+  await recorte(page, 'ver-o-painel-4', cartaoCom(page, 'Quem fez os retiros'));
+
+  // ---------- Como levar os dados para outro aparelho ----------
+  await abrir(page, '/dados');
+  await destacar(page.getByRole('button', { name: 'Exportar tudo' }));
+  await recorte(page, 'levar-dados-para-outro-aparelho-1', cartaoCom(page, 'Levar para outro aparelho'));
+});

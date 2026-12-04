@@ -23,7 +23,7 @@ Os que têm chamada (hoje, a Crisma). Configuração em `grupos.config.alertas_f
 4. Situação: sem contato → Falta contato; conversou → Contatado; faltou mais depois → Faltou de novo; não respondeu ou falar depois → Tentar de novo; não precisa acompanhar → sai da lista, mesmo que falte mais (**a confirmar**).
 5. Quem saiu da turma não aparece.
 
-Saída da turma: `modulos/pessoas/SaidaTurma.tsx`. O motivo aparece só para quem vê contatos.
+Saída da turma: `modulos/pessoas/SaidaTurma.tsx`, só onde a turma é matrícula da Crisma (`TURMA_DO_GRUPO`). O motivo aparece só para quem vê contatos.
 
 ## Testes
 `faltas.test.ts`.

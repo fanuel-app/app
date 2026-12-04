@@ -1,7 +1,8 @@
 ---
 titulo: Como <fazer a tarefa>
 perfis: [coord_ministerio, coord_geral, nucleo]   # quem vê este artigo
-telas: [<rota-da-tela>]                                  # mapa tela ↔ doc
+telas: [<rota-da-tela>]                                  # mapa tela ↔ doc e botão ? da tela
+grupos: [crisma]                                         # opcional: só para estes grupos
 video: <link ou "não tem">
 atualizado_em: AAAA-MM-DD
 ---
@@ -18,7 +19,9 @@ atualizado_em: AAAA-MM-DD
 ## Passo a passo
 
 1. Abra o menu **<nome exato do botão>**.
-   ![descrição do print](./img/<arquivo>.png)
+
+![descrição do print deste passo](img/<artigo>-<número>.jpg)
+
 2. Toque em **<botão>**.
 3. ...
 

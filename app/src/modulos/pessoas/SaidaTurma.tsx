@@ -7,7 +7,8 @@ import { formatarData } from './formato';
 
 const MOTIVOS = ['Horário ou treino', 'Mudou de cidade', 'Não quis continuar', 'Muitas faltas', 'Saúde ou família', 'Não informou'];
 
-/** Marcar que saiu da turma, com data e motivo, e voltar. Sempre dá para desfazer. */
+/** Marcar que saiu da turma (saiu ou intercâmbio), com data e motivo, e voltar. Sempre dá para desfazer.
+ * Só existe onde a turma é matrícula da Crisma; nos outros grupos a ficha não mostra o botão. */
 export function SaidaTurma({ ficha, grupo, aoMudar }: { ficha: Ficha; grupo: SlugGrupo; aoMudar: () => Promise<void> }) {
   const { dados, ano } = useApp();
   const [aberto, setAberto] = useState(false);
@@ -18,7 +19,7 @@ export function SaidaTurma({ ficha, grupo, aoMudar }: { ficha: Ficha; grupo: Slu
   const [erro, setErro] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
   const t = ficha.turma;
-  if (!t || t.situacao === 'crismado') return null;
+  if (TURMA_DO_GRUPO[grupo] !== 'matricula_crisma' || !t || t.situacao === 'crismado') return null;
 
   const fazer = async (f: () => Promise<void>) => {
     setErro(null); setSalvando(true);
@@ -45,13 +46,11 @@ export function SaidaTurma({ ficha, grupo, aoMudar }: { ficha: Ficha; grupo: Slu
       <h2 className="titulo-3" style={{ margin: 0 }}>Marcar que saiu</h2>
       <p className="apoio">A pessoa sai da turma de {ano}, da chamada e das faltas. A ficha e o histórico continuam.</p>
       {erro && <Aviso tipo="erro" titulo={erro} />}
-      {TURMA_DO_GRUPO[grupo] === 'matricula_crisma' && (
-        <div className="opcoes" role="group" aria-label="Como saiu">
-          {([['saiu', 'Saiu'], ['intercambio', 'Intercâmbio']] as const).map(([v, n]) => (
-            <button key={v} type="button" className={`opcoes__item${tipo === v ? ' opcoes__item--marcado' : ''}`} aria-pressed={tipo === v} onClick={() => setTipo(v)}>{n}</button>
-          ))}
-        </div>
-      )}
+      <div className="opcoes" role="group" aria-label="Como saiu">
+        {([['saiu', 'Saiu'], ['intercambio', 'Intercâmbio']] as const).map(([v, n]) => (
+          <button key={v} type="button" className={`opcoes__item${tipo === v ? ' opcoes__item--marcado' : ''}`} aria-pressed={tipo === v} onClick={() => setTipo(v)}>{n}</button>
+        ))}
+      </div>
       <label className="fnl-campo" htmlFor="saida-data"><span className="fnl-campo__rotulo">Dia em que saiu</span>
         <input id="saida-data" type="date" className="fnl-campo__entrada" max={hojeIso()} value={data} onChange={(e) => setData(e.target.value)} /></label>
       <label className="fnl-campo" htmlFor="saida-motivo"><span className="fnl-campo__rotulo">Motivo (opcional)</span>

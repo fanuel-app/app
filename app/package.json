@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "test": "vitest run",
-    "tokens": "node scripts/gerar-tokens.mjs"
+    "tokens": "node scripts/gerar-tokens.mjs",
+    "prints": "playwright test e2e/prints.spec.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.1",
@@ -21,6 +22,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.25.0",
+    "@playwright/test": "1.65.1",
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.1.2",
     "@vitejs/plugin-react": "^4.4.1",

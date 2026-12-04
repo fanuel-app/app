@@ -30,7 +30,7 @@ Termos usados **igualmente** nas telas, no código de domínio e em toda a docum
 | **Retiro** | Evento maior do grupo (2 por ano na maioria) | evento tipo `retiro` | — |
 | **Ação** | Atividade do Acorda | evento tipo `acao` | — |
 | **Chamada** | Marcar quem faltou num encontro; quem fica sem marca está presente. **Só existe na Crisma e só a Secretaria faz** | `presencas` | "check", "registro de frequência" |
-| **Saiu** | Situação de quem deixou o grupo no ano (com data e motivo). Botão: "Marcar que saiu" | `status = 'desistente'` | "desistente" (na tela) |
+| **Saiu** | Situação de quem deixou o grupo no ano (com data e motivo). Botão: "Marcar que saiu" (só na Crisma) | `status = 'desistente'` | "desistente" (na tela) |
 | **Crismando** | Pessoa matriculada na Crisma no ano | `crisma_matriculas` | "aluno" |
 | **Salinha** | Subgrupo fixo da catequese da Crisma, usado nos encontros de domingo em formato "salinhas". É conduzido por catequistas e é diferente da célula | `salinhas` | — |
 | **Casa** | Divisão da turma da Crisma em 4 (Eucaristia, Juventude, Cruz, Virgem Maria), cada uma com Claro e Escuro. Usada no credenciamento, nos crachás (cores) e no controle de faltas | `casas` | "equipe" (já tem outro sentido) |

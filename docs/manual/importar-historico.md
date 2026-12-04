@@ -30,7 +30,13 @@ A **Data de nascimento** não é obrigatória, mas ajuda o app a achar a pessoa 
 1. Abra **Pessoas › Importar planilha** e, lá embaixo, toque em **Importar histórico**.
 2. Escolha o **Ano das planilhas**.
 3. **Primeiro, as pessoas da turma daquele ano.** Se o app ainda não tem a turma, toque em **Importar a turma de 2025** (por exemplo) e importe a lista como numa inscrição: uma linha por pessoa, com nome e o que mais tiver.
+
+![O ano das planilhas e o botão Importar a turma de 2025](img/importar-historico-1.jpg)
+
 4. Volte para **Importar histórico**, escolha o modelo e toque em **Escolher a planilha**.
+
+![A escolha do modelo de planilha](img/importar-historico-2.jpg)
+
 5. Confira o resumo:
    - **Nome parecido:** desmarque quem não for a mesma pessoa.
    - **Ficam de fora:** o app não achou a pessoa na turma daquele ano, ou achou mais de uma com o mesmo nome. Corrija o nome (ou ponha a data de nascimento) e importe de novo.

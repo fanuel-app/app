@@ -36,6 +36,9 @@ const CASAS = [
 ];
 const SALINHAS = ['Anjos', 'Graças', 'La Salette', 'Rainha', 'Lourdes', 'Aparecida', 'Guadalupe', 'Piedade', 'São José'];
 const REGIOES = ['Buritis', 'Belvedere', 'Vila da Serra', 'Vale do Sereno', 'Sion', 'Serra', 'Centro', 'Gutierrez', 'Nova Suíça', 'Savassi', 'Lourdes', 'Funcionários', 'Cidade Jardim', 'Santo Agostinho'];
+// Primeiros nomes de quem tem a idade dos grupos, a maioria bíblicos. Sobrenomes e responsáveis vêm do faker.
+const NOMES_FEMININOS = ['Maria Clara', 'Maria Luísa', 'Ana Clara', 'Ana Beatriz', 'Sara', 'Rebeca', 'Ester', 'Raquel', 'Débora', 'Miriam', 'Rute', 'Noemi', 'Talita', 'Isabel', 'Elisa', 'Joana', 'Marta', 'Lia', 'Ana', 'Maria Eduarda', 'Helena', 'Alice', 'Sofia', 'Cecília', 'Laura', 'Lívia', 'Manuela', 'Valentina'];
+const NOMES_MASCULINOS = ['Davi', 'Samuel', 'Gabriel', 'Rafael', 'Miguel', 'Daniel', 'Mateus', 'Tiago', 'João Pedro', 'João Miguel', 'Pedro', 'Lucas', 'Isaque', 'Elias', 'Natanael', 'Josué', 'Levi', 'Ezequiel', 'Benjamim', 'Jonas', 'Tomé', 'Felipe', 'André', 'Bento', 'Joaquim', 'Heitor', 'Arthur', 'Theo'];
 const DIAS_CELULA = ['segunda', 'terça', 'quarta', 'quinta'];
 const TEMAS = ['Pregação: Quem é Jesus', 'Salinha', 'Pregação: Espírito Santo', 'Salinha', 'Pregação: Igreja', 'Salinha', 'Pregação: Bioética', 'Salinha', 'Pregação: Castidade', 'Salinha', 'Pregação: Vocação'];
 
@@ -74,7 +77,7 @@ export function gerarDatasetFicticio(op: OpcoesSeed = {}): Dataset {
 
   const novaPessoa = (idadeMin: number, idadeMax: number, extra: Linha = {}) => {
     const genero = faker.helpers.arrayElement(['feminino', 'masculino'] as const);
-    const primeiro = faker.person.firstName(genero === 'feminino' ? 'female' : 'male');
+    const primeiro = faker.helpers.arrayElement(genero === 'feminino' ? NOMES_FEMININOS : NOMES_MASCULINOS);
     const nome = `${primeiro} ${faker.person.lastName()} ${faker.person.lastName()}`;
     const nasc = faker.date.birthdate({ mode: 'age', min: idadeMin, max: idadeMax, refDate: hoje });
     const p = {

@@ -34,6 +34,7 @@ Aplicativo web instalável (PWA) para organizar os grupos de jovens do Fanuel (i
 - `npm run dev`: app local em http://localhost:5173
 - `npm test`: testes (Vitest)
 - `npm run build`: build de produção
+- `npm run prints`: refaz os prints do manual (`docs/manual/img/`) com o Playwright e os dados fictícios
 - `npm run tokens`: regenera `tokens.css` a partir de `src/design-system/tokens.json`
 
 No Mac desta máquina, o Node 22 está em `/opt/homebrew/opt/node@22/bin`, que não está no PATH padrão.
