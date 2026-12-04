@@ -1,6 +1,7 @@
 ---
 titulo: Como acompanhar as faltas
 perfis: [coord_ministerio, coord_geral, nucleo]
+grupos: [crisma]
 telas: [/g/:grupo/faltas]
 video: "não tem"
 atualizado_em: 2026-11-29

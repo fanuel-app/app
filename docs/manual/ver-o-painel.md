@@ -1,6 +1,7 @@
 ---
 titulo: Como ver o painel
 perfis: [coord_geral, coord_ministerio, nucleo]
+grupos: [crisma]
 telas: [/g/:grupo/painel]
 video: "não tem"
 atualizado_em: 2026-11-29

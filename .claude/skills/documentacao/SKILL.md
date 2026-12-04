@@ -31,7 +31,7 @@ Rode `git diff --stat` (ou revise os arquivos alterados na conversa) e classifiq
 | Algo visível para o usuário | CHANGELOG → "Para quem usa" |
 
 ## Passo 2: mapa tela ↔ documentação
-Os artigos de manual, guias rápidos e roteiros de vídeo têm `telas: [...]` no frontmatter. Para cada rota alterada:
+Os artigos de manual, guias rápidos e roteiros de vídeo têm `telas: [...]` no frontmatter. Os artigos do manual aparecem dentro do app (página **Ajuda** e botão **?**): artigo novo entra na lista do `docs/manual/README.md`, numa seção `###`, e `telas:` precisa ser uma rota que existe em `App.tsx` (o teste `modulos/ajuda/ajuda.test.ts` confere). Para cada rota alterada:
 ```bash
 grep -rl "telas:.*<rota>" docs/manual docs/visual docs/videos
 ```

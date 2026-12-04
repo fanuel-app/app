@@ -1,7 +1,8 @@
 ---
 titulo: Como <fazer a tarefa>
 perfis: [coord_ministerio, coord_geral, nucleo]   # quem vê este artigo
-telas: [<rota-da-tela>]                                  # mapa tela ↔ doc
+telas: [<rota-da-tela>]                                  # mapa tela ↔ doc e botão ? da tela
+grupos: [crisma]                                         # opcional: só para estes grupos
 video: <link ou "não tem">
 atualizado_em: AAAA-MM-DD
 ---

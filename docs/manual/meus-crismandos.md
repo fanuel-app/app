@@ -1,6 +1,7 @@
 ---
 titulo: Como acompanhar os meus crismandos
 perfis: [coord_ministerio, coord_geral, nucleo]
+grupos: [crisma]
 telas: [/g/:grupo/crismandos, /g/:grupo/crismandos/distribuir]
 video: "não tem"
 atualizado_em: 2026-11-29

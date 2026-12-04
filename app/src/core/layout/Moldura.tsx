@@ -5,6 +5,8 @@ import { Aviso, Botao, CabecalhoGrupo, SeletorAno, TopoApp } from '../../design-
 import { Icone, type NomeIcone } from '../../design-system/icones';
 import { useApp } from '../contexto';
 import { NOME_PARTICIPANTE, nomeDoGrupo, temRetiros, type SlugGrupo } from '../dados/tipos';
+import { ARTIGOS } from '../../modulos/ajuda/artigos';
+import { artigoDaTela } from '../../modulos/ajuda/manual';
 import { ehNucleo, papelNoGrupo, podeFazerChamada, podeFazerOrcamento, podeVerFaltas, podeVerFinanceiro, rotuloPerfil, type Perfil } from '../permissoes/perfis';
 
 interface ItemMenu { para: string; rotulo: string; icone: NomeIcone }
@@ -52,6 +54,12 @@ export function Moldura({ grupo, children }: { grupo: SlugGrupo | null; children
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]); // cada tela abre no topo
   const itens = itensDoMenu(grupo, perfil);
+  // O "?" do celular abre o artigo que explica esta tela; sem artigo, a lista da Ajuda.
+  const abrirAjuda = (caminho: string) => {
+    if (caminho.startsWith('/ajuda')) return navegar('/ajuda');
+    const a = artigoDaTela(caminho, ARTIGOS);
+    navegar(a ? `/ajuda/${a.slug}` : '/ajuda', { state: { de: caminho } });
+  };
   const trocar = () => { escolherPerfil(null); navegar('/'); };
   // O nome FANUEL leva para a tela inicial do perfil: coordenação geral do Fanuel → Núcleo; demais → início do próprio grupo.
   const inicio = perfil ? (perfil.tipo === 'coord_geral_fanuel' ? '/nucleo' : `/g/${perfil.grupo}`) : '/';
@@ -67,7 +75,7 @@ export function Moldura({ grupo, children }: { grupo: SlugGrupo | null; children
             <NavLink key={i.para} to={i.para} end={exato(i.para)}><Icone nome={i.icone} />{i.rotulo}</NavLink>
           ))}
           {grupo && <NavLink to="/dados"><Icone nome="dados" />Dados</NavLink>}
-          {grupo && <NavLink to="/ajuda"><Icone nome="ajuda" />Ajuda</NavLink>}
+          {grupo && <NavLink to="/ajuda" state={{ de: pathname }}><Icone nome="ajuda" />Ajuda</NavLink>}
         </nav>
         {perfil && (
           <div className="app-lateral__perfil">
@@ -77,7 +85,7 @@ export function Moldura({ grupo, children }: { grupo: SlugGrupo | null; children
         )}
       </aside>
       <div className="app-principal">
-        <div className="app-so-celular"><TopoApp paraInicio={inicio} aoAjuda={() => navegar('/ajuda')} /></div>
+        <div className="app-so-celular"><TopoApp paraInicio={inicio} aoAjuda={() => abrirAjuda(pathname)} /></div>
         {grupo && perfil && <CabecalhoGrupo grupo={grupo} ano={ano} papel={papelNoGrupo(perfil)} aoTrocar={trocar} seletorAno={<SeletorAno escuro anos={anos} ano={ano} aoMudar={escolherAno} id="ano-grupo" />} />}
         <AvisoDemonstracao />
         <AvisoAtualizacao />

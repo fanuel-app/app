@@ -1,6 +1,7 @@
 ---
 titulo: Como fazer a chamada
 perfis: [coord_ministerio]
+grupos: [crisma]
 telas: [/g/:grupo/chamada, /g/:grupo/chamada/:evento]
 video: "não tem"
 atualizado_em: 2026-11-29

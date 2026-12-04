@@ -407,3 +407,25 @@ button { font: inherit; }
   .carometro__cartao { break-inside: avoid; }
 }
 .lista-servos__ficha { justify-self: start; }
+
+/* ---------- Ajuda: artigos do manual ---------- */
+.ajuda__secao { display: grid; gap: var(--space-2); }
+.ajuda__item { flex: 1; min-width: 0; display: grid; gap: 2px; font: 600 16px/22px var(--font-ui); color: var(--ink); }
+.artigo { display: grid; gap: var(--space-3); max-width: 760px; font: 400 16px/24px var(--font-ui); color: var(--ink); }
+.artigo h1, .artigo h2, .artigo h3, .artigo p { margin: 0; }
+.artigo h2 { margin-top: var(--space-3); }
+.artigo ul, .artigo ol { margin: 0; padding-left: var(--space-6); display: grid; gap: var(--space-2); }
+.artigo li > ul, .artigo li > ol { margin-top: var(--space-2); }
+.artigo li::marker { color: var(--ink-muted); font-weight: 600; }
+.artigo a { color: var(--fanuel-azul); font-weight: 600; }
+.artigo code { font-family: ui-monospace, monospace; font-size: .9em; padding: 1px 4px; border-radius: var(--radius-sm); background: var(--surface-sunken); }
+.artigo blockquote { margin: 0; padding: var(--space-3) var(--space-4); border-left: 4px solid var(--border-strong); background: var(--surface-sunken); border-radius: var(--radius-md); color: var(--ink-muted); }
+.artigo__tabela { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+.artigo__tabela table { width: 100%; border-collapse: collapse; font: 400 14px/20px var(--font-ui); }
+.artigo__tabela th, .artigo__tabela td { padding: var(--space-2) var(--space-3); text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); min-width: 120px; }
+.artigo__tabela th { background: var(--surface-sunken); font-weight: 600; }
+.artigo__tabela tr:last-child td { border-bottom: 0; }
+.ajuda__atalho { display: flex; align-items: center; gap: var(--space-3); text-decoration: none; color: var(--ink); }
+.ajuda__atalho:hover { background: var(--surface-sunken); }
+.ajuda__atalho-icone { width: 28px; height: 28px; flex: none; color: var(--fanuel-azul); }
+.artigo__print { display: block; width: 100%; max-width: 300px; height: auto; border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-raised); }

@@ -9,7 +9,7 @@ import { InicioGrupo } from './modulos/inicio/InicioGrupo';
 import { InicioNucleo } from './modulos/inicio/InicioNucleo';
 import { EmBreve } from './modulos/em-breve/EmBreve';
 import { DadosAparelho } from './modulos/dados-aparelho/DadosAparelho';
-import { Ajuda } from './modulos/ajuda/Ajuda';
+import { Ajuda, ArtigoAjuda } from './modulos/ajuda/Ajuda';
 import { ServosNucleo } from './modulos/servos/ServosNucleo';
 import { FiltrosProntos } from './modulos/filtros/FiltrosProntos';
 import { Retiros } from './modulos/retiros/Retiros';
@@ -100,6 +100,7 @@ const router = createHashRouter([
   { path: '/nucleo/carometro', element: <SoNucleo><Carometro grupo={null} /></SoNucleo> },
   { path: '/dados', element: <Comum><DadosAparelho /></Comum> },
   { path: '/ajuda', element: <Comum><Ajuda /></Comum> },
+  { path: '/ajuda/:artigo', element: <Comum><ArtigoAjuda /></Comum> },
   { path: '/g/:grupo', element: <RotaGrupo pagina="inicio" /> },
   { path: '/g/:grupo/retiros', element: <RotaGrupo pagina="retiros" /> },
   { path: '/g/:grupo/pessoas', element: <RotaGrupo pagina="pessoas" /> },
