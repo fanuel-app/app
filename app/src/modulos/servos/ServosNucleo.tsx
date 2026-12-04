@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { CartaoNumero, EstadoVazio, EtiquetaGrupo, Seletor } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
@@ -162,6 +163,9 @@ export function ServosNucleo() {
                         )}
                       </div>
                     ))}
+                    <Link to={`/g/${f.grupo !== 'todos' && s.servicos.some((x) => x.grupo === f.grupo) ? f.grupo : s.servicos[0].grupo}/pessoas/${s.pessoaId}`}
+                      state={{ voltar: { para: '/nucleo/servos', rotulo: 'Servos' } }}
+                      className="fnl-btn fnl-btn--secundario lista-servos__ficha"><Icone nome="pessoas" />Ver ficha completa</Link>
                   </div>
                 )}
               </li>

@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Botao, CartaoNumero, EstadoVazio, EtiquetaGrupo } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
@@ -17,6 +17,8 @@ type Aba = 'dados' | 'familia' | 'historico';
 export function FichaPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoaId: string }) {
   const { dados, versao, ano, perfil, atualizarEstado } = useApp();
   const navegar = useNavigate();
+  // Quem abriu a ficha de fora de Pessoas (ex.: Servos do Núcleo) diz para onde o "voltar" leva.
+  const voltar = (useLocation().state as { voltar?: { para: string; rotulo: string } } | null)?.voltar;
   const [ficha, setFicha] = useState<Ficha | null | undefined>(undefined);
   const [aba, setAba] = useState<Aba>('dados');
   const [verCpf, setVerCpf] = useState(false);
@@ -60,7 +62,9 @@ export function FichaPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoaId: s
 
   return (
     <div className="tela">
-      <Link to=".." relative="path" className="voltar"><Icone nome="voltar" />Pessoas</Link>
+      {voltar
+        ? <Link to={voltar.para} className="voltar"><Icone nome="voltar" />{voltar.rotulo}</Link>
+        : <Link to=".." relative="path" className="voltar"><Icone nome="voltar" />Pessoas</Link>}
 
       <section className="fnl-ficha ficha-topo" style={{ ['--grupo' as string]: `var(--grupo-${grupo})` }}>
         <div className="fnl-ficha__inicial" aria-hidden="true">{iniciais}</div>

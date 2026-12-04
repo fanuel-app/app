@@ -406,3 +406,4 @@ button { font: inherit; }
   .carometro__secao:first-of-type { break-before: auto; }
   .carometro__cartao { break-inside: avoid; }
 }
+.lista-servos__ficha { justify-self: start; }
