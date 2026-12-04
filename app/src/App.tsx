@@ -26,11 +26,12 @@ import { Planilhas } from './modulos/pessoas/Planilhas';
 import { useSincronizacaoAutomatica } from './modulos/pessoas/estadoSync';
 import { Importar } from './modulos/pessoas/Importar';
 import { Conferencia } from './modulos/pessoas/Conferencia';
+import { Carometro } from './modulos/carometro/Carometro';
 
 const ehGrupo = (s?: string): s is SlugGrupo => GRUPOS.some((g) => g.slug === s);
 
 /** Rota de grupo: confere o perfil e monta a moldura com a faixa do grupo. */
-type PaginaGrupo = 'inicio' | 'pessoas' | 'conferir' | 'pessoa' | 'pessoa-nova' | 'pessoa-editar' | 'importar' | 'planilhas' | 'chamada' | 'fazer-chamada' | 'faltas' | 'painel' | 'crismandos' | 'distribuir' | 'equipe' | 'financeiro' | 'orcamento' | 'retiros';
+type PaginaGrupo = 'inicio' | 'carometro' | 'pessoas' | 'conferir' | 'pessoa' | 'pessoa-nova' | 'pessoa-editar' | 'importar' | 'planilhas' | 'chamada' | 'fazer-chamada' | 'faltas' | 'painel' | 'crismandos' | 'distribuir' | 'equipe' | 'financeiro' | 'orcamento' | 'retiros';
 const SO_QUEM_EDITA_PESSOAS: PaginaGrupo[] = ['pessoa-nova', 'pessoa-editar', 'importar', 'planilhas', 'conferir'];
 
 function RotaGrupo({ pagina }: { pagina: PaginaGrupo }) {
@@ -50,6 +51,7 @@ function RotaGrupo({ pagina }: { pagina: PaginaGrupo }) {
       {pagina === 'inicio' && <InicioGrupo grupo={grupo} />}
       {pagina === 'retiros' && <Retiros grupo={grupo} />}
       {pagina === 'pessoas' && <Pessoas grupo={grupo} />}
+      {pagina === 'carometro' && <Carometro grupo={grupo} />}
       {pagina === 'pessoa' && <FichaPessoa key={pessoa} grupo={grupo} pessoaId={pessoa!} />}
       {pagina === 'pessoa-nova' && <FormularioPessoa grupo={grupo} />}
       {pagina === 'pessoa-editar' && <FormularioPessoa key={pessoa} grupo={grupo} pessoaId={pessoa!} />}
@@ -93,11 +95,13 @@ const router = createHashRouter([
   { path: '/nucleo', element: <SoNucleo><InicioNucleo /></SoNucleo> },
   { path: '/nucleo/servos', element: <SoNucleo><ServosNucleo /></SoNucleo> },
   { path: '/nucleo/filtros', element: <SoNucleo><FiltrosProntos /></SoNucleo> },
+  { path: '/nucleo/carometro', element: <SoNucleo><Carometro grupo={null} /></SoNucleo> },
   { path: '/dados', element: <Comum><DadosAparelho /></Comum> },
   { path: '/ajuda', element: <Comum><Ajuda /></Comum> },
   { path: '/g/:grupo', element: <RotaGrupo pagina="inicio" /> },
   { path: '/g/:grupo/retiros', element: <RotaGrupo pagina="retiros" /> },
   { path: '/g/:grupo/pessoas', element: <RotaGrupo pagina="pessoas" /> },
+  { path: '/g/:grupo/carometro', element: <RotaGrupo pagina="carometro" /> },
   { path: '/g/:grupo/pessoas/nova', element: <RotaGrupo pagina="pessoa-nova" /> },
   { path: '/g/:grupo/pessoas/importar', element: <RotaGrupo pagina="importar" /> },
   { path: '/g/:grupo/pessoas/planilhas', element: <RotaGrupo pagina="planilhas" /> },

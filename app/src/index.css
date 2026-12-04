@@ -189,6 +189,8 @@ button { font: inherit; }
 .visoes__salvar { display: grid; gap: var(--space-3); }
 
 .pessoas-contagem { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.pessoas-baixar { margin-left: auto; }
+.resultado-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-2); }
 .lista-pessoas .lista-servos__linha { text-decoration: none; }
 .lista-pessoas__casa { white-space: nowrap; }
 .lista-pessoas__casa .fnl-casa__cor { display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: 0; }
@@ -371,3 +373,30 @@ button { font: inherit; }
 .painel__nomes { margin: 0 0 var(--space-3); padding: 0; list-style: none; columns: 2 160px; font: 400 14px/20px var(--font-ui); }
 .painel__nomes a { display: block; padding: 6px 0; color: var(--fanuel-azul); }
 .fnl-kpi__contexto a { color: var(--fanuel-azul); font-weight: 600; }
+
+/* ---------- Carômetro ---------- */
+.carometro__indice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-2) 0; background: var(--page); }
+.carometro__atalho { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--toque-minimo); padding: 0 var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--ink); font: 600 14px/20px var(--font-ui); text-decoration: none; }
+.carometro__atalho span, .carometro__titulo span { color: var(--ink-muted); font-weight: 400; }
+.carometro__imprimir { margin-left: auto; }
+.carometro__secao { display: grid; gap: var(--space-3); scroll-margin-top: 72px; }
+.carometro__titulo { margin: 0; display: flex; gap: var(--space-2); align-items: baseline; padding-bottom: var(--space-2); border-bottom: 4px solid var(--cor-secao, var(--border-strong)); font: 700 20px/28px var(--font-ui); }
+.carometro__grade { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
+.carometro__cartao { display: grid; gap: 2px; text-align: center; color: var(--ink); text-decoration: none; border-radius: var(--radius-md); }
+.carometro__cartao:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.carometro__foto { aspect-ratio: 4 / 5; border-radius: var(--radius-md); overflow: hidden; background: var(--surface-sunken); display: grid; place-items: center; margin-bottom: var(--space-1); }
+.carometro__foto img { width: 100%; height: 100%; object-fit: cover; }
+.carometro__inicial { font: 700 40px/1 var(--font-ui); color: var(--ink-subtle); }
+.carometro__nome { font: 600 14px/18px var(--font-ui); }
+.carometro__apelido { font: 400 13px/16px var(--font-ui); color: var(--ink-muted); }
+@media (min-width: 768px) {
+  .carometro__grade { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .carometro__indice { position: sticky; top: 0; z-index: 2; }
+}
+@media print {
+  .app-lateral, .app-so-celular, .app-inferior, .app-faixa-aviso, .cab-pagina .fnl-seletor-ano, #ano-pagina, .nao-imprimir { display: none !important; }
+  .carometro__grade { grid-template-columns: repeat(6, 1fr); }
+  .carometro__secao { break-before: page; }
+  .carometro__secao:first-of-type { break-before: auto; }
+  .carometro__cartao { break-inside: avoid; }
+}

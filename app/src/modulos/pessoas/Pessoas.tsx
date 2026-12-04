@@ -9,6 +9,7 @@ import { gerarCsv } from '../../core/importacao/planilha';
 import { buscaCombina } from '../../core/importacao/texto';
 import { NOME_PARTICIPANTE, doGrupo, type PessoaLista, type SlugGrupo } from '../../core/dados/tipos';
 import { podeEditarPessoas, podeVerContatos } from '../../core/permissoes/perfis';
+import type { ListaEscolhida } from '../carometro/regras';
 import { semelhantes } from './semelhantes';
 import { formatarData, formatarTelefone } from './formato';
 
@@ -207,7 +208,9 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
         <>
           <div className="pessoas-contagem">
             <p className="apoio" role="status"><strong>{filtradas.length}</strong> {filtradas.length === 1 ? 'pessoa' : 'pessoas'}{f.busca.trim() ? ` de ${semBusca}` : ''}</p>
-            {filtradas.length > 0 && <Botao variante="discreto" icone="baixar" onClick={baixar} className="pessoas-baixar">Baixar planilha</Botao>}
+            {filtradas.length > 0 && <Botao variante="discreto" icone="equipe" className="pessoas-baixar"
+              onClick={() => navegar(`/g/${grupo}/carometro`, { state: { ids: filtradas.map((p) => p.id), origem: 'Pessoas', por: f.vinculo === 'equipe' ? 'ministerio' : f.casa !== 'todas' ? 'casa' : undefined } satisfies ListaEscolhida })}>Ver no carômetro</Botao>}
+            {filtradas.length > 0 && <Botao variante="discreto" icone="baixar" onClick={baixar}>Baixar planilha</Botao>}
           </div>
           {filtradas.length === 0 ? (
             <EstadoVazio icone="busca" titulo="Ninguém encontrado" acao={<Botao variante="secundario" onClick={() => setF(INICIAL)}>Limpar busca e filtros</Botao>}>

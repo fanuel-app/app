@@ -139,7 +139,7 @@ export interface PessoaEntrada {
   primeiraComunhao?: boolean | null;
   comunhaoParoquia?: string | null;
   observacoes?: string | null;
-  /** Código do arquivo da foto no Drive. A imagem nunca é guardada nem mostrada pelo app. */
+  /** Código do arquivo da foto no Drive. A imagem nunca é guardada pelo app: o carômetro mostra a miniatura direto do Drive. */
   fotoDriveId?: string | null;
   cpf?: string | null; // só dígitos
   responsaveis?: ResponsavelEntrada[]; // até 2, na ordem
@@ -165,6 +165,27 @@ export interface PessoaLista {
   casa: { nome: string; cor: string; subdivisao: string | null } | null;
   /** Ano escolar respondido na inscrição deste grupo e ano. */
   anoEscolar: string | null;
+}
+
+/** Um cartão do carômetro: foto (código do arquivo no Drive), nome, apelido e onde a pessoa está no ano. */
+export interface PessoaCarometro {
+  id: string;
+  nome: string;
+  nomeBusca: string;
+  apelido: string | null;
+  fotoDriveId: string | null;
+  vinculos: Vinculo[];
+  situacao: PessoaLista['situacao'];
+  casa: { nome: string; cor: string } | null;
+  salinha: string | null;
+  celula: string | null;
+  /** Ministérios em que serve no ano (inclusive a coordenação). */
+  ministerios: string[];
+}
+export interface Carometro {
+  /** Divisão padrão do grupo (a mesma da chamada). */
+  por: 'casa' | 'salinha' | 'celula' | 'turma';
+  pessoas: PessoaCarometro[];
 }
 
 export interface ItemHistorico {
@@ -193,7 +214,7 @@ export interface Ficha {
   primeiraComunhao: boolean | null;
   comunhaoParoquia: string | null;
   observacoes: string | null;
-  /** Só se tem foto no Drive. A imagem não aparece no app. */
+  /** Só se tem foto no Drive. A imagem aparece no carômetro, não na ficha. */
   temFoto: boolean;
   cpf: string | null;
   responsaveis: (ResponsavelEntrada & { ordem: number })[];

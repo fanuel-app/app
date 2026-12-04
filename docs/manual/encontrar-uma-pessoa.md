@@ -23,6 +23,7 @@ atualizado_em: 2026-12-03
 
 - **Salvar esta visão** guarda os filtros com um nome, só neste aparelho.
 - **Baixar planilha** baixa a lista que está na tela.
+- **Ver no carômetro** mostra as fotos de quem está na lista. Veja [Como ver o carômetro](ver-o-carometro.md).
 
 ## Deu algo errado?
 

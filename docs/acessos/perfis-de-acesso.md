@@ -25,6 +25,8 @@
 
 **Repetidas e irmãos:** quem edita as pessoas do grupo. A comparação usa as fichas de todos os grupos. Os irmãos na ficha aparecem para quem vê contatos.
 
+**Carômetro:** todos do grupo veem a página do grupo, com nome e apelido. O Núcleo também vê o carômetro do resultado de **Filtros**, com pessoas de todos os grupos. **A foto só aparece para quem tem acesso à pasta de fotos no Drive**; para os outros, aparece a inicial. Quem dá acesso às fotos é o dono da pasta, no Drive.
+
 **Faltas, contatos com a família e motivo da saída:** secretaria e coordenação geral do grupo, e coordenação geral do Fanuel. Na lista de Pessoas, o motivo da saída aparece para quem vê contatos.
 
 **Painel da turma:** secretaria e coordenação geral do grupo, e coordenação geral do Fanuel.

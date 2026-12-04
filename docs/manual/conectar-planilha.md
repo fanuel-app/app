@@ -21,7 +21,7 @@ atualizado_em: 2026-12-03
 5. No app, toque em **Conectar planilha**, cole o link, escolha o **Ano** e para onde vão as respostas. Nas inscrições, o **Ano** é o da turma nova (ex.: 2027).
 6. Toque em **Ler planilha**, confira as colunas e toque em **Conectar e trazer as respostas**.
    - **Guardar como resposta da inscrição:** a pergunta e a resposta aparecem na ficha, em **Inscrição**.
-   - **Foto (link do Drive):** a ficha mostra só se a pessoa tem foto. A foto em si não aparece no app.
+   - **Foto (link do Drive):** a ficha mostra só se a pessoa tem foto. A foto aparece no **Carômetro**, para quem tem acesso à pasta de fotos.
    - **Não importar:** fica de fora.
 
 **Pronto!** O app busca respostas novas ao abrir e a cada 5 minutos, enquanto estiver aberto. Para buscar na hora, toque em **Atualizar agora**.

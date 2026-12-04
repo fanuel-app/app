@@ -39,3 +39,7 @@ fanuel-copia-*.json
 *service_account*.json
 chave-google*.json
 *-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f].json
+
+# Fotos fictícias para testar o carômetro (ficam só na máquina, vão para o Drive de teste)
+fotos-ficticias-carometro/
+

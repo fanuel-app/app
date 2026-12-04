@@ -11,6 +11,7 @@ Template: [../templates/artigo-manual.md](../templates/artigo-manual.md). Os pri
 - [Como conectar uma planilha](conectar-planilha.md)
 - [Como conferir repetidas e irmãos](repetidas-e-irmaos.md)
 - [Como fazer a chamada](fazer-a-chamada.md)
+- [Como ver o carômetro](ver-o-carometro.md)
 - [Como acompanhar as faltas](acompanhar-faltas.md)
 - [Como marcar que alguém saiu](marcar-que-saiu.md)
 - [Como acompanhar os meus crismandos](meus-crismandos.md)

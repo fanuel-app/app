@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Aviso, Botao, EstadoVazio, EtiquetaGrupo, Seletor } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
+import type { ListaEscolhida } from '../carometro/regras';
 import { GRUPOS, nomeDoGrupo, type Condicao, type PessoaFiltrada, type RetiroInfo, type SlugGrupo } from '../../core/dados/tipos';
 
 // ---------- Filtros prontos (o "caminho do servo") ----------
@@ -68,6 +70,7 @@ function gravarSalvos(l: FiltroSalvo[]) {
 /** Filtros por histórico: quem crismou, participou ou serviu em quais retiros. */
 export function FiltrosProntos() {
   const { dados, versao, ano: anoSelecionado } = useApp();
+  const navegar = useNavigate();
   const [retiros, setRetiros] = useState<RetiroInfo[]>([]);
   const [anos, setAnos] = useState<number[]>([]);
   const [condicoes, setCondicoes] = useState<Condicao[]>([]);
@@ -154,7 +157,10 @@ export function FiltrosProntos() {
           <EstadoVazio icone="busca" titulo="Ninguém atende a essas condições">Tente tirar ou mudar alguma condição.</EstadoVazio>
         ) : (
           <section aria-label="Resultado">
-            <p className="titulo-3" style={{ margin: '0 0 8px' }}>{resultado.length} {resultado.length === 1 ? 'pessoa' : 'pessoas'}</p>
+            <div className="resultado-topo">
+              <p className="titulo-3" style={{ margin: 0 }}>{resultado.length} {resultado.length === 1 ? 'pessoa' : 'pessoas'}</p>
+              <Botao variante="discreto" icone="equipe" onClick={() => navegar('/nucleo/carometro', { state: { ids: resultado.map((p) => p.pessoaId), origem: 'Filtros' } satisfies ListaEscolhida })}>Ver no carômetro</Botao>
+            </div>
             {resultado.length > 200 && <Aviso tipo="info" titulo={`Mostrando as primeiras 200 de ${resultado.length}`}>Adicione uma condição para refinar.</Aviso>}
             <ul className="lista-servos">
               {resultado.slice(0, 200).map((p) => (

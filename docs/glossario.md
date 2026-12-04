@@ -47,7 +47,7 @@ Termos usados **igualmente** nas telas, no código de domínio e em toda a docum
 | **Avaliação do servo** | Registro da coordenação geral sobre cada servo no ano: recomendação para o próximo ano (continuar, trocar de grupo, trocar de ministério, pausar), pontos fortes, a desenvolver | `avaliacoes_servo` | "nota" |
 | **Caminho do servo** | Sequência típica: crismou → retiros do Goff → serve na Persê → dá célula de Crisma → entra em equipe | — | — |
 | **Filtro pronto** | Busca salva por histórico, em frases: "crismou em 2025 e foi a um retiro do Goff em 2026 e não serviu na Persê" | — | "query", "segmento" (na tela) |
-| **Carômetro** | Documento com fotos e nomes de um grupo de pessoas | — | — |
+| **Carômetro** | Página do app com foto, nome e apelido das pessoas do grupo, separadas por casa, salinha, célula ou ministério. Serve também para uma lista escolhida (Pessoas filtradas, Filtros do Núcleo) | — | — |
 | **Visão salva** | Filtros da lista de Pessoas guardados com um nome, só naquele aparelho | — | "view" |
 | **Participante** | Quem participa de um grupo num ano sem ser da equipe. Na Crisma é crismando; no Acorda a tela usa "voluntário" (**a confirmar**) | `grupo_participantes` | "membro" |
 | **Planilha conectada** | Planilha do Google que o app acompanha pelo link, sem alterar | `planilhas_conectadas` | "sync", "integração" |

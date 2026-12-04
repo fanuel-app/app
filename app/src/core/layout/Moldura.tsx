@@ -37,6 +37,7 @@ function itensDoMenu(grupo: SlugGrupo | null, perfil: Perfil | null): ItemMenu[]
   if (perfil && podeFazerChamada(perfil, grupo)) itens.push({ para: `/g/${grupo}/crismandos`, rotulo: `Meus ${NOME_PARTICIPANTE[grupo].varios.toLowerCase()}`, icone: 'listaLupa' });
   if (perfil && podeVerFaltas(perfil, grupo)) itens.push({ para: `/g/${grupo}/faltas`, rotulo: 'Faltas', icone: 'alerta' });
   if (perfil && podeVerFaltas(perfil, grupo)) itens.push({ para: `/g/${grupo}/painel`, rotulo: 'Painel', icone: 'painel' });
+  itens.push({ para: `/g/${grupo}/carometro`, rotulo: 'Carômetro', icone: 'equipe' });
   itens.push({ para: `/g/${grupo}/equipe`, rotulo: 'Equipe', icone: 'cracha' });
   if (perfil && podeVerFinanceiro(perfil, grupo)) itens.push({ para: `/g/${grupo}/financeiro`, rotulo: 'Financeiro', icone: 'dinheiro' });
   if (perfil && podeFazerOrcamento(perfil, grupo)) itens.push({ para: `/g/${grupo}/orcamento`, rotulo: 'Orçamento', icone: 'dinheiro' });

@@ -1,0 +1,51 @@
+---
+titulo: Como ver o carômetro
+perfis: [coord_ministerio, coord_geral, nucleo]
+telas: [/g/:grupo/carometro, /nucleo/carometro, /g/:grupo/pessoas, /nucleo/filtros]
+video: "não tem"
+atualizado_em: 2026-12-03
+---
+
+# Como ver o carômetro
+
+**Para que serve:** ver a foto, o nome e o apelido de quem é do grupo, separados por casa, salinha ou célula. Serve para aprender os rostos e para imprimir.
+
+**Quem pode fazer:** todos do grupo. As fotos só aparecem para quem tem acesso à pasta de fotos no Drive.
+
+## Passo a passo
+
+1. Abra **Carômetro** no menu. No celular, ele fica em **Mais**.
+2. Em **Quem aparece**, escolha os crismandos (ou participantes), os servos, ou os dois.
+3. Em **Separar por**, escolha **Casa**, **Salinha**, **Célula**, **Ministério** ou **Ordem alfabética**. **Ministério** aparece quando há servos na tela; quem serve em mais de um ministério aparece em cada um.
+4. Toque no nome de uma casa (ou salinha, ou célula) para ir direto até ela.
+5. Para achar alguém, digite o nome ou o apelido em **Buscar pelo nome ou apelido**.
+6. Toque na foto para abrir a ficha da pessoa.
+
+**Pronto!** As fotos aparecem em grade, com o nome e o apelido embaixo.
+
+**Para imprimir:** toque em **Imprimir carômetro**. Cada casa (ou salinha, ou célula) começa numa página nova. Para ter um PDF, escolha **Salvar como PDF** na janela de impressão.
+
+## Carômetro de uma lista escolhida
+
+Para ver só algumas pessoas (uma casa, os servos, quem saiu...):
+
+1. Abra **Pessoas** e use os filtros, por exemplo **Quem: Equipe (servos)**.
+2. Toque em **Ver no carômetro**.
+3. O carômetro mostra só essas pessoas. Para voltar ao grupo todo, toque em **Ver o grupo todo**.
+
+No **Núcleo**, o mesmo vale para **Filtros**: escolha um filtro e toque em **Ver no carômetro**. Aí aparecem pessoas de todos os grupos, com a casa, a salinha, a célula e os ministérios do ano escolhido no alto da tela.
+
+## De onde vêm as fotos
+
+- A foto vem do Form de inscrição: a pessoa envia a foto, e o Google guarda numa pasta do Drive.
+- Ao importar ou conectar a planilha, o app reconhece a coluna da foto sozinho.
+- O app não guarda a foto. Ele mostra a foto que está no Drive, usando a conta do Google que está aberta no navegador.
+
+## Deu algo errado?
+
+| O que aparece | O que fazer |
+|---|---|
+| A letra inicial no lugar da foto, para todo mundo | Entre no Google, no navegador, com a conta que tem acesso à pasta de fotos. Se ainda não tem acesso, peça a quem é dono da pasta |
+| A inicial só para algumas pessoas | Essas pessoas não enviaram foto, ou o link da foto na planilha não é do Drive. Confira na ficha: **Foto: Não tem** |
+| No iPhone, nenhuma foto aparece | Ainda estamos testando no iPhone. Por enquanto, use o computador |
+| Falta alguém | Confira o ano no alto da tela e **Quem aparece**. Quem saiu da turma não aparece |

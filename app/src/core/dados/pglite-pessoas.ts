@@ -6,7 +6,7 @@ import { situacaoDaPessoa } from './pglite-faltas';
 import { normalizar, semelhancaNomes } from '../importacao/texto';
 import {
   TURMA_DO_GRUPO, temChamada,
-  type Comparacao, type PessoaComparavel, type TipoConferencia, type Ficha, type ItemHistorico, type PedidoImportacao, type PessoaEntrada, type PessoaLista, type PessoaParecida,
+  type Carometro, type PessoaCarometro, type Comparacao, type PessoaComparavel, type TipoConferencia, type Ficha, type ItemHistorico, type PedidoImportacao, type PessoaEntrada, type PessoaLista, type PessoaParecida,
   type ResponsavelEntrada, type RespostaInscricao, type ResumoImportacao, type SlugGrupo,
 } from './tipos';
 
@@ -94,6 +94,55 @@ export async function pessoasDoGrupo(db: Banco, grupo: SlugGrupo, ano: number): 
     [grupo, ano, TURMA_DO_GRUPO[grupo]],
   );
   return r.rows;
+}
+
+// ---------------- Carômetro ----------------
+
+type Detalhe = { id: string; nome: string; nomeBusca: string; apelido: string | null; foto: string | null; casa: { nome: string; cor: string } | null; salinha: string | null; celula: string | null; ministerios: string[] };
+
+/** Apelido, foto, casa, salinha, célula e ministérios no ano. `grupo` null = em qualquer grupo (carômetro do Núcleo). */
+async function detalhesCarometro(db: Banco, ids: string[], ano: number, grupo: SlugGrupo | null): Promise<Map<string, Detalhe>> {
+  if (!ids.length) return new Map();
+  const r = await db.query<Detalhe>(
+    `with a as (select id from anos where ano = $2), g as (select id from grupos where slug = $3)
+     select p.id, p.nome, p.nome_busca as "nomeBusca", p.apelido, p.foto_drive_id as foto,
+       (select json_build_object('nome', c.nome, 'cor', c.cor) from casa_membros m join casas c on c.id = m.casa_id
+         where m.pessoa_id = p.id and ($3::text is null or c.grupo_id = (select id from g)) and c.ano_id = (select id from a) and m.deleted_at is null and c.deleted_at is null
+         order by c.nome limit 1) as casa,
+       (select s.nome from salinha_membros m join salinhas s on s.id = m.salinha_id
+         where m.pessoa_id = p.id and ($3::text is null or s.grupo_id = (select id from g)) and s.ano_id = (select id from a) and m.deleted_at is null and s.deleted_at is null
+         order by s.nome limit 1) as salinha,
+       (select 'Célula ' || c.numero || coalesce(' · ' || c.regiao, '')
+         from celula_membros m join celulas c on c.id = m.celula_id join ministerios mi on mi.id = c.ministerio_id
+         where m.pessoa_id = p.id and ($3::text is null or mi.grupo_id = (select id from g)) and c.ano_id = (select id from a)
+           and m.deleted_at is null and c.deleted_at is null and m.saiu_em is null
+         order by c.numero limit 1) as celula,
+       coalesce((select array_agg(distinct mi.nome) from equipe_membros em join ministerios mi on mi.id = em.ministerio_id
+         where em.pessoa_id = p.id and ($3::text is null or em.grupo_id = (select id from g)) and em.ano_id = (select id from a) and em.deleted_at is null), '{}') as ministerios
+     from pessoas p where p.id = any($1::uuid[]) and p.deleted_at is null`,
+    [ids, ano, grupo]);
+  return new Map(r.rows.map((x) => [x.id, x]));
+}
+
+const cartao = (d: Detalhe, vinculos: PessoaCarometro['vinculos'], situacao: PessoaCarometro['situacao']): PessoaCarometro => ({
+  id: d.id, nome: d.nome, nomeBusca: d.nomeBusca, apelido: d.apelido, fotoDriveId: d.foto, vinculos, situacao,
+  casa: d.casa, salinha: d.salinha, celula: d.celula, ministerios: d.ministerios,
+});
+
+export async function carometro(db: Banco, grupo: SlugGrupo, ano: number): Promise<Carometro> {
+  const lista = await pessoasDoGrupo(db, grupo, ano);
+  const cfg = await db.query<{ por: Carometro['por'] | null }>(`select config->>'chamada_por' as por from grupos where slug = $1`, [grupo]);
+  const det = await detalhesCarometro(db, lista.map((x) => x.id), ano, grupo);
+  return {
+    por: cfg.rows[0]?.por ?? 'turma',
+    pessoas: lista.flatMap((x) => { const d = det.get(x.id); return d ? [cartao(d, x.vinculos, x.situacao)] : []; }),
+  };
+}
+
+/** Carômetro de uma lista escolhida (ex.: Filtros do Núcleo), em qualquer grupo, no ano. */
+export async function carometroDePessoas(db: Banco, ids: string[], ano: number): Promise<PessoaCarometro[]> {
+  const det = await detalhesCarometro(db, ids, ano, null);
+  return [...det.values()].map((d) => cartao(d, [], null));
 }
 
 // ---------------- Ficha ----------------

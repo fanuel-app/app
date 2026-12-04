@@ -21,7 +21,7 @@ Para usar só o link, sem baixar, veja [Como conectar uma planilha](conectar-pla
 3. Escolha o ano da turma e toque em **Escolher a planilha**.
 4. Confira para onde vai cada coluna e toque em **Continuar**.
    - O app escolhe sozinho o que reconhece (nome, nascimento, **Ano escolar**…).
-   - **Foto (link do Drive):** a coluna do upload da foto no Form. O app guarda só onde a foto está no Drive e mostra na ficha se a pessoa **tem** ou **não tem** foto. A foto em si não aparece no app.
+   - **Foto (link do Drive):** a coluna do upload da foto no Form. O app guarda só onde a foto está no Drive e mostra na ficha se a pessoa **tem** ou **não tem** foto. A foto aparece no **Carômetro**, para quem tem acesso à pasta de fotos.
    - **Guardar como resposta da inscrição:** a pergunta e a resposta aparecem na ficha, em **Inscrição**. É o que acontece com as perguntas que não são da ficha, como "Já participou do Fanuel?" ou outras observações.
    - **Não importar:** fica de fora (ex.: carimbo de data/hora, comprovantes).
 5. Em **Parece ser a mesma pessoa?**, responda os casos de dúvida. Se você não mudar nada, entra uma ficha nova.

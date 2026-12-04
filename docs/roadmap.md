@@ -15,7 +15,7 @@ O objetivo é um sistema único, amigável para quem não é técnico e fácil d
 - **Offline:** consulta sem internet e edição online. Edição offline fica para o final.
 - **Primeiros focos:** Crisma (primeira entrada de dados reais) e Equipes de servos.
 - **Células** são um *ministério* dentro das equipes da Crisma, do Goff e do Master, com particularidades. Quem coordena as células é coordenação de ministério, não coordenação geral.
-- **Fotos não ficam no Supabase.** Ficam no Drive com acesso restrito, e o carômetro é um documento exportado.
+- **Fotos não ficam no Supabase.** Ficam no Drive com acesso restrito. O carômetro é uma página do app que mostra as miniaturas do Drive pelo login de quem abre ([ADR-0008](tecnica/adr/0008-carometro-como-pagina-do-app.md)).
 - **Nada preso à conta pessoal da usuária.** Tudo é criado de forma transferível para a futura conta do Fanuel, com as mesmas permissões.
 - **Painéis e análises** fazem parte do escopo.
 - **Gestão de usuários e permissões** fica na área das coordenações.
@@ -94,13 +94,8 @@ FASE C: EXPANSÃO (demais módulos)
 - **Nenhuma imagem no Supabase.** O banco guarda só o **ID do arquivo no Drive**, um texto curto.
 - **Onde ficam as fotos:** numa pasta do Drive **compartilhada só com quem deve ver**. Nunca "qualquer pessoa com o link".
 - **Como entram:** o Form com upload já salva a foto no Drive. Na importação, o app extrai o ID a partir do link que vem na planilha.
-- **Como funciona o "Gerar carômetro":**
-  1. No app, a pessoa filtra quem entra no carômetro (grupo, célula, equipe de retiro).
-  2. O app gera a lista.
-  3. Um **Google Apps Script** numa planilha-modelo do Drive monta um **Slides/PDF** com as fotos em grade.
-  4. O script roda com o acesso de quem clica: quem não tem acesso à pasta de fotos não consegue gerar.
-- **Limitação:** o app não mostra a foto na tela. Mostrar exigiria permissões "restritas" do Google, com processo de verificação. Fica para avaliar no futuro.
-- **A validar** com uma prova de conceito usando fotos fictícias: os limites de execução do Apps Script para carômetros grandes (~750 fotos). **Não testei.**
+- **Carômetro (decidido em 2026-12-03, [ADR-0008](tecnica/adr/0008-carometro-como-pagina-do-app.md)):** uma página do app, por grupo e ano, separada por casa, salinha ou célula, com busca e impressão. As fotos são miniaturas do Drive carregadas pelo login do Google do navegador: quem não tem acesso à pasta vê a inicial. Sem Apps Script.
+- **A validar:** Safari do iPhone, Chrome do Android e Edge. No Chrome do computador, a prova de conceito com fotos fictícias carregou 750 cartões em 2,5 s.
 
 ### 2.5 Contas: transferíveis desde o início
 
@@ -168,7 +163,7 @@ fanuel/
 │  └─ seed/                     # gerador de dados FICTÍCIOS
 ├─ docs/  {tecnica/ (adr/, dados/), operacao/, manual/, visual/, videos/, acessos/, glossario.md, roadmap.md, CHANGELOG.md}
 ├─ .claude/ {skills/, agents/}
-├─ apps-script/                 # carômetro e (futuro) envio automático dos Forms
+├─ apps-script/                 # (futuro) envio automático dos Forms
 └─ .github/workflows/           # deploy, testes; backup e monitoramento na fase B
 ```
 
@@ -327,6 +322,8 @@ O histórico completo da pessoa, entre todos os grupos, fica visível só para a
   - inscrições importadas, vagas, lista de espera e pagamento simples;
   - equipe do retiro e participação da Inter;
   - check-in no celular.
+  - **carômetro para montar a equipe do retiro:** escolher quem serve em qual retiro olhando as fotos (pedido de 2026-12-03). Usa o carômetro de lista escolhida (ADR-0008).
+
 - **C2: Painéis e análises**
   - painel por grupo e painel geral do Fanuel (pessoas únicas, pessoas em vários grupos, crescimento, regiões);
   - comparação entre anos;
@@ -335,7 +332,7 @@ O histórico completo da pessoa, entre todos os grupos, fica visível só para a
 - **C3: Células e carômetro**
   - distribuição por região e chamada da célula;
   - painel da coordenação de células;
-  - prova de conceito do carômetro e botão **"Gerar carômetro"** (Apps Script → Slides/PDF).
+  - ~~prova de conceito do carômetro~~ feita; **carômetro como página do app** entregue no protótipo em 2026-12-03 (ADR-0008): por casa, salinha, célula e ministério, e para qualquer lista (lista de Pessoas filtrada, Filtros do Núcleo). Falta validar as fotos no celular.
 - **C4: Caminho do servo**: a primeira versão (filtros prontos + montador de condições) já está no protótipo, com dados fictícios. Falta alimentar com dados reais: importação das planilhas de retiros e da Crisma **a partir de 2025** (os dados do app começam em 2025; não há histórico anterior).
   - elegibilidade ("crismou + retiros do Goff → pode servir na Persê"...);
   - sugestões de convocação.

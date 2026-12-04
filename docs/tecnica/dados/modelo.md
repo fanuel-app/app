@@ -161,7 +161,7 @@ pessoa_id, grupo_id, ano_id, avaliador_pessoa_id, recomendacao (`continuar` | `t
 - Resumo calculado por view, sem fórmulas manuais.
 
 ### Documentos gerados
-Crachás (com a cor da casa), etiquetas, listas por casa, salinha ou célula, carômetro, declarações (participação/conclusão), lista do ônibus. São gerados a partir de filtros, como PDF no navegador. O carômetro e outros documentos com fotos saem via Apps Script, conforme o roadmap.
+Crachás (com a cor da casa), etiquetas, listas por casa, salinha ou célula, carômetro, declarações (participação/conclusão), lista do ônibus. São gerados a partir de filtros, como PDF no navegador. O carômetro é uma página do app (`/g/:grupo/carometro`), impressa pelo navegador; as fotos vêm do Drive como miniatura (ADR-0008).
 
 ### `presencas`
 evento_id (encontro ou encontro de célula), pessoa_id, status (`presente` | `atraso` | `falta` | `justificada`), motivo_justificativa, observacao.
@@ -182,7 +182,7 @@ pessoa × grupo × ano, status (`ativo` | `saiu`), data_saida, motivo_saida. Par
 - `importacao_itens`: o que cada linha fez (`criada` | `atualizada` | `ignorada`), `antes` (como a ficha estava; contém dado pessoal, inclusive CPF) e `criados`. É o que permite **desfazer**. Na fase B, `importacao_itens` precisa da mesma restrição de acesso de `pessoas_documentos` e de um prazo de guarda.
 
 ### Foto na ficha
-`pessoas.foto_drive_id` guarda só o código do arquivo no Drive, tirado do link do upload do Form (`open?id=`, `uc?id=`, `/file/d/<id>/`; com vários links, vale o primeiro; link que não é do Drive vira aviso e não grava). A ficha mostra só "tem / não tem": o app nunca baixa nem guarda a imagem. Planilha conectada não troca uma foto que já existe (não vira dúvida); importação de arquivo troca.
+`pessoas.foto_drive_id` guarda só o código do arquivo no Drive, tirado do link do upload do Form (`open?id=`, `uc?id=`, `/file/d/<id>/`; com vários links, vale o primeiro; link que não é do Drive vira aviso e não grava). A ficha mostra só "tem / não tem". O carômetro mostra a miniatura direto do Drive (`drive.google.com/thumbnail`), com o login do Google de quem abre: o app nunca baixa nem guarda a imagem, e quem não tem acesso à pasta vê a inicial (ADR-0008). Planilha conectada não troca uma foto que já existe (não vira dúvida); importação de arquivo troca.
 
 ### `inscricao_respostas` (migration 20261203000001)
 pessoa_id, grupo_id, ano_id, evento_id (retiro; vazio = turma), campo (`ano_escolar` ou vazio), pergunta (título da coluna), resposta. Respostas do formulário que não são campo da ficha. Desfazíveis pela importação. **Fase B:** pode ter dado sensível (saúde, se o Form perguntar), então precisa do acesso restrito de `pessoas_documentos`.

@@ -9,7 +9,8 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 ## [Não lançado]
 
 ### Para quem usa
-- **Foto:** a coluna da foto do Form agora é reconhecida. A ficha mostra se a pessoa **tem** foto no Drive.
+- **Carômetro:** página nova no menu do grupo, com a foto, o nome e o apelido de quem é do grupo, separados por casa, salinha, célula ou em ordem alfabética. Tem busca, atalho para cada casa e **Imprimir carômetro**. Os servos podem ser separados por **ministério**. Em **Pessoas** e nos **Filtros** do Núcleo, o botão **Ver no carômetro** mostra as fotos só de quem está na lista. As fotos vêm do Drive e só aparecem para quem tem acesso à pasta de fotos; os outros veem a inicial do nome. Ainda falta testar as fotos no iPhone e no Android.
+- **Foto:** a coluna da foto do Form agora é reconhecida. A ficha mostra se a pessoa **tem** foto no Drive; a foto aparece no **Carômetro**.
 - **Respostas da inscrição:** ao importar ou conectar uma planilha, as perguntas que não são da ficha (ex.: "Já participou do Fanuel?", outras observações) não se perdem mais: escolha **Guardar como resposta da inscrição** e elas aparecem na ficha, em **Inscrição**. O **Ano escolar** é reconhecido sozinho e aparece na lista de Pessoas, no filtro e em **Baixar planilha**.
 - **Correção:** em **Filtros prontos**, quem foi a mais de um retiro aparecia repetido e era contado duas vezes.
 - **Repetidas e irmãos:** o app aponta fichas que podem ser da mesma pessoa e mostra quem é irmão, também na ficha. Dá para **Confirmar irmãos** e, na ficha, **Adicionar irmão** que o app não achou: a ficha e a lista de Faltas mostram os irmãos, para ligar para a família uma vez só. A planilha conectada avisa quem respondeu mais de uma vez.
@@ -42,6 +43,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 - Abas "Financeiro" (coordenação geral) e "Orçamento" (coordenação de ministério) como "em breve".
 
 ### Técnico
+- Carômetro (ADR-0008): rotas `/g/:grupo/carometro` e `/nucleo/carometro` (lista escolhida via `location.state`, tipo `ListaEscolhida`; `Repositorio.carometroDePessoas(ids, ano)`), separação por ministério (`equipe_membros`), módulo `modulos/carometro/` (tela + `regras.ts`), `Repositorio.carometro(grupo, ano)` em `pglite-pessoas.ts` (lista de Pessoas + apelido, `foto_drive_id`, salinha e célula; divisão padrão de `grupos.config.chamada_por`). Miniaturas por `drive.google.com/thumbnail`, sem API do Drive. Roadmap 2.4 e C3 atualizados: sai o Apps Script do carômetro.
 - Campo `foto` (`CampoFicha`) → `pessoas.foto_drive_id` via `lerDriveId`. `Ficha.temFoto`. `atualizarPessoa` preserva a foto quando a entrada não traz `fotoDriveId` (o formulário não tem o campo). `diferencas` ignora a foto.
 - Migration `20261203000001_inscricao_respostas`: tabela `inscricao_respostas` (campo `ano_escolar` ou vazio). `CampoFicha` ganha `anoEscolar` e `resposta`; o que `reconhecer` não conhece vira `resposta` (antes, `ignorar`). Gravação desfazível na importação, cópia em **Exportar tudo**, `PessoaLista.anoEscolar` e `Ficha.inscricoes`.
 - Publicação: Actions atualizadas para versões que rodam em Node 24 (`checkout@v7`, `setup-node@v7`, `upload-pages-artifact@v5`, `deploy-pages@v5`).

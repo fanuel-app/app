@@ -1,6 +1,6 @@
 import type {
   Comparacao, TipoConferencia,
-  Atribuicao, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, NovoEncontro, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, PessoaParecida,
+  Atribuicao, Carometro, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, NovoEncontro, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, PessoaParecida,
   ResumoGrupo, ResumoImportacao, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo,
 } from './tipos';
 
@@ -37,6 +37,10 @@ export interface RepositorioDados {
   // ---------- Pessoas (P1) ----------
   /** Pessoas ligadas ao grupo no ano: turma (crismandos/participantes), equipe e quem foi aos retiros. */
   pessoasDoGrupo(grupo: SlugGrupo, ano: number): Promise<PessoaLista[]>;
+  /** Carômetro do grupo no ano: as mesmas pessoas da lista, com foto, apelido, casa, salinha e célula. */
+  carometro(grupo: SlugGrupo, ano: number): Promise<Carometro>;
+  /** Carômetro de pessoas escolhidas (ex.: Filtros do Núcleo), com casa, salinha, célula e ministérios de qualquer grupo no ano. */
+  carometroDePessoas(ids: string[], ano: number): Promise<PessoaCarometro[]>;
   /** A ficha completa. `ano` escolhe casa, salinha, célula e presença. Null se não existe ou foi apagada. */
   ficha(pessoaId: string, ano: number, grupo: SlugGrupo): Promise<Ficha | null>;
   /** Cria uma ficha (e põe a pessoa na turma do grupo no ano). Devolve o id. */
