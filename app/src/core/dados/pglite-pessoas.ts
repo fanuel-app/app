@@ -7,7 +7,7 @@ import { normalizar, semelhancaNomes } from '../importacao/texto';
 import {
   TURMA_DO_GRUPO, temChamada,
   type Carometro, type PessoaCarometro, type Comparacao, type PessoaComparavel, type TipoConferencia, type Ficha, type ItemHistorico, type PedidoImportacao, type PessoaEntrada, type PessoaLista, type PessoaParecida,
-  type ResponsavelEntrada, type RespostaInscricao, type ResumoImportacao, type SlugGrupo,
+  type ResponsavelEntrada, type RespostaInscricao, type ResumoImportacao, type SlugGrupo, type TipoImportacao,
 } from './tipos';
 
 export type Banco = PGlite | Transaction;
@@ -352,6 +352,35 @@ async function porNoRetiro(db: Banco, pessoaId: string, eventoId: string, tipo: 
   return r.rows[0] ? { tabela: 'participacoes', id: r.rows[0].id } : null;
 }
 
+/** Põe a pessoa na equipe do grupo no ano, como servo (ainda sem ministério), se ainda não estiver. */
+async function porNaEquipe(db: Banco, pessoaId: string, grupoId: string, anoId: string): Promise<Criado | null> {
+  const ja = await db.query<{ id: string; apagada: boolean }>(
+    `select id, deleted_at is not null as apagada from equipe_membros where pessoa_id = $1 and grupo_id = $2 and ano_id = $3
+     order by deleted_at nulls first limit 1`, [pessoaId, grupoId, anoId]);
+  if (ja.rows[0] && !ja.rows[0].apagada) return null;
+  if (ja.rows[0]) {
+    await db.query(`update equipe_membros set deleted_at = null where id = $1`, [ja.rows[0].id]);
+    return { tabela: 'equipe_membros', id: ja.rows[0].id };
+  }
+  const id = crypto.randomUUID();
+  await db.query(`insert into equipe_membros (id, pessoa_id, grupo_id, ano_id, papel) values ($1, $2, $3, $4, 'servo')`, [id, pessoaId, grupoId, anoId]);
+  return { tabela: 'equipe_membros', id };
+}
+
+/** Retiro do grupo no ano com esse nome. Se não existir, cria (e põe em `criados`, para o "Desfazer" apagar). */
+async function acharOuCriarRetiro(db: Banco, grupoId: string, anoId: string, nome: string, data: string, criados: Criado[]): Promise<string> {
+  const serie = normalizar(nome).replace(/\s+/g, '_');
+  const r = await db.query<{ id: string }>(
+    `select id from eventos where grupo_id = $1 and ano_id = $2 and tipo = 'retiro' and deleted_at is null
+     and (serie = $3 or lower(nome) = lower($4)) order by data_inicio limit 1`, [grupoId, anoId, serie, nome.trim()]);
+  if (r.rows[0]) return r.rows[0].id;
+  const id = crypto.randomUUID();
+  await db.query(`insert into eventos (id, grupo_id, ano_id, tipo, serie, nome, data_inicio) values ($1, $2, $3, 'retiro', $4, $5, $6)`,
+    [id, grupoId, anoId, serie, nome.trim(), data]);
+  criados.push({ tabela: 'eventos', id });
+  return id;
+}
+
 /**
  * Grava as respostas da inscrição. Resposta igual à que já está fica como está; diferente substitui a anterior
  * (a anterior é apagada e volta se a importação for desfeita).
@@ -529,9 +558,16 @@ export async function importar(db: PGlite, pedido: PedidoImportacao): Promise<Re
     const id = crypto.randomUUID();
     const grupoId = await idDoGrupo(tx, pedido.grupo);
     const anoId = await idDoAno(tx, pedido.ano);
-    const eventoId = pedido.retiro?.eventoId ?? null;
-    const vincular = (pessoaId: string) => (pedido.retiro
-      ? porNoRetiro(tx, pessoaId, pedido.retiro.eventoId, pedido.retiro.tipo) : porNaTurma(tx, pessoaId, pedido.grupo, pedido.ano));
+    const tipo = pedido.tipo ?? (pedido.retiro || pedido.retiroNovo ? 'retiro' : 'turma');
+    // Retiro novo: criado agora; o "Desfazer" apaga junto com a primeira linha importada.
+    const doRetiro: Criado[] = [];
+    const retiro = pedido.retiroNovo
+      ? { eventoId: await acharOuCriarRetiro(tx, grupoId, anoId, pedido.retiroNovo.nome, pedido.retiroNovo.data, doRetiro), tipo: pedido.retiroNovo.tipo }
+      : pedido.retiro ?? null;
+    if (tipo === 'retiro' && !retiro) throw new Error('Escolha o retiro.');
+    const eventoId = tipo === 'retiro' ? retiro!.eventoId : null;
+    const vincular = (pessoaId: string) => (tipo === 'retiro' ? porNoRetiro(tx, pessoaId, retiro!.eventoId, retiro!.tipo)
+      : tipo === 'servos' ? porNaEquipe(tx, pessoaId, grupoId, anoId) : porNaTurma(tx, pessoaId, pedido.grupo, pedido.ano));
     const itens: unknown[][] = [];
     let criadas = 0;
     let atualizadas = 0;
@@ -546,7 +582,7 @@ export async function importar(db: PGlite, pedido: PedidoImportacao): Promise<Re
         if (t) f.criados.push(t);
         await gravarRespostas(tx, f.id, grupoId, anoId, eventoId, l.respostas ?? [], f.criados, []);
         criadas++;
-        itens.push([crypto.randomUUID(), id, l.linha, f.id, 'criada', null, JSON.stringify(f.criados)]);
+        itens.push([crypto.randomUUID(), id, l.linha, f.id, 'criada', null, JSON.stringify([...f.criados, ...doRetiro.splice(0)])]);
       } else {
         const pessoaId = l.decisao.pessoaId;
         const mesclada = mesclar(await entradaAtual(tx, pessoaId), l.dados);
@@ -559,16 +595,13 @@ export async function importar(db: PGlite, pedido: PedidoImportacao): Promise<Re
         antes.respostasApagadas = [];
         await gravarRespostas(tx, pessoaId, grupoId, anoId, eventoId, l.respostas ?? [], criados, antes.respostasApagadas);
         atualizadas++;
-        itens.push([crypto.randomUUID(), id, l.linha, pessoaId, 'atualizada', JSON.stringify(antes), JSON.stringify(criados)]);
+        itens.push([crypto.randomUUID(), id, l.linha, pessoaId, 'atualizada', JSON.stringify(antes), JSON.stringify([...criados, ...doRetiro.splice(0)])]);
       }
     }
-    await tx.query(
-      `insert into importacoes (id, grupo_id, ano_id, arquivo, assinatura, mapeamento, linhas, criadas, atualizadas, ignoradas)
-       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
-      [id, grupoId, anoId, pedido.arquivo, pedido.assinatura, JSON.stringify(pedido.mapeamento), pedido.linhas.length, criadas, atualizadas, ignoradas]);
-    for (const it of itens) {
-      await tx.query(`insert into importacao_itens (id, importacao_id, linha, pessoa_id, acao, antes, criados) values ($1, $2, $3, $4, $5, $6, $7)`, it);
-    }
+    await registrarImportacao(tx, {
+      id, grupoId, anoId, tipo, eventoId, arquivo: pedido.arquivo, assinatura: pedido.assinatura, mapeamento: pedido.mapeamento,
+      linhas: pedido.linhas.length, criadas, atualizadas, ignoradas, itens,
+    });
     for (const h of pedido.conexao?.impressoes ?? []) {
       await tx.query(`insert into planilha_respostas (id, planilha_id, impressao) values ($1, $2, $3) on conflict do nothing`, [crypto.randomUUID(), pedido.conexao!.id, h]);
     }
@@ -576,11 +609,25 @@ export async function importar(db: PGlite, pedido: PedidoImportacao): Promise<Re
   });
 }
 
+/** Grava a importação e o que ela fez em cada linha (para o relatório e o "Desfazer"). */
+async function registrarImportacao(db: Banco, i: {
+  id: string; grupoId: string; anoId: string; tipo: TipoImportacao; eventoId: string | null; arquivo: string; assinatura: string;
+  mapeamento: Record<string, string>; linhas: number; criadas: number; atualizadas: number; ignoradas: number; itens: unknown[][];
+}): Promise<void> {
+  await db.query(
+    `insert into importacoes (id, grupo_id, ano_id, tipo, evento_id, arquivo, assinatura, mapeamento, linhas, criadas, atualizadas, ignoradas)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+    [i.id, i.grupoId, i.anoId, i.tipo, i.eventoId, i.arquivo, i.assinatura, JSON.stringify(i.mapeamento), i.linhas, i.criadas, i.atualizadas, i.ignoradas]);
+  for (const it of i.itens) {
+    await db.query(`insert into importacao_itens (id, importacao_id, linha, pessoa_id, acao, antes, criados) values ($1, $2, $3, $4, $5, $6, $7)`, it);
+  }
+}
+
 async function listarImportacoes(db: Banco, grupo: SlugGrupo, id?: string): Promise<ResumoImportacao[]> {
   const r = await db.query<ResumoImportacao>(
-    `select i.id, g.slug as grupo, a.ano, i.arquivo, to_char(i.created_at, 'YYYY-MM-DD"T"HH24:MI:SS') as "feitaEm", i.linhas, i.criadas, i.atualizadas, i.ignoradas,
+    `select i.id, g.slug as grupo, a.ano, i.tipo, e.nome as retiro, i.arquivo, to_char(i.created_at, 'YYYY-MM-DD"T"HH24:MI:SS') as "feitaEm", i.linhas, i.criadas, i.atualizadas, i.ignoradas,
             to_char(i.desfeita_em, 'YYYY-MM-DD"T"HH24:MI:SS') as "desfeitaEm"
-     from importacoes i join grupos g on g.id = i.grupo_id join anos a on a.id = i.ano_id
+     from importacoes i join grupos g on g.id = i.grupo_id join anos a on a.id = i.ano_id left join eventos e on e.id = i.evento_id
      where g.slug = $1 and i.deleted_at is null and ($2::uuid is null or i.id = $2::uuid)
      order by i.created_at desc`, [grupo, id ?? null]);
   return r.rows;
@@ -589,6 +636,7 @@ export const importacoes = (db: Banco, grupo: SlugGrupo) => listarImportacoes(db
 
 const TABELAS_DESFAZIVEIS = new Set([
   'pessoas_documentos', 'responsaveis', 'consentimentos', 'crisma_matriculas', 'grupo_participantes', 'participacoes', 'inscricao_respostas',
+  'equipe_membros', 'eventos',
 ]);
 
 export async function desfazerImportacao(db: PGlite, importacaoId: string): Promise<void> {

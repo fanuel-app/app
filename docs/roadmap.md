@@ -116,6 +116,7 @@ FASE C: EXPANSÃO (demais módulos)
 ### 2.6 Consentimento LGPD e padronização dos Forms (entregável paralelo, começa já)
 
 - **Modelos de Form por tipo:** inscrição em grupo, inscrição em retiro, ação do Acorda, cadastro de servo. Todos usam os mesmos nomes de campo, o que deixa a importação automática.
+  - **Feito (2026-12-03):** a importação começa por "Que formulário é este?" (grupo, retiro ou servos) e existe o **modelo de formulário de retiro**, o mesmo para todos os grupos ([ADR-0009](tecnica/adr/0009-tipos-de-formulario-e-historico.md), manual `modelo-formulario-retiro.md`). Faltam os modelos de servos e do Acorda.
 - **Bloco de consentimento**, com sugestão de texto:
   - finalidade;
   - dados coletados e quem acessa;
@@ -319,7 +320,7 @@ O histórico completo da pessoa, entre todos os grupos, fica visível só para a
 
 ### FASE C: Expansão
 - **C1: Retiros e eventos (todos os grupos)**: a aba "Retiros" já existe no protótipo **para todos os perfis** (lista do ano com data, participantes, servos e intercessão). O que vem a seguir entra nessa aba.
-  - inscrições importadas, vagas, lista de espera e pagamento simples;
+  - inscrições importadas (já existe: importar ou conectar a planilha do retiro, com o modelo de formulário de retiro), vagas, lista de espera e pagamento simples;
   - equipe do retiro e participação da Inter;
   - check-in no celular.
   - **carômetro para montar a equipe do retiro:** escolher quem serve em qual retiro olhando as fotos (pedido de 2026-12-03). Usa o carômetro de lista escolhida (ADR-0008).

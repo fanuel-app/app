@@ -178,8 +178,8 @@ pessoa_id, ano_id, status (`ativo` | `desistente` | `intercambio` | `crismado`),
 pessoa × grupo × ano, status (`ativo` | `saiu`), data_saida, motivo_saida. Participantes dos grupos que não são a Crisma.
 
 ### `importacoes` e `importacao_itens` (migration 20261129000001)
-- `importacoes`: grupo_id, ano_id, tipo, arquivo, assinatura (colunas normalizadas, para lembrar o mapeamento), mapeamento (jsonb), linhas, criadas, atualizadas, ignoradas, desfeita_em.
-- `importacao_itens`: o que cada linha fez (`criada` | `atualizada` | `ignorada`), `antes` (como a ficha estava; contém dado pessoal, inclusive CPF) e `criados`. É o que permite **desfazer**. Na fase B, `importacao_itens` precisa da mesma restrição de acesso de `pessoas_documentos` e de um prazo de guarda.
+- `importacoes`: grupo_id, ano_id, tipo (`turma` | `retiro` | `servos` | `historico_divisoes` | `historico_situacao` | `historico_presencas` | `historico_retiros`, desde a migration 20261203000002; antes, `inscricoes` = `turma`), evento_id (retiro das inscrições de retiro), arquivo, assinatura (colunas normalizadas, para lembrar o mapeamento), mapeamento (jsonb), linhas, criadas, atualizadas, ignoradas, desfeita_em.
+- `importacao_itens`: o que cada linha fez (`criada` | `atualizada` | `ignorada`), `antes` (como a ficha estava; contém dado pessoal, inclusive CPF) e `criados` (inclusive o retiro criado pela importação). É o que permite **desfazer**. Inscrição de servos cria `equipe_membros` com papel `servo` e sem ministério ([ADR-0009](../adr/0009-tipos-de-formulario-e-historico.md)). Na fase B, `importacao_itens` precisa da mesma restrição de acesso de `pessoas_documentos` e de um prazo de guarda.
 
 ### Foto na ficha
 `pessoas.foto_drive_id` guarda só o código do arquivo no Drive, tirado do link do upload do Form (`open?id=`, `uc?id=`, `/file/d/<id>/`; com vários links, vale o primeiro; link que não é do Drive vira aviso e não grava). A ficha mostra só "tem / não tem". O carômetro mostra a miniatura direto do Drive (`drive.google.com/thumbnail`), com o login do Google de quem abre: o app nunca baixa nem guarda a imagem, e quem não tem acesso à pasta vê a inicial (ADR-0008). Planilha conectada não troca uma foto que já existe (não vira dúvida); importação de arquivo troca.
@@ -188,7 +188,7 @@ pessoa × grupo × ano, status (`ativo` | `saiu`), data_saida, motivo_saida. Par
 pessoa_id, grupo_id, ano_id, evento_id (retiro; vazio = turma), campo (`ano_escolar` ou vazio), pergunta (título da coluna), resposta. Respostas do formulário que não são campo da ficha. Desfazíveis pela importação. **Fase B:** pode ter dado sensível (saúde, se o Form perguntar), então precisa do acesso restrito de `pessoas_documentos`.
 
 ### `planilhas_conectadas` e `planilha_respostas` (migration 20261129000002)
-- `planilhas_conectadas`: grupo_id, ano_id, evento_id (retiro; vazio = turma), tipo_inscricao (`participante` | `servo`), nome, google_id, aba_gid, mapeamento, sincronizada_em. **Nunca guarda a chave do Google.**
+- `planilhas_conectadas`: grupo_id, ano_id, destino (`turma` | `retiro` | `servos`, migration 20261203000002), evento_id (retiro; vazio = turma ou servos), tipo_inscricao (`participante` | `servo`), nome, google_id, aba_gid, mapeamento, sincronizada_em. **Nunca guarda a chave do Google.**
 - `planilha_respostas`: planilha_id, impressao (SHA-256 da resposta já tratada).
 
 ### Fase B

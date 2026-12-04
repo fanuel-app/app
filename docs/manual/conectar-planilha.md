@@ -8,7 +8,7 @@ atualizado_em: 2026-12-03
 
 # Como conectar uma planilha
 
-**Para que serve:** as respostas do formulário entram no app sozinhas, na turma ou num retiro.
+**Para que serve:** as respostas do formulário entram no app sozinhas, na turma, num retiro ou na equipe (inscrição de servos).
 
 **Quem pode fazer:** coordenação geral do grupo, secretaria e coordenação geral do Fanuel, no aparelho que tem a chave do Google.
 
@@ -18,7 +18,7 @@ atualizado_em: 2026-12-03
 2. Toque em **Copiar e-mail**.
 3. Na planilha do Google, toque em **Compartilhar**, cole o e-mail e escolha **Leitor**.
 4. Copie o endereço da planilha, na aba das respostas.
-5. No app, toque em **Conectar planilha**, cole o link, escolha o **Ano** e para onde vão as respostas. Nas inscrições, o **Ano** é o da turma nova (ex.: 2027).
+5. No app, toque em **Conectar planilha**, cole o link, escolha o **Ano** e para onde vão as respostas: a turma, a equipe (**Servos**, que entram ainda sem ministério) ou um retiro. Nas inscrições, o **Ano** é o da turma nova (ex.: 2027).
 6. Toque em **Ler planilha**, confira as colunas e toque em **Conectar e trazer as respostas**.
    - **Guardar como resposta da inscrição:** a pergunta e a resposta aparecem na ficha, em **Inscrição**.
    - **Foto (link do Drive):** a ficha mostra só se a pessoa tem foto. A foto aparece no **Carômetro**, para quem tem acesso à pasta de fotos.

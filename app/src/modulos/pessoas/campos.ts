@@ -1,7 +1,7 @@
 // Como as colunas de uma planilha (respostas de Google Form) viram campos da ficha.
 // O app reconhece sozinho os nomes mais comuns; a pessoa confere no passo 2 da importação.
 import { digitos, normalizar } from '../../core/importacao/texto';
-import type { PessoaEntrada, RespostaInscricao, ResponsavelEntrada } from '../../core/dados/tipos';
+import type { PessoaEntrada, RespostaInscricao, ResponsavelEntrada, TipoFormulario } from '../../core/dados/tipos';
 import { cpfValido, validarPessoa } from './schemas';
 
 export type CampoFicha =
@@ -45,6 +45,10 @@ export const CAMPOS: { chave: Exclude<CampoFicha, 'ignorar' | 'resposta'>; rotul
   { chave: 'consentimentoImagem', rotulo: 'Autoriza o uso de imagem', parte: 'Autorizações' },
   { chave: 'anoEscolar', rotulo: 'Ano escolar', parte: 'Inscrição' },
 ];
+
+/** Campos que fazem sentido em cada formulário. Sacramentos e ano escolar são só da inscrição no grupo. */
+export const camposDoTipo = (tipo: TipoFormulario) =>
+  (tipo === 'turma' ? CAMPOS : CAMPOS.filter((c) => c.parte !== 'Sacramentos' && c.chave !== 'anoEscolar'));
 
 export const ROTULO_RESPOSTA = 'Guardar como resposta da inscrição';
 /** Explicação curta das duas opções que não são campo da ficha. */
@@ -110,13 +114,16 @@ export function reconhecer(cabecalho: string): CampoFicha {
 }
 
 /** Mapeamento inicial: o lembrado (mesmas colunas de antes) ou o reconhecido. Cada campo só uma vez. */
-export function mapearColunas(cabecalhos: string[], lembrado?: Record<string, string> | null): Record<string, CampoFicha> {
+export function mapearColunas(cabecalhos: string[], lembrado?: Record<string, string> | null, tipo: TipoFormulario = 'turma'): Record<string, CampoFicha> {
   const usados = new Set<CampoFicha>();
+  const validos = new Set<string>(camposDoTipo(tipo).map((k) => k.chave));
   const mapa: Record<string, CampoFicha> = {};
   for (const c of cabecalhos) {
     const salvo = lembrado?.[c];
     // Campo lembrado que não existe mais (ex.: e-mail) é reconhecido de novo.
     let campo = salvo && (salvo === 'ignorar' || salvo === 'resposta' || CAMPOS.some((k) => k.chave === salvo)) ? (salvo as CampoFicha) : reconhecer(c);
+    // Campo que não é deste formulário (ex.: sacramentos numa inscrição de retiro) fica como resposta.
+    if (campo !== 'ignorar' && campo !== 'resposta' && !validos.has(campo)) campo = 'resposta';
     if (campo !== 'ignorar' && campo !== 'resposta' && usados.has(campo)) campo = 'resposta';
     usados.add(campo);
     mapa[c] = campo;

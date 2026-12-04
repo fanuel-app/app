@@ -3,30 +3,29 @@ import { Link } from 'react-router-dom';
 import { Aviso, Botao } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
-import { anosDeDestino } from '../../core/anos';
 import { baixarArquivo } from '../../core/arquivos';
 import { lerArquivo, type Planilha } from '../../core/importacao/planilha';
-import {
-  NOME_PARTICIPANTE, doGrupo,
-  type DecisaoLinha, type ResumoImportacao, type SlugGrupo,
-} from '../../core/dados/tipos';
+import { doGrupo, type DecisaoLinha, type ResumoImportacao, type SlugGrupo } from '../../core/dados/tipos';
 import { assinatura, mapearColunas, TEXTO_COLUNAS, type CampoFicha } from './campos';
 import { analisarLinhas, decisoesIniciais, type Analise } from './analise';
 import { ColunasPlanilha } from './ColunasPlanilha';
 import { PassoRepetidas, Resumo } from './PassoRepetidas';
+import { EscolhaFormulario } from './EscolhaFormulario';
+import { descreverImportacao, destinoInicial, destinoPronto, pedidoDoDestino, textoDestino, useRetiros } from './destino';
 
 type Passo = 'arquivo' | 'colunas' | 'repetidas' | 'confirmar' | 'pronto';
-const PASSOS: [Passo, string][] = [['arquivo', 'Arquivo'], ['colunas', 'Conferir colunas'], ['repetidas', 'Pessoas repetidas'], ['confirmar', 'Confirmar']];
+const PASSOS: [Passo, string][] = [['arquivo', 'Formulário e arquivo'], ['colunas', 'Conferir colunas'], ['repetidas', 'Pessoas repetidas'], ['confirmar', 'Confirmar']];
 
 /** Assistente de importação em 4 passos: arquivo → conferir colunas → "parece ser a mesma pessoa?" → confirmar. */
 export function Importar({ grupo }: { grupo: SlugGrupo }) {
-  const { dados, ano, anos, atualizarEstado } = useApp();
+  const { dados, ano, atualizarEstado } = useApp();
   const [passo, setPasso] = useState<Passo>('arquivo');
   const [arquivo, setArquivo] = useState<string>('');
   const [planilha, setPlanilha] = useState<Planilha | null>(null);
   const [mapa, setMapa] = useState<Record<string, CampoFicha>>({});
   const [lembrado, setLembrado] = useState(false);
-  const [anoDestino, setAnoDestino] = useState(ano);
+  const [destino, setDestino] = useState(() => destinoInicial(ano));
+  const retiros = useRetiros(grupo, destino.ano);
   const [analise, setAnalise] = useState<Analise | null>(null);
   const [decisoes, setDecisoes] = useState<DecisaoLinha[]>([]);
   const [erro, setErro] = useState<string | null>(null);
@@ -42,8 +41,6 @@ export function Importar({ grupo }: { grupo: SlugGrupo }) {
     if (primeiro.current) { primeiro.current = false; return; }
     topo.current?.scrollIntoView({ block: 'start' });
   }, [passo]);
-  const turma = NOME_PARTICIPANTE[grupo];
-  const opcoesAno = anosDeDestino(anos, ano);
 
   // ---------- Passo 1: arquivo ----------
   const escolher = async (f: File | undefined) => {
@@ -56,7 +53,7 @@ export function Importar({ grupo }: { grupo: SlugGrupo }) {
       const salvo = await dados.mapeamentoLembrado(assinatura(p.cabecalhos));
       setArquivo(f.name);
       setPlanilha(p);
-      setMapa(mapearColunas(p.cabecalhos, salvo));
+      setMapa(mapearColunas(p.cabecalhos, salvo, destino.tipo));
       setLembrado(!!salvo);
       setPasso('colunas');
     } catch (e) {
@@ -83,7 +80,7 @@ export function Importar({ grupo }: { grupo: SlugGrupo }) {
     setOcupado('Importando… Não feche esta página.');
     try {
       const r = await dados.importar({
-        grupo, ano: anoDestino, arquivo, assinatura: assinatura(planilha.cabecalhos),
+        grupo, ...pedidoDoDestino(destino), arquivo, assinatura: assinatura(planilha.cabecalhos),
         mapeamento: Object.fromEntries(Object.entries(mapa).filter(([, c]) => c !== 'ignorar')),
         linhas: analise.linhas.map((l, i) => ({ linha: l.linha, dados: l.dados, decisao: decisoes[i], respostas: l.respostas })),
       });
@@ -115,7 +112,7 @@ export function Importar({ grupo }: { grupo: SlugGrupo }) {
       <Link to=".." relative="path" className="voltar"><Icone nome="voltar" />Pessoas</Link>
       <div>
         <h1 className="titulo-1" style={{ margin: 0 }}>Importar planilha</h1>
-        <p className="apoio">Respostas de um formulário de inscrição {doGrupo(grupo)}. Tudo acontece neste aparelho: a planilha não é enviada para lugar nenhum.</p>
+        <p className="apoio">Respostas de um formulário de inscrição {doGrupo(grupo)}: no grupo, num retiro ou de servos. Tudo acontece neste aparelho: a planilha não é enviada para lugar nenhum.</p>
       </div>
 
       {passo !== 'pronto' && (
@@ -133,15 +130,7 @@ export function Importar({ grupo }: { grupo: SlugGrupo }) {
 
       {passo === 'arquivo' && !ocupado && (
         <>
-          <section className="cartao">
-            <label className="fnl-campo" htmlFor="ano-destino">
-              <span className="fnl-campo__rotulo">As pessoas entram na turma de</span>
-              <select id="ano-destino" className="fnl-campo__entrada" value={anoDestino} onChange={(e) => setAnoDestino(Number(e.target.value))}>
-                {opcoesAno.map((a) => <option key={a} value={a}>{a}</option>)}
-              </select>
-              <span className="fnl-campo__ajuda">Cada linha vira uma ficha (ou atualiza a ficha que já existe) e entra como {turma.um.toLowerCase()} {doGrupo(grupo)} nesse ano.</span>
-            </label>
-          </section>
+          <EscolhaFormulario grupo={grupo} destino={destino} aoMudar={setDestino} retiros={retiros} />
           <section className="cartao">
             <h2 className="titulo-3" style={{ margin: 0 }}>Pelo link da planilha</h2>
             <p className="apoio">Conecte a planilha do Google uma vez e o app traz as respostas novas sozinho, sem baixar nada.</p>
@@ -150,9 +139,9 @@ export function Importar({ grupo }: { grupo: SlugGrupo }) {
           <section className="cartao">
             <h2 className="titulo-3" style={{ margin: 0 }}>Escolher o arquivo</h2>
             <label className="arquivo">
-              <input type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={(e) => escolher(e.target.files?.[0])} />
+              <input type="file" disabled={!destinoPronto(destino)} accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={(e) => escolher(e.target.files?.[0])} />
               <Icone nome="upload" />
-              <span><strong>Escolher a planilha</strong><br /><span className="apoio">Arquivo .xlsx (Excel) ou .csv</span></span>
+              <span><strong>Escolher a planilha</strong><br /><span className="apoio">{destinoPronto(destino) ? 'Arquivo .xlsx (Excel) ou .csv' : 'Antes, escolha o retiro lá em cima.'}</span></span>
             </label>
           </section>
           <section className="cartao">
@@ -175,7 +164,7 @@ export function Importar({ grupo }: { grupo: SlugGrupo }) {
             : `Reconhecemos ${Object.values(mapa).filter((c) => c !== 'ignorar' && c !== 'resposta').length} de ${planilha.cabecalhos.length} colunas`}>
             {arquivo} · {planilha.linhas.length} {planilha.linhas.length === 1 ? 'resposta' : 'respostas'}. Confira para onde vai cada coluna. {TEXTO_COLUNAS}
           </Aviso>
-          <ColunasPlanilha planilha={planilha} mapa={mapa} aoMudar={setMapa} />
+          <ColunasPlanilha planilha={planilha} mapa={mapa} aoMudar={setMapa} tipo={destino.tipo} />
           <div className="formulario__acoes">
             <Botao largo onClick={analisar} disabled={!Object.values(mapa).includes('nome')}>Continuar</Botao>
             <Botao variante="discreto" onClick={recomecar}>Escolher outro arquivo</Botao>
@@ -192,7 +181,7 @@ export function Importar({ grupo }: { grupo: SlugGrupo }) {
           <section className="cartao">
             <h2 className="titulo-3" style={{ margin: 0 }}>Pronto para importar</h2>
             <Resumo decisoes={decisoes} />
-            <p className="apoio">As pessoas entram como {turma.varios.toLowerCase()} {doGrupo(grupo)} em <strong>{anoDestino}</strong>. Fichas atualizadas recebem o que veio preenchido na planilha; o que veio em branco não apaga nada.</p>
+            <p className="apoio">{textoDestino(destino, grupo, retiros)} Fichas atualizadas recebem o que veio preenchido na planilha; o que veio em branco não apaga nada.</p>
             <p className="apoio">Se algo sair errado, dá para desfazer a importação inteira depois.</p>
           </section>
           <div className="formulario__acoes">
@@ -235,7 +224,7 @@ function ImportacoesFeitas({ feitas, aoDesfazer }: { feitas: ResumoImportacao[];
             <div>
               <span className="importacoes__arquivo">{i.arquivo}</span>
               <span className="apoio">
-                {new Date(i.feitaEm + 'Z').toLocaleDateString('pt-BR')} · turma de {i.ano} · {i.criadas} novas, {i.atualizadas} atualizadas
+                {new Date(i.feitaEm + 'Z').toLocaleDateString('pt-BR')} · {descreverImportacao(i)} · {i.criadas} {i.criadas === 1 ? 'nova' : 'novas'}, {i.atualizadas} {i.atualizadas === 1 ? 'atualizada' : 'atualizadas'}
                 {i.desfeitaEm ? ' · desfeita' : ''}
               </span>
             </div>

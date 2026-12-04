@@ -20,9 +20,9 @@ describe('sincronização de planilha conectada', () => {
     const { repo, base } = await preparar();
     const retiro = (await repo.retiros()).find((r) => r.grupo === 'perse' && r.ano === 2026)!;
     const ana = await repo.criarPessoa({ nome: 'Ana Inventada Souza', dataNascimento: '2012-03-01', telefone: '31911110000' }, 'perse', 2026);
-    await repo.conectarPlanilha({ ...base, retiro: { eventoId: retiro.id, tipo: 'participante' } });
+    await repo.conectarPlanilha({ ...base, tipo: 'retiro', retiro: { eventoId: retiro.id, tipo: 'participante' } });
     const c = (await repo.planilhasConectadas('perse'))[0];
-    expect(c).toMatchObject({ gid: 0, retiro: { eventoId: retiro.id, nome: retiro.nome } });
+    expect(c).toMatchObject({ gid: 0, tipo: 'retiro', retiro: { eventoId: retiro.id, nome: retiro.nome } });
     const inscritos = async () => (await repo.retiros()).find((r) => r.id === retiro.id)!.participantes;
     const antes = await inscritos();
 

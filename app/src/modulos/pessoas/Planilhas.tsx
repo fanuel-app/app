@@ -4,7 +4,7 @@ import { Aviso, Botao, EstadoVazio } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { anosDeDestino } from '../../core/anos';
-import { NOME_PARTICIPANTE, type PlanilhaConectada, type RetiroInfo, type SlugGrupo } from '../../core/dados/tipos';
+import { NOME_PARTICIPANTE, doGrupo, type PlanilhaConectada, type RetiroInfo, type SlugGrupo, type TipoFormulario } from '../../core/dados/tipos';
 import { esquecerChave, guardarChave, lerChave, prepararChave, type ChaveGoogle } from '../../core/google/chave';
 import { esquecerToken, lerPlanilhaGoogle } from '../../core/google/planilhas';
 import { lerLinkPlanilha } from '../../core/importacao/linkGoogle';
@@ -53,7 +53,7 @@ export function Planilhas({ grupo }: { grupo: SlugGrupo }) {
         return (
           <section key={c.id} className="cartao">
             <div>
-              <p className="sobretitulo">{c.retiro ? `Retiro ${c.retiro.nome} · ${c.retiro.tipo === 'servo' ? 'servos' : 'participantes'}` : `Turma de ${c.ano}`}</p>
+              <p className="sobretitulo">{c.retiro ? `Retiro ${c.retiro.nome} · ${c.retiro.tipo === 'servo' ? 'servos' : 'participantes'}` : c.tipo === 'servos' ? `Servos de ${c.ano}` : `Turma de ${c.ano}`}</p>
               <h2 className="titulo-3 planilha__nome">{c.nome}</h2>
               <p className="apoio" role="status">
                 {e?.rodando ? 'Atualizando…' : c.sincronizadaEm ? `Atualizada em ${new Date(c.sincronizadaEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}` : 'Ainda não atualizada'}
@@ -142,7 +142,7 @@ function Conectar({ grupo, chave, aoConectar, aoCancelar }: { grupo: SlugGrupo; 
     setOcupado(true); setErro(null);
     try {
       const p = await lerPlanilhaGoogle(chave, l.googleId, l.gid);
-      setMapa(mapearColunas(p.planilha.cabecalhos, await dados.mapeamentoLembrado(assinatura(p.planilha.cabecalhos))));
+      setMapa(mapearColunas(p.planilha.cabecalhos, await dados.mapeamentoLembrado(assinatura(p.planilha.cabecalhos)), tipoDestino(destino)));
       setLida(p);
     } catch (e) { setErro(msg(e)); } finally { setOcupado(false); }
   };
@@ -154,7 +154,8 @@ function Conectar({ grupo, chave, aoConectar, aoCancelar }: { grupo: SlugGrupo; 
       const id = await dados.conectarPlanilha({
         grupo, ano: anoDestino, nome: lida.nome, googleId: l.googleId, gid: l.gid,
         mapeamento: Object.fromEntries(Object.entries(mapa).filter(([, c]) => c !== 'ignorar')),
-        retiro: destino === 'turma' ? null : { eventoId, tipo: tipo as 'participante' | 'servo' },
+        tipo: tipoDestino(destino),
+        retiro: tipoDestino(destino) === 'retiro' ? { eventoId, tipo: tipo as 'participante' | 'servo' } : null,
       });
       aoConectar((await dados.planilhasConectadas(grupo)).find((c) => c.id === id)!);
     } catch (e) { setErro(msg(e)); setOcupado(false); }
@@ -186,13 +187,14 @@ function Conectar({ grupo, chave, aoConectar, aoCancelar }: { grupo: SlugGrupo; 
         <span className="fnl-campo__rotulo">Para onde vão as respostas</span>
         <select id="destino-planilha" className="fnl-campo__entrada" value={destino} onChange={(e) => setDestino(e.target.value)}>
           <option value="turma">{NOME_PARTICIPANTE[grupo].varios} de {anoDestino}</option>
+          <option value="servos">Servos {doGrupo(grupo)} em {anoDestino} (equipe)</option>
           {retiros.map((r) => [['participante', 'participantes'], ['servo', 'servos']].map(([t, n]) => <option key={r.id + t} value={`${r.id}|${t}`}>Retiro {r.nome} {anoDestino}: {n}</option>))}
         </select>
       </label>
       {lida && (
         <>
           <p className="apoio"><strong>{lida.nome}</strong> · {lida.planilha.linhas.length} respostas. Confira para onde vai cada coluna. {TEXTO_COLUNAS}</p>
-          <ColunasPlanilha planilha={lida.planilha} mapa={mapa} aoMudar={setMapa} />
+          <ColunasPlanilha planilha={lida.planilha} mapa={mapa} aoMudar={setMapa} tipo={tipoDestino(destino)} />
         </>
       )}
       <div className="formulario__acoes">
@@ -203,6 +205,9 @@ function Conectar({ grupo, chave, aoConectar, aoCancelar }: { grupo: SlugGrupo; 
     </section>
   );
 }
+
+/** Valor do seletor "Para onde vão as respostas" → que formulário é. */
+const tipoDestino = (destino: string): TipoFormulario => (destino === 'turma' || destino === 'servos' ? destino : 'retiro');
 
 const valorLegivel = (d: Diferenca, v: string) => (d.campo === 'dataNascimento' ? formatarData(v) : d.campo === 'telefone' ? formatarTelefone(v) : v === 'true' ? 'Sim' : v === 'false' ? 'Não' : v);
 

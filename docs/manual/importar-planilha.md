@@ -8,7 +8,7 @@ atualizado_em: 2026-12-03
 
 # Como importar uma planilha
 
-**Para que serve:** trazer as respostas do formulário para o app, sem digitar.
+**Para que serve:** trazer as respostas de um formulário de inscrição para o app, sem digitar: inscrição no grupo, num retiro ou de servos.
 
 **Quem pode fazer:** coordenação geral do grupo, secretaria e coordenação geral do Fanuel.
 
@@ -18,14 +18,18 @@ Para usar só o link, sem baixar, veja [Como conectar uma planilha](conectar-pla
 
 1. Na planilha, vá em **Arquivo › Fazer download › Microsoft Excel (.xlsx)**.
 2. No app, abra **Pessoas** e toque em **Importar planilha**.
-3. Escolha o ano da turma e toque em **Escolher a planilha**.
-4. Confira para onde vai cada coluna e toque em **Continuar**.
+3. Em **Que formulário é este?**, escolha:
+   - **Inscrição no grupo** (ex.: **Inscrição da Crisma**): cada resposta entra na turma do **Ano** escolhido. Nas inscrições, é o ano da turma nova.
+   - **Inscrição num retiro:** escolha **Qual retiro** e **Quem respondeu** (quem vai fazer ou quem vai servir). Se o retiro ainda não está no app, escolha **Outro retiro** e escreva o nome e o primeiro dia. O modelo de perguntas está em **Ver o modelo de formulário para retiros** e em [Modelo de formulário de retiro](modelo-formulario-retiro.md).
+   - **Inscrição de servos:** cada resposta entra na equipe do ano, como servo, ainda sem ministério.
+4. Toque em **Escolher a planilha**.
+5. Confira para onde vai cada coluna e toque em **Continuar**. Nas inscrições de retiro e de servos, os sacramentos e o ano escolar não aparecem como campo: se o formulário perguntar, vira resposta da inscrição.
    - O app escolhe sozinho o que reconhece (nome, nascimento, **Ano escolar**…).
    - **Foto (link do Drive):** a coluna do upload da foto no Form. O app guarda só onde a foto está no Drive e mostra na ficha se a pessoa **tem** ou **não tem** foto. A foto aparece no **Carômetro**, para quem tem acesso à pasta de fotos.
    - **Guardar como resposta da inscrição:** a pergunta e a resposta aparecem na ficha, em **Inscrição**. É o que acontece com as perguntas que não são da ficha, como "Já participou do Fanuel?" ou outras observações.
    - **Não importar:** fica de fora (ex.: carimbo de data/hora, comprovantes).
-5. Em **Parece ser a mesma pessoa?**, responda os casos de dúvida. Se você não mudar nada, entra uma ficha nova.
-6. Toque em **Continuar** e depois em **Importar agora**.
+6. Em **Parece ser a mesma pessoa?**, responda os casos de dúvida. Se você não mudar nada, entra uma ficha nova.
+7. Toque em **Continuar** e depois em **Importar agora**.
 
 O app guarda o endereço, o batismo, a Primeira Comunhão e as respostas da inscrição. O e-mail de quem preencheu não entra: na ficha, só os responsáveis têm e-mail.
 
@@ -33,7 +37,7 @@ O app guarda o endereço, o batismo, a Primeira Comunhão e as respostas da insc
 
 ## Como desfazer
 
-Toque em **Desfazer importação**. Depois, também dá em **Importar planilha › Importações feitas › Desfazer**. As fichas voltam a como eram antes: o que foi editado nelas depois da importação também se perde.
+Toque em **Desfazer importação**. Depois, também dá em **Importar planilha › Importações feitas › Desfazer**. Se o retiro foi criado na importação, ele também some. As fichas voltam a como eram antes: o que foi editado nelas depois da importação também se perde.
 
 ## Deu algo errado?
 

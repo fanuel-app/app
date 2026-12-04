@@ -50,7 +50,7 @@ function soVazios(atual: PessoaEntrada, nova: PessoaEntrada): PessoaEntrada {
 
 const pedido = (c: PlanilhaConectada, linhas: LinhaImportacao[], impressoes: string[]) => ({
   grupo: c.grupo, ano: c.ano, arquivo: c.nome, assinatura: assinatura(Object.keys(c.mapeamento)), mapeamento: c.mapeamento, linhas,
-  retiro: c.retiro, conexao: { id: c.id, impressoes },
+  tipo: c.tipo, retiro: c.retiro, conexao: { id: c.id, impressoes },
 });
 
 /** Nomes de quem aparece em mais de uma resposta da planilha (mesmo CPF, ou mesmo nome e nascimento). */

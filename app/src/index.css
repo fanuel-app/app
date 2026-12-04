@@ -274,6 +274,12 @@ button { font: inherit; }
 .aviso-flutuante .fnl-aviso { box-shadow: var(--shadow-overlay); }
 @media (min-width: 900px) { .aviso-flutuante { bottom: var(--space-6); left: calc(240px + var(--space-6)); } }
 .importar__link { max-width: none; }
+.linha-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-3); }
+.modelo-form { border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); background: var(--surface-sunken); }
+.modelo-form summary { min-height: var(--toque-minimo); display: flex; align-items: center; cursor: pointer; font: 600 15px/20px var(--font-ui); color: var(--fanuel-azul); }
+.modelo-form[open] summary { margin-bottom: var(--space-2); }
+.modelo-form .lista-passos { margin-top: var(--space-2); }
+.arquivo:has(input:disabled) { opacity: 0.6; cursor: not-allowed; }
 .importar__baixar { justify-self: start; }
 .planilha__nome { margin: 0; overflow-wrap: anywhere; }
 .planilha__email { margin: 0; font: 600 15px/22px var(--font-ui); color: var(--ink); overflow-wrap: anywhere; user-select: all; }

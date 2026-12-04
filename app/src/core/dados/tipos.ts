@@ -235,6 +235,12 @@ export interface Ficha {
 
 // ---------- Importação ----------
 
+/** Que formulário é: inscrição no grupo (turma do ano), num retiro ou de servos (equipe do ano). */
+export type TipoFormulario = 'turma' | 'retiro' | 'servos';
+/** Modelos de planilha do histórico (anos antigos, planilhas já organizadas, não de formulário). */
+export type ModeloHistorico = 'divisoes' | 'situacao' | 'presencas' | 'retiros';
+export type TipoImportacao = TipoFormulario | `historico_${ModeloHistorico}`;
+
 export type DecisaoLinha = { tipo: 'nova' } | { tipo: 'atualizar'; pessoaId: string } | { tipo: 'ignorar' };
 
 /** Resposta do formulário que não é campo da ficha. `campo` marca as que o app usa (filtro, coluna). */
@@ -259,8 +265,12 @@ export interface PedidoImportacao {
   assinatura: string;
   mapeamento: Record<string, string>;
   linhas: LinhaImportacao[];
+  /** Que formulário é. Sem ele: 'retiro' se tiver retiro, senão 'turma'. */
+  tipo?: TipoFormulario;
   /** Inscrição num retiro em vez da turma. */
   retiro?: { eventoId: string; tipo: 'participante' | 'servo' } | null;
+  /** Retiro que ainda não está no app: é criado junto com a importação (e apagado se ela for desfeita). */
+  retiroNovo?: { nome: string; data: string; tipo: 'participante' | 'servo' } | null;
   /** Veio de uma planilha conectada: marca estas respostas como tratadas na mesma operação. */
   conexao?: { id: string; impressoes: string[] };
 }
@@ -274,6 +284,7 @@ export interface PlanilhaConectada {
   googleId: string;
   gid: number | null;
   mapeamento: Record<string, string>;
+  tipo: TipoFormulario;
   retiro: { eventoId: string; nome: string; tipo: 'participante' | 'servo' } | null;
   sincronizadaEm: string | null;
 }
@@ -294,6 +305,9 @@ export interface ResumoImportacao {
   id: string;
   grupo: SlugGrupo;
   ano: number;
+  tipo: TipoImportacao;
+  /** Nome do retiro, nas inscrições de retiro. */
+  retiro: string | null;
   arquivo: string;
   feitaEm: string;
   linhas: number;

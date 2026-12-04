@@ -7,6 +7,7 @@ Cada decisão importante vira um arquivo numerado. As ADRs não são apagadas: s
 | [0001](0001-stack.md) | Stack do aplicativo | aceita |
 | [0002](0002-prototipo-local-adaptadores.md) | Protótipo local + camada de dados por adaptadores | aceita |
 | [0003](0003-pglite-no-navegador.md) | PGlite como banco local do protótipo | aceita |
+| [0009](0009-tipos-de-formulario-e-historico.md) | Tipo de formulário na importação e histórico em modelos fixos | aceita |
 | [0008](0008-carometro-como-pagina-do-app.md) | Carômetro como página do app, sem Apps Script | aceita |
 | [0007](0007-planilhas-conectadas-com-conta-de-servico.md) | Planilhas conectadas com conta de serviço do Google | aceita |
 | [0006](0006-importar-pelo-link-da-planilha.md) | Importar pelo link da planilha, sem abrir a planilha | substituída pela 0007 |

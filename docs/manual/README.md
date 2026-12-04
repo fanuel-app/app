@@ -9,6 +9,7 @@ Template: [../templates/artigo-manual.md](../templates/artigo-manual.md). Os pri
 - [Como cadastrar ou editar uma ficha](cadastrar-ou-editar-ficha.md)
 - [Como importar uma planilha](importar-planilha.md)
 - [Como conectar uma planilha](conectar-planilha.md)
+- [Modelo de formulário de retiro](modelo-formulario-retiro.md)
 - [Como conferir repetidas e irmãos](repetidas-e-irmaos.md)
 - [Como fazer a chamada](fazer-a-chamada.md)
 - [Como ver o carômetro](ver-o-carometro.md)

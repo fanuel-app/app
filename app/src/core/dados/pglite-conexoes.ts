@@ -4,7 +4,7 @@ import type { NovaConexao, PlanilhaConectada, SlugGrupo } from './tipos';
 
 export async function planilhasConectadas(db: Banco, grupo: SlugGrupo): Promise<PlanilhaConectada[]> {
   const r = await db.query<PlanilhaConectada>(
-    `select p.id, g.slug as grupo, a.ano, p.nome, p.google_id as "googleId", p.aba_gid::float8 as gid, p.mapeamento,
+    `select p.id, g.slug as grupo, a.ano, p.nome, p.google_id as "googleId", p.aba_gid::float8 as gid, p.mapeamento, p.destino as tipo,
             case when e.id is null then null else json_build_object('eventoId', e.id, 'nome', e.nome, 'tipo', p.tipo_inscricao) end as retiro,
             to_char(p.sincronizada_em at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as "sincronizadaEm"
      from planilhas_conectadas p join grupos g on g.id = p.grupo_id join anos a on a.id = p.ano_id left join eventos e on e.id = p.evento_id
@@ -15,8 +15,8 @@ export async function planilhasConectadas(db: Banco, grupo: SlugGrupo): Promise<
 export async function conectarPlanilha(db: Banco, c: NovaConexao): Promise<string> {
   const id = crypto.randomUUID();
   await db.query(
-    `insert into planilhas_conectadas (id, grupo_id, ano_id, evento_id, tipo_inscricao, nome, google_id, aba_gid, mapeamento) values ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-    [id, await idDoGrupo(db, c.grupo), await idDoAno(db, c.ano), c.retiro?.eventoId ?? null, c.retiro?.tipo ?? 'participante', c.nome, c.googleId, c.gid, JSON.stringify(c.mapeamento)]);
+    `insert into planilhas_conectadas (id, grupo_id, ano_id, destino, evento_id, tipo_inscricao, nome, google_id, aba_gid, mapeamento) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+    [id, await idDoGrupo(db, c.grupo), await idDoAno(db, c.ano), c.tipo, c.retiro?.eventoId ?? null, c.retiro?.tipo ?? 'participante', c.nome, c.googleId, c.gid, JSON.stringify(c.mapeamento)]);
   return id;
 }
 
