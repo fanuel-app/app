@@ -1,0 +1,34 @@
+# Módulo: histórico
+
+> Camada 1 (técnica). Decisão: [ADR-0009](../../../../docs/tecnica/adr/0009-tipos-de-formulario-e-historico.md).
+
+## Para que serve
+Importar planilhas de anos anteriores, já organizadas (não de formulário), em modelos fixos. Usado uma vez por grupo e ano; daqui para frente, os dados entram pelos formulários (`modulos/pessoas/Importar.tsx`).
+
+## Telas
+| Rota | Tela | Perfis que acessam | Artigo do manual |
+|---|---|---|---|
+| `/g/:grupo/pessoas/historico` | `Historico.tsx` | quem edita pessoas | `importar-historico.md` |
+
+## Modelos (`regras.ts`, `modelosDoGrupo`)
+| Modelo | Colunas | Grupos | Procura a pessoa em |
+|---|---|---|---|
+| `divisoes` | Nome completo*, Data de nascimento, Casa, Salinha | com `casas`/`salinhas` em `grupos.config.modulos` | turma do ano |
+| `situacao` | Nome completo*, Data de nascimento, Situação*, Data, Motivo | todos (Intercâmbio e Crismado só com `crisma_matriculas`) | turma do ano |
+| `presencas` | Nome completo*, Data de nascimento, uma coluna por encontro (data no título) | com chamada (`temChamada`) | turma do ano |
+| `retiros` | Nome completo*, Data de nascimento, Celular, Retiro*, Data do retiro*, Como, Função | todos | todo o app (cria ficha mínima) |
+
+## Dados
+`Repositorio.importarHistorico(PedidoHistorico)` em `core/dados/pglite-historico.ts`. Grava em `importacoes` (`tipo = historico_<modelo>`) e `importacao_itens`, como a importação de formulários. Tabelas tocadas: `casas`, `casa_membros`, `salinhas`, `salinha_membros`, `crisma_matriculas`/`grupo_participantes` (status, data e motivo da saída), `eventos` (encontros e retiros), `presencas`, `participacoes` e, nos retiros, `pessoas`. Não há migration própria: o tipo de importação vem da `20261203000002_tipos_de_importacao.sql`.
+
+## Regras de negócio
+1. **Achar a pessoa** (`acharPessoa`): nome normalizado igual = certo (o nascimento desempata); senão, um único nome com semelhança ≥ 0,85 (≥ 0,70 com o mesmo nascimento) = parecido, que a pessoa confirma; nascimento diferente nunca é a mesma pessoa. Mais de um candidato = fica de fora.
+2. **Casas:** "Nome claro/escuro" vira `subdivisao`. Casa nova herda a cor da casa com o mesmo nome em outro ano; senão, a próxima de `CORES_CASA`. Trocar de casa ou salinha apaga a anterior (`antes.reativar`).
+3. **Situação:** Saiu → `desistente` (Crisma) ou `saiu`; Intercâmbio → `intercambio`; Crismado → `crismado` (sem data de saída). O valor anterior vai para `antes.voltar`.
+4. **Presenças:** P, F, J, A (e variações). Acha o encontro ou retiro do dia; se não houver, cria um encontro com o tema que vier depois da data no título. Não sobrescreve marcação existente.
+5. **Retiros:** acha o retiro pelo nome (`serie` = nome normalizado) no grupo e no ano, ou cria. Participação com `status_inscricao = 'confirmado'`.
+6. Reimportar a mesma planilha não duplica nada.
+7. "Desfazer" (o mesmo das inscrições): apaga o que foi criado, reativa o que foi apagado e volta a situação na turma.
+
+## Testes
+`historico.test.ts`: modelos por grupo, colunas e valores, achar a pessoa, leitura das presenças, e importar + desfazer os quatro modelos sobre o seed fictício.

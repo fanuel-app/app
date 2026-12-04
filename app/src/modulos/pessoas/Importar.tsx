@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Aviso, Botao } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
@@ -24,7 +24,9 @@ export function Importar({ grupo }: { grupo: SlugGrupo }) {
   const [planilha, setPlanilha] = useState<Planilha | null>(null);
   const [mapa, setMapa] = useState<Record<string, CampoFicha>>({});
   const [lembrado, setLembrado] = useState(false);
-  const [destino, setDestino] = useState(() => destinoInicial(ano));
+  // Vindo do histórico ("importe antes as pessoas da turma de 2025"), o ano já vem escolhido.
+  const anoPedido = (useLocation().state as { ano?: number } | null)?.ano;
+  const [destino, setDestino] = useState(() => destinoInicial(anoPedido ?? ano));
   const retiros = useRetiros(grupo, destino.ano);
   const [analise, setAnalise] = useState<Analise | null>(null);
   const [decisoes, setDecisoes] = useState<DecisaoLinha[]>([]);
@@ -153,6 +155,11 @@ export function Importar({ grupo }: { grupo: SlugGrupo }) {
             </ol>
             <p className="apoio">Quer só testar? <button type="button" className="link" onClick={() => baixarExemplo(dados, grupo, ano)}>Baixe uma planilha de exemplo</button> com pessoas inventadas.</p>
           </section>
+          <section className="cartao">
+            <h2 className="titulo-3" style={{ margin: 0 }}>Planilhas de anos anteriores</h2>
+            <p className="apoio">Casas, salinhas, presenças, quem saiu, quem crismou e retiros passados, em planilhas já organizadas (não de formulário).</p>
+            <Link to="../historico" relative="path" className="fnl-btn fnl-btn--secundario importar__baixar"><Icone nome="upload" />Importar histórico</Link>
+          </section>
           <ImportacoesFeitas feitas={feitas} aoDesfazer={desfazer} />
         </>
       )}
@@ -212,7 +219,7 @@ export function Importar({ grupo }: { grupo: SlugGrupo }) {
   );
 }
 
-function ImportacoesFeitas({ feitas, aoDesfazer }: { feitas: ResumoImportacao[]; aoDesfazer: (id: string) => void }) {
+export function ImportacoesFeitas({ feitas, aoDesfazer }: { feitas: ResumoImportacao[]; aoDesfazer: (id: string) => void }) {
   const [confirmar, setConfirmar] = useState<string | null>(null);
   if (feitas.length === 0) return null;
   return (

@@ -317,6 +317,27 @@ export interface ResumoImportacao {
   desfeitaEm: string | null;
 }
 
+// ---------- Histórico (planilhas antigas) ----------
+
+/** Linha do histórico já ligada a uma pessoa (ou com os dados para criar a ficha, nos retiros). */
+export type PessoaDaLinha = { pessoaId: string } | { nova: { nome: string; dataNascimento: string | null; telefone: string | null } };
+
+export type LinhaHistorico =
+  | { modelo: 'divisoes'; linha: number; pessoa: PessoaDaLinha; casa: string | null; salinha: string | null }
+  | { modelo: 'situacao'; linha: number; pessoa: PessoaDaLinha; situacao: 'saiu' | 'intercambio' | 'crismado'; data: string | null; motivo: string | null }
+  | { modelo: 'presencas'; linha: number; pessoa: PessoaDaLinha; marcas: { data: string; tema: string | null; status: StatusPresenca }[] }
+  | { modelo: 'retiros'; linha: number; pessoa: PessoaDaLinha; retiro: string; data: string; como: 'participante' | 'servo'; funcao: string | null };
+
+export interface PedidoHistorico {
+  grupo: SlugGrupo;
+  ano: number;
+  modelo: ModeloHistorico;
+  arquivo: string;
+  linhas: LinhaHistorico[];
+  /** Linhas da planilha que ficaram de fora (não achou a pessoa, valor que não deu para ler). */
+  ignoradas: number;
+}
+
 // ---------- Chamada (P2) ----------
 export type StatusPresenca = 'presente' | 'atraso' | 'falta' | 'justificada';
 export const NOME_STATUS: Record<StatusPresenca, string> = { presente: 'Presente', atraso: 'Atraso', falta: 'Falta', justificada: 'Justificada' };

@@ -21,7 +21,7 @@
 
 **Filtros prontos (histórico de todos os grupos):** Núcleo. Mostram nome, idade, ano do Crisma e onde a pessoa serve; sem contatos.
 
-**Pessoas:** todos do grupo veem a lista e a ficha. Celular, endereço, CPF, sacramentos, contatos dos responsáveis, observações e respostas da inscrição: coordenações gerais e secretaria. Histórico em todos os grupos: todos os perfis que entram no app. Criar, editar, apagar e importar: coordenação geral do grupo, secretaria do grupo e coordenação geral do Fanuel.
+**Pessoas:** todos do grupo veem a lista e a ficha. Celular, endereço, CPF, sacramentos, contatos dos responsáveis, observações e respostas da inscrição: coordenações gerais e secretaria. Histórico em todos os grupos: todos os perfis que entram no app. Criar, editar, apagar e importar (inclusive **Importar histórico**): coordenação geral do grupo, secretaria do grupo e coordenação geral do Fanuel.
 
 **Repetidas e irmãos:** quem edita as pessoas do grupo. A comparação usa as fichas de todos os grupos. Os irmãos na ficha aparecem para quem vê contatos.
 

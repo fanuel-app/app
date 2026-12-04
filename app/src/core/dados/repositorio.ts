@@ -1,6 +1,6 @@
 import type {
   Comparacao, TipoConferencia,
-  Atribuicao, Carometro, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, NovoEncontro, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, PessoaParecida,
+  Atribuicao, Carometro, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, NovoEncontro, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, PessoaParecida,
   ResumoGrupo, ResumoImportacao, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo,
 } from './tipos';
 
@@ -67,6 +67,8 @@ export interface RepositorioDados {
   importacoes(grupo: SlugGrupo): Promise<ResumoImportacao[]>;
   /** Desfaz tudo o que a importação fez: apaga as fichas criadas e volta as atualizadas como estavam. */
   desfazerImportacao(importacaoId: string): Promise<void>;
+  /** Histórico (planilhas antigas em modelo fixo): casas e salinhas, saídas, presenças ou retiros. Desfaz como as outras. */
+  importarHistorico(pedido: PedidoHistorico): Promise<ResumoImportacao>;
 
   // ---------- Chamada (P2) ----------
   /** Encontros do ano (e retiros, se contam como encontro), do mais novo para o mais antigo. */

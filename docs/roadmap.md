@@ -117,6 +117,7 @@ FASE C: EXPANSÃO (demais módulos)
 
 - **Modelos de Form por tipo:** inscrição em grupo, inscrição em retiro, ação do Acorda, cadastro de servo. Todos usam os mesmos nomes de campo, o que deixa a importação automática.
   - **Feito (2026-12-03):** a importação começa por "Que formulário é este?" (grupo, retiro ou servos) e existe o **modelo de formulário de retiro**, o mesmo para todos os grupos ([ADR-0009](tecnica/adr/0009-tipos-de-formulario-e-historico.md), manual `modelo-formulario-retiro.md`). Faltam os modelos de servos e do Acorda.
+  - **Histórico:** os dados antigos (Crisma 2025 e 2026) entram uma vez, em modelos fixos, por **Importar histórico**. Depois, só planilhas de formulário.
 - **Bloco de consentimento**, com sugestão de texto:
   - finalidade;
   - dados coletados e quem acessa;

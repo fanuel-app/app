@@ -1,7 +1,7 @@
 ---
 titulo: Como importar uma planilha
 perfis: [coord_geral, coord_ministerio]
-telas: [/g/:grupo/pessoas/importar]
+telas: [/g/:grupo/pessoas/importar, /g/:grupo/pessoas/historico]
 video: "não tem"
 atualizado_em: 2026-12-03
 ---
@@ -12,7 +12,7 @@ atualizado_em: 2026-12-03
 
 **Quem pode fazer:** coordenação geral do grupo, secretaria e coordenação geral do Fanuel.
 
-Para usar só o link, sem baixar, veja [Como conectar uma planilha](conectar-planilha.md).
+Para usar só o link, sem baixar, veja [Como conectar uma planilha](conectar-planilha.md). Planilhas antigas, já organizadas (casas, presenças, retiros passados), entram por outro caminho: [Como importar o histórico](importar-historico.md).
 
 ## Passo a passo
 

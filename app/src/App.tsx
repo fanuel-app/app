@@ -27,12 +27,13 @@ import { useSincronizacaoAutomatica } from './modulos/pessoas/estadoSync';
 import { Importar } from './modulos/pessoas/Importar';
 import { Conferencia } from './modulos/pessoas/Conferencia';
 import { Carometro } from './modulos/carometro/Carometro';
+import { Historico } from './modulos/historico/Historico';
 
 const ehGrupo = (s?: string): s is SlugGrupo => GRUPOS.some((g) => g.slug === s);
 
 /** Rota de grupo: confere o perfil e monta a moldura com a faixa do grupo. */
-type PaginaGrupo = 'inicio' | 'carometro' | 'pessoas' | 'conferir' | 'pessoa' | 'pessoa-nova' | 'pessoa-editar' | 'importar' | 'planilhas' | 'chamada' | 'fazer-chamada' | 'faltas' | 'painel' | 'crismandos' | 'distribuir' | 'equipe' | 'financeiro' | 'orcamento' | 'retiros';
-const SO_QUEM_EDITA_PESSOAS: PaginaGrupo[] = ['pessoa-nova', 'pessoa-editar', 'importar', 'planilhas', 'conferir'];
+type PaginaGrupo = 'inicio' | 'carometro' | 'pessoas' | 'conferir' | 'pessoa' | 'pessoa-nova' | 'pessoa-editar' | 'importar' | 'historico' | 'planilhas' | 'chamada' | 'fazer-chamada' | 'faltas' | 'painel' | 'crismandos' | 'distribuir' | 'equipe' | 'financeiro' | 'orcamento' | 'retiros';
+const SO_QUEM_EDITA_PESSOAS: PaginaGrupo[] = ['pessoa-nova', 'pessoa-editar', 'importar', 'historico', 'planilhas', 'conferir'];
 
 function RotaGrupo({ pagina }: { pagina: PaginaGrupo }) {
   const { grupo, pessoa, evento } = useParams();
@@ -58,6 +59,7 @@ function RotaGrupo({ pagina }: { pagina: PaginaGrupo }) {
       {pagina === 'planilhas' && <Planilhas grupo={grupo} />}
       {pagina === 'conferir' && <Conferencia grupo={grupo} />}
       {pagina === 'importar' && <Importar grupo={grupo} />}
+      {pagina === 'historico' && <Historico grupo={grupo} />}
       {pagina === 'chamada' && <Encontros grupo={grupo} />}
       {pagina === 'crismandos' && <MeusCrismandos grupo={grupo} />}
       {pagina === 'distribuir' && <Distribuir grupo={grupo} />}
@@ -104,6 +106,7 @@ const router = createHashRouter([
   { path: '/g/:grupo/carometro', element: <RotaGrupo pagina="carometro" /> },
   { path: '/g/:grupo/pessoas/nova', element: <RotaGrupo pagina="pessoa-nova" /> },
   { path: '/g/:grupo/pessoas/importar', element: <RotaGrupo pagina="importar" /> },
+  { path: '/g/:grupo/pessoas/historico', element: <RotaGrupo pagina="historico" /> },
   { path: '/g/:grupo/pessoas/planilhas', element: <RotaGrupo pagina="planilhas" /> },
   { path: '/g/:grupo/pessoas/conferir', element: <RotaGrupo pagina="conferir" /> },
   { path: '/g/:grupo/pessoas/:pessoa', element: <RotaGrupo pagina="pessoa" /> },

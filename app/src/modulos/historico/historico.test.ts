@@ -1,0 +1,98 @@
+import { describe, expect, it } from 'vitest';
+import { RepositorioPGliteLocal } from '../../core/dados/pglite-local';
+import { gerarDatasetFicticio } from '../../core/dados/seed-ficticio';
+import { montar } from '../../core/importacao/planilha';
+import type { LinhaHistorico, ModeloHistorico } from '../../core/dados/tipos';
+import { acharPessoa, candidatos, lerHistorico, lerPresenca, lerSituacao, modelosDoGrupo, pessoaDaLinha, reconhecerColuna } from './regras';
+
+const lista = candidatos([
+  { id: 'a', nome: 'Ana Inventada Souza', dataNascimento: '2010-01-01', telefone: null, cpf: null, responsaveis: [], naTurma: true },
+  { id: 'b', nome: 'Bruno Inventado', dataNascimento: '2010-02-02', telefone: null, cpf: null, responsaveis: [], naTurma: true },
+  { id: 'c', nome: 'Bruno Inventado', dataNascimento: '2011-03-03', telefone: null, cpf: null, responsaveis: [], naTurma: false },
+], false);
+
+describe('histórico: regras', () => {
+  it('modelos por grupo: a Crisma tem casas e presenças; o Goff não', () => {
+    expect(modelosDoGrupo('crisma').map((m) => m.modelo)).toEqual(['divisoes', 'situacao', 'presencas', 'retiros']);
+    expect(modelosDoGrupo('goff').map((m) => m.modelo)).toEqual(['situacao', 'retiros']);
+  });
+
+  it('reconhece as colunas e os valores', () => {
+    expect(reconhecerColuna('Nome do retiro', 'retiros')).toBe('retiro');
+    expect(reconhecerColuna('Data do retiro', 'retiros')).toBe('dataRetiro');
+    expect(reconhecerColuna('Data de nascimento', 'retiros')).toBe('nascimento');
+    expect(reconhecerColuna('Data', 'situacao')).toBe('data');
+    expect([lerSituacao('Crismado'), lerSituacao('desistente'), lerSituacao('Intercâmbio'), lerSituacao('?')]).toEqual(['crismado', 'saiu', 'intercambio', null]);
+    expect(['P', 'f', 'J', 'a', '', 'talvez'].map(lerPresenca)).toEqual(['presente', 'falta', 'justificada', 'atraso', null, 'invalido']);
+  });
+
+  it('acha a pessoa: nome igual, nascimento desempata, nome parecido, ninguém', () => {
+    expect(acharPessoa('ANA INVENTADA SOUZA', null, lista)).toMatchObject({ tipo: 'certo', pessoaId: 'a' });
+    expect(acharPessoa('Bruno Inventado', null, lista)).toMatchObject({ tipo: 'varias' });
+    expect(acharPessoa('Bruno Inventado', '2011-03-03', lista)).toMatchObject({ tipo: 'certo', pessoaId: 'c' });
+    expect(acharPessoa('Ana Inventada Sousa', null, lista)).toMatchObject({ tipo: 'parecido', pessoaId: 'a' });
+    expect(acharPessoa('Ana Inventada Souza', '2012-12-12', lista)).toMatchObject({ tipo: 'nenhuma' });
+    expect(acharPessoa('Carla Ninguém', null, lista)).toMatchObject({ tipo: 'nenhuma' });
+  });
+
+  it('presenças: cada coluna com data é um encontro; o resto do título vira o tema', () => {
+    const p = montar([['Nome completo', '02/03/2025 - Pregação: Quem é Jesus', '09/03/2025'], ['Ana Inventada Souza', 'P', 'talvez'], ['Sem Marca Nenhuma', '', '']]);
+    const l = lerHistorico(p, 'presencas', 'crisma');
+    expect(l.erro).toBeNull();
+    expect(l.linhas[0].conteudo).toEqual({ modelo: 'presencas', marcas: [{ data: '2025-03-02', tema: 'Pregação: Quem é Jesus', status: 'presente' }] });
+    expect(l.linhas[0].avisos).toHaveLength(1);
+    expect(l.linhas[1].conteudo).toBeNull();
+  });
+
+  it('falta coluna obrigatória: não importa', () => {
+    expect(lerHistorico(montar([['Nome completo', 'Data do retiro'], ['x', '01/01/2025']]), 'retiros', 'goff').erro).toBe('Falta a coluna "Retiro".');
+  });
+});
+
+describe('histórico: importar e desfazer', () => {
+  it('casas, saídas, presenças e retiros do ano; desfazer volta tudo', async () => {
+    const repo = new RepositorioPGliteLocal();
+    await repo.iniciar();
+    await repo.carregarDataset(gerarDatasetFicticio({ hoje: new Date('2026-11-28T12:00:00') }));
+    const turma = (await repo.pessoasDoGrupo('crisma', 2026)).filter((p) => p.vinculos.includes('turma') && p.situacao === 'ativo');
+    const [x, y] = turma;
+    const fichaX = async () => (await repo.ficha(x.id, 2026, 'crisma'))!;
+    const antesX = await fichaX();
+
+    const importar = (modelo: ModeloHistorico, linhas: LinhaHistorico[]) =>
+      repo.importarHistorico({ grupo: 'crisma', ano: 2026, modelo, arquivo: `${modelo}.csv`, linhas, ignoradas: 0 });
+
+    const casas = await importar('divisoes', [{ modelo: 'divisoes', linha: 2, pessoa: { pessoaId: x.id }, casa: 'Casa Inventada escuro', salinha: 'Salinha Inventada' }]);
+    expect(casas).toMatchObject({ tipo: 'historico_divisoes', atualizadas: 1 });
+    expect((await fichaX()).casa).toMatchObject({ nome: 'Casa Inventada', cor: expect.stringMatching(/^casa-\w+-escuro$/) });
+
+    const saida = await importar('situacao', [{ modelo: 'situacao', linha: 2, pessoa: { pessoaId: y.id }, situacao: 'saiu', data: '2026-06-10', motivo: 'Mudou de cidade' }]);
+    expect((await repo.ficha(y.id, 2026, 'crisma'))!.turma).toMatchObject({ situacao: 'saiu', motivo: 'Mudou de cidade' });
+
+    const encontros = (await repo.encontros('crisma', 2026)).length;
+    const pres = await importar('presencas', [{ modelo: 'presencas', linha: 2, pessoa: { pessoaId: x.id }, marcas: [{ data: '2026-01-04', tema: 'Encontro inventado', status: 'presente' }] }]);
+    expect((await repo.encontros('crisma', 2026)).length).toBe(encontros + 1);
+
+    const ret = await importar('retiros', [
+      { modelo: 'retiros', linha: 2, pessoa: { pessoaId: x.id }, retiro: 'Retiro Inventado', data: '2026-02-01', como: 'servo', funcao: 'Música' },
+      { modelo: 'retiros', linha: 3, pessoa: { nova: { nome: 'Pessoa Nova Inventada', dataNascimento: null, telefone: null } }, retiro: 'Retiro Inventado', data: '2026-02-01', como: 'participante', funcao: null },
+    ]);
+    expect(ret).toMatchObject({ criadas: 1, atualizadas: 1 });
+    expect((await repo.retiros()).find((r) => r.nome === 'Retiro Inventado')).toMatchObject({ participantes: 1, servos: 1 });
+
+    for (const r of [ret, pres, saida, casas]) await repo.desfazerImportacao(r.id);
+    expect((await fichaX()).casa).toEqual(antesX.casa);
+    expect((await fichaX()).salinha).toEqual(antesX.salinha);
+    expect((await repo.ficha(y.id, 2026, 'crisma'))!.turma).toMatchObject({ situacao: 'ativo' });
+    expect((await repo.encontros('crisma', 2026)).length).toBe(encontros);
+    expect((await repo.retiros()).find((r) => r.nome === 'Retiro Inventado')).toBeUndefined();
+    expect((await repo.comparacao('crisma', 2026)).pessoas.some((p) => p.nome === 'Pessoa Nova Inventada')).toBe(false);
+  }, 120_000);
+
+  it('linha sem pessoa achada fica de fora; nos retiros vira ficha nova', () => {
+    const l = { linha: 2, nome: 'Carla Ninguém Inventada', nascimento: null, celular: null, conteudo: null, avisos: [] };
+    expect(pessoaDaLinha(l, { tipo: 'nenhuma' }, true, false)).toBeNull();
+    expect(pessoaDaLinha(l, { tipo: 'nenhuma' }, true, true)).toEqual({ nova: { nome: 'Carla Ninguém Inventada', dataNascimento: null, telefone: null } });
+    expect(pessoaDaLinha(l, { tipo: 'parecido', pessoaId: 'a', nome: 'x' }, false, true)).toBeNull();
+  });
+});

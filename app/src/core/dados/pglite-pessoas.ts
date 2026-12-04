@@ -11,15 +11,21 @@ import {
 } from './tipos';
 
 export type Banco = PGlite | Transaction;
-interface Criado { tabela: string; id: string }
-interface Antes {
-  pessoa: Record<string, unknown>;
-  cpf: string | null;
-  tinhaDocumento: boolean;
-  responsaveisApagados: string[];
-  consentimentosApagados: string[];
+export interface Criado { tabela: string; id: string }
+/** Valores de uma linha antes da importação mudar, para "Desfazer" voltar como estava (histórico). */
+export interface Voltar { tabela: 'crisma_matriculas' | 'grupo_participantes'; id: string; valores: { status: string; data_saida: string | null; motivo_saida: string | null } }
+export interface Antes {
+  /** Só quando a importação mudou a ficha (inscrições). O histórico não mexe na ficha. */
+  pessoa?: Record<string, unknown>;
+  cpf?: string | null;
+  tinhaDocumento?: boolean;
+  responsaveisApagados?: string[];
+  consentimentosApagados?: string[];
   /** Respostas da inscrição trocadas pela planilha (cópias antigas não têm). */
   respostasApagadas?: string[];
+  /** Histórico: linhas que a importação apagou (ex.: casa antiga) e voltam no "Desfazer". */
+  reativar?: Criado[];
+  voltar?: Voltar[];
 }
 
 const vazio = (v: unknown) => v == null || (typeof v === 'string' && v.trim() === '');
@@ -282,7 +288,7 @@ async function inserirConsentimento(db: Banco, pessoaId: string, tipo: 'dados' |
 }
 
 /** Cria a ficha. Devolve o id e as linhas criadas nas outras tabelas. */
-async function inserirFicha(db: Banco, d: PessoaEntrada, origem: 'manual' | 'importacao'): Promise<{ id: string; criados: Criado[] }> {
+export async function inserirFicha(db: Banco, d: PessoaEntrada, origem: 'manual' | 'importacao'): Promise<{ id: string; criados: Criado[] }> {
   const id = crypto.randomUUID();
   const c = colunasPessoa(d);
   const criados: Criado[] = [];
@@ -368,7 +374,7 @@ async function porNaEquipe(db: Banco, pessoaId: string, grupoId: string, anoId: 
 }
 
 /** Retiro do grupo no ano com esse nome. Se não existir, cria (e põe em `criados`, para o "Desfazer" apagar). */
-async function acharOuCriarRetiro(db: Banco, grupoId: string, anoId: string, nome: string, data: string, criados: Criado[]): Promise<string> {
+export async function acharOuCriarRetiro(db: Banco, grupoId: string, anoId: string, nome: string, data: string, criados: Criado[]): Promise<string> {
   const serie = normalizar(nome).replace(/\s+/g, '_');
   const r = await db.query<{ id: string }>(
     `select id from eventos where grupo_id = $1 and ano_id = $2 and tipo = 'retiro' and deleted_at is null
@@ -450,7 +456,7 @@ async function aplicarAtualizacao(db: Banco, pessoaId: string, d: PessoaEntrada,
     const atual = await db.query<{ id: string; concedido: boolean }>(`select id, concedido from consentimentos where pessoa_id = $1 and tipo = $2 and deleted_at is null`, [pessoaId, tipo]);
     if (atual.rows.length === 1 && atual.rows[0].concedido === valor) continue;
     const apagados = await db.query<{ id: string }>(`update consentimentos set deleted_at = now() where pessoa_id = $1 and tipo = $2 and deleted_at is null returning id`, [pessoaId, tipo]);
-    antes.consentimentosApagados.push(...apagados.rows.map((x) => x.id));
+    antes.consentimentosApagados!.push(...apagados.rows.map((x) => x.id));
     await inserirConsentimento(db, pessoaId, tipo, valor, origem, criados);
   }
   return { antes, criados };
@@ -610,7 +616,7 @@ export async function importar(db: PGlite, pedido: PedidoImportacao): Promise<Re
 }
 
 /** Grava a importação e o que ela fez em cada linha (para o relatório e o "Desfazer"). */
-async function registrarImportacao(db: Banco, i: {
+export async function registrarImportacao(db: Banco, i: {
   id: string; grupoId: string; anoId: string; tipo: TipoImportacao; eventoId: string | null; arquivo: string; assinatura: string;
   mapeamento: Record<string, string>; linhas: number; criadas: number; atualizadas: number; ignoradas: number; itens: unknown[][];
 }): Promise<void> {
@@ -633,10 +639,11 @@ async function listarImportacoes(db: Banco, grupo: SlugGrupo, id?: string): Prom
   return r.rows;
 }
 export const importacoes = (db: Banco, grupo: SlugGrupo) => listarImportacoes(db, grupo);
+export const importacaoFeita = async (db: Banco, grupo: SlugGrupo, id: string) => (await listarImportacoes(db, grupo, id))[0];
 
 const TABELAS_DESFAZIVEIS = new Set([
   'pessoas_documentos', 'responsaveis', 'consentimentos', 'crisma_matriculas', 'grupo_participantes', 'participacoes', 'inscricao_respostas',
-  'equipe_membros', 'eventos',
+  'equipe_membros', 'eventos', 'presencas', 'casas', 'casa_membros', 'salinhas', 'salinha_membros',
 ]);
 
 export async function desfazerImportacao(db: PGlite, importacaoId: string): Promise<void> {
@@ -652,19 +659,26 @@ export async function desfazerImportacao(db: PGlite, importacaoId: string): Prom
         if (!TABELAS_DESFAZIVEIS.has(c.tabela)) continue;
         await tx.query(`update ${c.tabela} set deleted_at = now() where id = $1`, [c.id]);
       }
+      for (const c of it.antes?.reativar ?? []) {
+        if (TABELAS_DESFAZIVEIS.has(c.tabela)) await tx.query(`update ${c.tabela} set deleted_at = null where id = $1`, [c.id]);
+      }
+      for (const v of it.antes?.voltar ?? []) {
+        if (v.tabela !== 'crisma_matriculas' && v.tabela !== 'grupo_participantes') continue;
+        await tx.query(`update ${v.tabela} set status = $2, data_saida = $3::date, motivo_saida = $4 where id = $1`, [v.id, v.valores.status, v.valores.data_saida, v.valores.motivo_saida]);
+      }
       if (it.acao === 'criada' && it.pessoa_id) {
         await tx.query(`update pessoas set deleted_at = now() where id = $1`, [it.pessoa_id]);
-      } else if (it.acao === 'atualizada' && it.pessoa_id && it.antes) {
+      } else if (it.acao === 'atualizada' && it.pessoa_id && it.antes?.pessoa) {
         const a = it.antes;
-        const p = a.pessoa as Record<string, unknown>;
+        const p = a.pessoa!;
         await tx.query(
           // Cópia antiga pode não ter as colunas novas: elas não existiam, então voltam vazias.
           `update pessoas set ${ATRIBUIR}, deleted_at = $${COLUNAS.length + 2} where id = $1`,
           [it.pessoa_id, ...COLUNAS.map((k) => p[k] ?? null), p.deleted_at]);
         if (a.tinhaDocumento) await tx.query(`update pessoas_documentos set cpf = $2, deleted_at = null where pessoa_id = $1`, [it.pessoa_id, a.cpf]);
         else await tx.query(`update pessoas_documentos set deleted_at = now() where pessoa_id = $1`, [it.pessoa_id]);
-        for (const r of a.responsaveisApagados) await tx.query(`update responsaveis set deleted_at = null where id = $1`, [r]);
-        for (const c of a.consentimentosApagados) await tx.query(`update consentimentos set deleted_at = null where id = $1`, [c]);
+        for (const r of a.responsaveisApagados ?? []) await tx.query(`update responsaveis set deleted_at = null where id = $1`, [r]);
+        for (const c of a.consentimentosApagados ?? []) await tx.query(`update consentimentos set deleted_at = null where id = $1`, [c]);
         for (const r of a.respostasApagadas ?? []) await tx.query(`update inscricao_respostas set deleted_at = null where id = $1`, [r]);
       }
     }

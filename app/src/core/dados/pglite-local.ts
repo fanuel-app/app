@@ -3,13 +3,14 @@
 import { PGlite } from '@electric-sql/pglite';
 import type { Copia, RepositorioDados } from './repositorio';
 import type {
-  Atribuicao, Carometro, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, NovoEncontro, ConfigGrupo, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, PessoaParecida,
+  Atribuicao, Carometro, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, NovoEncontro, ConfigGrupo, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, PessoaParecida,
   ResumoGrupo, ResumoImportacao, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo,
 } from './tipos';
 import { TURMA_DO_GRUPO } from './tipos';
 import type { Comparacao, TipoConferencia } from './tipos';
 import { garantirBase } from './base';
 import * as pessoas from './pglite-pessoas';
+import { importarHistorico } from './pglite-historico';
 import { dadosPainel } from './pglite-painel';
 import * as faltas from './pglite-faltas';
 import * as chamadas from './pglite-chamada';
@@ -271,6 +272,7 @@ export class RepositorioPGliteLocal implements RepositorioDados {
   desfazerConferencia(a: string, b: string, tipo: TipoConferencia): Promise<void> { return pessoas.desfazerConferencia(this.pg, a, b, tipo); }
   importacoes(grupo: SlugGrupo): Promise<ResumoImportacao[]> { return pessoas.importacoes(this.pg, grupo); }
   desfazerImportacao(importacaoId: string): Promise<void> { return pessoas.desfazerImportacao(this.pg, importacaoId); }
+  importarHistorico(pedido: PedidoHistorico): Promise<ResumoImportacao> { return importarHistorico(this.pg, pedido); }
 
   // ---------- Chamada ----------
   encontros(grupo: SlugGrupo, ano: number): Promise<Encontro[]> { return chamadas.encontros(this.pg, grupo, ano); }
