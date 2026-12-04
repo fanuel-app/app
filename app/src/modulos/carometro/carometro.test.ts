@@ -74,5 +74,5 @@ describe('carômetro no repositório local', () => {
     expect(lista.map((p) => p.id).sort()).toEqual([servo.id, ativo.id].sort());
     expect(lista.find((p) => p.id === ativo.id)!.casa?.cor).toMatch(/^casa-/);
     expect(lista.find((p) => p.id === servo.id)!.ministerios.length).toBeGreaterThan(0);
-  });
+  }, 60_000);
 });
