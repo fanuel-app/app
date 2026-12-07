@@ -40,7 +40,7 @@ importacoes (log + mapeamento de colunas por formulário)
 ## Tabelas
 
 ### `pessoas`: cadastro único
-nome, nome_normalizado (sem acentos e em minúsculas, usado na busca), apelido, data_nascimento, telefone (só dígitos com DDD, ex.: `31999999999`), escola, bairro, rua (rua e número), regiao, paroquia, batizado, batismo_paroquia, primeira_comunhao, primeira_comunhao_paroquia, foto_drive_id (só o ID do arquivo no Drive, sem imagem no banco), observacoes. A coluna `email` existe, mas o app não usa mais (só `responsaveis.email`). `grupos.config.paroquia`: quem foi da turma do grupo é mostrado como dessa paróquia (Crisma: Paróquia Bom Jesus do Vale).
+nome, nome_normalizado (sem acentos e em minúsculas, usado na busca), apelido, data_nascimento, telefone (só dígitos com DDD, ex.: `31999999999`), escola, bairro, rua (rua e número), regiao, paroquia, batizado, batismo_paroquia, primeira_comunhao, primeira_comunhao_paroquia, foto_drive_id (só o ID do arquivo no Drive, sem imagem no banco), observacoes. A coluna `email` existe, mas o app não usa mais. `grupos.config.paroquia`: quem foi da turma do grupo é mostrado como dessa paróquia (Crisma: Paróquia Bom Jesus do Vale).
 - **Duplicados**, por ordem de confiança:
   1. **CPF**, quando os dois registros têm: junta automaticamente, com relatório;
   2. telefone normalizado;
@@ -58,7 +58,7 @@ pessoa_id, cpf (só os 11 dígitos, validado pelo dígito verificador), rg (text
 - O CPF também é **opcional**: a pessoa pode existir sem ele (ex.: servos antigos).
 
 ### `responsaveis`: até 2 por pessoa (menores)
-pessoa_id, ordem (1 | 2), nome, telefone, email, parentesco, observacao, no_grupo_de_pais (bool: entrou no grupo de WhatsApp dos pais).
+pessoa_id, ordem (1 | 2), nome, telefone, email, parentesco, observacao, no_grupo_de_pais (bool: entrou no grupo de WhatsApp dos pais). A coluna `email` existe, mas o app não usa mais.
 
 ### `pessoas_saude`: dados sensíveis de saúde (acesso restrito)
 pessoa_id, restricao_alimentar, necessidades_especiais, medicamentos, observacao. Visível só para a coordenação, a secretaria e quem coordena o retiro.

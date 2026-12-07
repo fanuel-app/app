@@ -167,8 +167,8 @@ export async function ficha(db: Banco, pessoaId: string, ano: number, grupo: Slu
   const x = p.rows[0];
   if (!x) return null;
 
-  const resp = await db.query<{ ordem: number; nome: string; parentesco: string | null; telefone: string | null; email: string | null }>(
-    `select ordem, nome, parentesco, telefone, email from responsaveis where pessoa_id = $1 and deleted_at is null order by ordem`, [pessoaId]);
+  const resp = await db.query<{ ordem: number; nome: string; parentesco: string | null; telefone: string | null }>(
+    `select ordem, nome, parentesco, telefone from responsaveis where pessoa_id = $1 and deleted_at is null order by ordem`, [pessoaId]);
   const cons = await db.query<{ tipo: 'dados' | 'imagem'; concedido: boolean; data: string | null }>(
     `select tipo, concedido, to_char(data, 'YYYY-MM-DD') as data from consentimentos where pessoa_id = $1 and deleted_at is null order by created_at`, [pessoaId]);
 
@@ -277,8 +277,8 @@ const ATRIBUIR = COLUNAS.map((c, i) => `${c} = $${i + 2}`).join(', ');
 async function inserirResponsaveis(db: Banco, pessoaId: string, lista: ResponsavelEntrada[], criados: Criado[]) {
   for (const [i, r] of lista.filter((x) => !vazio(x.nome)).slice(0, 2).entries()) {
     const id = crypto.randomUUID();
-    await db.query(`insert into responsaveis (id, pessoa_id, ordem, nome, parentesco, telefone, email) values ($1, $2, $3, $4, $5, $6, $7)`,
-      [id, pessoaId, i + 1, r.nome.trim(), r.parentesco || null, r.telefone || null, r.email || null]);
+    await db.query(`insert into responsaveis (id, pessoa_id, ordem, nome, parentesco, telefone) values ($1, $2, $3, $4, $5, $6)`,
+      [id, pessoaId, i + 1, r.nome.trim(), r.parentesco || null, r.telefone || null]);
     criados.push({ tabela: 'responsaveis', id });
   }
 }
@@ -334,7 +334,7 @@ async function entradaAtual(db: Banco, pessoaId: string): Promise<PessoaEntrada>
     `select p.*, to_char(p.data_nascimento, 'YYYY-MM-DD') as nasc, d.cpf
      from pessoas p left join pessoas_documentos d on d.pessoa_id = p.id and d.deleted_at is null where p.id = $1`, [pessoaId]);
   const x = r.rows[0];
-  const resp = await db.query<ResponsavelEntrada>(`select nome, parentesco, telefone, email from responsaveis where pessoa_id = $1 and deleted_at is null order by ordem`, [pessoaId]);
+  const resp = await db.query<ResponsavelEntrada>(`select nome, parentesco, telefone from responsaveis where pessoa_id = $1 and deleted_at is null order by ordem`, [pessoaId]);
   return {
     nome: x.nome!, apelido: x.apelido, dataNascimento: x.nasc, telefone: x.telefone, genero: x.genero as PessoaEntrada['genero'],
     escola: x.escola, bairro: x.bairro, rua: x.rua, paroquia: x.paroquia, observacoes: x.observacoes, cpf: x.cpf, responsaveis: resp.rows,
@@ -538,8 +538,8 @@ export async function comparacao(db: Banco, grupo: SlugGrupo, ano: number): Prom
   const p = await db.query<Omit<PessoaComparavel, 'naTurma' | 'responsaveis'>>(
     `select p.id, p.nome, to_char(p.data_nascimento, 'YYYY-MM-DD') as "dataNascimento", p.telefone, d.cpf
      from pessoas p left join pessoas_documentos d on d.pessoa_id = p.id and d.deleted_at is null where p.deleted_at is null`);
-  const r = await db.query<{ pessoa_id: string; nome: string; telefone: string | null; email: string | null }>(
-    `select pessoa_id, nome, telefone, email from responsaveis where deleted_at is null order by ordem`);
+  const r = await db.query<{ pessoa_id: string; nome: string; telefone: string | null }>(
+    `select pessoa_id, nome, telefone from responsaveis where deleted_at is null order by ordem`);
   const resp = new Map<string, PessoaComparavel['responsaveis']>();
   for (const { pessoa_id, ...x } of r.rows) resp.set(pessoa_id, [...(resp.get(pessoa_id) ?? []), x]);
   const c = await db.query<Comparacao['conferidos'][number]>(`select pessoa_a as a, pessoa_b as b, tipo from pares_conferidos where deleted_at is null`);

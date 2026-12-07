@@ -7,8 +7,8 @@ import { cpfValido, validarPessoa } from './schemas';
 export type CampoFicha =
   | 'nome' | 'apelido' | 'dataNascimento' | 'telefone' | 'cpf' | 'genero' | 'escola' | 'bairro' | 'rua' | 'paroquia' | 'observacoes' | 'foto'
   | 'sacramentos' | 'batizado' | 'batismoParoquia' | 'primeiraComunhao' | 'comunhaoParoquia'
-  | 'resp1Nome' | 'resp1Parentesco' | 'resp1Telefone' | 'resp1Email'
-  | 'resp2Nome' | 'resp2Parentesco' | 'resp2Telefone' | 'resp2Email'
+  | 'resp1Nome' | 'resp1Parentesco' | 'resp1Telefone'
+  | 'resp2Nome' | 'resp2Parentesco' | 'resp2Telefone'
   | 'consentimentoDados' | 'consentimentoImagem'
   | 'anoEscolar'
   /** Guardada na inscrição, com a pergunta original. Várias colunas podem ir para cá. */
@@ -36,11 +36,9 @@ export const CAMPOS: { chave: Exclude<CampoFicha, 'ignorar' | 'resposta'>; rotul
   { chave: 'resp1Nome', rotulo: 'Nome', parte: 'Responsável 1' },
   { chave: 'resp1Parentesco', rotulo: 'Parentesco', parte: 'Responsável 1' },
   { chave: 'resp1Telefone', rotulo: 'Celular', parte: 'Responsável 1' },
-  { chave: 'resp1Email', rotulo: 'E-mail', parte: 'Responsável 1' },
   { chave: 'resp2Nome', rotulo: 'Nome', parte: 'Responsável 2' },
   { chave: 'resp2Parentesco', rotulo: 'Parentesco', parte: 'Responsável 2' },
   { chave: 'resp2Telefone', rotulo: 'Celular', parte: 'Responsável 2' },
-  { chave: 'resp2Email', rotulo: 'E-mail', parte: 'Responsável 2' },
   { chave: 'consentimentoDados', rotulo: 'Autoriza o uso dos dados', parte: 'Autorizações' },
   { chave: 'consentimentoImagem', rotulo: 'Autoriza o uso de imagem', parte: 'Autorizações' },
   { chave: 'anoEscolar', rotulo: 'Ano escolar', parte: 'Inscrição' },
@@ -91,7 +89,7 @@ export function reconhecer(cabecalho: string): CampoFicha {
   if (responsavel) {
     const n = tem(h, ' 2 ', '2)', 'segundo', ' pai ') ? 2 : 1;
     if (tem(h, 'parentesco', 'grau', 'relacao')) return `resp${n}Parentesco`;
-    if (tem(h, 'mail')) return `resp${n}Email`;
+    if (tem(h, 'mail')) return 'ignorar'; // o app não guarda e-mail de ninguém
     if (tem(h, 'celular', 'telefone', 'whats', 'contato', 'fone')) return `resp${n}Telefone`;
     if (tem(h, 'nome') || h.trim().split(' ').length <= 3) return `resp${n}Nome`;
     return 'ignorar';
@@ -100,7 +98,7 @@ export function reconhecer(cabecalho: string): CampoFicha {
   // Antes de "escola": "ano escolar" também contém "escola".
   if (tem(h, 'ano escolar', ' serie ', 'ano que cursa', 'ano que esta cursando', 'ano da escola', 'ano na escola', 'escolaridade')) return 'anoEscolar';
   if (tem(h, ' cpf ')) return 'cpf';
-  if (tem(h, 'mail')) return 'ignorar'; // a ficha da pessoa não guarda e-mail (só a dos responsáveis)
+  if (tem(h, 'mail')) return 'ignorar';
   if (tem(h, 'celular', 'telefone', 'whats', 'fone')) return 'telefone';
   if (tem(h, 'apelido', 'gosta de ser chamad', 'nome social')) return 'apelido';
   if (tem(h, ' sexo ', 'genero')) return 'genero';
@@ -275,7 +273,7 @@ export function converterLinha(valores: string[], cabecalhos: string[], mapa: Re
     if (!nome) continue;
     responsaveis.push({
       nome: arrumarNome(nome), parentesco: v[`resp${n}Parentesco`] ?? null,
-      telefone: fone(`resp${n}Telefone`, `do responsável ${n} `), email: v[`resp${n}Email`]?.toLowerCase() ?? null,
+      telefone: fone(`resp${n}Telefone`, `do responsável ${n} `),
     });
   }
   if (responsaveis.length) d.responsaveis = responsaveis;

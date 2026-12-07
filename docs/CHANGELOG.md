@@ -9,6 +9,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 ## [Não lançado]
 
 ### Para quem usa
+- **E-mail do responsável saiu** do formulário, da ficha, da importação e do modelo de formulário de retiro. **Repetidas e irmãos** passa a comparar os responsáveis só pelo celular e pelo nome. Se você já criou um formulário de retiro pelo modelo, pode apagar essa pergunta.
 - **Importação:** uma planilha com título em cima das colunas agora é lida, e a coluna **Crismando** é reconhecida como nome.
 - **Importar histórico com as planilhas da Crisma como estão:** a base, a lista de quem saiu, a chamada e a celebração não precisam mais ser reorganizadas. Em lista sem a coluna "Situação", o app pergunta se é de quem saiu ou de quem crismou. Na chamada, dá para marcar quais dias foram **retiro**.
 - **Importar histórico:** o modelo "casas e salinhas" virou **salinhas e células**. A casa não entra mais pelo histórico.
@@ -55,6 +56,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 - Abas "Financeiro" (coordenação geral) e "Orçamento" (coordenação de ministério) como "em breve".
 
 ### Técnico
+- Sai `email` de `ResponsavelEntrada`, `PessoaComparavel`, schema, `CampoFicha` e `semelhantes.ts`. A coluna `responsaveis.email` fica no banco, sem uso; **editar uma ficha deixa o e-mail antigo só na linha apagada (soft delete)**.
 - Checagem em todo pull request para a `main` (`.github/workflows/checar-pr.yml`): `npm ci`, `npx tsc -b`, `npx eslint src`, `npm test` e `npm run build` em `app/`, com Node 22. O resultado aparece no próprio PR. Não publica nada e não usa segredos. Como ler: [docs/operacao/publicar.md](operacao/publicar.md#checagem-no-pull-request).
 - Dependências atualizadas por segurança (`npm audit`): `zod` 3 → 4.6.7, `react-router-dom` 6 → 7.18.6 e `@faker-js/faker` 9 → 10.6.0, sem mudar código. Ficam pendentes `cross-spawn` (só no eslint e no build; a correção 7.1.x saiu há menos de 2 semanas) e `glob`/`minimatch` (dentro de `workbox-build`, do `vite-plugin-pwa`, sem versão corrigida). Os dois rodam só na máquina de quem desenvolve, não no app publicado.
 - Dados fictícios: os primeiros nomes saem de uma lista própria (`NOMES_FEMININOS` e `NOMES_MASCULINOS` em `seed-ficticio.ts`), de gente da idade dos grupos e a maioria bíblicos (Rebeca, Sara, Davi, Samuel…). Sobrenomes e responsáveis continuam vindo do faker.

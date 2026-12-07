@@ -10,13 +10,13 @@ import { arrumarNome, lerCpf, lerTelefone } from './campos';
 import { validarPessoa, type ErrosPessoa } from './schemas';
 import { formatarTelefone } from './formato';
 
-interface Resp { nome: string; parentesco: string; telefone: string; email: string }
+interface Resp { nome: string; parentesco: string; telefone: string }
 interface Form {
   nome: string; apelido: string; dataNascimento: string; telefone: string; cpf: string; genero: string;
   escola: string; bairro: string; rua: string; paroquia: string; observacoes: string; resp: [Resp, Resp]; dados: string; imagem: string;
   batizado: string; batismoParoquia: string; primeiraComunhao: string; comunhaoParoquia: string;
 }
-const respVazio = (): Resp => ({ nome: '', parentesco: '', telefone: '', email: '' });
+const respVazio = (): Resp => ({ nome: '', parentesco: '', telefone: '' });
 const VAZIO: Form = {
   nome: '', apelido: '', dataNascimento: '', telefone: '', cpf: '', genero: '', escola: '', bairro: '', rua: '', paroquia: '', observacoes: '',
   batizado: '', batismoParoquia: '', primeiraComunhao: '', comunhaoParoquia: '',
@@ -42,7 +42,7 @@ export function FormularioPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoa
       if (!x) { setFalhou('Não achei esta ficha. Ela pode ter sido apagada.'); return; }
       const r = (i: number): Resp => {
         const y = x.responsaveis[i];
-        return y ? { nome: y.nome, parentesco: y.parentesco ?? '', telefone: formatarTelefone(y.telefone), email: y.email ?? '' } : respVazio();
+        return y ? { nome: y.nome, parentesco: y.parentesco ?? '', telefone: formatarTelefone(y.telefone) } : respVazio();
       };
       const ultimo = (t: 'dados' | 'imagem') => [...x.consentimentos].reverse().find((c) => c.tipo === t);
       const sn = (t: 'dados' | 'imagem') => { const c = ultimo(t); return c ? (c.concedido ? 'sim' : 'nao') : ''; };
@@ -72,7 +72,7 @@ export function FormularioPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoa
     cpf: lerCpf(f.cpf), genero: (f.genero || null) as PessoaEntrada['genero'], escola: f.escola, bairro: f.bairro, rua: f.rua, paroquia: f.paroquia, observacoes: f.observacoes,
     batizado: simNao(f.batizado), batismoParoquia: f.batizado === 'nao' ? '' : f.batismoParoquia,
     primeiraComunhao: simNao(f.primeiraComunhao), comunhaoParoquia: f.primeiraComunhao === 'nao' ? '' : f.comunhaoParoquia,
-    responsaveis: f.resp.filter((r) => r.nome.trim()).map((r) => ({ nome: arrumarNome(r.nome), parentesco: r.parentesco, telefone: lerTelefone(r.telefone), email: r.email.trim().toLowerCase() })),
+    responsaveis: f.resp.filter((r) => r.nome.trim()).map((r) => ({ nome: arrumarNome(r.nome), parentesco: r.parentesco, telefone: lerTelefone(r.telefone) })),
     consentimentoDados: simNao(f.dados), consentimentoImagem: simNao(f.imagem),
   });
 
@@ -82,7 +82,7 @@ export function FormularioPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoa
     const v = validarPessoa(entrada);
     // Responsável sem nome mas com celular: avisa em vez de perder o celular.
     const errosResp: ErrosPessoa = {};
-    f.resp.forEach((r, i) => { if (!r.nome.trim() && (r.telefone.trim() || r.email.trim())) errosResp[`resp.${i}.nome`] = 'Escreva o nome do responsável.'; });
+    f.resp.forEach((r, i) => { if (!r.nome.trim() && r.telefone.trim()) errosResp[`resp.${i}.nome`] = 'Escreva o nome do responsável.'; });
     const todos = { ...(v.ok ? {} : traduzirErros(v.erros, f)), ...errosResp };
     setErros(todos);
     if (Object.keys(todos).length) {
@@ -149,9 +149,6 @@ export function FormularioPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoa
           </Campo>
           <Campo id={`r${i}-telefone`} rotulo="Celular" erro={erros[`resp.${i}.telefone`]}>
             <input id={`r${i}-telefone`} className="fnl-campo__entrada" type="tel" inputMode="tel" value={f.resp[i].telefone} onChange={(e) => setResp(i, 'telefone', e.target.value)} placeholder="(31) 99999-8888" />
-          </Campo>
-          <Campo id={`r${i}-email`} rotulo="E-mail" erro={erros[`resp.${i}.email`]}>
-            <input id={`r${i}-email`} className="fnl-campo__entrada" type="email" inputMode="email" autoCapitalize="none" value={f.resp[i].email} onChange={(e) => setResp(i, 'email', e.target.value)} />
           </Campo>
         </fieldset>
       ))}

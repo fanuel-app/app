@@ -101,7 +101,7 @@ describe('converter linha', () => {
     expect(r.avisos).toEqual([]);
     expect(r.dados).toEqual({
       nome: 'João Pedro Souza', dataNascimento: '2010-04-10', telefone: '31988887777', cpf: '52998224725',
-      responsaveis: [{ nome: 'Ana Souza', parentesco: 'Mãe', telefone: '31977776666', email: null }],
+      responsaveis: [{ nome: 'Ana Souza', parentesco: 'Mãe', telefone: '31977776666' }],
       consentimentoDados: true, consentimentoImagem: false, batismoParoquia: 'Paróquia X',
     });
   });

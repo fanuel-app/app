@@ -189,7 +189,6 @@ export function FichaPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoaId: s
               {contatos ? (
                 <dl className="ficha-dados">
                   <Dado rotulo="Celular">{r.telefone && <Telefone t={r.telefone} />}</Dado>
-                  <Dado rotulo="E-mail">{r.email}</Dado>
                 </dl>
               ) : <p className="apoio">Os contatos aparecem só para a coordenação e a secretaria.</p>}
             </section>

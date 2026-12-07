@@ -3,7 +3,7 @@ titulo: Como importar uma planilha
 perfis: [coord_geral, coord_ministerio]
 telas: [/g/:grupo/pessoas/importar, /g/:grupo/pessoas/historico]
 video: "não tem"
-atualizado_em: 2026-12-03
+atualizado_em: 2026-12-07
 ---
 
 # Como importar uma planilha
@@ -30,7 +30,7 @@ Para usar só o link, sem baixar, veja [Como conectar uma planilha](conectar-pla
    - O app escolhe sozinho o que reconhece (nome, nascimento, **Ano escolar**…).
    - **Foto (link do Drive):** a coluna do upload da foto no Form. O app guarda só onde a foto está no Drive e mostra na ficha se a pessoa **tem** ou **não tem** foto. A foto aparece no **Carômetro**, para quem tem acesso à pasta de fotos.
    - **Guardar como resposta da inscrição:** a pergunta e a resposta aparecem na ficha, em **Inscrição**. É o que acontece com as perguntas que não são da ficha, como "Já participou do Fanuel?" ou outras observações.
-   - **Não importar:** fica de fora (ex.: carimbo de data/hora, comprovantes).
+   - **Não importar:** fica de fora (ex.: carimbo de data/hora, comprovantes, e-mails).
 
 ![As colunas da planilha e para onde vai cada uma](img/importar-planilha-2.jpg)
 
@@ -44,7 +44,7 @@ Para usar só o link, sem baixar, veja [Como conectar uma planilha](conectar-pla
 
 ![Importação concluída, com o botão Desfazer importação](img/importar-planilha-5.jpg)
 
-O app guarda o endereço, o batismo, a Primeira Comunhão e as respostas da inscrição. O e-mail de quem preencheu não entra: na ficha, só os responsáveis têm e-mail.
+O app guarda o endereço, o batismo, a Primeira Comunhão e as respostas da inscrição. E-mails não entram, nem o de quem preencheu nem o dos responsáveis.
 
 **Pronto!** Aparece quantas fichas são novas e quantas foram atualizadas. Apague o arquivo da pasta Downloads, porque ele tem dados pessoais.
 
