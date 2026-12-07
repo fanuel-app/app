@@ -4,9 +4,13 @@ import { Aviso, Botao } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { baixarArquivo } from '../../core/arquivos';
-import { gerarCsv, lerArquivo } from '../../core/importacao/planilha';
+import { gerarCsv, lerArquivo, type Planilha } from '../../core/importacao/planilha';
+import { lerLinkPlanilha } from '../../core/importacao/linkGoogle';
+import { lerChave, type ChaveGoogle } from '../../core/google/chave';
+import { lerPlanilhaGoogle } from '../../core/google/planilhas';
 import { doGrupo, NOME_PARTICIPANTE, type Comparacao, type LinhaHistorico, type ModeloHistorico, type ResumoImportacao, type SlugGrupo } from '../../core/dados/tipos';
 import { ImportacoesFeitas } from '../pessoas/Importar';
+import { CampoLinkPlanilha, CopiarEmail } from '../pessoas/LinkPlanilha';
 import { acharPessoa, cabecalhoModelo, candidatos, lerHistorico, modelosDoGrupo, pessoaDaLinha, type Achado, type Leitura, type LinhaLida, type Modelo } from './regras';
 
 interface Lida { arquivo: string; leitura: Leitura; achados: Achado[] }
@@ -27,6 +31,7 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
   const [erro, setErro] = useState<string | null>(null);
   const [resultado, setResultado] = useState<ResumoImportacao | null>(null);
   const [feitas, setFeitas] = useState<ResumoImportacao[]>([]);
+  const [link, setLink] = useState('');
   const modelo = modelos.find((m) => m.modelo === escolhido)!;
   const opcoesAno = [...new Set([ano, ano - 1, ano - 2, ano - 3, ano - 4, ano - 5, ...anos.filter((a) => a <= ano)])].sort((a, b) => b - a);
 
@@ -34,16 +39,18 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
   useEffect(() => { dados.importacoes(grupo).then((f) => setFeitas(f.filter((i) => i.tipo.startsWith('historico_')))); }, [dados, grupo, resultado]);
   const naTurma = pessoas?.filter((p) => p.naTurma).length ?? 0;
 
-  const escolherArquivo = async (f: File | undefined) => {
-    if (!f || !pessoas) return;
+  /** Lê a planilha (do arquivo ou do link) e acha as pessoas, para conferir antes de importar. */
+  const abrir = async (ler: () => Promise<{ nome: string; planilha: Planilha }>) => {
+    if (!pessoas) return;
     setErro(null); setOcupado('Lendo a planilha…');
     try {
-      const leitura = lerHistorico(await lerArquivo(f), modelo.modelo, grupo);
+      const { nome, planilha } = await ler();
+      const leitura = lerHistorico(planilha, modelo.modelo, grupo);
       const lista = candidatos(pessoas, modelo.soDaTurma);
-      setLida({ arquivo: f.name, leitura, achados: leitura.linhas.map((l) => (l.conteudo ? acharPessoa(l.nome, l.nascimento, lista) : { tipo: 'nenhuma' })) });
+      setLida({ arquivo: nome, leitura, achados: leitura.linhas.map((l) => (l.conteudo ? acharPessoa(l.nome, l.nascimento, lista) : { tipo: 'nenhuma' })) });
       setRecusados(new Set());
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Não consegui ler este arquivo.');
+      setErro(e instanceof Error ? e.message : 'Não consegui ler esta planilha.');
     } finally { setOcupado(null); }
   };
 
@@ -62,7 +69,7 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
         grupo, ano: anoHist, modelo: modelo.modelo, arquivo: lida.arquivo, linhas, ignoradas: lida.leitura.linhas.length - linhas.length,
       });
       await atualizarEstado();
-      setResultado(r); setLida(null);
+      setResultado(r); setLida(null); setLink('');
     } catch (e) {
       console.error(e);
       setErro('A importação não deu certo e nada foi salvo. Tente de novo.');
@@ -143,10 +150,11 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
               <Aviso tipo="atencao" titulo={`Ninguém na turma de ${anoHist} ainda`}>Importe a turma primeiro: esta planilha procura as pessoas nela.</Aviso>
             )}
             <label className="arquivo">
-              <input type="file" disabled={pessoas == null} accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={(e) => { escolherArquivo(e.target.files?.[0]); e.target.value = ''; }} />
+              <input type="file" disabled={pessoas == null} accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={(e) => { const f = e.target.files?.[0]; if (f) void abrir(async () => ({ nome: f.name, planilha: await lerArquivo(f) })); e.target.value = ''; }} />
               <Icone nome="upload" />
               <span><strong>Escolher a planilha de {modelo.titulo.toLowerCase()}</strong><br /><span className="apoio">Arquivo .xlsx (Excel) ou .csv, de {anoHist}</span></span>
             </label>
+            <PeloLink link={link} setLink={setLink} desabilitado={pessoas == null} aoLer={(chave, id, gid) => abrir(() => lerPlanilhaGoogle(chave, id, gid))} />
           </section>
 
           <ImportacoesFeitas feitas={feitas} aoDesfazer={desfazer} />
@@ -158,6 +166,29 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
           aoImportar={importar} aoVoltar={() => setLida(null)} />
       )}
     </div>
+  );
+}
+
+/** Em vez do arquivo: cola o link da planilha do Google. Lê uma vez só, sem ficar acompanhando. */
+function PeloLink({ link, setLink, desabilitado, aoLer }: {
+  link: string; setLink: (v: string) => void; desabilitado: boolean; aoLer: (chave: ChaveGoogle, googleId: string, gid: number | null) => void;
+}) {
+  const [chave, setChave] = useState<ChaveGoogle | null | undefined>(undefined);
+  useEffect(() => { lerChave().then(setChave, () => setChave(null)); }, []);
+  const l = link.trim() ? lerLinkPlanilha(link) : null;
+  if (chave === undefined) return null;
+  if (chave === null) {
+    return <p className="apoio">Para usar o link de uma planilha do Google, ligue o Google neste aparelho em <Link to="../planilhas" relative="path">Planilhas conectadas</Link>.</p>;
+  }
+  return (
+    <>
+      <h3 className="titulo-3" style={{ margin: 0 }}>Ou use o link da planilha</h3>
+      <p className="apoio">Antes, compartilhe a planilha com este e-mail, como <strong>Leitor</strong>:</p>
+      <p className="planilha__email">{chave.email}</p>
+      <div className="linha-botoes"><CopiarEmail email={chave.email} /></div>
+      <CampoLinkPlanilha valor={link} aoMudar={setLink} ajuda="Abra a aba que você quer importar e copie o endereço lá do alto." />
+      <Botao variante="secundario" className="importar__baixar" disabled={desabilitado || !l?.ok} onClick={() => { if (l?.ok) aoLer(chave, l.googleId, l.gid); }}>Ler planilha</Botao>
+    </>
   );
 }
 
@@ -181,7 +212,7 @@ function Conferir({ lida, modelo, ano, prontas, recusados, setRecusados, aoImpor
     return (
       <>
         <Aviso tipo="erro" titulo="Esta planilha não está no modelo">{leitura.erro} Confira os títulos das colunas e tente de novo.</Aviso>
-        <Botao variante="secundario" onClick={aoVoltar}>Escolher outro arquivo</Botao>
+        <Botao variante="secundario" onClick={aoVoltar}>Escolher outra planilha</Botao>
       </>
     );
   }
@@ -265,7 +296,7 @@ function Conferir({ lida, modelo, ano, prontas, recusados, setRecusados, aoImpor
 
       <div className="formulario__acoes">
         <Botao largo onClick={aoImportar} disabled={prontas === 0}>Importar {prontas} {prontas === 1 ? 'linha' : 'linhas'}</Botao>
-        <Botao variante="discreto" onClick={aoVoltar}>Escolher outro arquivo</Botao>
+        <Botao variante="discreto" onClick={aoVoltar}>Escolher outra planilha</Botao>
       </div>
     </>
   );

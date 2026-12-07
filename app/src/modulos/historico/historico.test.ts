@@ -44,6 +44,12 @@ describe('histórico: regras', () => {
     expect(l.linhas[1].conteudo).toBeNull();
   });
 
+  it('planilha lida pelo link: as datas vêm como número, também nos títulos', () => {
+    const l = lerHistorico(montar([['Nome completo', 'Data de nascimento', '45718'], ['Ana Inventada Souza', '40179', 'P']]), 'presencas', 'crisma');
+    expect(l.linhas[0].nascimento).toBe('2010-01-01');
+    expect(l.linhas[0].conteudo).toEqual({ modelo: 'presencas', marcas: [{ data: '2025-03-02', tema: null, status: 'presente' }] });
+  });
+
   it('falta coluna obrigatória: não importa', () => {
     expect(lerHistorico(montar([['Nome completo', 'Data do retiro'], ['x', '01/01/2025']]), 'retiros', 'goff').erro).toBe('Falta a coluna "Retiro".');
   });

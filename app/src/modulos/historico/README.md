@@ -3,7 +3,7 @@
 > Camada 1 (técnica). Decisão: [ADR-0009](../../../../docs/tecnica/adr/0009-tipos-de-formulario-e-historico.md).
 
 ## Para que serve
-Importar planilhas de anos anteriores, já organizadas (não de formulário), em modelos fixos. Usado uma vez por grupo e ano; daqui para frente, os dados entram pelos formulários (`modulos/pessoas/Importar.tsx`).
+Importar planilhas de anos anteriores, já organizadas (não de formulário), em modelos fixos. A planilha vem de um arquivo (.xlsx ou .csv) ou do link do Google, lido uma vez só com a mesma chave das [planilhas conectadas](../../../../docs/tecnica/adr/0007-planilhas-conectadas-com-conta-de-servico.md), sem ficar acompanhando. Usado uma vez por grupo e ano; daqui para frente, os dados entram pelos formulários (`modulos/pessoas/Importar.tsx`).
 
 ## Telas
 | Rota | Tela | Perfis que acessam | Artigo do manual |
@@ -31,4 +31,4 @@ Importar planilhas de anos anteriores, já organizadas (não de formulário), em
 7. "Desfazer" (o mesmo das inscrições): apaga o que foi criado, reativa o que foi apagado e volta a situação na turma.
 
 ## Testes
-`historico.test.ts`: modelos por grupo, colunas e valores, achar a pessoa, leitura das presenças, e importar + desfazer os quatro modelos sobre o seed fictício.
+`historico.test.ts`: modelos por grupo, colunas e valores, achar a pessoa, leitura das presenças (também com datas em número, como vêm pelo link), e importar + desfazer os quatro modelos sobre o seed fictício.

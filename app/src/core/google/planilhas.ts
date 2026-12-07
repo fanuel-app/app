@@ -32,7 +32,7 @@ async function token(c: ChaveGoogle): Promise<string> {
     method: 'POST',
     body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: `${corpo}.${b64url(new Uint8Array(ass))}` }),
   });
-  if (r.status >= 500 || r.status === 429) throw new ErroGoogle('O Google está ocupado. O app tenta de novo em alguns minutos.', true);
+  if (r.status >= 500 || r.status === 429) throw new ErroGoogle('O Google está ocupado. Tente de novo em alguns minutos.', true);
   if (!r.ok) throw new ErroGoogle('O Google não aceitou a chave. Ela pode ter sido cancelada, ou a hora deste aparelho está errada.');
   const j = (await r.json()) as { access_token: string; expires_in: number };
   guardado = { email: c.email, token: j.access_token, ate: Date.now() + j.expires_in * 1000 };
@@ -48,7 +48,7 @@ async function api<T>(c: ChaveGoogle, caminho: string): Promise<T> {
   if (r.status === 403) throw new ErroGoogle(`Esta planilha ainda não foi compartilhada com ${c.email}. No Google Planilhas, toque em Compartilhar e inclua esse e-mail como Leitor.`);
   if (r.status === 404) throw new ErroGoogle('Planilha não encontrada. Confira o link.');
   if (r.status === 400 && /not supported/i.test(corpo)) throw new ErroGoogle('Este link é de um arquivo do Excel. No Google Planilhas, use Arquivo › Salvar como Planilhas Google e copie o link novo.');
-  if (r.status === 429 || r.status >= 500) throw new ErroGoogle('O Google está ocupado. O app tenta de novo em alguns minutos.', true);
+  if (r.status === 429 || r.status >= 500) throw new ErroGoogle('O Google está ocupado. Tente de novo em alguns minutos.', true);
   throw new ErroGoogle('Não consegui ler a planilha.');
 }
 

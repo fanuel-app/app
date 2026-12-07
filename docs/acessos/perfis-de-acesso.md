@@ -31,7 +31,7 @@
 
 **Painel da turma:** secretaria e coordenação geral do grupo, e coordenação geral do Fanuel.
 
-**Planilhas conectadas:** quem edita as pessoas do grupo, no aparelho que tem a chave do Google. A chave lê todas as planilhas compartilhadas com ela, então fica só em aparelhos de confiança.
+**Planilhas conectadas e histórico pelo link:** quem edita as pessoas do grupo, no aparelho que tem a chave do Google. A chave lê todas as planilhas compartilhadas com ela, então fica só em aparelhos de confiança.
 
 **Finanças:** a coordenação geral vê o Financeiro do grupo e aprova os orçamentos; a coordenação de cada ministério monta o orçamento do seu ministério.
 

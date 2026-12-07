@@ -3,7 +3,7 @@ titulo: Como importar o histórico (anos anteriores)
 perfis: [coord_geral, coord_ministerio]
 telas: [/g/:grupo/pessoas/historico]
 video: "não tem"
-atualizado_em: 2026-12-03
+atualizado_em: 2026-12-07
 ---
 
 # Como importar o histórico (anos anteriores)
@@ -33,7 +33,7 @@ A **Data de nascimento** não é obrigatória, mas ajuda o app a achar a pessoa 
 
 ![O ano das planilhas e o botão Importar a turma de 2025](img/importar-historico-1.jpg)
 
-4. Volte para **Importar histórico**, escolha o modelo e toque em **Escolher a planilha**.
+4. Volte para **Importar histórico**, escolha o modelo e toque em **Escolher a planilha**. Ou use o link (veja abaixo).
 
 ![A escolha do modelo de planilha](img/importar-historico-2.jpg)
 
@@ -44,6 +44,17 @@ A **Data de nascimento** não é obrigatória, mas ajuda o app a achar a pessoa 
 6. Toque em **Importar**.
 
 **Pronto!** Aparece quantas linhas entraram. Importar a mesma planilha de novo não repete nada: só entra o que faltou.
+
+## Usar o link em vez do arquivo
+
+Se a planilha é do Google, não precisa baixar. Isso funciona no aparelho que tem a chave do Google ([Como conectar uma planilha](conectar-planilha.md)).
+
+1. Em **Ou use o link da planilha**, toque em **Copiar e-mail**.
+2. Na planilha do Google, toque em **Compartilhar**, cole o e-mail e escolha **Leitor**.
+3. Abra a aba que você quer importar e copie o endereço lá do alto.
+4. No app, cole em **Link da planilha** e toque em **Ler planilha**.
+
+Daí é igual: confira o resumo e toque em **Importar**. O app lê a planilha só essa vez. O que mudar nela depois não entra sozinho.
 
 ## Bom saber
 
@@ -60,6 +71,8 @@ Toque em **Desfazer importação**, ou depois, em **Importar histórico › Impo
 
 | O que aparece | O que fazer |
 |---|---|
+| "Esta planilha ainda não foi compartilhada" | Compartilhe a planilha com o e-mail que aparece na tela, como **Leitor** |
+| "Este link é de um arquivo do Excel" | Na planilha, use **Arquivo › Salvar como Planilhas Google** e copie o link novo |
 | "Esta planilha não está no modelo" | Confira os títulos das colunas: compare com a planilha modelo |
 | "Nenhuma coluna de encontro" | Nas presenças, o título de cada encontro precisa ser a data (ex.: 02/03/2025) |
 | "Ninguém na turma de 2025 ainda" | Importe a turma daquele ano primeiro (passo 3) |
