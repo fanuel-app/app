@@ -27,4 +27,4 @@
 - **A validar:** os títulos e o texto das autorizações do modelo de retiro, com as coordenações e com a assessoria jurídica (a pergunta sobre saúde é dado sensível). O modelo de formulário de servos ainda não existe.
 
 ## Atualização (2026-12-07)
-As planilhas reais da Crisma não seguem os modelos à risca. O app passou a aceitá-las como estão (título em cima, listas sem "Situação") em vez de pedir que a pessoa as reorganize. O modelo "casas e salinhas" virou "salinhas e células": a casa não entra no histórico.
+As planilhas reais da Crisma não seguem os modelos à risca. O app passou a aceitá-las como estão (título em cima, chamada com datas e temas em duas linhas, listas sem "Situação") em vez de pedir que a pessoa as reorganize. O modelo "casas e salinhas" virou "salinhas e células": a casa não entra no histórico.

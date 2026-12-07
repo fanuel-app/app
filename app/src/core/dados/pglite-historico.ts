@@ -86,6 +86,24 @@ async function acharOuCriarEncontro(x: Contexto, data: string, tema: string | nu
   return id;
 }
 
+async function retiroDoAno(x: Contexto, nome: string, data: string, criados: Criado[]): Promise<string> {
+  const chave = `retiro:${normalizar(nome)}`;
+  let id = x.cache.get(chave);
+  if (!id) {
+    id = await acharOuCriarRetiro(x.db, x.grupoId, x.anoId, nome, data, criados);
+    x.cache.set(chave, id);
+  }
+  return id;
+}
+
+async function porNoRetiroPassado(x: Contexto, eventoId: string, pessoaId: string, como: 'participante' | 'servo', funcao: string | null, criados: Criado[]) {
+  const r = await x.db.query<{ id: string }>(
+    `insert into participacoes as t (id, evento_id, pessoa_id, tipo, funcao, status_inscricao) values ($1, $2, $3, $4, $5, 'confirmado')
+     on conflict (evento_id, pessoa_id) do update set deleted_at = null, tipo = excluded.tipo, funcao = excluded.funcao, status_inscricao = 'confirmado'
+     where t.deleted_at is not null returning t.id`, [crypto.randomUUID(), eventoId, pessoaId, como, funcao]);
+  if (r.rows[0]) criados.push({ tabela: 'participacoes', id: r.rows[0].id });
+}
+
 /** Aplica uma linha do histórico à pessoa. O que criar vai para `criados`; o que apagar ou mudar, para `antes`. */
 async function aplicar(x: Contexto, pedido: PedidoHistorico, l: LinhaHistorico, pessoaId: string, criados: Criado[], antes: Required<Pick<Antes, 'reativar' | 'voltar'>>): Promise<void> {
   if (l.modelo === 'divisoes') {
@@ -108,7 +126,9 @@ async function aplicar(x: Contexto, pedido: PedidoHistorico, l: LinhaHistorico, 
     await x.db.query(`update ${tabela} set status = $2, data_saida = $3::date, motivo_saida = $4 where id = $1`, [atual.id, status, data, motivo]);
   } else if (l.modelo === 'presencas') {
     for (const m of l.marcas) {
-      const eventoId = await acharOuCriarEncontro(x, m.data, m.tema, criados);
+      const retiro = pedido.retiros?.[m.data]?.trim();
+      const eventoId = retiro ? await retiroDoAno(x, retiro, m.data, criados) : await acharOuCriarEncontro(x, m.data, m.tema, criados);
+      if (retiro && (m.status === 'presente' || m.status === 'atraso')) await porNoRetiroPassado(x, eventoId, pessoaId, 'participante', null, criados);
       // A chamada já feita no app vale mais que a planilha: só grava onde não há marcação.
       const r = await x.db.query<{ id: string }>(
         `insert into presencas as t (id, evento_id, pessoa_id, status) values ($1, $2, $3, $4)
@@ -117,17 +137,7 @@ async function aplicar(x: Contexto, pedido: PedidoHistorico, l: LinhaHistorico, 
       if (r.rows[0]) criados.push({ tabela: 'presencas', id: r.rows[0].id });
     }
   } else {
-    const chave = `retiro:${normalizar(l.retiro)}`;
-    let eventoId = x.cache.get(chave);
-    if (!eventoId) {
-      eventoId = await acharOuCriarRetiro(x.db, x.grupoId, x.anoId, l.retiro, l.data, criados);
-      x.cache.set(chave, eventoId);
-    }
-    const r = await x.db.query<{ id: string }>(
-      `insert into participacoes as t (id, evento_id, pessoa_id, tipo, funcao, status_inscricao) values ($1, $2, $3, $4, $5, 'confirmado')
-       on conflict (evento_id, pessoa_id) do update set deleted_at = null, tipo = excluded.tipo, funcao = excluded.funcao, status_inscricao = 'confirmado'
-       where t.deleted_at is not null returning t.id`, [crypto.randomUUID(), eventoId, pessoaId, l.como, l.funcao]);
-    if (r.rows[0]) criados.push({ tabela: 'participacoes', id: r.rows[0].id });
+    await porNoRetiroPassado(x, await retiroDoAno(x, l.retiro, l.data, criados), pessoaId, l.como, l.funcao, criados);
   }
 }
 

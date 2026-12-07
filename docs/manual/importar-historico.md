@@ -14,7 +14,7 @@ atualizado_em: 2026-12-07
 
 ## Antes: os modelos
 
-Cada tipo de informação tem um modelo. As planilhas da Crisma (base, saíram e celebração) servem **como estão**: pode ter um título em cima, e o que o app não usa fica de fora. Para as outras, em **Importar histórico**, escolha o modelo e toque em **Baixar a planilha modelo**: ela vem com pessoas inventadas, para você ver o formato. Copie e cole os seus dados nas colunas certas.
+Cada tipo de informação tem um modelo. As planilhas da Crisma (base, saíram, chamada e celebração) servem **como estão**: pode ter um título em cima, e o que o app não usa fica de fora. Para as outras, em **Importar histórico**, escolha o modelo e toque em **Baixar a planilha modelo**: ela vem com pessoas inventadas, para você ver o formato. Copie e cole os seus dados nas colunas certas.
 
 | Modelo | Colunas | Grupos |
 |---|---|---|
@@ -25,7 +25,7 @@ Cada tipo de informação tem um modelo. As planilhas da Crisma (base, saíram e
 
 A **Data de nascimento** não é obrigatória, mas ajuda o app a achar a pessoa certa quando há nomes iguais. A coluna do nome também pode se chamar **Crismando**.
 
-**Na Crisma, importe cada ano nesta ordem:** a turma (planilha base), **Salinhas e células** (a mesma planilha base), **Presenças**, a lista de quem saiu e, por último, a celebração. Assim, quem crismou fica como crismado mesmo que esteja na lista de quem saiu.
+**Na Crisma, importe cada ano nesta ordem:** a turma (planilha base), **Salinhas e células** (a mesma planilha base), **Presenças** (a chamada), a lista de quem saiu e, por último, a celebração. Assim, quem crismou fica como crismado mesmo que esteja na lista de quem saiu.
 
 ## Passo a passo
 
@@ -39,7 +39,9 @@ A **Data de nascimento** não é obrigatória, mas ajuda o app a achar a pessoa 
 
 ![A escolha do modelo de planilha](img/importar-historico-2.jpg)
 
-5. Se o app perguntar **Esta lista é de quê?** (lista sem a coluna "Situação"), responda **De quem saiu** ou **De quem crismou**.
+5. Se o app perguntar, responda:
+   - **Esta lista é de quê?** (lista sem a coluna "Situação"): **De quem saiu** ou **De quem crismou**.
+   - **Algum destes dias foi retiro?** (presenças): escolha o dia e escreva o nome do retiro, como "Kerigma". Quem esteve presente fica com o retiro na ficha.
 6. Confira o resumo:
    - **Nome parecido:** desmarque quem não for a mesma pessoa. Nos retiros do Perseverança, Goff, Master, Inter e Acorda, quem você desmarca ganha uma ficha separada. Na Crisma, fica de fora.
    - **Ficam de fora:** o app não achou a pessoa na turma daquele ano, ou achou mais de uma com o mesmo nome. Corrija o nome (ou ponha a data de nascimento) e importe de novo.
@@ -63,7 +65,9 @@ Daí é igual: confira o resumo e toque em **Importar**. O app lê a planilha s�
 ## Bom saber
 
 - **Casa:** o histórico não traz a casa.
+- **Chamada da Crisma:** o app entende as datas numa linha, o tema na linha de baixo e o nome na coluna antes de **Faltas**.
 - **Lista de quem saiu:** se a observação falar em intercâmbio, a pessoa fica como intercâmbio.
+- **Retiro na chamada:** marque antes de importar. Se esqueceu, desfaça a importação e importe de novo.
 - **Ano:** tudo entra no **Ano das planilhas** que você escolheu. Data escrita com outro ano fica de fora, com aviso.
 - **Presenças:** em branco ou "-" fica sem marcação. Símbolos como ✓ e ❌ o app não lê: ele avisa. Cor da célula também não é lida.
 - **Presenças:** o que já foi marcado na **Chamada** do app vale mais que a planilha. Encontro que não existe naquele dia é criado.
@@ -81,6 +85,7 @@ Toque em **Desfazer importação**, ou depois, em **Importar histórico › Impo
 | "Esta planilha ainda não foi compartilhada" | Compartilhe a planilha com o e-mail que aparece na tela, como **Leitor** |
 | "Este link é de um arquivo do Excel" | Na planilha, use **Arquivo › Salvar como Planilhas Google** e copie o link novo |
 | "Esta planilha não está no modelo" | Confira os títulos das colunas: compare com a planilha modelo |
+| O botão **Importar** não deixa tocar | Falta o nome de um dos retiros marcados, ou nenhuma linha está pronta |
 | "Nenhuma coluna de encontro" | Nas presenças, o título de cada encontro precisa ser o dia e o mês (ex.: 02/03) |
 | "As datas dos encontros não são de 2025" | Troque o **Ano das planilhas** |
 | "Ninguém na turma de 2025 ainda" | Importe a turma daquele ano primeiro (passo 3) |

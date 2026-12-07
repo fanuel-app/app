@@ -101,6 +101,20 @@ describe('histórico: regras', () => {
     expect(lerHistorico(p, 'situacao', 'crisma', 2025, 'crismado').linhas[0].conteudo).toMatchObject({ situacao: 'crismado' });
   });
 
+  it('planilha de chamada do grupo: datas numa linha, tema embaixo, nome antes de "Faltas"', () => {
+    const p = montar([
+      ['', '', '', '', '1', '2', '3'],
+      ['LEGENDA', 'Subcasa', '', '', '08/02', '22/02', '03/05'],
+      ['SAIU', '', '', '', 'Salinha', 'Pregação', 'Kerigma'],
+      ['INTERCÂMBIO', '', '', 'Faltas', '457', '529', '0'],
+      ['x', 'y', 'Ana Inventada Souza', '1', 'P', 'F', ''],
+    ]);
+    const l = lerHistorico(p, 'presencas', 'crisma', 2026);
+    expect(l.encontros).toEqual([{ data: '2026-02-08', tema: 'Salinha' }, { data: '2026-02-22', tema: 'Pregação' }, { data: '2026-05-03', tema: 'Kerigma' }]);
+    expect(l.linhas.filter((x) => x.conteudo)).toMatchObject([{ linha: 5, nome: 'Ana Inventada Souza', conteudo: { marcas: [{ status: 'presente' }, { status: 'falta' }] } }]);
+    expect(l.linhas.flatMap((x) => x.avisos)).toEqual([]);
+  });
+
   it('falta coluna obrigatória: não importa', () => {
     expect(lerHistorico(montar([['Nome completo', 'Data do retiro'], ['x', '01/01/2025']]), 'retiros', 'goff', 2025).erro).toBe('Falta a coluna "Retiro".');
   });
@@ -127,8 +141,12 @@ describe('histórico: importar e desfazer', () => {
     expect((await repo.ficha(y.id, 2026, 'crisma'))!.turma).toMatchObject({ situacao: 'saiu', motivo: 'Mudou de cidade' });
 
     const encontros = (await repo.encontros('crisma', 2026)).length;
-    const pres = await importar('presencas', [{ modelo: 'presencas', linha: 2, pessoa: { pessoaId: x.id }, marcas: [{ data: '2026-01-04', tema: 'Encontro inventado', status: 'presente' }] }]);
-    expect((await repo.encontros('crisma', 2026)).length).toBe(encontros + 1);
+    const pres = await repo.importarHistorico({
+      grupo: 'crisma', ano: 2026, modelo: 'presencas', arquivo: 'chamada.csv', ignoradas: 0, retiros: { '2026-01-11': 'Retiro da Chamada' },
+      linhas: [{ modelo: 'presencas', linha: 2, pessoa: { pessoaId: x.id }, marcas: [{ data: '2026-01-04', tema: 'Encontro inventado', status: 'presente' }, { data: '2026-01-11', tema: null, status: 'presente' }] }],
+    });
+    expect((await repo.encontros('crisma', 2026)).length).toBe(encontros + 2);
+    expect((await repo.retiros()).find((r) => r.nome === 'Retiro da Chamada')).toMatchObject({ participantes: 1 });
 
     const ret = await importar('retiros', [
       { modelo: 'retiros', linha: 2, pessoa: { pessoaId: x.id }, retiro: 'Retiro Inventado', data: '2026-02-01', como: 'servo', funcao: 'Música' },

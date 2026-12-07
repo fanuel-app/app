@@ -339,6 +339,8 @@ export interface PedidoHistorico {
   modelo: ModeloHistorico;
   arquivo: string;
   linhas: LinhaHistorico[];
+  /** Presenças: os dias que foram retiro (data AAAA-MM-DD → nome do retiro). */
+  retiros?: Record<string, string>;
   /** Linhas da planilha que ficaram de fora (não achou a pessoa, valor que não deu para ler). */
   ignoradas: number;
 }
