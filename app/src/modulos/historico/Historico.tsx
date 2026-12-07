@@ -17,7 +17,7 @@ import { acharPessoas, cabecalhoModelo, candidatos, chaveParecido, lerHistorico,
 interface Lida { arquivo: string; leitura: Leitura; achados: Achado[] }
 
 /**
- * Importar histórico: planilhas de anos anteriores, já organizadas, em modelos fixos (casas e salinhas, quem saiu,
+ * Importar histórico: planilhas de anos anteriores, já organizadas, em modelos fixos (salinhas e células, quem saiu,
  * presenças, retiros). As pessoas da turma entram antes, pela importação normal. Tudo pode ser desfeito.
  */
 export function Historico({ grupo }: { grupo: SlugGrupo }) {

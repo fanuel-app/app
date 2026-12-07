@@ -8,22 +8,22 @@ atualizado_em: 2026-12-07
 
 # Como importar o histórico (anos anteriores)
 
-**Para que serve:** trazer para o app as planilhas antigas, já organizadas (não de formulário): casas e salinhas, quem saiu e quem crismou, presenças e retiros passados. Daqui para frente, as inscrições entram pelos formulários ([Como importar uma planilha](importar-planilha.md)).
+**Para que serve:** trazer para o app as planilhas antigas, já organizadas (não de formulário): salinhas e células, quem saiu e quem crismou, presenças e retiros passados. Daqui para frente, as inscrições entram pelos formulários ([Como importar uma planilha](importar-planilha.md)).
 
 **Quem pode fazer:** coordenação geral do grupo, secretaria e coordenação geral do Fanuel.
 
-## Antes: organize as planilhas nos modelos
+## Antes: os modelos
 
-Cada tipo de informação tem um modelo, com colunas fixas. Em **Importar histórico**, escolha o modelo e toque em **Baixar a planilha modelo**: ela vem com pessoas inventadas, para você ver o formato. Copie e cole os seus dados nas colunas certas.
+Cada tipo de informação tem um modelo. As planilhas da Crisma (base) servem **como estão**: pode ter um título em cima, e o que o app não usa fica de fora. Para as outras, em **Importar histórico**, escolha o modelo e toque em **Baixar a planilha modelo**: ela vem com pessoas inventadas, para você ver o formato. Copie e cole os seus dados nas colunas certas.
 
 | Modelo | Colunas | Grupos |
 |---|---|---|
-| **Casas e salinhas** | Nome completo, Data de nascimento, Casa, Salinha | Crisma |
+| **Salinhas e células** | Nome completo, Data de nascimento, Salinha, Célula (o número) | Crisma |
 | **Quem saiu e quem crismou** | Nome completo, Data de nascimento, Situação (Saiu, Intercâmbio ou Crismado), Data, Motivo | Crisma (nos outros grupos: **Quem saiu**) |
 | **Presenças** | Nome completo, Data de nascimento e uma coluna por encontro, com o dia e o mês no título (ex.: 02/03). Em cada encontro: **P** ou **0** (presente); **F** ou **1** (falta); **J** (justificada); **A** (atraso) | Crisma |
 | **Retiros passados** | Nome completo, Data de nascimento, Celular, Retiro, Data do retiro, Como (Participante ou Servo), Função | Todos |
 
-A **Data de nascimento** não é obrigatória, mas ajuda o app a achar a pessoa certa quando há nomes iguais.
+A **Data de nascimento** não é obrigatória, mas ajuda o app a achar a pessoa certa quando há nomes iguais. A coluna do nome também pode se chamar **Crismando**.
 
 ## Passo a passo
 
@@ -59,7 +59,7 @@ Daí é igual: confira o resumo e toque em **Importar**. O app lê a planilha s�
 
 ## Bom saber
 
-- **Casas:** se a casa se divide em clara e escura, escreva junto, como "Eucaristia escuro". Casa nova ganha a cor da casa com o mesmo nome em outro ano.
+- **Casa:** o histórico não traz a casa.
 - **Ano:** tudo entra no **Ano das planilhas** que você escolheu. Data escrita com outro ano fica de fora, com aviso.
 - **Presenças:** em branco ou "-" fica sem marcação. Símbolos como ✓ e ❌ o app não lê: ele avisa. Cor da célula também não é lida.
 - **Presenças:** o que já foi marcado na **Chamada** do app vale mais que a planilha. Encontro que não existe naquele dia é criado.
@@ -68,7 +68,7 @@ Daí é igual: confira o resumo e toque em **Importar**. O app lê a planilha s�
 
 ## Como desfazer
 
-Toque em **Desfazer importação**, ou depois, em **Importar histórico › Importações feitas › Desfazer**. Tudo volta a como estava: casas e salinhas anteriores, situação na turma, e os encontros, retiros e fichas que a importação criou somem.
+Toque em **Desfazer importação**, ou depois, em **Importar histórico › Importações feitas › Desfazer**. Tudo volta a como estava: salinhas e células anteriores, situação na turma, e os encontros, retiros e fichas que a importação criou somem.
 
 ## Deu algo errado?
 

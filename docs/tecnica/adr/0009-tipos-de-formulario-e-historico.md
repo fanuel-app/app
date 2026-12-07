@@ -25,3 +25,6 @@
 - **Positivas:** um caminho só para cada tipo de formulário; os retiros de todos os grupos podem usar o mesmo Form; o histórico entra uma vez, com conferência e "Desfazer", sem código fora do app.
 - **Negativas:** quem tem o histórico precisa reorganizar as planilhas nos modelos. Nome escrito de outro jeito na planilha antiga fica de fora até ser corrigido.
 - **A validar:** os títulos e o texto das autorizações do modelo de retiro, com as coordenações e com a assessoria jurídica (a pergunta sobre saúde é dado sensível). O modelo de formulário de servos ainda não existe.
+
+## Atualização (2026-12-07)
+As planilhas reais da Crisma não seguem os modelos à risca. O app passou a aceitá-las como estão (título em cima) em vez de pedir que a pessoa as reorganize. O modelo "casas e salinhas" virou "salinhas e células": a casa não entra no histórico.

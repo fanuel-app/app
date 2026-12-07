@@ -81,6 +81,13 @@ describe('histórico: regras', () => {
     expect(montarLinhas(l.linhas, achados, recusados, 'retiros', 'crisma')).toEqual([]);
   });
 
+  it('acha os títulos mesmo com um cabeçalho em cima e aceita "Crismando" como nome', () => {
+    const p = montar([[], ['INFORMAÇÕES BASE'], ['LEGENDA', 'Crismando', 'Casa', 'Salinha', 'Célula'], ['', 'Ana Inventada Souza', 'Cruz', 'Anjos', 'Célula 3']]);
+    expect(p.linhaTitulos).toBe(3);
+    const l = lerHistorico(p, 'divisoes', 'crisma', 2025);
+    expect(l.linhas[0]).toMatchObject({ linha: 4, nome: 'Ana Inventada Souza', conteudo: { modelo: 'divisoes', salinha: 'Anjos', celula: 3 } });
+  });
+
   it('formulário com os títulos na primeira linha continua igual', () => {
     expect(montar([['Qual o seu nome?', 'Você é'], ['Ana Inventada', 'Crismando']]).linhaTitulos).toBe(1);
   });
@@ -91,7 +98,7 @@ describe('histórico: regras', () => {
 });
 
 describe('histórico: importar e desfazer', () => {
-  it('casas, saídas, presenças e retiros do ano; desfazer volta tudo', async () => {
+  it('salinhas, células, saídas, presenças e retiros do ano; desfazer volta tudo', async () => {
     const repo = new RepositorioPGliteLocal();
     await repo.iniciar();
     await repo.carregarDataset(gerarDatasetFicticio({ hoje: new Date('2026-11-28T12:00:00') }));
@@ -103,9 +110,9 @@ describe('histórico: importar e desfazer', () => {
     const importar = (modelo: ModeloHistorico, linhas: LinhaHistorico[]) =>
       repo.importarHistorico({ grupo: 'crisma', ano: 2026, modelo, arquivo: `${modelo}.csv`, linhas, ignoradas: 0 });
 
-    const casas = await importar('divisoes', [{ modelo: 'divisoes', linha: 2, pessoa: { pessoaId: x.id }, casa: 'Casa Inventada escuro', salinha: 'Salinha Inventada' }]);
-    expect(casas).toMatchObject({ tipo: 'historico_divisoes', atualizadas: 1 });
-    expect((await fichaX()).casa).toMatchObject({ nome: 'Casa Inventada', cor: expect.stringMatching(/^casa-\w+-escuro$/) });
+    const divisoes = await importar('divisoes', [{ modelo: 'divisoes', linha: 2, pessoa: { pessoaId: x.id }, salinha: 'Salinha Inventada', celula: 42 }]);
+    expect(divisoes).toMatchObject({ tipo: 'historico_divisoes', atualizadas: 1 });
+    expect(await fichaX()).toMatchObject({ salinha: 'Salinha Inventada', celula: expect.stringContaining('42'), casa: antesX.casa });
 
     const saida = await importar('situacao', [{ modelo: 'situacao', linha: 2, pessoa: { pessoaId: y.id }, situacao: 'saiu', data: '2026-06-10', motivo: 'Mudou de cidade' }]);
     expect((await repo.ficha(y.id, 2026, 'crisma'))!.turma).toMatchObject({ situacao: 'saiu', motivo: 'Mudou de cidade' });
@@ -123,9 +130,12 @@ describe('histórico: importar e desfazer', () => {
     expect((await repo.comparacao('crisma', 2026)).pessoas.filter((p) => p.nome === 'Pessoa Nova Inventada')).toHaveLength(1);
     expect((await repo.retiros()).find((r) => r.nome === 'Retiro Inventado')).toMatchObject({ participantes: 1, servos: 1 });
 
-    for (const r of [ret, pres, saida, casas]) await repo.desfazerImportacao(r.id);
-    expect((await fichaX()).casa).toEqual(antesX.casa);
+    for (const r of [ret, pres, saida, divisoes]) await repo.desfazerImportacao(r.id);
+    expect((await fichaX()).celula).toEqual(antesX.celula);
     expect((await fichaX()).salinha).toEqual(antesX.salinha);
+    // Importar de novo depois de desfazer: a célula do mesmo número volta.
+    await importar('divisoes', [{ modelo: 'divisoes', linha: 2, pessoa: { pessoaId: x.id }, salinha: null, celula: 42 }]);
+    expect((await fichaX()).celula).toContain('42');
     expect((await repo.ficha(y.id, 2026, 'crisma'))!.turma).toMatchObject({ situacao: 'ativo' });
     expect((await repo.encontros('crisma', 2026)).length).toBe(encontros);
     expect((await repo.retiros()).find((r) => r.nome === 'Retiro Inventado')).toBeUndefined();

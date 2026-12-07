@@ -11,7 +11,7 @@ import { arrumarNome, lerData, lerTelefone } from '../pessoas/campos';
 
 // ---------------- Modelos ----------------
 
-type Coluna = 'nome' | 'nascimento' | 'celular' | 'casa' | 'salinha' | 'situacao' | 'data' | 'motivo' | 'retiro' | 'dataRetiro' | 'como' | 'funcao';
+type Coluna = 'nome' | 'nascimento' | 'celular' | 'salinha' | 'celula' | 'situacao' | 'data' | 'motivo' | 'retiro' | 'dataRetiro' | 'como' | 'funcao';
 
 export interface Modelo {
   modelo: ModeloHistorico;
@@ -32,12 +32,12 @@ export function modelosDoGrupo(grupo: SlugGrupo): Modelo[] {
   const modulos = CONFIG[grupo].modulos ?? [];
   const crisma = TURMA_DO_GRUPO[grupo] === 'matricula_crisma';
   const lista: Modelo[] = [];
-  if (modulos.includes('casas') || modulos.includes('salinhas')) {
+  if (modulos.includes('salinhas')) {
     lista.push({
-      modelo: 'divisoes', titulo: 'Casas e salinhas', soDaTurma: true,
-      descricao: 'Uma linha por pessoa da turma, com a casa e a salinha daquele ano.',
-      colunas: [NOME, NASC, { coluna: 'casa', titulo: 'Casa', obrigatoria: false, ajuda: 'Se a casa se divide em clara e escura, escreva junto: "Eucaristia escuro".' }, { coluna: 'salinha', titulo: 'Salinha', obrigatoria: false }],
-      exemplo: [['Pessoa Inventada Um', '05/03/2009', 'Eucaristia', 'Anjos'], ['Pessoa Inventada Dois', '', 'Cruz escuro', 'Lourdes']],
+      modelo: 'divisoes', titulo: 'Salinhas e células', soDaTurma: true,
+      descricao: 'Uma linha por pessoa da turma, com a salinha e a célula daquele ano. Pode ser a própria planilha base.',
+      colunas: [NOME, NASC, { coluna: 'salinha', titulo: 'Salinha', obrigatoria: false }, { coluna: 'celula', titulo: 'Célula', obrigatoria: false, ajuda: 'O número da célula.' }],
+      exemplo: [['Pessoa Inventada Um', '05/03/2009', 'Anjos', '3'], ['Pessoa Inventada Dois', '', 'Lourdes', '']],
     });
   }
   lista.push({
@@ -89,7 +89,7 @@ export function reconhecerColuna(titulo: string, modelo: ModeloHistorico): Colun
   if (tem(' nome ') || h === ' crismando ') return 'nome';
   if (tem('celular', 'telefone', 'whats')) return 'celular';
   if (tem('salinha')) return 'salinha';
-  if (tem(' casa ')) return 'casa';
+  if (tem('celula')) return 'celula';
   if (tem('situac', 'status')) return 'situacao';
   if (tem('motivo')) return 'motivo';
   if (tem(' como ', 'participou como', 'tipo')) return 'como';
@@ -174,15 +174,21 @@ export function lerHistorico(p: Planilha, modelo: ModeloHistorico, grupo: SlugGr
 
   const linhas = p.linhas.map((valores, n): LinhaLida => {
     const v = (c: Coluna) => { const i = indice(c); return i < 0 ? '' : valores[i]?.trim() ?? ''; };
+    const nome = arrumarNome(v('nome'));
+    const linha = p.linhaTitulos + 1 + n;
+    // Sem nome não há o que importar (linhas de totais, colunas soltas ao lado da lista).
+    if (!nome) return { linha, nome, nascimento: null, celular: null, conteudo: null, avisos: [] };
     const avisos: string[] = [];
     const data = (c: Coluna) => { const t = v(c); if (!t) return null; const d = lerData(t); if (!d) avisos.push(`Não entendi a data "${t}".`); return d; };
     const nascimento = data('nascimento');
     const fone = v('celular') ? lerTelefone(v('celular')) : null;
     let conteudo: LinhaLida['conteudo'] = null;
     if (modelo === 'divisoes') {
-      const casa = v('casa') || null;
       const salinha = v('salinha') || null;
-      conteudo = casa || salinha ? { modelo, casa, salinha } : null;
+      const texto = /^[\s–—-]*$/.test(v('celula')) ? '' : v('celula');
+      const numero = /\d+/.exec(texto)?.[0];
+      if (texto && !numero) avisos.push(`Não entendi a célula "${texto}": use o número.`);
+      conteudo = salinha || numero ? { modelo, salinha, celula: numero ? Number(numero) : null } : null;
     } else if (modelo === 'situacao') {
       let situacao = lerSituacao(v('situacao'));
       if (situacao && !crisma && situacao !== 'saiu') situacao = 'saiu';
@@ -206,7 +212,7 @@ export function lerHistorico(p: Planilha, modelo: ModeloHistorico, grupo: SlugGr
       const como = /serv|equipe/.test(normalizar(v('como'))) ? 'servo' : 'participante';
       conteudo = retiro && dataRetiro ? { modelo, retiro, data: dataRetiro, como, funcao: v('funcao') || null } : null;
     }
-    return { linha: p.linhaTitulos + 1 + n, nome: arrumarNome(v('nome')), nascimento, celular: fone, conteudo, avisos };
+    return { linha, nome, nascimento, celular: fone, conteudo, avisos };
   });
   return { linhas, colunas, erro: null };
 }

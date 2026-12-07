@@ -328,7 +328,7 @@ export interface ResumoImportacao {
 export type PessoaDaLinha = { pessoaId: string } | { chave: string; nova: { nome: string; dataNascimento: string | null; telefone: string | null } };
 
 export type LinhaHistorico =
-  | { modelo: 'divisoes'; linha: number; pessoa: PessoaDaLinha; casa: string | null; salinha: string | null }
+  | { modelo: 'divisoes'; linha: number; pessoa: PessoaDaLinha; salinha: string | null; celula: number | null }
   | { modelo: 'situacao'; linha: number; pessoa: PessoaDaLinha; situacao: 'saiu' | 'intercambio' | 'crismado'; data: string | null; motivo: string | null }
   | { modelo: 'presencas'; linha: number; pessoa: PessoaDaLinha; marcas: { data: string; tema: string | null; status: StatusPresenca }[] }
   | { modelo: 'retiros'; linha: number; pessoa: PessoaDaLinha; retiro: string; data: string; como: 'participante' | 'servo'; funcao: string | null };

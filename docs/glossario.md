@@ -53,7 +53,7 @@ Termos usados **igualmente** nas telas, no código de domínio e em toda a docum
 | **Planilha conectada** | Planilha do Google que o app acompanha pelo link, sem alterar | `planilhas_conectadas` | "sync", "integração" |
 | **Faixa de faltas** | Grupo de alerta pela quantidade de faltas (3 seguidas, 5, mais de 5, mais de 10) | `alertas_faltas` | "nível de risco" |
 | **Importar** | Trazer respostas de um Google Form (planilha) para o app. Começa por "Que formulário é este?": inscrição no grupo, num retiro ou de servos | `importacoes` | "upload", "carga" |
-| **Importar histórico** | Trazer planilhas de anos anteriores, já organizadas, em modelos fixos (casas e salinhas, quem saiu e quem crismou, presenças, retiros passados) | `importacoes.tipo = historico_*` | "migração", "carga legada" |
+| **Importar histórico** | Trazer planilhas de anos anteriores, já organizadas, em modelos fixos (salinhas e células, quem saiu e quem crismou, presenças, retiros passados) | `importacoes.tipo = historico_*` | "migração", "carga legada" |
 | **Modelo de formulário de retiro** | As perguntas, com títulos fixos, que todos os grupos usam no Form de inscrição de retiro | `modelo-retiro.ts` | — |
 | **Ano (seletor)** | O ano que o app está mostrando. Escolhido uma vez, vale para todas as telas | contexto `ano` | "período", "exercício" |
 | **Atualizado há…** | Indicador de quando a cópia local foi atualizada | — | "sincronizar" (na tela) |

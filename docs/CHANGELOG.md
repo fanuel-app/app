@@ -10,6 +10,8 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 
 ### Para quem usa
 - **Importação:** uma planilha com título em cima das colunas agora é lida, e a coluna **Crismando** é reconhecida como nome.
+- **Importar histórico com as planilhas da Crisma como estão:** a base não precisa mais ser reorganizada.
+- **Importar histórico:** o modelo "casas e salinhas" virou **salinhas e células**. A casa não entra mais pelo histórico.
 - **Faltas:** na Crisma, de 2026 em diante, a **justificada conta como falta** (lista de Faltas, Em risco, ficha e alerta da chamada).
 - **Importar histórico, correções:** quem aparece em vários retiros ganha **uma ficha só**; tudo entra no ano escolhido e data de outro ano fica de fora com aviso; títulos de encontro podem ser só "02/03"; nas presenças, **1** é falta e **0** é presença; símbolos como ✓ agora geram aviso. Fora da Crisma, nome parecido recusado num retiro ganha ficha própria.
 - **Importar histórico pelo link:** além do arquivo, dá para colar o link da planilha do Google, escolhendo a aba. O app lê uma vez só. Precisa da chave do Google no aparelho, como nas planilhas conectadas.
