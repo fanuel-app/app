@@ -38,9 +38,9 @@ A **Data de nascimento** não é obrigatória, mas ajuda o app a achar a pessoa 
 ![A escolha do modelo de planilha](img/importar-historico-2.jpg)
 
 5. Confira o resumo:
-   - **Nome parecido:** desmarque quem não for a mesma pessoa.
+   - **Nome parecido:** desmarque quem não for a mesma pessoa. Nos retiros do Perseverança, Goff, Master, Inter e Acorda, quem você desmarca ganha uma ficha separada. Na Crisma, fica de fora.
    - **Ficam de fora:** o app não achou a pessoa na turma daquele ano, ou achou mais de uma com o mesmo nome. Corrija o nome (ou ponha a data de nascimento) e importe de novo.
-   - **Fichas novas** (só nos retiros): quem ainda não está no app ganha uma ficha com nome, nascimento e celular.
+   - **Fichas novas** (só nos retiros): quem ainda não está no app ganha **uma ficha só**, mesmo aparecendo em vários retiros. Vale o nome, o nascimento e o celular que mais se repetem.
 6. Toque em **Importar**.
 
 **Pronto!** Aparece quantas linhas entraram. Importar a mesma planilha de novo não repete nada: só entra o que faltou.

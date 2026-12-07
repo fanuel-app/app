@@ -3,7 +3,7 @@
 import { GRUPOS, type ConfigGrupo, type SlugGrupo } from './tipos';
 
 export const CONFIG: Record<SlugGrupo, ConfigGrupo> = {
-  crisma: { paroquia: 'Paróquia Bom Jesus do Vale', limite_faltas: 5, chamada_por: 'casa', retiro_conta_como_encontro: true, alertas_faltas: { seguidas: 3, faixas: [5, 10] }, modulos: ['presenca', 'casas', 'salinhas', 'celulas', 'retiros'] },
+  crisma: { paroquia: 'Paróquia Bom Jesus do Vale', retiro_com_inscricao: true, limite_faltas: 5, chamada_por: 'casa', retiro_conta_como_encontro: true, alertas_faltas: { seguidas: 3, faixas: [5, 10] }, modulos: ['presenca', 'casas', 'salinhas', 'celulas', 'retiros'] },
   perse: { modulos: ['retiros'] },
   goff: { modulos: ['retiros', 'celulas'] },
   master: { modulos: ['retiros', 'celulas'] },

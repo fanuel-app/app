@@ -3,7 +3,7 @@ import { RepositorioPGliteLocal } from '../../core/dados/pglite-local';
 import { gerarDatasetFicticio } from '../../core/dados/seed-ficticio';
 import { montar } from '../../core/importacao/planilha';
 import type { LinhaHistorico, ModeloHistorico } from '../../core/dados/tipos';
-import { acharPessoa, candidatos, lerHistorico, lerPresenca, lerSituacao, modelosDoGrupo, pessoaDaLinha, reconhecerColuna } from './regras';
+import { acharPessoa, acharPessoas, candidatos, chaveParecido, lerHistorico, lerPresenca, lerSituacao, modelosDoGrupo, montarLinhas, reconhecerColuna } from './regras';
 
 const lista = candidatos([
   { id: 'a', nome: 'Ana Inventada Souza', dataNascimento: '2010-01-01', telefone: null, cpf: null, responsaveis: [], naTurma: true },
@@ -50,6 +50,25 @@ describe('histórico: regras', () => {
     expect(l.linhas[0].conteudo).toEqual({ modelo: 'presencas', marcas: [{ data: '2025-03-02', tema: null, status: 'presente' }] });
   });
 
+  it('a mesma pessoa nova em vários retiros ganha uma ficha só, com o que mais se repete', () => {
+    const l = lerHistorico(montar([['Nome completo', 'Celular', 'Retiro', 'Data do retiro'],
+      ['Zuleica Inventada Teste', '31900000001', 'A', '01/03/2025'],
+      ['Zuleica Inventada Teste', '31900000002', 'B', '01/05/2025'],
+      ['ZULEICA INVENTADA TESTE', '31900000002', 'C', '01/09/2025']]), 'retiros', 'goff');
+    const prontas = montarLinhas(l.linhas, acharPessoas(l.linhas, lista, true), new Set(), 'retiros', 'goff');
+    expect(new Set(prontas.map((x) => ('chave' in x.pessoa ? x.pessoa.chave : x.pessoa.pessoaId)))).toEqual(new Set(['nova:2']));
+    expect(prontas[0].pessoa).toMatchObject({ nova: { nome: 'Zuleica Inventada Teste', telefone: '31900000002' } });
+  });
+
+  it('nome parecido recusado: na Crisma fica de fora; nos outros grupos ganha ficha', () => {
+    const l = lerHistorico(montar([['Nome completo', 'Retiro', 'Data do retiro'], ['Ana Inventada Sousa', 'A', '01/03/2025']]), 'retiros', 'goff');
+    const achados = acharPessoas(l.linhas, lista, true);
+    const recusados = new Set([chaveParecido(l.linhas[0], 'a')]);
+    expect(montarLinhas(l.linhas, achados, new Set(), 'retiros', 'goff')[0].pessoa).toEqual({ pessoaId: 'a' });
+    expect(montarLinhas(l.linhas, achados, recusados, 'retiros', 'goff')[0].pessoa).toMatchObject({ nova: { nome: 'Ana Inventada Sousa' } });
+    expect(montarLinhas(l.linhas, achados, recusados, 'retiros', 'crisma')).toEqual([]);
+  });
+
   it('falta coluna obrigatória: não importa', () => {
     expect(lerHistorico(montar([['Nome completo', 'Data do retiro'], ['x', '01/01/2025']]), 'retiros', 'goff').erro).toBe('Falta a coluna "Retiro".');
   });
@@ -81,9 +100,11 @@ describe('histórico: importar e desfazer', () => {
 
     const ret = await importar('retiros', [
       { modelo: 'retiros', linha: 2, pessoa: { pessoaId: x.id }, retiro: 'Retiro Inventado', data: '2026-02-01', como: 'servo', funcao: 'Música' },
-      { modelo: 'retiros', linha: 3, pessoa: { nova: { nome: 'Pessoa Nova Inventada', dataNascimento: null, telefone: null } }, retiro: 'Retiro Inventado', data: '2026-02-01', como: 'participante', funcao: null },
+      { modelo: 'retiros', linha: 3, pessoa: { chave: 'nova:3', nova: { nome: 'Pessoa Nova Inventada', dataNascimento: null, telefone: null } }, retiro: 'Retiro Inventado', data: '2026-02-01', como: 'participante', funcao: null },
+      { modelo: 'retiros', linha: 4, pessoa: { chave: 'nova:3', nova: { nome: 'Pessoa Nova Inventada', dataNascimento: null, telefone: null } }, retiro: 'Outro Retiro Inventado', data: '2026-03-01', como: 'participante', funcao: null },
     ]);
-    expect(ret).toMatchObject({ criadas: 1, atualizadas: 1 });
+    expect(ret).toMatchObject({ criadas: 1, atualizadas: 2 });
+    expect((await repo.comparacao('crisma', 2026)).pessoas.filter((p) => p.nome === 'Pessoa Nova Inventada')).toHaveLength(1);
     expect((await repo.retiros()).find((r) => r.nome === 'Retiro Inventado')).toMatchObject({ participantes: 1, servos: 1 });
 
     for (const r of [ret, pres, saida, casas]) await repo.desfazerImportacao(r.id);
@@ -94,11 +115,4 @@ describe('histórico: importar e desfazer', () => {
     expect((await repo.retiros()).find((r) => r.nome === 'Retiro Inventado')).toBeUndefined();
     expect((await repo.comparacao('crisma', 2026)).pessoas.some((p) => p.nome === 'Pessoa Nova Inventada')).toBe(false);
   }, 120_000);
-
-  it('linha sem pessoa achada fica de fora; nos retiros vira ficha nova', () => {
-    const l = { linha: 2, nome: 'Carla Ninguém Inventada', nascimento: null, celular: null, conteudo: null, avisos: [] };
-    expect(pessoaDaLinha(l, { tipo: 'nenhuma' }, true, false)).toBeNull();
-    expect(pessoaDaLinha(l, { tipo: 'nenhuma' }, true, true)).toEqual({ nova: { nome: 'Carla Ninguém Inventada', dataNascimento: null, telefone: null } });
-    expect(pessoaDaLinha(l, { tipo: 'parecido', pessoaId: 'a', nome: 'x' }, false, true)).toBeNull();
-  });
 });

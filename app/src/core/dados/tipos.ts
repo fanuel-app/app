@@ -43,6 +43,8 @@ export interface ConfigGrupo {
   retiro_conta_como_encontro?: boolean;
   alertas_faltas?: { seguidas?: number; faixas?: number[] };
   modulos?: string[];
+  /** Quem vai a retiro já se inscreveu no grupo: no histórico, um nome só parecido e não confirmado fica de fora. */
+  retiro_com_inscricao?: boolean;
 }
 
 export interface ResumoGrupo {
@@ -320,7 +322,8 @@ export interface ResumoImportacao {
 // ---------- Histórico (planilhas antigas) ----------
 
 /** Linha do histórico já ligada a uma pessoa (ou com os dados para criar a ficha, nos retiros). */
-export type PessoaDaLinha = { pessoaId: string } | { nova: { nome: string; dataNascimento: string | null; telefone: string | null } };
+/** `chave`: linhas da mesma pessoa nova têm a mesma, para ganhar uma ficha só. */
+export type PessoaDaLinha = { pessoaId: string } | { chave: string; nova: { nome: string; dataNascimento: string | null; telefone: string | null } };
 
 export type LinhaHistorico =
   | { modelo: 'divisoes'; linha: number; pessoa: PessoaDaLinha; casa: string | null; salinha: string | null }

@@ -112,7 +112,7 @@ type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K>
 export interface Leitura {
   linhas: LinhaLida[];
   /** Colunas reconhecidas e as que ficaram de fora. */
-  colunas: { titulo: string; coluna: Coluna | 'encontro' | null }[];
+  colunas: { titulo: string; coluna: Coluna | 'encontro' | 'outro_ano' | null }[];
   /** Problema que impede importar (ex.: falta a coluna do nome). */
   erro: string | null;
 }
@@ -226,9 +226,64 @@ export function acharPessoa(nome: string, nascimento: string | null, lista: Cand
   return { tipo: 'nenhuma' };
 }
 
-/** Pessoa da linha para o pedido: a achada, ou uma ficha nova (só nos retiros). */
-export function pessoaDaLinha(l: LinhaLida, a: Achado, aceitarParecido: boolean, criarNova: boolean): PessoaDaLinha | null {
-  if (a.tipo === 'certo' || (a.tipo === 'parecido' && aceitarParecido)) return { pessoaId: a.pessoaId };
-  if (a.tipo === 'nenhuma' && criarNova && l.nome.split(' ').length >= 2) return { nova: { nome: l.nome, dataNascimento: l.nascimento, telefone: l.celular } };
-  return null;
+/** Dá para criar uma ficha só com nome e sobrenome. */
+export const podeCriarFicha = (l: LinhaLida) => l.nome.split(' ').length >= 2;
+
+/**
+ * Acha a pessoa de cada linha. Quando a planilha pode criar fichas (retiros), quem vai ganhar uma passa a valer
+ * para as linhas seguintes: a mesma pessoa em vários retiros fica com uma ficha só (id "nova:<linha>").
+ */
+export function acharPessoas(linhas: LinhaLida[], pessoas: Candidato[], criaFichas: boolean): Achado[] {
+  const lista = [...pessoas];
+  return linhas.map((l): Achado => {
+    if (!l.conteudo) return { tipo: 'nenhuma' };
+    const a = acharPessoa(l.nome, l.nascimento, lista);
+    if (a.tipo === 'nenhuma' && criaFichas && podeCriarFicha(l)) {
+      lista.push({ id: `nova:${l.linha}`, nome: l.nome, nomeBusca: normalizar(l.nome), nasc: l.nascimento });
+    } else if (a.tipo === 'certo') {
+      // O nascimento que só veio numa linha seguinte passa a valer, para não juntar outra pessoa depois.
+      const nova = lista.find((c) => c.id === a.pessoaId && c.id.startsWith('nova:'));
+      if (nova) nova.nasc ??= l.nascimento;
+    }
+    return a;
+  });
+}
+
+/** Um "é a mesma pessoa?" vale para todas as linhas com o mesmo nome. */
+export const chaveParecido = (l: LinhaLida, pessoaId: string) => `${normalizar(l.nome)}>${pessoaId}`;
+
+/** O valor que mais se repete; no empate, o que apareceu por último. */
+function maisComum(valores: (string | null)[]): string | null {
+  const vezes = new Map<string, number>();
+  for (const v of valores) if (v) { const n = vezes.get(v) ?? 0; vezes.delete(v); vezes.set(v, n + 1); }
+  return [...vezes].reduce<[string | null, number]>((melhor, x) => (x[1] >= melhor[1] ? x : melhor), [null, 0])[0];
+}
+
+/** As linhas que vão entrar, cada uma com a sua pessoa. `recusados`: os "não é a mesma pessoa" (chaveParecido). */
+export function montarLinhas(linhas: LinhaLida[], achados: Achado[], recusados: Set<string>, modelo: ModeloHistorico, grupo: SlugGrupo): LinhaHistorico[] {
+  const novas = new Map<string, LinhaLida[]>();
+  const prontas = linhas.flatMap((l, i): LinhaHistorico[] => {
+    const a = achados[i];
+    if (!l.conteudo) return [];
+    let chave: string | null = null;
+    let pessoaId: string | null = null;
+    if (a.tipo === 'certo' || (a.tipo === 'parecido' && !recusados.has(chaveParecido(l, a.pessoaId)))) {
+      if (a.pessoaId.startsWith('nova:')) chave = a.pessoaId; else pessoaId = a.pessoaId;
+    } else if (a.tipo === 'parecido') {
+      // Não é a mesma: ganha ficha própria, menos onde a pessoa deveria já ter se inscrito.
+      if (modelo === 'retiros' && (a.pessoaId.startsWith('nova:') || !CONFIG[grupo].retiro_com_inscricao)) chave = `outra:${normalizar(l.nome)}`;
+    } else if (a.tipo === 'nenhuma' && modelo === 'retiros') chave = `nova:${l.linha}`;
+    if (chave && !podeCriarFicha(l)) return [];
+    if (chave) novas.set(chave, [...(novas.get(chave) ?? []), l]);
+    else if (!pessoaId) return [];
+    const pessoa: PessoaDaLinha = chave ? { chave, nova: { nome: l.nome, dataNascimento: null, telefone: null } } : { pessoaId: pessoaId! };
+    return [{ ...l.conteudo, linha: l.linha, pessoa } as LinhaHistorico];
+  });
+  // A ficha nova fica com o que mais se repete entre as linhas da pessoa.
+  for (const { pessoa } of prontas) {
+    if (!('nova' in pessoa)) continue;
+    const dela = novas.get(pessoa.chave)!;
+    pessoa.nova = { nome: maisComum(dela.map((l) => l.nome))!, dataNascimento: maisComum(dela.map((l) => l.nascimento)), telefone: maisComum(dela.map((l) => l.celular)) };
+  }
+  return prontas;
 }

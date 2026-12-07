@@ -9,6 +9,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 ## [Não lançado]
 
 ### Para quem usa
+- **Importar histórico, correções:** quem aparece em vários retiros ganha **uma ficha só**. Fora da Crisma, nome parecido recusado num retiro ganha ficha própria.
 - **Importar histórico pelo link:** além do arquivo, dá para colar o link da planilha do Google, escolhendo a aba. O app lê uma vez só. Precisa da chave do Google no aparelho, como nas planilhas conectadas.
 - **Marcar que saiu** agora aparece só na ficha de quem é da Crisma. Nos outros grupos o botão não aparece, e o artigo do manual fica na seção Crisma da Ajuda.
 - **Ajuda com o passo a passo:** a aba **Ajuda** da barra lateral agora reúne os manuais de cada tarefa, separados por assunto e com busca. Cada perfil vê os que servem para ele. No celular, o **?** do topo abre direto o artigo da tela em que você está. Cada passo dos artigos tem o seu print, recortado só na parte que importa e com o botão do passo destacado (dados fictícios).

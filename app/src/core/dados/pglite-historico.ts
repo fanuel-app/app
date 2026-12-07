@@ -145,23 +145,21 @@ export async function importarHistorico(db: PGlite, pedido: PedidoHistorico): Pr
     const itens: unknown[][] = [];
     let criadas = 0;
     let atualizadas = 0;
+    const fichasNovas = new Map<string, string>();
     for (const l of pedido.linhas) {
       const criados: Criado[] = [];
       const antes = { reativar: [] as Criado[], voltar: [] as Voltar[] };
-      let pessoaId: string;
-      let acao: 'criada' | 'atualizada';
-      if ('nova' in l.pessoa) {
-        const f = await inserirFicha(tx, { nome: l.pessoa.nova.nome, dataNascimento: l.pessoa.nova.dataNascimento, telefone: l.pessoa.nova.telefone }, 'importacao');
+      let pessoaId = 'nova' in l.pessoa ? fichasNovas.get(l.pessoa.chave) : l.pessoa.pessoaId;
+      let acao: 'criada' | 'atualizada' = 'atualizada';
+      if ('nova' in l.pessoa && !pessoaId) {
+        const f = await inserirFicha(tx, l.pessoa.nova, 'importacao');
         pessoaId = f.id;
+        fichasNovas.set(l.pessoa.chave, f.id);
         criados.push(...f.criados);
         acao = 'criada';
         criadas++;
-      } else {
-        pessoaId = l.pessoa.pessoaId;
-        acao = 'atualizada';
-        atualizadas++;
-      }
-      await aplicar(x, pedido, l, pessoaId, criados, antes);
+      } else atualizadas++;
+      await aplicar(x, pedido, l, pessoaId!, criados, antes);
       itens.push([crypto.randomUUID(), id, l.linha, pessoaId, acao, JSON.stringify(antes), JSON.stringify(criados)]);
     }
     await registrarImportacao(tx, {

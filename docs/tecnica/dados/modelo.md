@@ -166,6 +166,7 @@ Crachás (com a cor da casa), etiquetas, listas por casa, salinha ou célula, ca
 ### `presencas`
 evento_id (encontro ou encontro de célula), pessoa_id, status (`presente` | `atraso` | `falta` | `justificada`), motivo_justificativa, observacao.
 - **Divisão da chamada** é configurável por grupo/ano em `grupos.config.chamada_por` (`casa` | `salinha` | `celula` | `turma`). Na Crisma de 2026, a chamada foi feita **por casa**: cada secrê faz a chamada da sua casa e o total soma as casas.
+- **Retiro com inscrição antes** (`grupos.config.retiro_com_inscricao`, Crisma): no histórico, um nome só parecido e não confirmado fica de fora. Nos outros grupos, ganha ficha própria.
 - **Os retiros contam como encontro** na contagem de faltas (configurável em `grupos.config.retiro_conta_como_encontro`).
 - **Faixas de alerta** (configuráveis, hoje: 3 seguidas, 5, mais de 5, mais de 10) ficam em `grupos.config.alertas_faltas`. Cada alerta tem um status de tratamento (`pendente` | `contatado` | `resolvido` | `ignorar`, ex.: "já é crismado"), registrado em `contatos_familia`.
 - **Reposição (Intensivão):** evento do tipo `encontro` com `formato = 'reposicao'`. A presença nele abate faltas conforme regra configurável (**a confirmar**).
