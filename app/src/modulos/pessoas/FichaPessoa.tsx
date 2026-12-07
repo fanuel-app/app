@@ -10,6 +10,7 @@ import { SaidaTurma } from './SaidaTurma';
 import { semelhantes } from './semelhantes';
 import { EtiquetaCasa } from './EtiquetaCasa';
 import { AdicionarIrmao } from './AdicionarIrmao';
+import { FotoDrive } from '../carometro/FotoDrive';
 
 type Aba = 'dados' | 'familia' | 'historico';
 
@@ -67,7 +68,7 @@ export function FichaPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoaId: s
         : <Link to=".." relative="path" className="voltar"><Icone nome="voltar" />Pessoas</Link>}
 
       <section className="fnl-ficha ficha-topo" style={{ ['--grupo' as string]: `var(--grupo-${grupo})` }}>
-        <div className="fnl-ficha__inicial" aria-hidden="true">{iniciais}</div>
+        <FotoDrive key={ficha.fotoDriveId} driveId={ficha.fotoDriveId} className="ficha-foto" reserva={<div className="fnl-ficha__inicial" aria-hidden="true">{iniciais}</div>} />
         <div className="fnl-ficha__corpo">
           <h1 className="fnl-ficha__nome">{ficha.nome}</h1>
           <p className="apoio">
@@ -115,7 +116,7 @@ export function FichaPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoaId: s
               {(ficha.salinha || ficha.celula) && <Dado rotulo="Salinha">{ficha.salinha}</Dado>}
               {(ficha.salinha || ficha.celula) && <Dado rotulo="Célula">{ficha.celula}</Dado>}
               {contatos && <Dado rotulo="Observações">{ficha.observacoes}</Dado>}
-              <Dado rotulo="Foto">{ficha.temFoto ? 'Tem (no Drive)' : 'Não tem'}</Dado>
+              <Dado rotulo="Foto">{ficha.fotoDriveId ? 'Tem (no Drive)' : 'Não tem'}</Dado>
             </dl>
             {!contatos && <p className="apoio">Celular, endereço, CPF, sacramentos, observações e respostas da inscrição aparecem só para a coordenação e a secretaria.</p>}
           </section>

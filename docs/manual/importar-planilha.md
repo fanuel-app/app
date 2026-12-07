@@ -28,7 +28,7 @@ Para usar só o link, sem baixar, veja [Como conectar uma planilha](conectar-pla
 4. Toque em **Escolher a planilha**.
 5. Confira para onde vai cada coluna e toque em **Continuar**. Nas inscrições de retiro e de servos, os sacramentos e o ano escolar não aparecem como campo: se o formulário perguntar, vira resposta da inscrição.
    - O app escolhe sozinho o que reconhece (nome, nascimento, **Ano escolar**…).
-   - **Foto (link do Drive):** a coluna do upload da foto no Form. O app guarda só onde a foto está no Drive e mostra na ficha se a pessoa **tem** ou **não tem** foto. A foto aparece no **Carômetro**, para quem tem acesso à pasta de fotos.
+   - **Foto (link do Drive):** a coluna do upload da foto no Form. O app guarda só onde a foto está no Drive e mostra a foto na ficha e no **Carômetro**, para quem tem acesso à pasta de fotos.
    - **Guardar como resposta da inscrição:** a pergunta e a resposta aparecem na ficha, em **Inscrição**. É o que acontece com as perguntas que não são da ficha, como "Já participou do Fanuel?" ou outras observações.
    - **Não importar:** fica de fora (ex.: carimbo de data/hora, comprovantes, e-mails).
 

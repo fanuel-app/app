@@ -24,11 +24,19 @@ atualizado_em: 2026-12-07
 
 Embaixo da data de nascimento aparece a idade. Se ela não fizer sentido, confira o ano.
 
-3. Toque em **Cadastrar pessoa** ou **Salvar alterações**.
+3. Se tiver foto, em **Foto**, cole o link dela no Drive. No Drive, é a opção **Copiar link** da foto.
+
+![A parte Foto, com o link colado e a miniatura](img/cadastrar-ou-editar-ficha-4.jpg)
+
+4. Toque em **Cadastrar pessoa** ou **Salvar alterações**.
 
 ![A ficha nova, logo depois de cadastrar](img/cadastrar-ou-editar-ficha-3.jpg)
 
-**Pronto!** A ficha abre com os dados novos.
+**Pronto!** A ficha abre com os dados novos. Quem tem foto aparece com ela no alto da ficha.
+
+- Para **trocar** a foto, abra **Editar ficha**, apague o link antigo e cole o novo. Para **tirar**, toque em **Remover foto** e salve. A foto continua no seu Drive.
+- A foto só aparece para quem tem acesso à pasta de fotos no Drive. Para os outros, aparecem as iniciais do nome. Copiar o link não dá acesso a ninguém.
+- O app não manda a foto para o Drive: coloque a foto lá primeiro, na pasta de fotos.
 
 - Em **Sacramentos**, marque o batismo e a Primeira Comunhão e escreva a paróquia de cada um.
 - Quem é da Crisma aparece como da **Paróquia Bom Jesus do Vale**. Não precisa preencher.
@@ -41,3 +49,5 @@ Para tirar alguém das listas, abra a ficha e toque em **Apagar ficha**. Se foi 
 |---|---|
 | "Escreva nome e sobrenome." | Escreva o nome completo |
 | "Este CPF não existe. Confira os números." | Corrija ou deixe em branco |
+| "Este link não é de uma foto do Drive." | No Drive, copie o link da foto (não o da pasta) e cole de novo |
+| "A foto não apareceu aqui." | Entre no Google, no navegador, com a conta que tem acesso à pasta de fotos. Pode salvar mesmo assim |

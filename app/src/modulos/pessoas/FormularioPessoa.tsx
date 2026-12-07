@@ -6,19 +6,20 @@ import { hojeIso, idadeEm } from '../../core/datas';
 import { useApp } from '../../core/contexto';
 import { NOME_PARTICIPANTE, doGrupo, type PessoaEntrada, type SlugGrupo } from '../../core/dados/tipos';
 import { CONFIG } from '../../core/dados/base';
-import { arrumarNome, lerCpf, lerTelefone } from './campos';
+import { arrumarNome, lerCpf, lerDriveId, lerTelefone } from './campos';
 import { validarPessoa, type ErrosPessoa } from './schemas';
-import { formatarIdade, formatarTelefone } from './formato';
+import { formatarIdade, formatarTelefone, linkDrive } from './formato';
+import { FotoDrive } from '../carometro/FotoDrive';
 
 interface Resp { nome: string; parentesco: string; telefone: string }
 interface Form {
   nome: string; apelido: string; dataNascimento: string; telefone: string; cpf: string; genero: string;
-  escola: string; bairro: string; rua: string; paroquia: string; observacoes: string; resp: [Resp, Resp]; dados: string; imagem: string;
+  escola: string; bairro: string; rua: string; paroquia: string; observacoes: string; foto: string; resp: [Resp, Resp]; dados: string; imagem: string;
   batizado: string; batismoParoquia: string; primeiraComunhao: string; comunhaoParoquia: string;
 }
 const respVazio = (): Resp => ({ nome: '', parentesco: '', telefone: '' });
 const VAZIO: Form = {
-  nome: '', apelido: '', dataNascimento: '', telefone: '', cpf: '', genero: '', escola: '', bairro: '', rua: '', paroquia: '', observacoes: '',
+  nome: '', apelido: '', dataNascimento: '', telefone: '', cpf: '', genero: '', escola: '', bairro: '', rua: '', paroquia: '', observacoes: '', foto: '',
   batizado: '', batismoParoquia: '', primeiraComunhao: '', comunhaoParoquia: '',
   resp: [respVazio(), respVazio()], dados: '', imagem: '',
 };
@@ -50,7 +51,7 @@ export function FormularioPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoa
       setF({
         batizado: resposta(x.batizado), batismoParoquia: x.batismoParoquia ?? '', primeiraComunhao: resposta(x.primeiraComunhao), comunhaoParoquia: x.comunhaoParoquia ?? '',
         nome: x.nome, apelido: x.apelido ?? '', dataNascimento: x.dataNascimento ?? '', telefone: formatarTelefone(x.telefone),
-        cpf: x.cpf ?? '', genero: x.genero ?? '', escola: x.escola ?? '', bairro: x.bairro ?? '', rua: x.rua ?? '', paroquia: x.paroquiaFixa ? '' : x.paroquia ?? '', observacoes: x.observacoes ?? '',
+        cpf: x.cpf ?? '', genero: x.genero ?? '', escola: x.escola ?? '', bairro: x.bairro ?? '', rua: x.rua ?? '', paroquia: x.paroquiaFixa ? '' : x.paroquia ?? '', observacoes: x.observacoes ?? '', foto: linkDrive(x.fotoDriveId),
         resp: [r(0), r(1)], dados: sn('dados'), imagem: sn('imagem'),
       });
       setSegundo(x.responsaveis.length > 1);
@@ -67,6 +68,7 @@ export function FormularioPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoa
     setF({ ...f, resp });
   };
 
+  const fotoId = lerDriveId(f.foto);
   const idade = idadeEm(f.dataNascimento);
 
   const montar = (): PessoaEntrada => ({
@@ -74,6 +76,7 @@ export function FormularioPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoa
     cpf: lerCpf(f.cpf), genero: (f.genero || null) as PessoaEntrada['genero'], escola: f.escola, bairro: f.bairro, rua: f.rua, paroquia: f.paroquia, observacoes: f.observacoes,
     batizado: simNao(f.batizado), batismoParoquia: f.batizado === 'nao' ? '' : f.batismoParoquia,
     primeiraComunhao: simNao(f.primeiraComunhao), comunhaoParoquia: f.primeiraComunhao === 'nao' ? '' : f.comunhaoParoquia,
+    fotoDriveId: fotoId,
     responsaveis: f.resp.filter((r) => r.nome.trim()).map((r) => ({ nome: arrumarNome(r.nome), parentesco: r.parentesco, telefone: lerTelefone(r.telefone) })),
     consentimentoDados: simNao(f.dados), consentimentoImagem: simNao(f.imagem),
   });
@@ -82,10 +85,11 @@ export function FormularioPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoa
     e.preventDefault();
     const entrada = montar();
     const v = validarPessoa(entrada);
-    // Responsável sem nome mas com celular: avisa em vez de perder o celular.
-    const errosResp: ErrosPessoa = {};
-    f.resp.forEach((r, i) => { if (!r.nome.trim() && r.telefone.trim()) errosResp[`resp.${i}.nome`] = 'Escreva o nome do responsável.'; });
-    const todos = { ...(v.ok ? {} : traduzirErros(v.erros, f)), ...errosResp };
+    // Erros que só o formulário vê: responsável sem nome mas com celular (para não perder o celular) e link que não é do Drive.
+    const doFormulario: ErrosPessoa = {};
+    f.resp.forEach((r, i) => { if (!r.nome.trim() && r.telefone.trim()) doFormulario[`resp.${i}.nome`] = 'Escreva o nome do responsável.'; });
+    if (f.foto.trim() && !fotoId) doFormulario.foto = 'Este link não é de uma foto do Drive. Copie o link no Drive e cole de novo.';
+    const todos = { ...(v.ok ? {} : traduzirErros(v.erros, f)), ...doFormulario };
     setErros(todos);
     if (Object.keys(todos).length) {
       setTimeout(() => document.querySelector<HTMLElement>('.fnl-campo--erro input, .fnl-campo--erro select')?.focus(), 0);
@@ -138,6 +142,13 @@ export function FormularioPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoa
         <Campo id="p-observacoes" rotulo="Observações" erro={erros.observacoes} ajuda="Ex.: necessidades especiais, alergias. Evite informações que a pessoa não gostaria que fossem lidas.">
           <textarea id="p-observacoes" className="fnl-campo__entrada formulario__texto" value={f.observacoes} onChange={(e) => set('observacoes', e.target.value)} rows={3} />
         </Campo>
+      </fieldset>
+
+      <fieldset className="cartao formulario__parte">
+        <legend className="titulo-3">Foto</legend>
+        {campo('foto', 'Link da foto no Drive', { type: 'url', inputMode: 'url', autoCapitalize: 'none', autoComplete: 'off' }, 'No Drive, copie o link da foto e cole aqui. O app não guarda a imagem, só o link.')}
+        {fotoId && <FotoDrive key={fotoId} driveId={fotoId} className="ficha-foto" reserva={<p className="apoio">A foto não apareceu aqui. Confira se este aparelho tem acesso à pasta de fotos.</p>} />}
+        {f.foto && <Botao variante="discreto" icone="lixeira" onClick={() => set('foto', '')} className="formulario__mais">Remover foto</Botao>}
       </fieldset>
 
       {([0, 1] as const).filter((i) => i === 0 || segundo).map((i) => (

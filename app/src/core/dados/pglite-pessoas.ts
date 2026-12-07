@@ -249,7 +249,7 @@ export async function ficha(db: Banco, pessoaId: string, ano: number, grupo: Slu
     paroquia: fixa.rows[0]?.paroquia ?? x.paroquia, paroquiaFixa: !!fixa.rows[0],
     batizado: logico(x.batizado), batismoParoquia: x.batismo_paroquia,
     primeiraComunhao: logico(x.primeira_comunhao), comunhaoParoquia: x.primeira_comunhao_paroquia,
-    observacoes: x.observacoes, temFoto: !!x.foto_drive_id,
+    observacoes: x.observacoes, fotoDriveId: x.foto_drive_id,
     cpf: x.cpf, responsaveis: resp.rows, consentimentos: cons.rows,
     inscricoes: insc.rows,
     casa: ag.rows[0]?.casa ?? null, salinha: ag.rows[0]?.salinha ?? null, celula: ag.rows[0]?.celula ?? null,
@@ -476,7 +476,7 @@ export async function criarPessoa(db: PGlite, d: PessoaEntrada, grupo: SlugGrupo
 
 export async function atualizarPessoa(db: PGlite, pessoaId: string, d: PessoaEntrada): Promise<void> {
   await db.transaction(async (tx) => {
-    // O formulário não tem a foto: sem ela na entrada, a foto que já existe fica.
+    // Sem a foto na entrada, a que já existe fica. O formulário manda `null` para remover.
     const foto = d.fotoDriveId === undefined ? (await entradaAtual(tx, pessoaId)).fotoDriveId : d.fotoDriveId;
     await aplicarAtualizacao(tx, pessoaId, { ...d, fotoDriveId: foto }, 'manual', d.responsaveis !== undefined);
   });

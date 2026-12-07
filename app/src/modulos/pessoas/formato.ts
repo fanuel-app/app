@@ -22,5 +22,8 @@ export function formatarData(d: string | null | undefined): string {
 /** 1 → "1 ano"; 16 → "16 anos". */
 export const formatarIdade = (i: number) => `${i} ${i === 1 ? 'ano' : 'anos'}`;
 
+/** Código do arquivo → link que abre a foto no Drive (o mesmo que `lerDriveId` entende). */
+export const linkDrive = (id: string | null) => (id ? `https://drive.google.com/file/d/${id}/view` : '');
+
 /** Link de WhatsApp para um celular (abre a conversa, não envia nada). */
 export const linkWhatsapp = (t: string) => `https://wa.me/55${t}`;

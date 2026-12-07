@@ -218,8 +218,8 @@ export interface Ficha {
   primeiraComunhao: boolean | null;
   comunhaoParoquia: string | null;
   observacoes: string | null;
-  /** Só se tem foto no Drive. A imagem aparece no carômetro, não na ficha. */
-  temFoto: boolean;
+  /** Código do arquivo da foto no Drive (a imagem fica lá). */
+  fotoDriveId: string | null;
   cpf: string | null;
   responsaveis: (ResponsavelEntrada & { ordem: number })[];
   consentimentos: { tipo: 'dados' | 'imagem'; concedido: boolean; data: string | null }[];

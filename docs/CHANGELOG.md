@@ -9,6 +9,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 ## [Não lançado]
 
 ### Para quem usa
+- **Foto na ficha:** a ficha mostra a foto da pessoa, e em **Nova pessoa** ou **Editar ficha** dá para colocar, trocar ou **remover** a foto colando o link do Drive. Quem não tem acesso à pasta de fotos vê as iniciais.
 - **Idade:** aparece embaixo da data de nascimento enquanto você preenche. **Correção:** na ficha e na lista de Pessoas, à noite, na véspera do aniversário, a idade já aparecia com um ano a mais.
 - **E-mail do responsável saiu** do formulário, da ficha, da importação e do modelo de formulário de retiro. **Repetidas e irmãos** passa a comparar os responsáveis só pelo celular e pelo nome. Se você já criou um formulário de retiro pelo modelo, pode apagar essa pergunta.
 - **Importação:** uma planilha com título em cima das colunas agora é lida, e a coluna **Crismando** é reconhecida como nome.
@@ -57,6 +58,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 - Abas "Financeiro" (coordenação geral) e "Orçamento" (coordenação de ministério) como "em breve".
 
 ### Técnico
+- `carometro/FotoDrive.tsx` (miniatura com reserva) usado no carômetro, na ficha e no formulário. `Ficha.temFoto` virou `Ficha.fotoDriveId`. O formulário manda `fotoDriveId: null` para remover; `undefined` continua mantendo.
 - `idadeEm` (`core/datas.ts`) substitui o `age()` do banco na ficha e na lista (o PGlite usa a data em UTC). Filtros, Servos e Painel ainda calculam no banco.
 - Sai `email` de `ResponsavelEntrada`, `PessoaComparavel`, schema, `CampoFicha` e `semelhantes.ts`. A coluna `responsaveis.email` fica no banco, sem uso; **editar uma ficha deixa o e-mail antigo só na linha apagada (soft delete)**.
 - Checagem em todo pull request para a `main` (`.github/workflows/checar-pr.yml`): `npm ci`, `npx tsc -b`, `npx eslint src`, `npm test` e `npm run build` em `app/`, com Node 22. O resultado aparece no próprio PR. Não publica nada e não usa segredos. Como ler: [docs/operacao/publicar.md](operacao/publicar.md#checagem-no-pull-request).
