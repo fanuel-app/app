@@ -86,7 +86,7 @@ export function reconhecerColuna(titulo: string, modelo: ModeloHistorico): Colun
   const tem = (...p: string[]) => p.some((x) => h.includes(x));
   if (tem('nasc', 'aniversario')) return 'nascimento';
   if (modelo === 'retiros' && tem('retiro')) return tem('data', ' dia ') ? 'dataRetiro' : 'retiro';
-  if (tem(' nome ')) return 'nome';
+  if (tem(' nome ') || h === ' crismando ') return 'nome';
   if (tem('celular', 'telefone', 'whats')) return 'celular';
   if (tem('salinha')) return 'salinha';
   if (tem(' casa ')) return 'casa';
@@ -206,7 +206,7 @@ export function lerHistorico(p: Planilha, modelo: ModeloHistorico, grupo: SlugGr
       const como = /serv|equipe/.test(normalizar(v('como'))) ? 'servo' : 'participante';
       conteudo = retiro && dataRetiro ? { modelo, retiro, data: dataRetiro, como, funcao: v('funcao') || null } : null;
     }
-    return { linha: n + 2, nome: arrumarNome(v('nome')), nascimento, celular: fone, conteudo, avisos };
+    return { linha: p.linhaTitulos + 1 + n, nome: arrumarNome(v('nome')), nascimento, celular: fone, conteudo, avisos };
   });
   return { linhas, colunas, erro: null };
 }

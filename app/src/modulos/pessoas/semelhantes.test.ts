@@ -1,3 +1,4 @@
+import { montar } from '../../core/importacao/planilha';
 import { describe, expect, it } from 'vitest';
 import type { PessoaComparavel } from '../../core/dados/tipos';
 import { RepositorioPGliteLocal } from '../../core/dados/pglite-local';
@@ -96,7 +97,7 @@ describe('irmãos', () => {
 
 describe('respostas repetidas na planilha', () => {
   it('conta quem respondeu mais de uma vez, mesmo com respostas idênticas', () => {
-    const planilha = { cabecalhos: ['Nome', 'Data de nascimento'], linhas: [['Ana Inventada', '01/01/2011'], ['Beto Inventado', ''], ['ANA INVENTADA', '01/01/2011']] };
+    const planilha = montar([['Nome', 'Data de nascimento'], ['Ana Inventada', '01/01/2011'], ['Beto Inventado', ''], ['ANA INVENTADA', '01/01/2011']]);
     expect(respondeuMaisDeUmaVez(planilha, { Nome: 'nome', 'Data de nascimento': 'dataNascimento' })).toEqual(['Ana Inventada (2 vezes)']);
   });
 });

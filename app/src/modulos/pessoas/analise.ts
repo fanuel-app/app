@@ -23,7 +23,7 @@ export const chaveResposta = (l: LinhaConvertida) => (l.dados.cpf ? `cpf:${l.dad
 
 /** `indices`: só estas linhas da planilha (posição em `planilha.linhas`); sem isso, todas. */
 export async function analisarLinhas(dados: Pick<RepositorioDados, 'pessoasParecidas'>, planilha: Planilha, mapa: Record<string, CampoFicha>, indices?: number[]): Promise<Analise> {
-  const linhas = (indices ?? planilha.linhas.map((_, i) => i)).map((i) => converterLinha(planilha.linhas[i], planilha.cabecalhos, mapa, i + 2));
+  const linhas = (indices ?? planilha.linhas.map((_, i) => i)).map((i) => converterLinha(planilha.linhas[i], planilha.cabecalhos, mapa, planilha.linhaTitulos + 1 + i));
   const parecidas = await dados.pessoasParecidas(linhas.map((l) => l.dados));
   // A pessoa respondeu o formulário duas vezes: fica a última resposta.
   const chave = chaveResposta;

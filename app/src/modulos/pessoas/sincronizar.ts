@@ -57,7 +57,7 @@ const pedido = (c: PlanilhaConectada, linhas: LinhaImportacao[], impressoes: str
 export function respondeuMaisDeUmaVez(planilha: Planilha, mapa: Record<string, CampoFicha>): string[] {
   const vezes = new Map<string, { nome: string; n: number }>();
   planilha.linhas.forEach((l, i) => {
-    const x = converterLinha(l, planilha.cabecalhos, mapa, i + 2);
+    const x = converterLinha(l, planilha.cabecalhos, mapa, planilha.linhaTitulos + 1 + i);
     if (x.erro) return;
     const k = chaveResposta(x);
     vezes.set(k, { nome: x.dados.nome, n: (vezes.get(k)?.n ?? 0) + 1 });

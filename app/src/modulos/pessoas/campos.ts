@@ -109,7 +109,7 @@ export function reconhecer(cabecalho: string): CampoFicha {
   if (tem(h, ' rua ', 'endereco', 'logradouro')) return 'rua';
   if (tem(h, 'paroquia')) return 'paroquia';
   if (tem(h, 'observ')) return 'observacoes';
-  if (tem(h, ' nome ')) return 'nome';
+  if (tem(h, ' nome ') || h === ' crismando ') return 'nome';
   return 'resposta';
 }
 

@@ -81,6 +81,10 @@ describe('histórico: regras', () => {
     expect(montarLinhas(l.linhas, achados, recusados, 'retiros', 'crisma')).toEqual([]);
   });
 
+  it('formulário com os títulos na primeira linha continua igual', () => {
+    expect(montar([['Qual o seu nome?', 'Você é'], ['Ana Inventada', 'Crismando']]).linhaTitulos).toBe(1);
+  });
+
   it('falta coluna obrigatória: não importa', () => {
     expect(lerHistorico(montar([['Nome completo', 'Data do retiro'], ['x', '01/01/2025']]), 'retiros', 'goff', 2025).erro).toBe('Falta a coluna "Retiro".');
   });

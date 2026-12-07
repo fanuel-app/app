@@ -21,6 +21,9 @@ Importar planilhas de anos anteriores, já organizadas (não de formulário), em
 ## Dados
 `Repositorio.importarHistorico(PedidoHistorico)` em `core/dados/pglite-historico.ts`. Grava em `importacoes` (`tipo = historico_<modelo>`) e `importacao_itens`, como a importação de formulários. Tabelas tocadas: `casas`, `casa_membros`, `salinhas`, `salinha_membros`, `crisma_matriculas`/`grupo_participantes` (status, data e motivo da saída), `eventos` (encontros e retiros), `presencas`, `participacoes` e, nos retiros, `pessoas`. Não há migration própria: o tipo de importação vem da `20261203000002_tipos_de_importacao.sql`.
 
+## Formatos aceitos
+- **Linha dos títulos** (`montar`, em `core/importacao/planilha.ts`, vale para toda importação): a primeira preenchida, ou a que tem a coluna "Nome…"/"Crismando" quando acima dela há só um cabeçalho (linhas com menos células preenchidas).
+
 ## Regras de negócio
 1. **Achar a pessoa** (`acharPessoa`): nome normalizado igual = certo (o nascimento desempata); senão, um único nome com semelhança ≥ 0,85 (≥ 0,70 com o mesmo nascimento) = parecido, que a pessoa confirma; nascimento diferente nunca é a mesma pessoa. Mais de um candidato = fica de fora. Nos retiros (`acharPessoas`), quem vai ganhar ficha nova vale para as linhas seguintes: uma ficha por pessoa, com os dados que mais se repetem (`montarLinhas`). Parecido recusado ganha ficha própria nos retiros, menos nos grupos com `grupos.config.retiro_com_inscricao` (Crisma).
 2. **Casas:** "Nome claro/escuro" vira `subdivisao`. Casa nova herda a cor da casa com o mesmo nome em outro ano; senão, a próxima de `CORES_CASA`. Trocar de casa ou salinha apaga a anterior (`antes.reativar`).
