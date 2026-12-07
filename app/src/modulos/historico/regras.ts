@@ -56,7 +56,7 @@ export function modelosDoGrupo(grupo: SlugGrupo): Modelo[] {
   if (temChamada(grupo)) {
     lista.push({
       modelo: 'presencas', titulo: 'Presenças', soDaTurma: true,
-      descricao: 'Uma linha por pessoa e uma coluna por encontro, com a data no título da coluna. Em cada encontro: P (presente), F (falta), J (justificada) ou A (atraso). Em branco: sem marcação.',
+      descricao: 'Uma linha por pessoa e uma coluna por encontro, com o dia e o mês no título da coluna. Em cada encontro: P ou 0 (presente), F ou 1 (falta), J (justificada) ou A (atraso). Em branco: sem marcação.',
       colunas: [NOME, NASC],
       exemplo: [['Pessoa Inventada Um', '', 'P', 'F', 'J'], ['Pessoa Inventada Dois', '', 'P', 'A', 'P']],
     });
@@ -112,7 +112,7 @@ type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K>
 export interface Leitura {
   linhas: LinhaLida[];
   /** Colunas reconhecidas e as que ficaram de fora. */
-  colunas: { titulo: string; coluna: Coluna | 'encontro' | null }[];
+  colunas: { titulo: string; coluna: Coluna | 'encontro' | 'outro_ano' | null }[];
   /** Problema que impede importar (ex.: falta a coluna do nome). */
   erro: string | null;
 }
@@ -127,26 +127,49 @@ export function lerSituacao(v: string): 'saiu' | 'intercambio' | 'crismado' | nu
 
 export function lerPresenca(v: string): StatusPresenca | null | 'invalido' {
   const s = normalizar(v);
-  if (!s) return null;
-  if (/^(p|presente|x|1|sim|s|ok)$/.test(s)) return 'presente';
+  // Símbolo que a normalização apaga (✓, ❌) precisa de aviso; só vazio ou traço é "sem marcação".
+  if (!s) return /^[\s–—-]*$/.test(v) ? null : 'invalido';
+  // Chamadas do grupo: em 2025, 0 = presença e 1 = falta; em 2026, P, F, A (atraso) e J.
+  if (/^(p|presente|x|0|sim|s|ok)$/.test(s)) return 'presente';
   if (/^(a|atraso|atrasado|atrasada)$/.test(s)) return 'atraso';
-  if (/^(f|falta|faltou|0|nao|n|ausente)$/.test(s)) return 'falta';
-  if (/^(j|justificada|justificado|justificou|fj)/.test(s)) return 'justificada';
+  if (/^(f|falta|faltou|1|nao|n|ausente)$/.test(s)) return 'falta';
+  if (/^(j|fj|justific.*)$/.test(s)) return 'justificada';
   return 'invalido';
 }
 
-/** Lê a planilha no modelo escolhido. Não procura pessoas ainda. */
-export function lerHistorico(p: Planilha, modelo: ModeloHistorico, grupo: SlugGrupo): Leitura {
+/**
+ * Título de uma coluna de encontro: "02/03", "02/03/2025 - Tema" ou a data como número (link e Excel).
+ * Sem ano, vale o ano escolhido. O número esconde um ano que ninguém digitou: também vale o escolhido.
+ */
+export function lerEncontro(titulo: string, ano: number): { data: string; tema: string | null } | 'outro_ano' | null {
+  const t = titulo.trim();
+  const semAno = /^(\d{1,2})\/(\d{1,2})(?![/\d])/.exec(t);
+  const numero = /^\d{4,5}(\.\d+)?$/.test(t);
+  let data = semAno ? lerData(`${semAno[1]}/${semAno[2]}/${ano}`) : lerData(t);
+  if (data && numero) data = lerData(`${data.slice(8)}/${data.slice(5, 7)}/${ano}`);
+  if (!data) return null;
+  if (!data.startsWith(`${ano}-`)) return 'outro_ano';
+  return { data, tema: t.replace(/^[\d/.-]+\s*[-–:·]?\s*/, '').trim() || null };
+}
+
+/** Lê a planilha no modelo escolhido, para o ano escolhido. Não procura pessoas ainda. */
+export function lerHistorico(p: Planilha, modelo: ModeloHistorico, grupo: SlugGrupo, ano: number): Leitura {
   const crisma = TURMA_DO_GRUPO[grupo] === 'matricula_crisma';
-  const colunas: Leitura['colunas'] = p.cabecalhos.map((titulo) => {
-    if (modelo === 'presencas' && lerData(titulo)) return { titulo, coluna: 'encontro' };
+  const encontros: { i: number; data: string; tema: string | null }[] = [];
+  const colunas: Leitura['colunas'] = p.cabecalhos.map((titulo, i) => {
+    const e = modelo === 'presencas' ? lerEncontro(titulo, ano) : null;
+    if (e === 'outro_ano') return { titulo, coluna: 'outro_ano' };
+    if (e) { encontros.push({ i, ...e }); return { titulo, coluna: 'encontro' }; }
     return { titulo, coluna: reconhecerColuna(titulo, modelo) };
   });
   const indice = (c: Coluna) => colunas.findIndex((x) => x.coluna === c);
   const faltando = modelosDoGrupo(grupo).find((m) => m.modelo === modelo)!.colunas.filter((c) => c.obrigatoria && indice(c.coluna) < 0);
-  const encontros = colunas.flatMap((c, i) => (c.coluna === 'encontro' ? [{ i, data: lerData(c.titulo)!, tema: c.titulo.replace(/^[\d/.-]+\s*[-–:·]?\s*/, '').trim() || null }] : []));
   let erro = faltando.length ? `Falta a coluna ${faltando.map((c) => `"${c.titulo}"`).join(' e ')}.` : null;
-  if (!erro && modelo === 'presencas' && encontros.length === 0) erro = 'Nenhuma coluna de encontro: o título de cada encontro precisa ser a data (ex.: 02/03/2025).';
+  if (!erro && modelo === 'presencas' && encontros.length === 0) {
+    erro = colunas.some((c) => c.coluna === 'outro_ano')
+      ? `As datas dos encontros não são de ${ano}. Confira o "Ano das planilhas".`
+      : 'Nenhuma coluna de encontro: o título de cada encontro precisa ser o dia e o mês (ex.: 02/03).';
+  }
   if (erro) return { linhas: [], colunas, erro };
 
   const linhas = p.linhas.map((valores, n): LinhaLida => {
@@ -174,7 +197,11 @@ export function lerHistorico(p: Planilha, modelo: ModeloHistorico, grupo: SlugGr
       conteudo = marcas.length ? { modelo, marcas } : null;
     } else {
       const retiro = v('retiro');
-      const dataRetiro = data('dataRetiro');
+      let dataRetiro = data('dataRetiro');
+      if (dataRetiro && !dataRetiro.startsWith(`${ano}-`)) {
+        avisos.push(`A data do retiro (${dataRetiro.split('-').reverse().join('/')}) não é de ${ano}.`);
+        dataRetiro = null;
+      }
       if (retiro && !dataRetiro && !v('dataRetiro')) avisos.push('Falta a data do retiro.');
       const como = /serv|equipe/.test(normalizar(v('como'))) ? 'servo' : 'participante';
       conteudo = retiro && dataRetiro ? { modelo, retiro, data: dataRetiro, como, funcao: v('funcao') || null } : null;
@@ -226,9 +253,64 @@ export function acharPessoa(nome: string, nascimento: string | null, lista: Cand
   return { tipo: 'nenhuma' };
 }
 
-/** Pessoa da linha para o pedido: a achada, ou uma ficha nova (só nos retiros). */
-export function pessoaDaLinha(l: LinhaLida, a: Achado, aceitarParecido: boolean, criarNova: boolean): PessoaDaLinha | null {
-  if (a.tipo === 'certo' || (a.tipo === 'parecido' && aceitarParecido)) return { pessoaId: a.pessoaId };
-  if (a.tipo === 'nenhuma' && criarNova && l.nome.split(' ').length >= 2) return { nova: { nome: l.nome, dataNascimento: l.nascimento, telefone: l.celular } };
-  return null;
+/** Dá para criar uma ficha só com nome e sobrenome. */
+export const podeCriarFicha = (l: LinhaLida) => l.nome.split(' ').length >= 2;
+
+/**
+ * Acha a pessoa de cada linha. Quando a planilha pode criar fichas (retiros), quem vai ganhar uma passa a valer
+ * para as linhas seguintes: a mesma pessoa em vários retiros fica com uma ficha só (id "nova:<linha>").
+ */
+export function acharPessoas(linhas: LinhaLida[], pessoas: Candidato[], criaFichas: boolean): Achado[] {
+  const lista = [...pessoas];
+  return linhas.map((l): Achado => {
+    if (!l.conteudo) return { tipo: 'nenhuma' };
+    const a = acharPessoa(l.nome, l.nascimento, lista);
+    if (a.tipo === 'nenhuma' && criaFichas && podeCriarFicha(l)) {
+      lista.push({ id: `nova:${l.linha}`, nome: l.nome, nomeBusca: normalizar(l.nome), nasc: l.nascimento });
+    } else if (a.tipo === 'certo') {
+      // O nascimento que só veio numa linha seguinte passa a valer, para não juntar outra pessoa depois.
+      const nova = lista.find((c) => c.id === a.pessoaId && c.id.startsWith('nova:'));
+      if (nova) nova.nasc ??= l.nascimento;
+    }
+    return a;
+  });
+}
+
+/** Um "é a mesma pessoa?" vale para todas as linhas com o mesmo nome. */
+export const chaveParecido = (l: LinhaLida, pessoaId: string) => `${normalizar(l.nome)}>${pessoaId}`;
+
+/** O valor que mais se repete; no empate, o que apareceu por último. */
+function maisComum(valores: (string | null)[]): string | null {
+  const vezes = new Map<string, number>();
+  for (const v of valores) if (v) { const n = vezes.get(v) ?? 0; vezes.delete(v); vezes.set(v, n + 1); }
+  return [...vezes].reduce<[string | null, number]>((melhor, x) => (x[1] >= melhor[1] ? x : melhor), [null, 0])[0];
+}
+
+/** As linhas que vão entrar, cada uma com a sua pessoa. `recusados`: os "não é a mesma pessoa" (chaveParecido). */
+export function montarLinhas(linhas: LinhaLida[], achados: Achado[], recusados: Set<string>, modelo: ModeloHistorico, grupo: SlugGrupo): LinhaHistorico[] {
+  const novas = new Map<string, LinhaLida[]>();
+  const prontas = linhas.flatMap((l, i): LinhaHistorico[] => {
+    const a = achados[i];
+    if (!l.conteudo) return [];
+    let chave: string | null = null;
+    let pessoaId: string | null = null;
+    if (a.tipo === 'certo' || (a.tipo === 'parecido' && !recusados.has(chaveParecido(l, a.pessoaId)))) {
+      if (a.pessoaId.startsWith('nova:')) chave = a.pessoaId; else pessoaId = a.pessoaId;
+    } else if (a.tipo === 'parecido') {
+      // Não é a mesma: ganha ficha própria, menos onde a pessoa deveria já ter se inscrito.
+      if (modelo === 'retiros' && (a.pessoaId.startsWith('nova:') || !CONFIG[grupo].retiro_com_inscricao)) chave = `outra:${normalizar(l.nome)}`;
+    } else if (a.tipo === 'nenhuma' && modelo === 'retiros') chave = `nova:${l.linha}`;
+    if (chave && !podeCriarFicha(l)) return [];
+    if (chave) novas.set(chave, [...(novas.get(chave) ?? []), l]);
+    else if (!pessoaId) return [];
+    const pessoa: PessoaDaLinha = chave ? { chave, nova: { nome: l.nome, dataNascimento: null, telefone: null } } : { pessoaId: pessoaId! };
+    return [{ ...l.conteudo, linha: l.linha, pessoa } as LinhaHistorico];
+  });
+  // A ficha nova fica com o que mais se repete entre as linhas da pessoa.
+  for (const { pessoa } of prontas) {
+    if (!('nova' in pessoa)) continue;
+    const dela = novas.get(pessoa.chave)!;
+    pessoa.nova = { nome: maisComum(dela.map((l) => l.nome))!, dataNascimento: maisComum(dela.map((l) => l.nascimento)), telefone: maisComum(dela.map((l) => l.celular)) };
+  }
+  return prontas;
 }

@@ -12,6 +12,7 @@ import type { Planilha } from '../../core/importacao/planilha';
 import { MOTIVO } from './analise';
 import { assinatura, mapearColunas, rotuloCampo, TEXTO_COLUNAS, type CampoFicha } from './campos';
 import { ColunasPlanilha } from './ColunasPlanilha';
+import { CampoLinkPlanilha, CopiarEmail } from './LinkPlanilha';
 import { sincronizarAgora, useEstadosSync } from './estadoSync';
 import { formatarData, formatarTelefone } from './formato';
 import { resolverPendentes, type Diferenca, type Escolha, type Pendente } from './sincronizar';
@@ -110,14 +111,12 @@ function LigarGoogle({ aoLigar }: { aoLigar: (c: ChaveGoogle) => void }) {
 }
 
 function Chave({ chave, aoEsquecer }: { chave: ChaveGoogle; aoEsquecer: () => void }) {
-  const [copiado, setCopiado] = useState(false);
-  const copiar = async () => { try { await navigator.clipboard.writeText(chave.email); setCopiado(true); } catch { setCopiado(false); } };
   return (
     <section className="cartao">
       <p className="apoio">Compartilhe cada planilha com este e-mail, como <strong>Leitor</strong>:</p>
       <p className="planilha__email">{chave.email}</p>
       <div className="linha-botoes">
-        <Botao variante="secundario" onClick={copiar}>{copiado ? 'Copiado' : 'Copiar e-mail'}</Botao>
+        <CopiarEmail email={chave.email} />
         <Botao variante="discreto" onClick={async () => { await esquecerChave(); esquecerToken(); aoEsquecer(); }}>Tirar a chave deste aparelho</Botao>
       </div>
     </section>
@@ -170,12 +169,7 @@ function Conectar({ grupo, chave, aoConectar, aoCancelar }: { grupo: SlugGrupo; 
         </Aviso>
       )}
       {erro && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>}
-      <div className={`fnl-campo importar__link${l && !l.ok ? ' fnl-campo--erro' : ''}`}>
-        <label className="fnl-campo__rotulo" htmlFor="link-planilha">Link da planilha</label>
-        <input id="link-planilha" className="fnl-campo__entrada" type="url" inputMode="url" autoComplete="off" value={link} disabled={!!lida}
-          placeholder="https://docs.google.com/spreadsheets/…" onChange={(e) => setLink(e.target.value)} />
-        <span className="fnl-campo__ajuda" role={l && !l.ok ? 'alert' : undefined}>{l && !l.ok ? l.erro : 'Abra a aba com as respostas e copie o endereço lá do alto.'}</span>
-      </div>
+      <CampoLinkPlanilha valor={link} aoMudar={setLink} desabilitado={!!lida} ajuda="Abra a aba com as respostas e copie o endereço lá do alto." />
       <label className="fnl-campo" htmlFor="ano-planilha">
         <span className="fnl-campo__rotulo">Ano</span>
         <select id="ano-planilha" className="fnl-campo__entrada" value={anoDestino} onChange={(e) => { setAnoDestino(Number(e.target.value)); setDestino('turma'); }}>

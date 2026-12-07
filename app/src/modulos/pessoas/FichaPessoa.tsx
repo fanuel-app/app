@@ -145,7 +145,7 @@ export function FichaPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoaId: s
               <div className="grade-numeros">
                 <CartaoNumero rotulo="Presenças" valor={String(ficha.presenca.presentes)} />
                 <CartaoNumero rotulo="Atrasos" valor={String(ficha.presenca.atrasos)} />
-                <CartaoNumero rotulo="Faltas" valor={String(ficha.presenca.faltas)} />
+                <CartaoNumero rotulo={ficha.presenca.justificadaConta ? 'Faltas (com justificadas)' : 'Faltas'} valor={String(ficha.presenca.faltas)} />
                 <CartaoNumero rotulo="Justificadas" valor={String(ficha.presenca.justificadas)} />
               </div>
             </section>

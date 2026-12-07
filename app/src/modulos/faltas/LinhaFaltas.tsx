@@ -31,7 +31,7 @@ export function LinhaFaltas({ p, faixa, a, grupo, painel, servos, aberta, aoAbri
         </span>
         <Icone nome="seta" className={`lista-servos__seta${aberta ? ' lista-servos__seta--aberta' : ''}`} />
       </button>
-      {aberta && <Detalhe p={p} grupo={grupo} servos={servos} aoFazer={aoFazer} />}
+      {aberta && <Detalhe p={p} grupo={grupo} servos={servos} justificadaConta={painel.justificadaConta} aoFazer={aoFazer} />}
     </li>
   );
 }
@@ -39,7 +39,7 @@ export function LinhaFaltas({ p, faixa, a, grupo, painel, servos, aberta, aoAbri
 const CHAVE_NOME = 'fanuel.meuNome';
 const meuNome = () => { try { return localStorage.getItem(CHAVE_NOME) ?? ''; } catch { return ''; } };
 
-function Detalhe({ p, grupo, servos, aoFazer }: { p: FaltasPessoa; grupo: SlugGrupo; aoFazer: AoFazer; servos: ServoSecretaria[] }) {
+function Detalhe({ p, grupo, servos, justificadaConta, aoFazer }: { p: FaltasPessoa; grupo: SlugGrupo; aoFazer: AoFazer; servos: ServoSecretaria[]; justificadaConta: boolean }) {
   const { dados, ano } = useApp();
   const [ficha, setFicha] = useState<Ficha | null>(null);
   const [lista, setLista] = useState<Contato[]>([]);
@@ -73,7 +73,7 @@ function Detalhe({ p, grupo, servos, aoFazer }: { p: FaltasPessoa; grupo: SlugGr
             <option value="">Ninguém</option>{servos.map((s) => <option key={s.id} value={s.id}>{s.nome}</option>)}
           </select></label>
       )}
-      <p className="apoio">{[n(p.atrasos, 'atraso', 'atrasos'), n(p.justificadas, 'justificada', 'justificadas')].join(' · ')}</p>
+      <p className="apoio">{[n(p.atrasos, 'atraso', 'atrasos'), n(p.justificadas, 'justificada', 'justificadas')].join(' · ')}{justificadaConta && p.justificadas > 0 ? ' (já contadas nas faltas)' : ''}</p>
       <ul className="faltas__telefones">
         {ficha && [{ nome: p.nome, parentesco: null as string | null | undefined, telefone: ficha.telefone as string | null | undefined }, ...ficha.responsaveis].map((x, i) => (
           <li key={i}>

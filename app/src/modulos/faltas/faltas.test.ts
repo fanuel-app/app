@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { RepositorioPGliteLocal } from '../../core/dados/pglite-local';
+import { statusDeFalta } from '../../core/dados/base';
 import { gerarDatasetFicticio } from '../../core/dados/seed-ficticio';
 import { podeVerFaltas } from '../../core/permissoes/perfis';
 import { acompanhamento, faixaDe, faixasDe } from './regras';
@@ -27,6 +28,20 @@ describe('faixas e acompanhamento', () => {
 });
 
 describe('saída e faltas no repositório', () => {
+  it('na Crisma, de 2026 em diante, justificada conta como falta', async () => {
+    expect(statusDeFalta('crisma', 2025)).toEqual(['falta']);
+    expect(statusDeFalta('crisma', 2027)).toEqual(['falta', 'justificada']);
+    expect(statusDeFalta('goff', 2026)).toEqual(['falta']);
+    const repo = new RepositorioPGliteLocal();
+    await repo.iniciar();
+    await repo.carregarDataset(gerarDatasetFicticio({ hoje: new Date('2026-11-28T12:00:00') }));
+    const z = (await repo.faltas('crisma', 2026)).pessoas.find((q) => q.faltas === 0 && q.justificadas === 0)!;
+    const [ultimo] = (await repo.encontros('crisma', 2026)).filter((e) => e.data < '2026-11-29');
+    await repo.marcarPresencas(ultimo.id, [{ pessoaId: z.id, status: 'justificada' }]);
+    expect((await repo.faltas('crisma', 2026)).pessoas.find((q) => q.id === z.id)).toMatchObject({ faltas: 1, seguidas: 1, justificadas: 1 });
+    expect((await repo.ficha(z.id, 2026, 'crisma'))!.presenca).toMatchObject({ faltas: 1, justificadas: 1, justificadaConta: true });
+  }, 120_000);
+
   it('bate com "em risco", tira quem saiu, volta, e registra contatos', async () => {
     const repo = new RepositorioPGliteLocal();
     await repo.iniciar();

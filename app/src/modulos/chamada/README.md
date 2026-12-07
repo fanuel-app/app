@@ -24,7 +24,7 @@ Só a secretaria do grupo vê e faz a chamada (`podeFazerChamada`). Na fase B, a
 1. Marca-se quem **faltou**: sem marca ou presente → falta. Tocar de novo desfaz: sem marca se a lista não foi salva, presente se já foi (`regras.ts`).
 2. Cada toque é gravado na hora, em fila. Se falhar, a fila fica e a tela avisa.
 3. **Salvar chamada** põe presença em quem está sem marca **na lista aberta** (uma casa), com Desfazer. Antes de salvar ninguém conta como presente, e o encontro não entra na presença recente.
-4. Presentes inclui atrasos. Justificada não conta como falta **nem interrompe** as seguidas (**a confirmar**).
+4. Presentes inclui atrasos. No alerta de faltas, justificada conta conforme o grupo e o ano ([regra das faltas](../faltas/README.md)).
 5. Alertas com as faltas **antes** do encontro: no limite ou 3 seguidas, atenção; acima do limite, grave.
 6. A chamada abre no dia. Encontro antigo pode ser corrigido e mostra quem saiu depois.
 7. Só dá para apagar encontro sem chamada.

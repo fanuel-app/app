@@ -4,10 +4,15 @@ import { Aviso, Botao } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { baixarArquivo } from '../../core/arquivos';
-import { gerarCsv, lerArquivo } from '../../core/importacao/planilha';
+import { gerarCsv, lerArquivo, type Planilha } from '../../core/importacao/planilha';
+import { lerLinkPlanilha } from '../../core/importacao/linkGoogle';
+import { lerChave, type ChaveGoogle } from '../../core/google/chave';
+import { lerPlanilhaGoogle } from '../../core/google/planilhas';
+import { CONFIG } from '../../core/dados/base';
 import { doGrupo, NOME_PARTICIPANTE, type Comparacao, type LinhaHistorico, type ModeloHistorico, type ResumoImportacao, type SlugGrupo } from '../../core/dados/tipos';
 import { ImportacoesFeitas } from '../pessoas/Importar';
-import { acharPessoa, cabecalhoModelo, candidatos, lerHistorico, modelosDoGrupo, pessoaDaLinha, type Achado, type Leitura, type LinhaLida, type Modelo } from './regras';
+import { CampoLinkPlanilha, CopiarEmail } from '../pessoas/LinkPlanilha';
+import { acharPessoas, cabecalhoModelo, candidatos, chaveParecido, lerHistorico, modelosDoGrupo, montarLinhas, podeCriarFicha, type Achado, type Leitura, type LinhaLida, type Modelo } from './regras';
 
 interface Lida { arquivo: string; leitura: Leitura; achados: Achado[] }
 
@@ -22,11 +27,12 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
   const [escolhido, setEscolhido] = useState<ModeloHistorico>(modelos[0].modelo);
   const [pessoas, setPessoas] = useState<Comparacao['pessoas'] | null>(null);
   const [lida, setLida] = useState<Lida | null>(null);
-  const [recusados, setRecusados] = useState<Set<number>>(new Set());
+  const [recusados, setRecusados] = useState<Set<string>>(new Set());
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [resultado, setResultado] = useState<ResumoImportacao | null>(null);
   const [feitas, setFeitas] = useState<ResumoImportacao[]>([]);
+  const [link, setLink] = useState('');
   const modelo = modelos.find((m) => m.modelo === escolhido)!;
   const opcoesAno = [...new Set([ano, ano - 1, ano - 2, ano - 3, ano - 4, ano - 5, ...anos.filter((a) => a <= ano)])].sort((a, b) => b - a);
 
@@ -34,25 +40,22 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
   useEffect(() => { dados.importacoes(grupo).then((f) => setFeitas(f.filter((i) => i.tipo.startsWith('historico_')))); }, [dados, grupo, resultado]);
   const naTurma = pessoas?.filter((p) => p.naTurma).length ?? 0;
 
-  const escolherArquivo = async (f: File | undefined) => {
-    if (!f || !pessoas) return;
+  /** Lê a planilha (do arquivo ou do link) e acha as pessoas, para conferir antes de importar. */
+  const abrir = async (ler: () => Promise<{ nome: string; planilha: Planilha }>) => {
+    if (!pessoas) return;
     setErro(null); setOcupado('Lendo a planilha…');
     try {
-      const leitura = lerHistorico(await lerArquivo(f), modelo.modelo, grupo);
-      const lista = candidatos(pessoas, modelo.soDaTurma);
-      setLida({ arquivo: f.name, leitura, achados: leitura.linhas.map((l) => (l.conteudo ? acharPessoa(l.nome, l.nascimento, lista) : { tipo: 'nenhuma' })) });
+      const { nome, planilha } = await ler();
+      const leitura = lerHistorico(planilha, modelo.modelo, grupo, anoHist);
+      const achados = acharPessoas(leitura.linhas, candidatos(pessoas, modelo.soDaTurma), modelo.modelo === 'retiros');
+      setLida({ arquivo: nome, leitura, achados });
       setRecusados(new Set());
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Não consegui ler este arquivo.');
+      setErro(e instanceof Error ? e.message : 'Não consegui ler esta planilha.');
     } finally { setOcupado(null); }
   };
 
-  const linhas: LinhaHistorico[] = lida
-    ? lida.leitura.linhas.flatMap((l, i) => {
-      const pessoa = l.conteudo ? pessoaDaLinha(l, lida.achados[i], !recusados.has(l.linha), modelo.modelo === 'retiros') : null;
-      return pessoa && l.conteudo ? [{ ...l.conteudo, linha: l.linha, pessoa } as LinhaHistorico] : [];
-    })
-    : [];
+  const linhas = lida ? montarLinhas(lida.leitura.linhas, lida.achados, recusados, modelo.modelo, grupo) : [];
 
   const importar = async () => {
     if (!lida) return;
@@ -62,7 +65,7 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
         grupo, ano: anoHist, modelo: modelo.modelo, arquivo: lida.arquivo, linhas, ignoradas: lida.leitura.linhas.length - linhas.length,
       });
       await atualizarEstado();
-      setResultado(r); setLida(null);
+      setResultado(r); setLida(null); setLink('');
     } catch (e) {
       console.error(e);
       setErro('A importação não deu certo e nada foi salvo. Tente de novo.');
@@ -143,10 +146,11 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
               <Aviso tipo="atencao" titulo={`Ninguém na turma de ${anoHist} ainda`}>Importe a turma primeiro: esta planilha procura as pessoas nela.</Aviso>
             )}
             <label className="arquivo">
-              <input type="file" disabled={pessoas == null} accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={(e) => { escolherArquivo(e.target.files?.[0]); e.target.value = ''; }} />
+              <input type="file" disabled={pessoas == null} accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={(e) => { const f = e.target.files?.[0]; if (f) void abrir(async () => ({ nome: f.name, planilha: await lerArquivo(f) })); e.target.value = ''; }} />
               <Icone nome="upload" />
               <span><strong>Escolher a planilha de {modelo.titulo.toLowerCase()}</strong><br /><span className="apoio">Arquivo .xlsx (Excel) ou .csv, de {anoHist}</span></span>
             </label>
+            <PeloLink link={link} setLink={setLink} desabilitado={pessoas == null} aoLer={(chave, id, gid) => abrir(() => lerPlanilhaGoogle(chave, id, gid))} />
           </section>
 
           <ImportacoesFeitas feitas={feitas} aoDesfazer={desfazer} />
@@ -154,10 +158,33 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
       )}
 
       {lida && !ocupado && (
-        <Conferir lida={lida} modelo={modelo} ano={anoHist} prontas={linhas.length} recusados={recusados} setRecusados={setRecusados}
+        <Conferir lida={lida} grupo={grupo} modelo={modelo} ano={anoHist} prontas={linhas} recusados={recusados} setRecusados={setRecusados}
           aoImportar={importar} aoVoltar={() => setLida(null)} />
       )}
     </div>
+  );
+}
+
+/** Em vez do arquivo: cola o link da planilha do Google. Lê uma vez só, sem ficar acompanhando. */
+function PeloLink({ link, setLink, desabilitado, aoLer }: {
+  link: string; setLink: (v: string) => void; desabilitado: boolean; aoLer: (chave: ChaveGoogle, googleId: string, gid: number | null) => void;
+}) {
+  const [chave, setChave] = useState<ChaveGoogle | null | undefined>(undefined);
+  useEffect(() => { lerChave().then(setChave, () => setChave(null)); }, []);
+  const l = link.trim() ? lerLinkPlanilha(link) : null;
+  if (chave === undefined) return null;
+  if (chave === null) {
+    return <p className="apoio">Para usar o link de uma planilha do Google, ligue o Google neste aparelho em <Link to="../planilhas" relative="path">Planilhas conectadas</Link>.</p>;
+  }
+  return (
+    <>
+      <h3 className="titulo-3" style={{ margin: 0 }}>Ou use o link da planilha</h3>
+      <p className="apoio">Antes, compartilhe a planilha com este e-mail, como <strong>Leitor</strong>:</p>
+      <p className="planilha__email">{chave.email}</p>
+      <div className="linha-botoes"><CopiarEmail email={chave.email} /></div>
+      <CampoLinkPlanilha valor={link} aoMudar={setLink} ajuda="Abra a aba que você quer importar e copie o endereço lá do alto." />
+      <Botao variante="secundario" className="importar__baixar" disabled={desabilitado || !l?.ok} onClick={() => { if (l?.ok) aoLer(chave, l.googleId, l.gid); }}>Ler planilha</Botao>
+    </>
   );
 }
 
@@ -167,36 +194,54 @@ function ColunasDoModelo({ m }: { m: Modelo }) {
       {m.colunas.map((c) => (
         <li key={c.coluna}><strong>{c.titulo}</strong>{c.obrigatoria ? ' (obrigatória)' : ''}{c.ajuda && <span className="apoio"> · {c.ajuda}</span>}</li>
       ))}
-      {m.modelo === 'presencas' && <li><strong>Uma coluna por encontro</strong>, com a data no título (ex.: 02/03/2025). Pode pôr o tema depois da data.</li>}
+      {m.modelo === 'presencas' && <li><strong>Uma coluna por encontro</strong>, com o dia e o mês no título (ex.: 02/03). Vale o ano escolhido acima. Pode pôr o tema depois da data.</li>}
     </ul>
   );
 }
 
 /** Passo de conferência: quem foi achado, quem é parecido (a pessoa confirma) e quem ficou de fora. */
-function Conferir({ lida, modelo, ano, prontas, recusados, setRecusados, aoImportar, aoVoltar }: {
-  lida: Lida; modelo: Modelo; ano: number; prontas: number; recusados: Set<number>; setRecusados: (s: Set<number>) => void; aoImportar: () => void; aoVoltar: () => void;
+function Conferir({ lida, grupo, modelo, ano, prontas, recusados, setRecusados, aoImportar, aoVoltar }: {
+  lida: Lida; grupo: SlugGrupo; modelo: Modelo; ano: number; prontas: LinhaHistorico[]; recusados: Set<string>; setRecusados: (s: Set<string>) => void; aoImportar: () => void; aoVoltar: () => void;
 }) {
   const { leitura, achados } = lida;
   if (leitura.erro) {
     return (
       <>
         <Aviso tipo="erro" titulo="Esta planilha não está no modelo">{leitura.erro} Confira os títulos das colunas e tente de novo.</Aviso>
-        <Botao variante="secundario" onClick={aoVoltar}>Escolher outro arquivo</Botao>
+        <Botao variante="secundario" onClick={aoVoltar}>Escolher outra planilha</Botao>
       </>
     );
   }
   const linhas = leitura.linhas.map((l, i) => ({ l, a: achados[i] }));
   const comConteudo = linhas.filter((x) => x.l.conteudo);
-  const parecidas = comConteudo.filter((x) => x.a.tipo === 'parecido');
-  const novas = modelo.modelo === 'retiros' ? comConteudo.filter((x) => x.a.tipo === 'nenhuma' && x.l.nome.split(' ').length >= 2) : [];
-  const fora = comConteudo.filter((x) => x.a.tipo === 'varias' || (x.a.tipo === 'nenhuma' && !novas.includes(x)));
+  const parecidas = new Map<string, { nome: string; outro: string; linhas: number[]; outraLinha: string | null }>();
+  for (const { l, a } of comConteudo) {
+    if (a.tipo !== 'parecido') continue;
+    const k = chaveParecido(l, a.pessoaId);
+    const p = parecidas.get(k) ?? { nome: l.nome, outro: a.nome, linhas: [], outraLinha: a.pessoaId.startsWith('nova:') ? a.pessoaId.slice(5) : null };
+    p.linhas.push(l.linha);
+    parecidas.set(k, p);
+  }
+  const novas = new Map<string, { nome: string; linhas: number[] }>();
+  for (const { pessoa, linha } of prontas) {
+    if (!('nova' in pessoa)) continue;
+    const n = novas.get(pessoa.chave) ?? { nome: pessoa.nova.nome, linhas: [] };
+    n.linhas.push(linha);
+    novas.set(pessoa.chave, n);
+  }
+  const fora = comConteudo.filter((x) => x.a.tipo === 'varias' || (x.a.tipo === 'nenhuma' && !(modelo.modelo === 'retiros' && podeCriarFicha(x.l))));
   const vazias = linhas.length - comConteudo.length;
+  const marcas = prontas.flatMap((l) => (l.modelo === 'presencas' ? l.marcas : []));
+  const conta = (s: string) => marcas.filter((m) => m.status === s).length;
+  const outroAno = leitura.colunas.filter((c) => c.coluna === 'outro_ano').map((c) => c.titulo);
+  const separa = modelo.modelo === 'retiros' && !CONFIG[grupo].retiro_com_inscricao;
+  const emLinhas = (n: number[]) => `${n.length === 1 ? 'Linha' : 'Linhas'} ${n.join(', ')}`;
   const avisos = linhas.flatMap((x) => x.l.avisos.map((t) => `Linha ${x.l.linha} (${x.l.nome || 'sem nome'}): ${t}`));
-  const usadas = leitura.colunas.filter((c) => c.coluna).map((c) => (c.coluna === 'encontro' ? null : c.titulo)).filter(Boolean);
+  const usadas = leitura.colunas.filter((c) => c.coluna && c.coluna !== 'encontro' && c.coluna !== 'outro_ano').map((c) => c.titulo);
   const encontros = leitura.colunas.filter((c) => c.coluna === 'encontro').length;
   const ignoradas = leitura.colunas.filter((c) => !c.coluna).map((c) => c.titulo);
   const motivo = (l: LinhaLida, a: Achado) => (a.tipo === 'varias' ? `mais de uma pessoa com esse nome (${a.nomes.join(', ')}). Ponha a data de nascimento.`
-    : modelo.soDaTurma ? `não está na turma de ${ano}.` : l.nome.split(' ').length < 2 ? 'só o primeiro nome: não dá para criar a ficha.' : 'não achei.');
+    : modelo.soDaTurma ? `não está na turma de ${ano}.` : !podeCriarFicha(l) ? 'só o primeiro nome: não dá para criar a ficha.' : 'não achei.');
 
   return (
     <>
@@ -205,31 +250,36 @@ function Conferir({ lida, modelo, ano, prontas, recusados, setRecusados, aoImpor
         {ignoradas.length > 0 && ` Ficaram de fora: ${ignoradas.join(', ')}.`}
       </Aviso>
 
+      {outroAno.length > 0 && (
+        <Aviso tipo="atencao" titulo={`Datas que não são de ${ano} ficam de fora`}>{outroAno.join(', ')}. Se o ano escolhido está errado, volte e troque.</Aviso>
+      )}
+
       <section className="cartao">
-        <h2 className="titulo-3" style={{ margin: 0 }}>{prontas} {prontas === 1 ? 'linha pronta' : 'linhas prontas'} para entrar</h2>
+        <h2 className="titulo-3" style={{ margin: 0 }}>{prontas.length} {prontas.length === 1 ? 'linha pronta' : 'linhas prontas'} para entrar</h2>
         <ul className="lista-passos">
-          <li>{comConteudo.filter((x) => x.a.tipo === 'certo').length} com a pessoa achada pelo nome</li>
-          {parecidas.length > 0 && <li>{parecidas.length} com nome parecido: confira abaixo</li>}
-          {novas.length > 0 && <li>{novas.length} {novas.length === 1 ? 'pessoa ainda não está' : 'pessoas ainda não estão'} no app e {novas.length === 1 ? 'ganha uma ficha nova' : 'ganham fichas novas'}</li>}
+          <li>{comConteudo.filter((x) => x.a.tipo === 'certo' && !x.a.pessoaId.startsWith('nova:')).length} com a pessoa achada pelo nome</li>
+          {parecidas.size > 0 && <li>{parecidas.size} com nome parecido: confira abaixo</li>}
+          {novas.size > 0 && <li>{novas.size} {novas.size === 1 ? 'pessoa ainda não está' : 'pessoas ainda não estão'} no app e {novas.size === 1 ? 'ganha uma ficha nova' : 'ganham fichas novas'}</li>}
           {fora.length > 0 && <li>{fora.length} de fora: não achei a pessoa</li>}
           {vazias > 0 && <li>{vazias} sem nada para importar (em branco ou com um valor que não deu para ler)</li>}
+          {marcas.length > 0 && <li>Nos encontros: {conta('presente')} presenças, {conta('falta')} faltas, {conta('justificada')} justificadas e {conta('atraso')} atrasos</li>}
         </ul>
       </section>
 
-      {parecidas.length > 0 && (
+      {parecidas.size > 0 && (
         <section className="cartao">
           <h2 className="titulo-3" style={{ margin: 0 }}>Nome parecido: é a mesma pessoa?</h2>
-          <p className="apoio">Desmarque quem não for. Essas linhas ficam de fora.</p>
+          <p className="apoio">{separa ? 'Desmarque quem não for: ganha uma ficha separada.' : 'Desmarque quem não for. Quem é comparado com uma ficha do app fica de fora.'}</p>
           <ul className="repetida__opcoes">
-            {parecidas.map(({ l, a }) => (
-              <li key={l.linha}>
-                <label className={`opcoes__item${recusados.has(l.linha) ? '' : ' opcoes__item--marcado'}`}>
-                  <input type="checkbox" checked={!recusados.has(l.linha)} onChange={(e) => {
+            {[...parecidas].map(([k, p]) => (
+              <li key={k}>
+                <label className={`opcoes__item${recusados.has(k) ? '' : ' opcoes__item--marcado'}`}>
+                  <input type="checkbox" checked={!recusados.has(k)} onChange={(e) => {
                     const s = new Set(recusados);
-                    if (e.target.checked) s.delete(l.linha); else s.add(l.linha);
+                    if (e.target.checked) s.delete(k); else s.add(k);
                     setRecusados(s);
                   }} />
-                  <span>Linha {l.linha}: <strong>{l.nome}</strong> é <strong>{a.tipo === 'parecido' ? a.nome : ''}</strong></span>
+                  <span>{emLinhas(p.linhas)}: <strong>{p.nome}</strong> é <strong>{p.outro}</strong>{p.outraLinha ? ` (linha ${p.outraLinha})` : ''}</span>
                 </label>
               </li>
             ))}
@@ -237,7 +287,7 @@ function Conferir({ lida, modelo, ano, prontas, recusados, setRecusados, aoImpor
         </section>
       )}
 
-      {(fora.length > 0 || novas.length > 0) && (
+      {(fora.length > 0 || novas.size > 0) && (
         <section className="cartao">
           {fora.length > 0 && (
             <>
@@ -247,11 +297,11 @@ function Conferir({ lida, modelo, ano, prontas, recusados, setRecusados, aoImpor
               {fora.length > 50 && <p className="apoio">E mais {fora.length - 50}.</p>}
             </>
           )}
-          {novas.length > 0 && (
+          {novas.size > 0 && (
             <>
               <h2 className="titulo-3" style={{ margin: 0 }}>Fichas novas</h2>
-              <ul className="lista-passos">{novas.slice(0, 50).map(({ l }) => <li key={l.linha}>Linha {l.linha}: {l.nome}</li>)}</ul>
-              {novas.length > 50 && <p className="apoio">E mais {novas.length - 50}.</p>}
+              <ul className="lista-passos">{[...novas].slice(0, 50).map(([k, n]) => <li key={k}>{emLinhas(n.linhas)}: {n.nome}</li>)}</ul>
+              {novas.size > 50 && <p className="apoio">E mais {novas.size - 50}.</p>}
             </>
           )}
         </section>
@@ -264,8 +314,8 @@ function Conferir({ lida, modelo, ano, prontas, recusados, setRecusados, aoImpor
       )}
 
       <div className="formulario__acoes">
-        <Botao largo onClick={aoImportar} disabled={prontas === 0}>Importar {prontas} {prontas === 1 ? 'linha' : 'linhas'}</Botao>
-        <Botao variante="discreto" onClick={aoVoltar}>Escolher outro arquivo</Botao>
+        <Botao largo onClick={aoImportar} disabled={prontas.length === 0}>Importar {prontas.length} {prontas.length === 1 ? 'linha' : 'linhas'}</Botao>
+        <Botao variante="discreto" onClick={aoVoltar}>Escolher outra planilha</Botao>
       </div>
     </>
   );

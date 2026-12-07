@@ -43,6 +43,10 @@ export interface ConfigGrupo {
   retiro_conta_como_encontro?: boolean;
   alertas_faltas?: { seguidas?: number; faixas?: number[] };
   modulos?: string[];
+  /** Quem vai a retiro já se inscreveu no grupo: no histórico, um nome só parecido e não confirmado fica de fora. */
+  retiro_com_inscricao?: boolean;
+  /** A partir deste ano, falta justificada também conta como falta. */
+  justificada_conta_desde?: number;
 }
 
 export interface ResumoGrupo {
@@ -224,7 +228,7 @@ export interface Ficha {
   salinha: string | null;
   celula: string | null;
   /** Presença nos encontros do grupo no ano escolhido (só onde há chamada). */
-  presenca: { presentes: number; atrasos: number; faltas: number; justificadas: number } | null;
+  presenca: { presentes: number; atrasos: number; faltas: number; justificadas: number; justificadaConta: boolean } | null;
   /** Situação na turma do grupo, no ano escolhido. Null se não é da turma. */
   turma: SituacaoTurma | null;
   historico: ItemHistorico[];
@@ -320,7 +324,8 @@ export interface ResumoImportacao {
 // ---------- Histórico (planilhas antigas) ----------
 
 /** Linha do histórico já ligada a uma pessoa (ou com os dados para criar a ficha, nos retiros). */
-export type PessoaDaLinha = { pessoaId: string } | { nova: { nome: string; dataNascimento: string | null; telefone: string | null } };
+/** `chave`: linhas da mesma pessoa nova têm a mesma, para ganhar uma ficha só. */
+export type PessoaDaLinha = { pessoaId: string } | { chave: string; nova: { nome: string; dataNascimento: string | null; telefone: string | null } };
 
 export type LinhaHistorico =
   | { modelo: 'divisoes'; linha: number; pessoa: PessoaDaLinha; casa: string | null; salinha: string | null }
@@ -383,7 +388,7 @@ export interface FaltasPessoa {
   servoId: string | null;
   ultimoContato: { data: string; resultado: ResultadoContato; faltasNaEpoca: number; feitoPor: string | null } | null;
 }
-export interface PainelFaltas { por: Chamada['por']; seguidas: number | null; faixas: number[]; pessoas: FaltasPessoa[] }
+export interface PainelFaltas { por: Chamada['por']; justificadaConta: boolean; seguidas: number | null; faixas: number[]; pessoas: FaltasPessoa[] }
 
 // ---------- Meus crismandos (P2) ----------
 export interface ServoSecretaria { id: string; nome: string }
