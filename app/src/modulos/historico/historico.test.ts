@@ -3,7 +3,7 @@ import { RepositorioPGliteLocal } from '../../core/dados/pglite-local';
 import { gerarDatasetFicticio } from '../../core/dados/seed-ficticio';
 import { montar } from '../../core/importacao/planilha';
 import type { LinhaHistorico, ModeloHistorico } from '../../core/dados/tipos';
-import { acharPessoa, acharPessoas, candidatos, chaveParecido, lerHistorico, lerPresenca, lerSituacao, modelosDoGrupo, montarLinhas, reconhecerColuna } from './regras';
+import { acharPessoa, acharPessoas, candidatos, chaveParecido, lerEncontro, lerHistorico, lerPresenca, lerSituacao, modelosDoGrupo, montarLinhas, reconhecerColuna } from './regras';
 
 const lista = candidatos([
   { id: 'a', nome: 'Ana Inventada Souza', dataNascimento: '2010-01-01', telefone: null, cpf: null, responsaveis: [], naTurma: true },
@@ -24,6 +24,7 @@ describe('histórico: regras', () => {
     expect(reconhecerColuna('Data', 'situacao')).toBe('data');
     expect([lerSituacao('Crismado'), lerSituacao('desistente'), lerSituacao('Intercâmbio'), lerSituacao('?')]).toEqual(['crismado', 'saiu', 'intercambio', null]);
     expect(['P', 'f', 'J', 'a', '', 'talvez'].map(lerPresenca)).toEqual(['presente', 'falta', 'justificada', 'atraso', null, 'invalido']);
+    expect(['0', '1', '✓', '❌', '-', 'Jogou'].map(lerPresenca)).toEqual(['presente', 'falta', 'invalido', 'invalido', null, 'invalido']);
   });
 
   it('acha a pessoa: nome igual, nascimento desempata, nome parecido, ninguém', () => {
@@ -37,7 +38,7 @@ describe('histórico: regras', () => {
 
   it('presenças: cada coluna com data é um encontro; o resto do título vira o tema', () => {
     const p = montar([['Nome completo', '02/03/2025 - Pregação: Quem é Jesus', '09/03/2025'], ['Ana Inventada Souza', 'P', 'talvez'], ['Sem Marca Nenhuma', '', '']]);
-    const l = lerHistorico(p, 'presencas', 'crisma');
+    const l = lerHistorico(p, 'presencas', 'crisma', 2025);
     expect(l.erro).toBeNull();
     expect(l.linhas[0].conteudo).toEqual({ modelo: 'presencas', marcas: [{ data: '2025-03-02', tema: 'Pregação: Quem é Jesus', status: 'presente' }] });
     expect(l.linhas[0].avisos).toHaveLength(1);
@@ -45,23 +46,34 @@ describe('histórico: regras', () => {
   });
 
   it('planilha lida pelo link: as datas vêm como número, também nos títulos', () => {
-    const l = lerHistorico(montar([['Nome completo', 'Data de nascimento', '45718'], ['Ana Inventada Souza', '40179', 'P']]), 'presencas', 'crisma');
+    const l = lerHistorico(montar([['Nome completo', 'Data de nascimento', '45718'], ['Ana Inventada Souza', '40179', 'P']]), 'presencas', 'crisma', 2025);
     expect(l.linhas[0].nascimento).toBe('2010-01-01');
     expect(l.linhas[0].conteudo).toEqual({ modelo: 'presencas', marcas: [{ data: '2025-03-02', tema: null, status: 'presente' }] });
+  });
+
+  it('encontro sem ano entra no ano escolhido; data escrita de outro ano fica de fora', () => {
+    expect(lerEncontro('02/03', 2025)).toEqual({ data: '2025-03-02', tema: null });
+    expect(lerEncontro('09/03 - Louvor', 2025)).toEqual({ data: '2025-03-09', tema: 'Louvor' });
+    expect(lerEncontro('45718', 2026)).toEqual({ data: '2026-03-02', tema: null });
+    expect(lerEncontro('02/03/2026', 2025)).toBe('outro_ano');
+    expect(lerEncontro('Nome completo', 2025)).toBeNull();
+    const retiro = lerHistorico(montar([['Nome completo', 'Retiro', 'Data do retiro'], ['Ana Inventada', 'Kerigma', '01/05/2026']]), 'retiros', 'goff', 2025);
+    expect(retiro.linhas[0].conteudo).toBeNull();
+    expect(retiro.linhas[0].avisos).toEqual(['A data do retiro (01/05/2026) não é de 2025.']);
   });
 
   it('a mesma pessoa nova em vários retiros ganha uma ficha só, com o que mais se repete', () => {
     const l = lerHistorico(montar([['Nome completo', 'Celular', 'Retiro', 'Data do retiro'],
       ['Zuleica Inventada Teste', '31900000001', 'A', '01/03/2025'],
       ['Zuleica Inventada Teste', '31900000002', 'B', '01/05/2025'],
-      ['ZULEICA INVENTADA TESTE', '31900000002', 'C', '01/09/2025']]), 'retiros', 'goff');
+      ['ZULEICA INVENTADA TESTE', '31900000002', 'C', '01/09/2025']]), 'retiros', 'goff', 2025);
     const prontas = montarLinhas(l.linhas, acharPessoas(l.linhas, lista, true), new Set(), 'retiros', 'goff');
     expect(new Set(prontas.map((x) => ('chave' in x.pessoa ? x.pessoa.chave : x.pessoa.pessoaId)))).toEqual(new Set(['nova:2']));
     expect(prontas[0].pessoa).toMatchObject({ nova: { nome: 'Zuleica Inventada Teste', telefone: '31900000002' } });
   });
 
   it('nome parecido recusado: na Crisma fica de fora; nos outros grupos ganha ficha', () => {
-    const l = lerHistorico(montar([['Nome completo', 'Retiro', 'Data do retiro'], ['Ana Inventada Sousa', 'A', '01/03/2025']]), 'retiros', 'goff');
+    const l = lerHistorico(montar([['Nome completo', 'Retiro', 'Data do retiro'], ['Ana Inventada Sousa', 'A', '01/03/2025']]), 'retiros', 'goff', 2025);
     const achados = acharPessoas(l.linhas, lista, true);
     const recusados = new Set([chaveParecido(l.linhas[0], 'a')]);
     expect(montarLinhas(l.linhas, achados, new Set(), 'retiros', 'goff')[0].pessoa).toEqual({ pessoaId: 'a' });
@@ -70,7 +82,7 @@ describe('histórico: regras', () => {
   });
 
   it('falta coluna obrigatória: não importa', () => {
-    expect(lerHistorico(montar([['Nome completo', 'Data do retiro'], ['x', '01/01/2025']]), 'retiros', 'goff').erro).toBe('Falta a coluna "Retiro".');
+    expect(lerHistorico(montar([['Nome completo', 'Data do retiro'], ['x', '01/01/2025']]), 'retiros', 'goff', 2025).erro).toBe('Falta a coluna "Retiro".');
   });
 });
 

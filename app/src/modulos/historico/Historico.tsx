@@ -46,7 +46,7 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
     setErro(null); setOcupado('Lendo a planilha…');
     try {
       const { nome, planilha } = await ler();
-      const leitura = lerHistorico(planilha, modelo.modelo, grupo);
+      const leitura = lerHistorico(planilha, modelo.modelo, grupo, anoHist);
       const achados = acharPessoas(leitura.linhas, candidatos(pessoas, modelo.soDaTurma), modelo.modelo === 'retiros');
       setLida({ arquivo: nome, leitura, achados });
       setRecusados(new Set());
@@ -194,7 +194,7 @@ function ColunasDoModelo({ m }: { m: Modelo }) {
       {m.colunas.map((c) => (
         <li key={c.coluna}><strong>{c.titulo}</strong>{c.obrigatoria ? ' (obrigatória)' : ''}{c.ajuda && <span className="apoio"> · {c.ajuda}</span>}</li>
       ))}
-      {m.modelo === 'presencas' && <li><strong>Uma coluna por encontro</strong>, com a data no título (ex.: 02/03/2025). Pode pôr o tema depois da data.</li>}
+      {m.modelo === 'presencas' && <li><strong>Uma coluna por encontro</strong>, com o dia e o mês no título (ex.: 02/03). Vale o ano escolhido acima. Pode pôr o tema depois da data.</li>}
     </ul>
   );
 }
@@ -231,10 +231,13 @@ function Conferir({ lida, grupo, modelo, ano, prontas, recusados, setRecusados, 
   }
   const fora = comConteudo.filter((x) => x.a.tipo === 'varias' || (x.a.tipo === 'nenhuma' && !(modelo.modelo === 'retiros' && podeCriarFicha(x.l))));
   const vazias = linhas.length - comConteudo.length;
+  const marcas = prontas.flatMap((l) => (l.modelo === 'presencas' ? l.marcas : []));
+  const conta = (s: string) => marcas.filter((m) => m.status === s).length;
+  const outroAno = leitura.colunas.filter((c) => c.coluna === 'outro_ano').map((c) => c.titulo);
   const separa = modelo.modelo === 'retiros' && !CONFIG[grupo].retiro_com_inscricao;
   const emLinhas = (n: number[]) => `${n.length === 1 ? 'Linha' : 'Linhas'} ${n.join(', ')}`;
   const avisos = linhas.flatMap((x) => x.l.avisos.map((t) => `Linha ${x.l.linha} (${x.l.nome || 'sem nome'}): ${t}`));
-  const usadas = leitura.colunas.filter((c) => c.coluna && c.coluna !== 'encontro').map((c) => c.titulo);
+  const usadas = leitura.colunas.filter((c) => c.coluna && c.coluna !== 'encontro' && c.coluna !== 'outro_ano').map((c) => c.titulo);
   const encontros = leitura.colunas.filter((c) => c.coluna === 'encontro').length;
   const ignoradas = leitura.colunas.filter((c) => !c.coluna).map((c) => c.titulo);
   const motivo = (l: LinhaLida, a: Achado) => (a.tipo === 'varias' ? `mais de uma pessoa com esse nome (${a.nomes.join(', ')}). Ponha a data de nascimento.`
@@ -247,6 +250,10 @@ function Conferir({ lida, grupo, modelo, ano, prontas, recusados, setRecusados, 
         {ignoradas.length > 0 && ` Ficaram de fora: ${ignoradas.join(', ')}.`}
       </Aviso>
 
+      {outroAno.length > 0 && (
+        <Aviso tipo="atencao" titulo={`Datas que não são de ${ano} ficam de fora`}>{outroAno.join(', ')}. Se o ano escolhido está errado, volte e troque.</Aviso>
+      )}
+
       <section className="cartao">
         <h2 className="titulo-3" style={{ margin: 0 }}>{prontas.length} {prontas.length === 1 ? 'linha pronta' : 'linhas prontas'} para entrar</h2>
         <ul className="lista-passos">
@@ -255,6 +262,7 @@ function Conferir({ lida, grupo, modelo, ano, prontas, recusados, setRecusados, 
           {novas.size > 0 && <li>{novas.size} {novas.size === 1 ? 'pessoa ainda não está' : 'pessoas ainda não estão'} no app e {novas.size === 1 ? 'ganha uma ficha nova' : 'ganham fichas novas'}</li>}
           {fora.length > 0 && <li>{fora.length} de fora: não achei a pessoa</li>}
           {vazias > 0 && <li>{vazias} sem nada para importar (em branco ou com um valor que não deu para ler)</li>}
+          {marcas.length > 0 && <li>Nos encontros: {conta('presente')} presenças, {conta('falta')} faltas, {conta('justificada')} justificadas e {conta('atraso')} atrasos</li>}
         </ul>
       </section>
 
