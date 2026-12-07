@@ -1,15 +1,23 @@
 // O que o app precisa ter mesmo sem nenhuma pessoa: os grupos, as regras de cada um e os ministérios.
 // Não são dados pessoais. Sem isto não dá para importar nem cadastrar ninguém.
-import { GRUPOS, type ConfigGrupo, type SlugGrupo } from './tipos';
+import { GRUPOS, type ConfigGrupo, type SlugGrupo, type StatusPresenca } from './tipos';
 
 export const CONFIG: Record<SlugGrupo, ConfigGrupo> = {
-  crisma: { paroquia: 'Paróquia Bom Jesus do Vale', retiro_com_inscricao: true, limite_faltas: 5, chamada_por: 'casa', retiro_conta_como_encontro: true, alertas_faltas: { seguidas: 3, faixas: [5, 10] }, modulos: ['presenca', 'casas', 'salinhas', 'celulas', 'retiros'] },
+  crisma: { paroquia: 'Paróquia Bom Jesus do Vale', retiro_com_inscricao: true, limite_faltas: 5, justificada_conta_desde: 2026, chamada_por: 'casa', retiro_conta_como_encontro: true, alertas_faltas: { seguidas: 3, faixas: [5, 10] }, modulos: ['presenca', 'casas', 'salinhas', 'celulas', 'retiros'] },
   perse: { modulos: ['retiros'] },
   goff: { modulos: ['retiros', 'celulas'] },
   master: { modulos: ['retiros', 'celulas'] },
   inter: { modulos: [] },
   acorda: { modulos: ['acoes'] },
 };
+
+/**
+ * Marcas que contam como falta no grupo, naquele ano. Aparelho (ou cópia antiga) sem a configuração segue o padrão.
+ */
+export function statusDeFalta(grupo: SlugGrupo, ano: number, config?: ConfigGrupo | null): StatusPresenca[] {
+  const desde = config?.justificada_conta_desde ?? CONFIG[grupo].justificada_conta_desde;
+  return desde != null && ano >= desde ? ['falta', 'justificada'] : ['falta'];
+}
 
 export const MINISTERIOS_BASE = ['coordenacao', 'secretaria', 'braco', 'midia', 'decoracao', 'acolhida', 'animacao', 'musica'] as const;
 export const NOME_MINISTERIO: Record<string, string> = {

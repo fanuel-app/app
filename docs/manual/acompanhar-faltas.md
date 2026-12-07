@@ -4,7 +4,7 @@ perfis: [coord_ministerio, coord_geral, nucleo]
 grupos: [crisma]
 telas: [/g/:grupo/faltas]
 video: "não tem"
-atualizado_em: 2026-11-29
+atualizado_em: 2026-12-07
 ---
 
 # Como acompanhar as faltas
@@ -31,6 +31,8 @@ atualizado_em: 2026-11-29
 **Pronto!** A pessoa sai da lista. Se foi sem querer, toque em **Desfazer**.
 
 ## Bom saber
+
+- **Falta justificada conta como falta** na Crisma, de 2026 em diante. A ficha continua mostrando quantas foram justificadas.
 
 - Quem faltar de novo depois da conversa volta para a lista, como **Faltou de novo**.
 - **Não precisa acompanhar** serve, por exemplo, para quem já é crismado.

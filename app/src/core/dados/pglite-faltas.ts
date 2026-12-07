@@ -2,6 +2,7 @@
 import type { PGlite } from '@electric-sql/pglite';
 import { AGRUPAMENTOS, TURMA, divisaoSql } from './pglite-chamada';
 import { idDoAno, idDoGrupo, type Banco } from './pglite-pessoas';
+import { statusDeFalta } from './base';
 import { TURMA_DO_GRUPO, type Atribuicao, type ConfigGrupo, type Contato, type FaltasPessoa, type NovoContato, type PainelFaltas, type Saida, type ServoSecretaria, type SituacaoTurma, type SlugGrupo } from './tipos';
 
 /** `null` = volta para a turma. Quem já crismou não muda. */
@@ -63,6 +64,7 @@ export async function painelFaltas(db: Banco, grupo: SlugGrupo, ano: number, hoj
   const g = await db.query<{ config: ConfigGrupo | null }>(`select config from grupos where slug = $1`, [grupo]);
   const c = g.rows[0]?.config;
   const por = c?.chamada_por ?? 'turma';
+  const contam = statusDeFalta(grupo, ano, c);
   const r = await db.query<FaltasPessoa>(
     `with ${TURMA},
      ${AGRUPAMENTOS},
@@ -73,9 +75,9 @@ export async function painelFaltas(db: Banco, grupo: SlugGrupo, ano: number, hoj
      ),
      ultima as (select pessoa_id, max(dia) filter (where status in ('presente','atraso')) as dia from marcas group by pessoa_id),
      conta as (
-       select m.pessoa_id, count(*) filter (where m.status = 'falta')::int as faltas, count(*) filter (where m.status = 'atraso')::int as atrasos,
+       select m.pessoa_id, count(*) filter (where m.status = any($6::text[]))::int as faltas, count(*) filter (where m.status = 'atraso')::int as atrasos,
               count(*) filter (where m.status = 'justificada')::int as justificadas,
-              count(*) filter (where m.status = 'falta' and (u.dia is null or m.dia > u.dia))::int as seguidas
+              count(*) filter (where m.status = any($6::text[]) and (u.dia is null or m.dia > u.dia))::int as seguidas
        from marcas m join ultima u on u.pessoa_id = m.pessoa_id group by m.pessoa_id
      ),
      ${SECRETARIA},
@@ -94,8 +96,8 @@ export async function painelFaltas(db: Banco, grupo: SlugGrupo, ano: number, hoj
      from turma t join pessoas p on p.id = t.pessoa_id left join conta k on k.pessoa_id = p.id
      left join casa ca on ca.pessoa_id = p.id left join salinha s on s.pessoa_id = p.id left join celula ce on ce.pessoa_id = p.id left join contato ct on ct.pessoa_id = p.id left join carteira cr on cr.pessoa_id = p.id
      where not t.saiu and p.deleted_at is null order by coalesce(k.faltas, 0) desc, p.nome_busca`,
-    [grupo, ano, TURMA_DO_GRUPO[grupo], hoje, por]);
-  return { por, seguidas: c?.alertas_faltas?.seguidas ?? null, faixas: c?.alertas_faltas?.faixas ?? [], pessoas: r.rows };
+    [grupo, ano, TURMA_DO_GRUPO[grupo], hoje, por, contam]);
+  return { por, justificadaConta: contam.includes('justificada'), seguidas: c?.alertas_faltas?.seguidas ?? null, faixas: c?.alertas_faltas?.faixas ?? [], pessoas: r.rows };
 }
 
 export async function contatos(db: Banco, pessoaId: string, grupo: SlugGrupo, ano: number): Promise<Contato[]> {

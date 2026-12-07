@@ -3,11 +3,12 @@
 import type {
  PGlite, Transaction } from '@electric-sql/pglite';
 import { situacaoDaPessoa } from './pglite-faltas';
+import { statusDeFalta } from './base';
 import { normalizar, semelhancaNomes } from '../importacao/texto';
 import {
   TURMA_DO_GRUPO, temChamada,
   type Carometro, type PessoaCarometro, type Comparacao, type PessoaComparavel, type TipoConferencia, type Ficha, type ItemHistorico, type PedidoImportacao, type PessoaEntrada, type PessoaLista, type PessoaParecida,
-  type ResponsavelEntrada, type RespostaInscricao, type ResumoImportacao, type SlugGrupo, type TipoImportacao,
+  type ResponsavelEntrada, type RespostaInscricao, type ResumoImportacao, type SlugGrupo, type TipoImportacao, type ConfigGrupo,
 } from './tipos';
 
 export type Banco = PGlite | Transaction;
@@ -186,13 +187,15 @@ export async function ficha(db: Banco, pessoaId: string, ano: number, grupo: Slu
 
   let presenca: Ficha['presenca'] = null;
   if (temChamada(grupo)) {
+    const g = await db.query<{ config: ConfigGrupo | null }>(`select config from grupos where slug = $1`, [grupo]);
+    const contam = statusDeFalta(grupo, ano, g.rows[0]?.config);
     const pr = await db.query<{ presentes: number; atrasos: number; faltas: number; justificadas: number }>(
       `select count(*) filter (where pr.status = 'presente')::int as presentes, count(*) filter (where pr.status = 'atraso')::int as atrasos,
-              count(*) filter (where pr.status = 'falta')::int as faltas, count(*) filter (where pr.status = 'justificada')::int as justificadas
+              count(*) filter (where pr.status = any($4::text[]))::int as faltas, count(*) filter (where pr.status = 'justificada')::int as justificadas
        from presencas pr join eventos e on e.id = pr.evento_id join grupos g on g.id = e.grupo_id join anos a on a.id = e.ano_id
-       where pr.pessoa_id = $1 and g.slug = $2 and a.ano = $3 and pr.deleted_at is null`, [pessoaId, grupo, ano]);
+       where pr.pessoa_id = $1 and g.slug = $2 and a.ano = $3 and pr.deleted_at is null`, [pessoaId, grupo, ano, contam]);
     const c = pr.rows[0];
-    if (c.presentes + c.atrasos + c.faltas + c.justificadas > 0) presenca = c;
+    if (c.presentes + c.atrasos + c.faltas + c.justificadas > 0) presenca = { ...c, justificadaConta: contam.includes('justificada') };
   }
 
   const hist = await db.query<ItemHistorico>(

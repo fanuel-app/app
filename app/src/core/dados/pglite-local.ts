@@ -8,7 +8,7 @@ import type {
 } from './tipos';
 import { TURMA_DO_GRUPO } from './tipos';
 import type { Comparacao, TipoConferencia } from './tipos';
-import { garantirBase } from './base';
+import { garantirBase, statusDeFalta } from './base';
 import * as pessoas from './pglite-pessoas';
 import { importarHistorico } from './pglite-historico';
 import { dadosPainel } from './pglite-painel';
@@ -137,7 +137,7 @@ export class RepositorioPGliteLocal implements RepositorioDados {
            and exists (select 1 from presencas x where x.evento_id = eventos.id and x.status = 'presente' and x.deleted_at is null)
          order by data_inicio desc limit 4
        ), faltas as (
-         select pr.pessoa_id, count(*) filter (where pr.status = 'falta') as f
+         select pr.pessoa_id, count(*) filter (where pr.status = any($6::text[])) as f
          from presencas pr join eventos e on e.id = pr.evento_id
          where e.grupo_id = $1 and e.ano_id = $2 and pr.deleted_at is null and e.deleted_at is null group by pr.pessoa_id
        )
@@ -147,7 +147,7 @@ export class RepositorioPGliteLocal implements RepositorioDados {
          (select count(distinct em.pessoa_id) from equipe_membros em join pessoas p on p.id = em.pessoa_id where em.grupo_id = $1 and em.ano_id = $2 and em.deleted_at is null and p.deleted_at is null)::int as servos,
          (select count(*) from turma t join faltas f using (pessoa_id) where t.status = 'ativo' and f.f > $4)::int as risco,
          (select avg(case when status in ('presente','atraso') then 1.0 else 0 end) from presencas x join pessoas p on p.id = x.pessoa_id where p.deleted_at is null and x.deleted_at is null and x.evento_id in (select id from recentes))::float as media`,
-      [grupoId, ano.id, TURMA_DO_GRUPO[grupo], limite, hojeIso()],
+      [grupoId, ano.id, TURMA_DO_GRUPO[grupo], limite, hojeIso(), statusDeFalta(grupo, ano.ano, g.rows[0].config)],
     );
     const p = await this.pg.query<{ id: string; data: string; nome: string; conteudo: string | null }>(
       `select id, to_char(data_inicio, 'YYYY-MM-DD') as data, nome, conteudo from eventos

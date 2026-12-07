@@ -1,6 +1,7 @@
 // Encontros e chamada no adaptador local. Nada é apagado de verdade (deleted_at).
 import type { PGlite } from '@electric-sql/pglite';
 import { idDoAno, idDoGrupo, type Banco } from './pglite-pessoas';
+import { statusDeFalta } from './base';
 import { TURMA_DO_GRUPO, type Chamada, type ConfigGrupo, type Encontro, type Marca, type NovoEncontro, type PessoaChamada, type SlugGrupo } from './tipos';
 
 
@@ -75,8 +76,8 @@ export async function chamada(db: Banco, eventoId: string): Promise<Chamada | nu
      ),
      ultima as (select pessoa_id, max(dia) filter (where status in ('presente','atraso')) as dia from antes group by pessoa_id),
      faltas as (
-       select n.pessoa_id, count(*) filter (where n.status = 'falta')::int as total,
-              count(*) filter (where n.status = 'falta' and (u.dia is null or n.dia > u.dia))::int as seguidas
+       select n.pessoa_id, count(*) filter (where n.status = any($7::text[]))::int as total,
+              count(*) filter (where n.status = any($7::text[]) and (u.dia is null or n.dia > u.dia))::int as seguidas
        from antes n join ultima u on u.pessoa_id = n.pessoa_id group by n.pessoa_id
      )
      select p.id, p.nome, p.nome_busca as "nomeBusca", coalesce(t.saiu, true) as saiu, pr.status, pr.motivo_justificativa as motivo,
@@ -86,7 +87,7 @@ export async function chamada(db: Banco, eventoId: string): Promise<Chamada | nu
      left join turma t on t.pessoa_id = p.id left join pr on pr.pessoa_id = p.id left join casa ca on ca.pessoa_id = p.id
      left join salinha s on s.pessoa_id = p.id left join celula ce on ce.pessoa_id = p.id left join faltas f on f.pessoa_id = p.id
      where p.deleted_at is null order by p.nome_busca`,
-    [e.grupo, e.ano, TURMA_DO_GRUPO[e.grupo], eventoId, e.data, por]);
+    [e.grupo, e.ano, TURMA_DO_GRUPO[e.grupo], eventoId, e.data, por, statusDeFalta(e.grupo, e.ano, e.config)]);
   return {
     id: e.id, grupo: e.grupo, ano: e.ano, data: e.data, nome: e.nome, conteudo: e.conteudo, por,
     limiteFaltas: e.config?.limite_faltas ?? null, alertaSeguidas: e.config?.alertas_faltas?.seguidas ?? null, pessoas: r.rows,
