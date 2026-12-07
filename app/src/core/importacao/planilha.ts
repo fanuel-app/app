@@ -3,8 +3,14 @@
 // XLSX: o formato do Excel (e do download "Microsoft Excel" do Google Planilhas). Lemos só a primeira aba e os valores.
 // Nada sai do aparelho: o arquivo é lido na memória.
 
+import { normalizar } from './texto';
+
 export interface Planilha {
   cabecalhos: string[];
+  /** Número da linha dos títulos na planilha (1 = a primeira). */
+  linhaTitulos: number;
+  /** Todas as linhas como vieram, para planilhas com os títulos em mais de uma linha (a chamada do grupo). */
+  tabela: string[][];
   /** Uma lista por linha de respostas, na mesma ordem dos cabeçalhos. */
   linhas: string[][];
 }
@@ -21,11 +27,25 @@ export async function lerArquivo(arquivo: File): Promise<Planilha> {
   return montar(lerCsv(new TextDecoder('utf-8').decode(bytes)));
 }
 
+const preenchidas = (l: string[]) => l.filter((c) => c.trim() !== '').length;
+const ehColunaDeNome = (c: string) => /^(nome\b|crismando$)/.test(normalizar(c));
+
+/**
+ * Onde estão os títulos: na primeira linha preenchida, a não ser que acima da linha com a coluna do nome só haja
+ * um cabeçalho (linhas com menos coisas escritas que ela).
+ */
+function linhaDosTitulos(tabela: string[][]): number {
+  const nome = tabela.slice(0, 8).findIndex((l) => l.some(ehColunaDeNome));
+  if (nome > 0 && tabela.slice(0, nome).every((l) => preenchidas(l) < preenchidas(tabela[nome]))) return nome;
+  return tabela.findIndex((l) => preenchidas(l) > 0);
+}
+
 /** Separa cabeçalho e linhas, tira linhas vazias e completa colunas faltando. */
 export function montar(tabela: string[][]): Planilha {
-  const cheias = tabela.filter((l) => l.some((c) => c.trim() !== ''));
-  if (cheias.length === 0) throw new Error('A planilha está vazia.');
-  const [cab, ...resto] = cheias;
+  const inicio = linhaDosTitulos(tabela);
+  if (inicio < 0) throw new Error('A planilha está vazia.');
+  const cab = tabela[inicio];
+  const resto = tabela.slice(inicio + 1).filter((l) => preenchidas(l) > 0);
   // Colunas sem nome ganham "Coluna N"; nomes repetidos ganham um número.
   const vistos = new Map<string, number>();
   const cabecalhos = cab.map((c, i) => {
@@ -35,7 +55,7 @@ export function montar(tabela: string[][]): Planilha {
     return n > 1 ? `${base} (${n})` : base;
   });
   const linhas = resto.map((l) => cabecalhos.map((_, i) => (l[i] ?? '').trim()));
-  return { cabecalhos, linhas };
+  return { cabecalhos, linhas, linhaTitulos: inicio + 1, tabela };
 }
 
 // ---------------- CSV ----------------

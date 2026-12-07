@@ -11,7 +11,7 @@ import { arrumarNome, lerData, lerTelefone } from '../pessoas/campos';
 
 // ---------------- Modelos ----------------
 
-type Coluna = 'nome' | 'nascimento' | 'celular' | 'casa' | 'salinha' | 'situacao' | 'data' | 'motivo' | 'retiro' | 'dataRetiro' | 'como' | 'funcao';
+type Coluna = 'nome' | 'nascimento' | 'celular' | 'salinha' | 'celula' | 'situacao' | 'data' | 'motivo' | 'retiro' | 'dataRetiro' | 'como' | 'funcao';
 
 export interface Modelo {
   modelo: ModeloHistorico;
@@ -32,12 +32,12 @@ export function modelosDoGrupo(grupo: SlugGrupo): Modelo[] {
   const modulos = CONFIG[grupo].modulos ?? [];
   const crisma = TURMA_DO_GRUPO[grupo] === 'matricula_crisma';
   const lista: Modelo[] = [];
-  if (modulos.includes('casas') || modulos.includes('salinhas')) {
+  if (modulos.includes('salinhas')) {
     lista.push({
-      modelo: 'divisoes', titulo: 'Casas e salinhas', soDaTurma: true,
-      descricao: 'Uma linha por pessoa da turma, com a casa e a salinha daquele ano.',
-      colunas: [NOME, NASC, { coluna: 'casa', titulo: 'Casa', obrigatoria: false, ajuda: 'Se a casa se divide em clara e escura, escreva junto: "Eucaristia escuro".' }, { coluna: 'salinha', titulo: 'Salinha', obrigatoria: false }],
-      exemplo: [['Pessoa Inventada Um', '05/03/2009', 'Eucaristia', 'Anjos'], ['Pessoa Inventada Dois', '', 'Cruz escuro', 'Lourdes']],
+      modelo: 'divisoes', titulo: 'Salinhas e células', soDaTurma: true,
+      descricao: 'Uma linha por pessoa da turma, com a salinha e a célula daquele ano. Pode ser a própria planilha base.',
+      colunas: [NOME, NASC, { coluna: 'salinha', titulo: 'Salinha', obrigatoria: false }, { coluna: 'celula', titulo: 'Célula', obrigatoria: false, ajuda: 'O número da célula.' }],
+      exemplo: [['Pessoa Inventada Um', '05/03/2009', 'Anjos', '3'], ['Pessoa Inventada Dois', '', 'Lourdes', '']],
     });
   }
   lista.push({
@@ -46,9 +46,9 @@ export function modelosDoGrupo(grupo: SlugGrupo): Modelo[] {
       ? 'Só quem saiu da turma, foi para intercâmbio ou crismou. Quem não está na planilha continua como estava.'
       : 'Só quem saiu do grupo naquele ano. Quem não está na planilha continua como estava.',
     colunas: [NOME, NASC,
-      { coluna: 'situacao', titulo: 'Situação', obrigatoria: true, ajuda: crisma ? 'Saiu, Intercâmbio ou Crismado.' : 'Saiu.' },
+      { coluna: 'situacao', titulo: 'Situação', obrigatoria: false, ajuda: crisma ? 'Saiu, Intercâmbio ou Crismado. Sem essa coluna, você diz na tela se a lista é de quem saiu ou de quem crismou.' : 'Sem essa coluna, todos da lista contam como quem saiu.' },
       { coluna: 'data', titulo: 'Data', obrigatoria: false, ajuda: 'Quando saiu.' },
-      { coluna: 'motivo', titulo: 'Motivo', obrigatoria: false }],
+      { coluna: 'motivo', titulo: 'Motivo', obrigatoria: false, ajuda: 'Também vale uma coluna "Observação".' }],
     exemplo: crisma
       ? [['Pessoa Inventada Um', '', 'Saiu', '10/06/2025', 'Mudou de cidade'], ['Pessoa Inventada Dois', '', 'Crismado', '', '']]
       : [['Pessoa Inventada Um', '', 'Saiu', '10/06/2025', 'Mudou de cidade']],
@@ -56,7 +56,7 @@ export function modelosDoGrupo(grupo: SlugGrupo): Modelo[] {
   if (temChamada(grupo)) {
     lista.push({
       modelo: 'presencas', titulo: 'Presenças', soDaTurma: true,
-      descricao: 'Uma linha por pessoa e uma coluna por encontro, com o dia e o mês no título da coluna. Em cada encontro: P ou 0 (presente), F ou 1 (falta), J (justificada) ou A (atraso). Em branco: sem marcação.',
+      descricao: 'Uma linha por pessoa e uma coluna por encontro, com o dia e o mês no título da coluna. Em cada encontro: P ou 0 (presente), F ou 1 (falta), J (justificada) ou A (atraso). Em branco: sem marcação. A planilha de chamada do grupo (datas numa linha, tema embaixo e a coluna do nome antes de "Faltas") também serve.',
       colunas: [NOME, NASC],
       exemplo: [['Pessoa Inventada Um', '', 'P', 'F', 'J'], ['Pessoa Inventada Dois', '', 'P', 'A', 'P']],
     });
@@ -86,12 +86,12 @@ export function reconhecerColuna(titulo: string, modelo: ModeloHistorico): Colun
   const tem = (...p: string[]) => p.some((x) => h.includes(x));
   if (tem('nasc', 'aniversario')) return 'nascimento';
   if (modelo === 'retiros' && tem('retiro')) return tem('data', ' dia ') ? 'dataRetiro' : 'retiro';
-  if (tem(' nome ')) return 'nome';
+  if (tem(' nome ') || h === ' crismando ') return 'nome';
   if (tem('celular', 'telefone', 'whats')) return 'celular';
   if (tem('salinha')) return 'salinha';
-  if (tem(' casa ')) return 'casa';
+  if (tem('celula')) return 'celula';
   if (tem('situac', 'status')) return 'situacao';
-  if (tem('motivo')) return 'motivo';
+  if (tem('motivo') || (modelo === 'situacao' && tem('observac'))) return 'motivo';
   if (tem(' como ', 'participou como', 'tipo')) return 'como';
   if (tem('funcao', 'ministerio')) return 'funcao';
   if (tem(' data ', 'quando')) return modelo === 'retiros' ? 'dataRetiro' : 'data';
@@ -113,6 +113,10 @@ export interface Leitura {
   linhas: LinhaLida[];
   /** Colunas reconhecidas e as que ficaram de fora. */
   colunas: { titulo: string; coluna: Coluna | 'encontro' | 'outro_ano' | null }[];
+  /** Os dias de encontro da planilha de presenças, para marcar quais foram retiro. */
+  encontros: { data: string; tema: string | null }[];
+  /** A lista não diz a situação: a pessoa escolhe se é de quem saiu ou de quem crismou. */
+  pedeLista: boolean;
   /** Problema que impede importar (ex.: falta a coluna do nome). */
   erro: string | null;
 }
@@ -152,9 +156,42 @@ export function lerEncontro(titulo: string, ano: number): { data: string; tema: 
   return { data, tema: t.replace(/^[\d/.-]+\s*[-–:·]?\s*/, '').trim() || null };
 }
 
-/** Lê a planilha no modelo escolhido, para o ano escolhido. Não procura pessoas ainda. */
-export function lerHistorico(p: Planilha, modelo: ModeloHistorico, grupo: SlugGrupo, ano: number): Leitura {
+/** Célula de data na linha das datas da chamada: "02/03" ou o número de dias (link e Excel). */
+const ehData = (v: string) => /^\s*(\d{1,2}\/\d{1,2}|\d{5}(\.\d+)?\s*$)/.test(v);
+
+/**
+ * A planilha de chamada do grupo tem as datas numa linha, o tema na de baixo e o nome na coluna antes de "Faltas".
+ * Devolve no formato do modelo (uma coluna de nome e uma por encontro), ou null se não for uma chamada assim.
+ */
+function arrumarChamada(p: Planilha, ano: number): Planilha | null {
+  const topo = p.tabela.slice(0, 10);
+  const d = topo.findIndex((l) => l.filter(ehData).length >= 3);
+  if (d < 0) return null;
+  const dias = topo[d].flatMap((v, i) => (ehData(v) ? [i] : []));
+  const faltas = topo.flatMap((l) => l.flatMap((v, i) => (normalizar(v) === 'faltas' && i > 0 && i < dias[0] ? [i] : [])))[0];
+  if (faltas === undefined) return null;
+  const nome = faltas - 1;
+  const temTema = dias.some((i) => lerPresenca(p.tabela[d + 1]?.[i] ?? '') === 'invalido');
+  const inicio = d + (temTema ? 2 : 1);
+  const titulos = dias.map((i) => {
+    const e = lerEncontro(p.tabela[d][i], ano);
+    if (!e || e === 'outro_ano') return p.tabela[d][i];
+    const tema = temTema ? p.tabela[d + 1][i]?.trim() : '';
+    return `${e.data.split('-').reverse().join('/')}${tema ? ` - ${tema}` : ''}`;
+  });
+  // Linhas de totais e de legenda não têm nome: ficam em branco, sem mudar a numeração.
+  const linhas = p.tabela.slice(inicio).map((l) => (/\p{L}/u.test(l[nome] ?? '') ? [l[nome], ...dias.map((i) => l[i] ?? '')] : []));
+  return { cabecalhos: ['Nome completo', ...titulos], linhas, linhaTitulos: inicio, tabela: p.tabela };
+}
+
+/**
+ * Lê a planilha no modelo escolhido, para o ano escolhido. Não procura pessoas ainda.
+ * `lista`: de que é a lista de situação quando ela não tem a coluna "Situação".
+ */
+export function lerHistorico(planilha: Planilha, modelo: ModeloHistorico, grupo: SlugGrupo, ano: number, lista?: 'saiu' | 'crismado'): Leitura {
   const crisma = TURMA_DO_GRUPO[grupo] === 'matricula_crisma';
+  const semNome = !planilha.cabecalhos.some((t) => reconhecerColuna(t, modelo) === 'nome');
+  const p = (modelo === 'presencas' && semNome && arrumarChamada(planilha, ano)) || planilha;
   const encontros: { i: number; data: string; tema: string | null }[] = [];
   const colunas: Leitura['colunas'] = p.cabecalhos.map((titulo, i) => {
     const e = modelo === 'presencas' ? lerEncontro(titulo, ano) : null;
@@ -170,21 +207,32 @@ export function lerHistorico(p: Planilha, modelo: ModeloHistorico, grupo: SlugGr
       ? `As datas dos encontros não são de ${ano}. Confira o "Ano das planilhas".`
       : 'Nenhuma coluna de encontro: o título de cada encontro precisa ser o dia e o mês (ex.: 02/03).';
   }
-  if (erro) return { linhas: [], colunas, erro };
+  const dias = encontros.map(({ data, tema }) => ({ data, tema }));
+  const semSituacao = modelo === 'situacao' && indice('situacao') < 0;
+  const daLista = semSituacao ? (crisma ? lista : 'saiu') : undefined;
+  const pedeLista = semSituacao && crisma;
+  if (erro) return { linhas: [], colunas, erro, encontros: dias, pedeLista };
 
   const linhas = p.linhas.map((valores, n): LinhaLida => {
     const v = (c: Coluna) => { const i = indice(c); return i < 0 ? '' : valores[i]?.trim() ?? ''; };
+    const nome = arrumarNome(v('nome'));
+    const linha = p.linhaTitulos + 1 + n;
+    // Sem nome não há o que importar (linhas de totais, colunas soltas ao lado da lista).
+    if (!nome) return { linha, nome, nascimento: null, celular: null, conteudo: null, avisos: [] };
     const avisos: string[] = [];
     const data = (c: Coluna) => { const t = v(c); if (!t) return null; const d = lerData(t); if (!d) avisos.push(`Não entendi a data "${t}".`); return d; };
     const nascimento = data('nascimento');
     const fone = v('celular') ? lerTelefone(v('celular')) : null;
     let conteudo: LinhaLida['conteudo'] = null;
     if (modelo === 'divisoes') {
-      const casa = v('casa') || null;
       const salinha = v('salinha') || null;
-      conteudo = casa || salinha ? { modelo, casa, salinha } : null;
+      const texto = /^[\s–—-]*$/.test(v('celula')) ? '' : v('celula');
+      const numero = /\d+/.exec(texto)?.[0];
+      if (texto && !numero) avisos.push(`Não entendi a célula "${texto}": use o número.`);
+      conteudo = salinha || numero ? { modelo, salinha, celula: numero ? Number(numero) : null } : null;
     } else if (modelo === 'situacao') {
-      let situacao = lerSituacao(v('situacao'));
+      let situacao = semSituacao ? daLista ?? null : lerSituacao(v('situacao'));
+      if (daLista === 'saiu' && /interc/.test(normalizar(v('motivo')))) situacao = 'intercambio';
       if (situacao && !crisma && situacao !== 'saiu') situacao = 'saiu';
       if (!situacao && v('situacao')) avisos.push(`Não entendi a situação "${v('situacao')}".`);
       conteudo = situacao ? { modelo, situacao, data: data('data'), motivo: v('motivo') || null } : null;
@@ -206,9 +254,9 @@ export function lerHistorico(p: Planilha, modelo: ModeloHistorico, grupo: SlugGr
       const como = /serv|equipe/.test(normalizar(v('como'))) ? 'servo' : 'participante';
       conteudo = retiro && dataRetiro ? { modelo, retiro, data: dataRetiro, como, funcao: v('funcao') || null } : null;
     }
-    return { linha: n + 2, nome: arrumarNome(v('nome')), nascimento, celular: fone, conteudo, avisos };
+    return { linha, nome, nascimento, celular: fone, conteudo, avisos };
   });
-  return { linhas, colunas, erro: null };
+  return { linhas, colunas, erro: null, encontros: dias, pedeLista };
 }
 
 // ---------------- Achar a pessoa ----------------

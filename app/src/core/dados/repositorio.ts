@@ -67,7 +67,7 @@ export interface RepositorioDados {
   importacoes(grupo: SlugGrupo): Promise<ResumoImportacao[]>;
   /** Desfaz tudo o que a importação fez: apaga as fichas criadas e volta as atualizadas como estavam. */
   desfazerImportacao(importacaoId: string): Promise<void>;
-  /** Histórico (planilhas antigas em modelo fixo): casas e salinhas, saídas, presenças ou retiros. Desfaz como as outras. */
+  /** Histórico (planilhas antigas em modelo fixo): salinhas e células, saídas, presenças ou retiros. Desfaz como as outras. */
   importarHistorico(pedido: PedidoHistorico): Promise<ResumoImportacao>;
 
   // ---------- Chamada (P2) ----------

@@ -35,7 +35,7 @@ describe('Google', () => {
       return resposta({ properties: { title: 'Inscrições' }, sheets: [{ properties: { sheetId: 0, title: 'Outra' } }, { properties: { sheetId: 9, title: "D'ávila" } }] });
     });
     const r = await lerPlanilhaGoogle(c, 'abc', 9);
-    expect(r).toEqual({ nome: "Inscrições · D'ávila", planilha: { cabecalhos: ['Nome', 'Nascimento', 'Ok'], linhas: [['Ana Inventada', '40000', 'Sim']] } });
+    expect(r).toMatchObject({ nome: "Inscrições · D'ávila", planilha: { cabecalhos: ['Nome', 'Nascimento', 'Ok'], linhas: [['Ana Inventada', '40000', 'Sim']] } });
     expect(decodeURIComponent(urls[2])).toContain("values/'D''ávila'");
     expect(urls.every((u) => /^https:\/\/(oauth2|sheets)\.googleapis\.com\//.test(u))).toBe(true);
     const [h, p, s] = jwt.split('.');

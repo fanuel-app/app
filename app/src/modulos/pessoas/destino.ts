@@ -45,7 +45,7 @@ export function useRetiros(grupo: SlugGrupo, ano: number): RetiroInfo[] {
 }
 
 const NOME_HISTORICO: Record<string, string> = {
-  historico_divisoes: 'casas e salinhas', historico_situacao: 'quem saiu e quem crismou', historico_presencas: 'presenças', historico_retiros: 'retiros',
+  historico_divisoes: 'salinhas e células', historico_situacao: 'quem saiu e quem crismou', historico_presencas: 'presenças', historico_retiros: 'retiros',
 };
 /** "turma de 2026", "retiro Kerigma 2026", "servos de 2026", "histórico de presenças 2025". */
 export function descreverImportacao(i: ResumoImportacao): string {

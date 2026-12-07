@@ -81,13 +81,47 @@ describe('histórico: regras', () => {
     expect(montarLinhas(l.linhas, achados, recusados, 'retiros', 'crisma')).toEqual([]);
   });
 
+  it('acha os títulos mesmo com um cabeçalho em cima e aceita "Crismando" como nome', () => {
+    const p = montar([[], ['INFORMAÇÕES BASE'], ['LEGENDA', 'Crismando', 'Casa', 'Salinha', 'Célula'], ['', 'Ana Inventada Souza', 'Cruz', 'Anjos', 'Célula 3']]);
+    expect(p.linhaTitulos).toBe(3);
+    const l = lerHistorico(p, 'divisoes', 'crisma', 2025);
+    expect(l.linhas[0]).toMatchObject({ linha: 4, nome: 'Ana Inventada Souza', conteudo: { modelo: 'divisoes', salinha: 'Anjos', celula: 3 } });
+  });
+
+  it('formulário com os títulos na primeira linha continua igual', () => {
+    expect(montar([['Qual o seu nome?', 'Você é'], ['Ana Inventada', 'Crismando']]).linhaTitulos).toBe(1);
+  });
+
+  it('lista sem "Situação": a pessoa diz se é de quem saiu ou de quem crismou', () => {
+    const p = montar([['DESISTÊNCIAS'], ['Nome do Crismando', 'Data', 'Observação ', '', 'Ordem Alfabética'],
+      ['Ana Inventada Souza', '10/06/2025', 'Foi de intercâmbio', '', ''], ['Bruno Inventado', '', '', '', ''], ['', '', '', '', 'Bruno Inventado']]);
+    expect(lerHistorico(p, 'situacao', 'crisma', 2025)).toMatchObject({ erro: null, pedeLista: true });
+    const sairam = lerHistorico(p, 'situacao', 'crisma', 2025, 'saiu').linhas.map((l) => l.conteudo && 'situacao' in l.conteudo && l.conteudo.situacao);
+    expect(sairam).toEqual(['intercambio', 'saiu', null]);
+    expect(lerHistorico(p, 'situacao', 'crisma', 2025, 'crismado').linhas[0].conteudo).toMatchObject({ situacao: 'crismado' });
+  });
+
+  it('planilha de chamada do grupo: datas numa linha, tema embaixo, nome antes de "Faltas"', () => {
+    const p = montar([
+      ['', '', '', '', '1', '2', '3'],
+      ['LEGENDA', 'Subcasa', '', '', '08/02', '22/02', '03/05'],
+      ['SAIU', '', '', '', 'Salinha', 'Pregação', 'Kerigma'],
+      ['INTERCÂMBIO', '', '', 'Faltas', '457', '529', '0'],
+      ['x', 'y', 'Ana Inventada Souza', '1', 'P', 'F', ''],
+    ]);
+    const l = lerHistorico(p, 'presencas', 'crisma', 2026);
+    expect(l.encontros).toEqual([{ data: '2026-02-08', tema: 'Salinha' }, { data: '2026-02-22', tema: 'Pregação' }, { data: '2026-05-03', tema: 'Kerigma' }]);
+    expect(l.linhas.filter((x) => x.conteudo)).toMatchObject([{ linha: 5, nome: 'Ana Inventada Souza', conteudo: { marcas: [{ status: 'presente' }, { status: 'falta' }] } }]);
+    expect(l.linhas.flatMap((x) => x.avisos)).toEqual([]);
+  });
+
   it('falta coluna obrigatória: não importa', () => {
     expect(lerHistorico(montar([['Nome completo', 'Data do retiro'], ['x', '01/01/2025']]), 'retiros', 'goff', 2025).erro).toBe('Falta a coluna "Retiro".');
   });
 });
 
 describe('histórico: importar e desfazer', () => {
-  it('casas, saídas, presenças e retiros do ano; desfazer volta tudo', async () => {
+  it('salinhas, células, saídas, presenças e retiros do ano; desfazer volta tudo', async () => {
     const repo = new RepositorioPGliteLocal();
     await repo.iniciar();
     await repo.carregarDataset(gerarDatasetFicticio({ hoje: new Date('2026-11-28T12:00:00') }));
@@ -99,16 +133,20 @@ describe('histórico: importar e desfazer', () => {
     const importar = (modelo: ModeloHistorico, linhas: LinhaHistorico[]) =>
       repo.importarHistorico({ grupo: 'crisma', ano: 2026, modelo, arquivo: `${modelo}.csv`, linhas, ignoradas: 0 });
 
-    const casas = await importar('divisoes', [{ modelo: 'divisoes', linha: 2, pessoa: { pessoaId: x.id }, casa: 'Casa Inventada escuro', salinha: 'Salinha Inventada' }]);
-    expect(casas).toMatchObject({ tipo: 'historico_divisoes', atualizadas: 1 });
-    expect((await fichaX()).casa).toMatchObject({ nome: 'Casa Inventada', cor: expect.stringMatching(/^casa-\w+-escuro$/) });
+    const divisoes = await importar('divisoes', [{ modelo: 'divisoes', linha: 2, pessoa: { pessoaId: x.id }, salinha: 'Salinha Inventada', celula: 42 }]);
+    expect(divisoes).toMatchObject({ tipo: 'historico_divisoes', atualizadas: 1 });
+    expect(await fichaX()).toMatchObject({ salinha: 'Salinha Inventada', celula: expect.stringContaining('42'), casa: antesX.casa });
 
     const saida = await importar('situacao', [{ modelo: 'situacao', linha: 2, pessoa: { pessoaId: y.id }, situacao: 'saiu', data: '2026-06-10', motivo: 'Mudou de cidade' }]);
     expect((await repo.ficha(y.id, 2026, 'crisma'))!.turma).toMatchObject({ situacao: 'saiu', motivo: 'Mudou de cidade' });
 
     const encontros = (await repo.encontros('crisma', 2026)).length;
-    const pres = await importar('presencas', [{ modelo: 'presencas', linha: 2, pessoa: { pessoaId: x.id }, marcas: [{ data: '2026-01-04', tema: 'Encontro inventado', status: 'presente' }] }]);
-    expect((await repo.encontros('crisma', 2026)).length).toBe(encontros + 1);
+    const pres = await repo.importarHistorico({
+      grupo: 'crisma', ano: 2026, modelo: 'presencas', arquivo: 'chamada.csv', ignoradas: 0, retiros: { '2026-01-11': 'Retiro da Chamada' },
+      linhas: [{ modelo: 'presencas', linha: 2, pessoa: { pessoaId: x.id }, marcas: [{ data: '2026-01-04', tema: 'Encontro inventado', status: 'presente' }, { data: '2026-01-11', tema: null, status: 'presente' }] }],
+    });
+    expect((await repo.encontros('crisma', 2026)).length).toBe(encontros + 2);
+    expect((await repo.retiros()).find((r) => r.nome === 'Retiro da Chamada')).toMatchObject({ participantes: 1 });
 
     const ret = await importar('retiros', [
       { modelo: 'retiros', linha: 2, pessoa: { pessoaId: x.id }, retiro: 'Retiro Inventado', data: '2026-02-01', como: 'servo', funcao: 'Música' },
@@ -119,9 +157,12 @@ describe('histórico: importar e desfazer', () => {
     expect((await repo.comparacao('crisma', 2026)).pessoas.filter((p) => p.nome === 'Pessoa Nova Inventada')).toHaveLength(1);
     expect((await repo.retiros()).find((r) => r.nome === 'Retiro Inventado')).toMatchObject({ participantes: 1, servos: 1 });
 
-    for (const r of [ret, pres, saida, casas]) await repo.desfazerImportacao(r.id);
-    expect((await fichaX()).casa).toEqual(antesX.casa);
+    for (const r of [ret, pres, saida, divisoes]) await repo.desfazerImportacao(r.id);
+    expect((await fichaX()).celula).toEqual(antesX.celula);
     expect((await fichaX()).salinha).toEqual(antesX.salinha);
+    // Importar de novo depois de desfazer: a célula do mesmo número volta.
+    await importar('divisoes', [{ modelo: 'divisoes', linha: 2, pessoa: { pessoaId: x.id }, salinha: null, celula: 42 }]);
+    expect((await fichaX()).celula).toContain('42');
     expect((await repo.ficha(y.id, 2026, 'crisma'))!.turma).toMatchObject({ situacao: 'ativo' });
     expect((await repo.encontros('crisma', 2026)).length).toBe(encontros);
     expect((await repo.retiros()).find((r) => r.nome === 'Retiro Inventado')).toBeUndefined();

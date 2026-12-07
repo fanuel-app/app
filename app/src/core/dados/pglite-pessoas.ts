@@ -647,6 +647,7 @@ export const importacaoFeita = async (db: Banco, grupo: SlugGrupo, id: string) =
 const TABELAS_DESFAZIVEIS = new Set([
   'pessoas_documentos', 'responsaveis', 'consentimentos', 'crisma_matriculas', 'grupo_participantes', 'participacoes', 'inscricao_respostas',
   'equipe_membros', 'eventos', 'presencas', 'casas', 'casa_membros', 'salinhas', 'salinha_membros',
+  'celulas', 'celula_membros',
 ]);
 
 export async function desfazerImportacao(db: PGlite, importacaoId: string): Promise<void> {

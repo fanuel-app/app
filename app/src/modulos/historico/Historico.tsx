@@ -15,9 +15,10 @@ import { CampoLinkPlanilha, CopiarEmail } from '../pessoas/LinkPlanilha';
 import { acharPessoas, cabecalhoModelo, candidatos, chaveParecido, lerHistorico, modelosDoGrupo, montarLinhas, podeCriarFicha, type Achado, type Leitura, type LinhaLida, type Modelo } from './regras';
 
 interface Lida { arquivo: string; leitura: Leitura; achados: Achado[] }
+type DeQuem = 'saiu' | 'crismado';
 
 /**
- * Importar histórico: planilhas de anos anteriores, já organizadas, em modelos fixos (casas e salinhas, quem saiu,
+ * Importar histórico: planilhas de anos anteriores, já organizadas, em modelos fixos (salinhas e células, quem saiu,
  * presenças, retiros). As pessoas da turma entram antes, pela importação normal. Tudo pode ser desfeito.
  */
 export function Historico({ grupo }: { grupo: SlugGrupo }) {
@@ -26,7 +27,10 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
   const [anoHist, setAnoHist] = useState(ano - 1);
   const [escolhido, setEscolhido] = useState<ModeloHistorico>(modelos[0].modelo);
   const [pessoas, setPessoas] = useState<Comparacao['pessoas'] | null>(null);
-  const [lida, setLida] = useState<Lida | null>(null);
+  const [aberta, setAberta] = useState<{ arquivo: string; planilha: Planilha } | null>(null);
+  const [deQuem, setDeQuem] = useState<DeQuem | undefined>(undefined);
+  /** Presenças: os dias marcados como retiro (data → nome). */
+  const [retiros, setRetiros] = useState<Record<string, string>>({});
   const [recusados, setRecusados] = useState<Set<string>>(new Set());
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -40,20 +44,25 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
   useEffect(() => { dados.importacoes(grupo).then((f) => setFeitas(f.filter((i) => i.tipo.startsWith('historico_')))); }, [dados, grupo, resultado]);
   const naTurma = pessoas?.filter((p) => p.naTurma).length ?? 0;
 
-  /** Lê a planilha (do arquivo ou do link) e acha as pessoas, para conferir antes de importar. */
+  /** Lê a planilha (do arquivo ou do link), para conferir antes de importar. */
   const abrir = async (ler: () => Promise<{ nome: string; planilha: Planilha }>) => {
     if (!pessoas) return;
     setErro(null); setOcupado('Lendo a planilha…');
     try {
       const { nome, planilha } = await ler();
-      const leitura = lerHistorico(planilha, modelo.modelo, grupo, anoHist);
-      const achados = acharPessoas(leitura.linhas, candidatos(pessoas, modelo.soDaTurma), modelo.modelo === 'retiros');
-      setLida({ arquivo: nome, leitura, achados });
-      setRecusados(new Set());
+      setAberta({ arquivo: nome, planilha });
+      setRecusados(new Set()); setDeQuem(undefined); setRetiros({});
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Não consegui ler esta planilha.');
     } finally { setOcupado(null); }
   };
+
+  const lida = useMemo((): Lida | null => {
+    if (!aberta || !pessoas) return null;
+    const leitura = lerHistorico(aberta.planilha, modelo.modelo, grupo, anoHist, deQuem);
+    const achados = acharPessoas(leitura.linhas, candidatos(pessoas, modelo.soDaTurma), modelo.modelo === 'retiros');
+    return { arquivo: aberta.arquivo, leitura, achados };
+  }, [aberta, pessoas, modelo, grupo, anoHist, deQuem]);
 
   const linhas = lida ? montarLinhas(lida.leitura.linhas, lida.achados, recusados, modelo.modelo, grupo) : [];
 
@@ -62,10 +71,10 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
     setOcupado('Importando… Não feche esta página.'); setErro(null);
     try {
       const r = await dados.importarHistorico({
-        grupo, ano: anoHist, modelo: modelo.modelo, arquivo: lida.arquivo, linhas, ignoradas: lida.leitura.linhas.length - linhas.length,
+        grupo, ano: anoHist, modelo: modelo.modelo, arquivo: lida.arquivo, linhas, retiros, ignoradas: lida.leitura.linhas.length - linhas.length,
       });
       await atualizarEstado();
-      setResultado(r); setLida(null); setLink('');
+      setResultado(r); setAberta(null); setLink('');
     } catch (e) {
       console.error(e);
       setErro('A importação não deu certo e nada foi salvo. Tente de novo.');
@@ -159,7 +168,8 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
 
       {lida && !ocupado && (
         <Conferir lida={lida} grupo={grupo} modelo={modelo} ano={anoHist} prontas={linhas} recusados={recusados} setRecusados={setRecusados}
-          aoImportar={importar} aoVoltar={() => setLida(null)} />
+          deQuem={deQuem} setDeQuem={setDeQuem} retiros={retiros} setRetiros={setRetiros}
+          aoImportar={importar} aoVoltar={() => setAberta(null)} />
       )}
     </div>
   );
@@ -200,8 +210,10 @@ function ColunasDoModelo({ m }: { m: Modelo }) {
 }
 
 /** Passo de conferência: quem foi achado, quem é parecido (a pessoa confirma) e quem ficou de fora. */
-function Conferir({ lida, grupo, modelo, ano, prontas, recusados, setRecusados, aoImportar, aoVoltar }: {
-  lida: Lida; grupo: SlugGrupo; modelo: Modelo; ano: number; prontas: LinhaHistorico[]; recusados: Set<string>; setRecusados: (s: Set<string>) => void; aoImportar: () => void; aoVoltar: () => void;
+function Conferir({ lida, grupo, modelo, ano, prontas, recusados, setRecusados, deQuem, setDeQuem, retiros, setRetiros, aoImportar, aoVoltar }: {
+  lida: Lida; grupo: SlugGrupo; modelo: Modelo; ano: number; prontas: LinhaHistorico[]; recusados: Set<string>; setRecusados: (s: Set<string>) => void;
+  deQuem: DeQuem | undefined; setDeQuem: (v: DeQuem) => void; retiros: Record<string, string>; setRetiros: (v: Record<string, string>) => void;
+  aoImportar: () => void; aoVoltar: () => void;
 }) {
   const { leitura, achados } = lida;
   if (leitura.erro) {
@@ -212,6 +224,16 @@ function Conferir({ lida, grupo, modelo, ano, prontas, recusados, setRecusados, 
       </>
     );
   }
+  const escolha = leitura.pedeLista && <DeQuemEALista deQuem={deQuem} setDeQuem={setDeQuem} />;
+  if (leitura.pedeLista && !deQuem) {
+    return (
+      <>
+        {escolha}
+        <Botao variante="discreto" onClick={aoVoltar}>Escolher outra planilha</Botao>
+      </>
+    );
+  }
+  const semNomeDeRetiro = Object.values(retiros).some((n) => !n.trim());
   const linhas = leitura.linhas.map((l, i) => ({ l, a: achados[i] }));
   const comConteudo = linhas.filter((x) => x.l.conteudo);
   const parecidas = new Map<string, { nome: string; outro: string; linhas: number[]; outraLinha: string | null }>();
@@ -249,6 +271,9 @@ function Conferir({ lida, grupo, modelo, ano, prontas, recusados, setRecusados, 
         Colunas usadas: {usadas.join(', ')}{encontros ? ` e ${encontros} ${encontros === 1 ? 'encontro' : 'encontros'}` : ''}.
         {ignoradas.length > 0 && ` Ficaram de fora: ${ignoradas.join(', ')}.`}
       </Aviso>
+
+      {escolha}
+      {leitura.encontros.length > 0 && <DiasDeRetiro encontros={leitura.encontros} retiros={retiros} setRetiros={setRetiros} />}
 
       {outroAno.length > 0 && (
         <Aviso tipo="atencao" titulo={`Datas que não são de ${ano} ficam de fora`}>{outroAno.join(', ')}. Se o ano escolhido está errado, volte e troque.</Aviso>
@@ -314,9 +339,64 @@ function Conferir({ lida, grupo, modelo, ano, prontas, recusados, setRecusados, 
       )}
 
       <div className="formulario__acoes">
-        <Botao largo onClick={aoImportar} disabled={prontas.length === 0}>Importar {prontas.length} {prontas.length === 1 ? 'linha' : 'linhas'}</Botao>
+        <Botao largo onClick={aoImportar} disabled={prontas.length === 0 || semNomeDeRetiro}>Importar {prontas.length} {prontas.length === 1 ? 'linha' : 'linhas'}</Botao>
         <Botao variante="discreto" onClick={aoVoltar}>Escolher outra planilha</Botao>
       </div>
     </>
+  );
+}
+
+/** Lista sem a coluna "Situação": a pessoa diz o que ela significa. */
+function DeQuemEALista({ deQuem, setDeQuem }: { deQuem: DeQuem | undefined; setDeQuem: (v: DeQuem) => void }) {
+  const opcoes: [DeQuem, string, string][] = [
+    ['saiu', 'De quem saiu', 'Todos da lista ficam como "saiu". Se a observação falar em intercâmbio, como "intercâmbio".'],
+    ['crismado', 'De quem crismou', 'Todos da lista ficam como "crismado".'],
+  ];
+  return (
+    <section className="cartao">
+      <fieldset className="repetida__opcoes">
+        <legend className="titulo-3" style={{ marginBottom: 'var(--space-2)' }}>Esta lista é de quê?</legend>
+        {opcoes.map(([valor, titulo, ajuda]) => (
+          <label key={valor} className={`opcoes__item${deQuem === valor ? ' opcoes__item--marcado' : ''}`}>
+            <input type="radio" name="de-quem" checked={deQuem === valor} onChange={() => setDeQuem(valor)} />
+            <span><strong>{titulo}</strong><br /><span className="apoio">{ajuda}</span></span>
+          </label>
+        ))}
+      </fieldset>
+    </section>
+  );
+}
+
+/** Na chamada, os retiros são colunas como os encontros: a pessoa diz quais dias foram retiro e o nome. */
+function DiasDeRetiro({ encontros, retiros, setRetiros }: {
+  encontros: Leitura['encontros']; retiros: Record<string, string>; setRetiros: (v: Record<string, string>) => void;
+}) {
+  const dia = (data: string) => data.split('-').reverse().slice(0, 2).join('/');
+  const rotulo = (e: Leitura['encontros'][number]) => `${dia(e.data)}${e.tema ? ` · ${e.tema}` : ''}`;
+  const marcar = (data: string) => {
+    const tema = encontros.find((e) => e.data === data)?.tema ?? '';
+    setRetiros({ ...retiros, [data]: /^retiro$/i.test(tema) ? '' : tema });
+  };
+  return (
+    <section className="cartao">
+      <h2 className="titulo-3" style={{ margin: 0 }}>Algum destes dias foi retiro?</h2>
+      <p className="apoio">Marque aqui antes de importar: quem esteve presente fica com o retiro na ficha.</p>
+      {encontros.filter((e) => e.data in retiros).map((e) => (
+        <div key={e.data} className="fnl-campo">
+          <label className="fnl-campo__rotulo" htmlFor={`retiro-${e.data}`}>Nome do retiro de {rotulo(e)}</label>
+          <input id={`retiro-${e.data}`} className="fnl-campo__entrada" value={retiros[e.data]} onChange={(ev) => setRetiros({ ...retiros, [e.data]: ev.target.value })} />
+          <button type="button" className="link" onClick={() => setRetiros(Object.fromEntries(Object.entries(retiros).filter(([d]) => d !== e.data)))}>
+            {dia(e.data)} não foi retiro
+          </button>
+        </div>
+      ))}
+      <label className="fnl-campo" htmlFor="dia-retiro">
+        <span className="fnl-campo__rotulo">Marcar um dia como retiro</span>
+        <select id="dia-retiro" className="fnl-campo__entrada" value="" onChange={(e) => marcar(e.target.value)}>
+          <option value="">Escolher o dia…</option>
+          {encontros.filter((e) => !(e.data in retiros)).map((e) => <option key={e.data} value={e.data}>{rotulo(e)}</option>)}
+        </select>
+      </label>
+    </section>
   );
 }
