@@ -3,7 +3,7 @@ titulo: Como cadastrar ou editar uma ficha
 perfis: [coord_geral, coord_ministerio]
 telas: [/g/:grupo/pessoas/nova, /g/:grupo/pessoas/:pessoa/editar]
 video: "não tem"
-atualizado_em: 2026-12-01
+atualizado_em: 2026-12-07
 ---
 
 # Como cadastrar ou editar uma ficha
@@ -21,6 +21,8 @@ atualizado_em: 2026-12-01
 2. Preencha. Só o nome completo é obrigatório.
 
 ![O formulário com nome, apelido, nascimento e celular](img/cadastrar-ou-editar-ficha-2.jpg)
+
+Embaixo da data de nascimento aparece a idade. Se ela não fizer sentido, confira o ano.
 
 3. Toque em **Cadastrar pessoa** ou **Salvar alterações**.
 

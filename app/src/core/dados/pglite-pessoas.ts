@@ -1,5 +1,6 @@
 // Pessoas, ficha e importação guiada no adaptador local (PGlite). Usado por RepositorioPGliteLocal.
 // Regras: nada é apagado de verdade (deleted_at); toda importação guarda o que fez, para poder desfazer.
+import { idadeEm } from '../datas';
 import type {
  PGlite, Transaction } from '@electric-sql/pglite';
 import { situacaoDaPessoa } from './pglite-faltas';
@@ -49,7 +50,7 @@ export async function idDoAno(db: Banco, ano: number): Promise<string> {
 // ---------------- Lista ----------------
 
 export async function pessoasDoGrupo(db: Banco, grupo: SlugGrupo, ano: number): Promise<PessoaLista[]> {
-  const r = await db.query<PessoaLista>(
+  const r = await db.query<Omit<PessoaLista, 'idade'> & { nasc: string | null }>(
     `with g as (select id from grupos where slug = $1),
      a as (select id from anos where ano = $2),
      turma as (
@@ -82,7 +83,7 @@ export async function pessoasDoGrupo(db: Banco, grupo: SlugGrupo, ano: number): 
        from casa_membros cmb join casas c on c.id = cmb.casa_id
        where c.grupo_id = (select id from g) and c.ano_id = (select id from a) and cmb.deleted_at is null
      )
-     select p.id, p.nome, p.nome_busca as "nomeBusca", extract(year from age(p.data_nascimento))::int as idade, p.telefone,
+     select p.id, p.nome, p.nome_busca as "nomeBusca", to_char(p.data_nascimento, 'YYYY-MM-DD') as nasc, p.telefone,
        array_remove(array[
          case when t.pessoa_id is not null then 'turma' end,
          case when e.pessoa_id is not null then 'equipe' end,
@@ -100,7 +101,7 @@ export async function pessoasDoGrupo(db: Banco, grupo: SlugGrupo, ano: number): 
      order by p.nome_busca`,
     [grupo, ano, TURMA_DO_GRUPO[grupo]],
   );
-  return r.rows;
+  return r.rows.map(({ nasc, ...p }) => ({ ...p, idade: idadeEm(nasc) }));
 }
 
 // ---------------- Carômetro ----------------
@@ -159,8 +160,8 @@ const NOME_STATUS_CRISMA: Record<string, string> = {
 };
 
 export async function ficha(db: Banco, pessoaId: string, ano: number, grupo: SlugGrupo): Promise<Ficha | null> {
-  const p = await db.query<Record<string, string | null> & { idade: number | null; atualizado: string }>(
-    `select p.*, to_char(p.data_nascimento, 'YYYY-MM-DD') as nasc, extract(year from age(p.data_nascimento))::int as idade,
+  const p = await db.query<Record<string, string | null> & { atualizado: string }>(
+    `select p.*, to_char(p.data_nascimento, 'YYYY-MM-DD') as nasc,
             to_char(p.updated_at, 'YYYY-MM-DD"T"HH24:MI:SS') as atualizado, d.cpf
      from pessoas p left join pessoas_documentos d on d.pessoa_id = p.id and d.deleted_at is null
      where p.id = $1 and p.deleted_at is null`, [pessoaId]);
@@ -243,7 +244,7 @@ export async function ficha(db: Banco, pessoaId: string, ano: number, grupo: Slu
      order by a.ano desc, e.data_inicio nulls first`, [pessoaId]);
 
   return {
-    id: pessoaId, nome: x.nome!, apelido: x.apelido, dataNascimento: x.nasc, idade: x.idade, telefone: x.telefone,
+    id: pessoaId, nome: x.nome!, apelido: x.apelido, dataNascimento: x.nasc, idade: idadeEm(x.nasc), telefone: x.telefone,
     genero: x.genero as Ficha['genero'], escola: x.escola, bairro: x.bairro, rua: x.rua,
     paroquia: fixa.rows[0]?.paroquia ?? x.paroquia, paroquiaFixa: !!fixa.rows[0],
     batizado: logico(x.batizado), batismoParoquia: x.batismo_paroquia,

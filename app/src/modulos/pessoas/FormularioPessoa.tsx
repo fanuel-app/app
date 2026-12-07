@@ -2,13 +2,13 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Aviso, Botao } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
-import { hojeIso } from '../../core/datas';
+import { hojeIso, idadeEm } from '../../core/datas';
 import { useApp } from '../../core/contexto';
 import { NOME_PARTICIPANTE, doGrupo, type PessoaEntrada, type SlugGrupo } from '../../core/dados/tipos';
 import { CONFIG } from '../../core/dados/base';
 import { arrumarNome, lerCpf, lerTelefone } from './campos';
 import { validarPessoa, type ErrosPessoa } from './schemas';
-import { formatarTelefone } from './formato';
+import { formatarIdade, formatarTelefone } from './formato';
 
 interface Resp { nome: string; parentesco: string; telefone: string }
 interface Form {
@@ -67,6 +67,8 @@ export function FormularioPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoa
     setF({ ...f, resp });
   };
 
+  const idade = idadeEm(f.dataNascimento);
+
   const montar = (): PessoaEntrada => ({
     nome: arrumarNome(f.nome), apelido: f.apelido, dataNascimento: f.dataNascimento, telefone: lerTelefone(f.telefone),
     cpf: lerCpf(f.cpf), genero: (f.genero || null) as PessoaEntrada['genero'], escola: f.escola, bairro: f.bairro, rua: f.rua, paroquia: f.paroquia, observacoes: f.observacoes,
@@ -121,7 +123,7 @@ export function FormularioPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoa
         <legend className="titulo-3">Pessoa</legend>
         {campo('nome', 'Nome completo', { autoComplete: 'off', required: true })}
         {campo('apelido', 'Como gosta de ser chamado', { autoComplete: 'off' })}
-        {campo('dataNascimento', 'Data de nascimento', { type: 'date', max: hojeIso() })}
+        {campo('dataNascimento', 'Data de nascimento', { type: 'date', max: hojeIso() }, idade == null ? undefined : formatarIdade(idade))}
         {campo('telefone', 'Celular', { type: 'tel', inputMode: 'tel', placeholder: '(31) 99999-8888' }, 'Com DDD.')}
         {campo('cpf', 'CPF', { inputMode: 'numeric', placeholder: '000.000.000-00' }, 'Serve para achar a mesma pessoa em planilhas diferentes.')}
         <Campo id="p-genero" rotulo="Gênero" erro={erros.genero}>

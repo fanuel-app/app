@@ -5,7 +5,7 @@ import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { NOME_PARTICIPANTE, nomeDoGrupo, type Ficha, type PessoaComparavel, type SlugGrupo } from '../../core/dados/tipos';
 import { podeEditarPessoas, podeVerContatos } from '../../core/permissoes/perfis';
-import { formatarData, formatarTelefone, linkWhatsapp, mascararCpf } from './formato';
+import { formatarData, formatarIdade, formatarTelefone, linkWhatsapp, mascararCpf } from './formato';
 import { SaidaTurma } from './SaidaTurma';
 import { semelhantes } from './semelhantes';
 import { EtiquetaCasa } from './EtiquetaCasa';
@@ -71,7 +71,7 @@ export function FichaPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoaId: s
         <div className="fnl-ficha__corpo">
           <h1 className="fnl-ficha__nome">{ficha.nome}</h1>
           <p className="apoio">
-            {[ficha.apelido && `“${ficha.apelido}”`, ficha.idade != null && `${ficha.idade} anos`].filter(Boolean).join(' · ') || ' '}
+            {[ficha.apelido && `“${ficha.apelido}”`, ficha.idade != null && formatarIdade(ficha.idade)].filter(Boolean).join(' · ') || ' '}
           </p>
           <div className="fnl-ficha__etiquetas">
             {situacaoNoGrupo && <EtiquetaGrupo grupo={grupo}>{nomeDoGrupo(grupo)} {ano} · {situacaoNoGrupo === 'Participante' ? NOME_PARTICIPANTE[grupo].um : situacaoNoGrupo}</EtiquetaGrupo>}
@@ -97,7 +97,7 @@ export function FichaPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoaId: s
         <div role="tabpanel" id="painel-dados" aria-labelledby="aba-dados" className="tela">
           <section className="cartao">
             <dl className="ficha-dados">
-              <Dado rotulo="Nascimento">{ficha.dataNascimento ? `${formatarData(ficha.dataNascimento)}${ficha.idade != null ? ` (${ficha.idade} anos)` : ''}` : null}</Dado>
+              <Dado rotulo="Nascimento">{ficha.dataNascimento ? `${formatarData(ficha.dataNascimento)}${ficha.idade != null ? ` (${formatarIdade(ficha.idade)})` : ''}` : null}</Dado>
               {contatos && (
                 <Dado rotulo="Celular">{ficha.telefone && <Telefone t={ficha.telefone} />}</Dado>
               )}

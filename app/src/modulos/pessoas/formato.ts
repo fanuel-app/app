@@ -19,5 +19,8 @@ export function formatarData(d: string | null | undefined): string {
   return `${dia}/${m}/${a}`;
 }
 
+/** 1 → "1 ano"; 16 → "16 anos". */
+export const formatarIdade = (i: number) => `${i} ${i === 1 ? 'ano' : 'anos'}`;
+
 /** Link de WhatsApp para um celular (abre a conversa, não envia nada). */
 export const linkWhatsapp = (t: string) => `https://wa.me/55${t}`;
