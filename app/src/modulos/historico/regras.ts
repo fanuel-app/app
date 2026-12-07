@@ -46,9 +46,9 @@ export function modelosDoGrupo(grupo: SlugGrupo): Modelo[] {
       ? 'Só quem saiu da turma, foi para intercâmbio ou crismou. Quem não está na planilha continua como estava.'
       : 'Só quem saiu do grupo naquele ano. Quem não está na planilha continua como estava.',
     colunas: [NOME, NASC,
-      { coluna: 'situacao', titulo: 'Situação', obrigatoria: true, ajuda: crisma ? 'Saiu, Intercâmbio ou Crismado.' : 'Saiu.' },
+      { coluna: 'situacao', titulo: 'Situação', obrigatoria: false, ajuda: crisma ? 'Saiu, Intercâmbio ou Crismado. Sem essa coluna, você diz na tela se a lista é de quem saiu ou de quem crismou.' : 'Sem essa coluna, todos da lista contam como quem saiu.' },
       { coluna: 'data', titulo: 'Data', obrigatoria: false, ajuda: 'Quando saiu.' },
-      { coluna: 'motivo', titulo: 'Motivo', obrigatoria: false }],
+      { coluna: 'motivo', titulo: 'Motivo', obrigatoria: false, ajuda: 'Também vale uma coluna "Observação".' }],
     exemplo: crisma
       ? [['Pessoa Inventada Um', '', 'Saiu', '10/06/2025', 'Mudou de cidade'], ['Pessoa Inventada Dois', '', 'Crismado', '', '']]
       : [['Pessoa Inventada Um', '', 'Saiu', '10/06/2025', 'Mudou de cidade']],
@@ -91,7 +91,7 @@ export function reconhecerColuna(titulo: string, modelo: ModeloHistorico): Colun
   if (tem('salinha')) return 'salinha';
   if (tem('celula')) return 'celula';
   if (tem('situac', 'status')) return 'situacao';
-  if (tem('motivo')) return 'motivo';
+  if (tem('motivo') || (modelo === 'situacao' && tem('observac'))) return 'motivo';
   if (tem(' como ', 'participou como', 'tipo')) return 'como';
   if (tem('funcao', 'ministerio')) return 'funcao';
   if (tem(' data ', 'quando')) return modelo === 'retiros' ? 'dataRetiro' : 'data';
@@ -113,6 +113,8 @@ export interface Leitura {
   linhas: LinhaLida[];
   /** Colunas reconhecidas e as que ficaram de fora. */
   colunas: { titulo: string; coluna: Coluna | 'encontro' | 'outro_ano' | null }[];
+  /** A lista não diz a situação: a pessoa escolhe se é de quem saiu ou de quem crismou. */
+  pedeLista: boolean;
   /** Problema que impede importar (ex.: falta a coluna do nome). */
   erro: string | null;
 }
@@ -152,8 +154,11 @@ export function lerEncontro(titulo: string, ano: number): { data: string; tema: 
   return { data, tema: t.replace(/^[\d/.-]+\s*[-–:·]?\s*/, '').trim() || null };
 }
 
-/** Lê a planilha no modelo escolhido, para o ano escolhido. Não procura pessoas ainda. */
-export function lerHistorico(p: Planilha, modelo: ModeloHistorico, grupo: SlugGrupo, ano: number): Leitura {
+/**
+ * Lê a planilha no modelo escolhido, para o ano escolhido. Não procura pessoas ainda.
+ * `lista`: de que é a lista de situação quando ela não tem a coluna "Situação".
+ */
+export function lerHistorico(p: Planilha, modelo: ModeloHistorico, grupo: SlugGrupo, ano: number, lista?: 'saiu' | 'crismado'): Leitura {
   const crisma = TURMA_DO_GRUPO[grupo] === 'matricula_crisma';
   const encontros: { i: number; data: string; tema: string | null }[] = [];
   const colunas: Leitura['colunas'] = p.cabecalhos.map((titulo, i) => {
@@ -170,7 +175,10 @@ export function lerHistorico(p: Planilha, modelo: ModeloHistorico, grupo: SlugGr
       ? `As datas dos encontros não são de ${ano}. Confira o "Ano das planilhas".`
       : 'Nenhuma coluna de encontro: o título de cada encontro precisa ser o dia e o mês (ex.: 02/03).';
   }
-  if (erro) return { linhas: [], colunas, erro };
+  const semSituacao = modelo === 'situacao' && indice('situacao') < 0;
+  const daLista = semSituacao ? (crisma ? lista : 'saiu') : undefined;
+  const pedeLista = semSituacao && crisma;
+  if (erro) return { linhas: [], colunas, erro, pedeLista };
 
   const linhas = p.linhas.map((valores, n): LinhaLida => {
     const v = (c: Coluna) => { const i = indice(c); return i < 0 ? '' : valores[i]?.trim() ?? ''; };
@@ -190,7 +198,8 @@ export function lerHistorico(p: Planilha, modelo: ModeloHistorico, grupo: SlugGr
       if (texto && !numero) avisos.push(`Não entendi a célula "${texto}": use o número.`);
       conteudo = salinha || numero ? { modelo, salinha, celula: numero ? Number(numero) : null } : null;
     } else if (modelo === 'situacao') {
-      let situacao = lerSituacao(v('situacao'));
+      let situacao = semSituacao ? daLista ?? null : lerSituacao(v('situacao'));
+      if (daLista === 'saiu' && /interc/.test(normalizar(v('motivo')))) situacao = 'intercambio';
       if (situacao && !crisma && situacao !== 'saiu') situacao = 'saiu';
       if (!situacao && v('situacao')) avisos.push(`Não entendi a situação "${v('situacao')}".`);
       conteudo = situacao ? { modelo, situacao, data: data('data'), motivo: v('motivo') || null } : null;
@@ -214,7 +223,7 @@ export function lerHistorico(p: Planilha, modelo: ModeloHistorico, grupo: SlugGr
     }
     return { linha, nome, nascimento, celular: fone, conteudo, avisos };
   });
-  return { linhas, colunas, erro: null };
+  return { linhas, colunas, erro: null, pedeLista };
 }
 
 // ---------------- Achar a pessoa ----------------

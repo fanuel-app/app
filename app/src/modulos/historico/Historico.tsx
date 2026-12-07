@@ -15,6 +15,7 @@ import { CampoLinkPlanilha, CopiarEmail } from '../pessoas/LinkPlanilha';
 import { acharPessoas, cabecalhoModelo, candidatos, chaveParecido, lerHistorico, modelosDoGrupo, montarLinhas, podeCriarFicha, type Achado, type Leitura, type LinhaLida, type Modelo } from './regras';
 
 interface Lida { arquivo: string; leitura: Leitura; achados: Achado[] }
+type DeQuem = 'saiu' | 'crismado';
 
 /**
  * Importar histórico: planilhas de anos anteriores, já organizadas, em modelos fixos (salinhas e células, quem saiu,
@@ -26,7 +27,8 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
   const [anoHist, setAnoHist] = useState(ano - 1);
   const [escolhido, setEscolhido] = useState<ModeloHistorico>(modelos[0].modelo);
   const [pessoas, setPessoas] = useState<Comparacao['pessoas'] | null>(null);
-  const [lida, setLida] = useState<Lida | null>(null);
+  const [aberta, setAberta] = useState<{ arquivo: string; planilha: Planilha } | null>(null);
+  const [deQuem, setDeQuem] = useState<DeQuem | undefined>(undefined);
   const [recusados, setRecusados] = useState<Set<string>>(new Set());
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -40,20 +42,25 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
   useEffect(() => { dados.importacoes(grupo).then((f) => setFeitas(f.filter((i) => i.tipo.startsWith('historico_')))); }, [dados, grupo, resultado]);
   const naTurma = pessoas?.filter((p) => p.naTurma).length ?? 0;
 
-  /** Lê a planilha (do arquivo ou do link) e acha as pessoas, para conferir antes de importar. */
+  /** Lê a planilha (do arquivo ou do link), para conferir antes de importar. */
   const abrir = async (ler: () => Promise<{ nome: string; planilha: Planilha }>) => {
     if (!pessoas) return;
     setErro(null); setOcupado('Lendo a planilha…');
     try {
       const { nome, planilha } = await ler();
-      const leitura = lerHistorico(planilha, modelo.modelo, grupo, anoHist);
-      const achados = acharPessoas(leitura.linhas, candidatos(pessoas, modelo.soDaTurma), modelo.modelo === 'retiros');
-      setLida({ arquivo: nome, leitura, achados });
-      setRecusados(new Set());
+      setAberta({ arquivo: nome, planilha });
+      setRecusados(new Set()); setDeQuem(undefined);
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Não consegui ler esta planilha.');
     } finally { setOcupado(null); }
   };
+
+  const lida = useMemo((): Lida | null => {
+    if (!aberta || !pessoas) return null;
+    const leitura = lerHistorico(aberta.planilha, modelo.modelo, grupo, anoHist, deQuem);
+    const achados = acharPessoas(leitura.linhas, candidatos(pessoas, modelo.soDaTurma), modelo.modelo === 'retiros');
+    return { arquivo: aberta.arquivo, leitura, achados };
+  }, [aberta, pessoas, modelo, grupo, anoHist, deQuem]);
 
   const linhas = lida ? montarLinhas(lida.leitura.linhas, lida.achados, recusados, modelo.modelo, grupo) : [];
 
@@ -65,7 +72,7 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
         grupo, ano: anoHist, modelo: modelo.modelo, arquivo: lida.arquivo, linhas, ignoradas: lida.leitura.linhas.length - linhas.length,
       });
       await atualizarEstado();
-      setResultado(r); setLida(null); setLink('');
+      setResultado(r); setAberta(null); setLink('');
     } catch (e) {
       console.error(e);
       setErro('A importação não deu certo e nada foi salvo. Tente de novo.');
@@ -159,7 +166,8 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
 
       {lida && !ocupado && (
         <Conferir lida={lida} grupo={grupo} modelo={modelo} ano={anoHist} prontas={linhas} recusados={recusados} setRecusados={setRecusados}
-          aoImportar={importar} aoVoltar={() => setLida(null)} />
+          deQuem={deQuem} setDeQuem={setDeQuem}
+          aoImportar={importar} aoVoltar={() => setAberta(null)} />
       )}
     </div>
   );
@@ -200,8 +208,10 @@ function ColunasDoModelo({ m }: { m: Modelo }) {
 }
 
 /** Passo de conferência: quem foi achado, quem é parecido (a pessoa confirma) e quem ficou de fora. */
-function Conferir({ lida, grupo, modelo, ano, prontas, recusados, setRecusados, aoImportar, aoVoltar }: {
-  lida: Lida; grupo: SlugGrupo; modelo: Modelo; ano: number; prontas: LinhaHistorico[]; recusados: Set<string>; setRecusados: (s: Set<string>) => void; aoImportar: () => void; aoVoltar: () => void;
+function Conferir({ lida, grupo, modelo, ano, prontas, recusados, setRecusados, deQuem, setDeQuem, aoImportar, aoVoltar }: {
+  lida: Lida; grupo: SlugGrupo; modelo: Modelo; ano: number; prontas: LinhaHistorico[]; recusados: Set<string>; setRecusados: (s: Set<string>) => void;
+  deQuem: DeQuem | undefined; setDeQuem: (v: DeQuem) => void;
+  aoImportar: () => void; aoVoltar: () => void;
 }) {
   const { leitura, achados } = lida;
   if (leitura.erro) {
@@ -209,6 +219,15 @@ function Conferir({ lida, grupo, modelo, ano, prontas, recusados, setRecusados, 
       <>
         <Aviso tipo="erro" titulo="Esta planilha não está no modelo">{leitura.erro} Confira os títulos das colunas e tente de novo.</Aviso>
         <Botao variante="secundario" onClick={aoVoltar}>Escolher outra planilha</Botao>
+      </>
+    );
+  }
+  const escolha = leitura.pedeLista && <DeQuemEALista deQuem={deQuem} setDeQuem={setDeQuem} />;
+  if (leitura.pedeLista && !deQuem) {
+    return (
+      <>
+        {escolha}
+        <Botao variante="discreto" onClick={aoVoltar}>Escolher outra planilha</Botao>
       </>
     );
   }
@@ -249,6 +268,8 @@ function Conferir({ lida, grupo, modelo, ano, prontas, recusados, setRecusados, 
         Colunas usadas: {usadas.join(', ')}{encontros ? ` e ${encontros} ${encontros === 1 ? 'encontro' : 'encontros'}` : ''}.
         {ignoradas.length > 0 && ` Ficaram de fora: ${ignoradas.join(', ')}.`}
       </Aviso>
+
+      {escolha}
 
       {outroAno.length > 0 && (
         <Aviso tipo="atencao" titulo={`Datas que não são de ${ano} ficam de fora`}>{outroAno.join(', ')}. Se o ano escolhido está errado, volte e troque.</Aviso>
@@ -318,5 +339,26 @@ function Conferir({ lida, grupo, modelo, ano, prontas, recusados, setRecusados, 
         <Botao variante="discreto" onClick={aoVoltar}>Escolher outra planilha</Botao>
       </div>
     </>
+  );
+}
+
+/** Lista sem a coluna "Situação": a pessoa diz o que ela significa. */
+function DeQuemEALista({ deQuem, setDeQuem }: { deQuem: DeQuem | undefined; setDeQuem: (v: DeQuem) => void }) {
+  const opcoes: [DeQuem, string, string][] = [
+    ['saiu', 'De quem saiu', 'Todos da lista ficam como "saiu". Se a observação falar em intercâmbio, como "intercâmbio".'],
+    ['crismado', 'De quem crismou', 'Todos da lista ficam como "crismado".'],
+  ];
+  return (
+    <section className="cartao">
+      <fieldset className="repetida__opcoes">
+        <legend className="titulo-3" style={{ marginBottom: 'var(--space-2)' }}>Esta lista é de quê?</legend>
+        {opcoes.map(([valor, titulo, ajuda]) => (
+          <label key={valor} className={`opcoes__item${deQuem === valor ? ' opcoes__item--marcado' : ''}`}>
+            <input type="radio" name="de-quem" checked={deQuem === valor} onChange={() => setDeQuem(valor)} />
+            <span><strong>{titulo}</strong><br /><span className="apoio">{ajuda}</span></span>
+          </label>
+        ))}
+      </fieldset>
+    </section>
   );
 }

@@ -92,6 +92,15 @@ describe('histórico: regras', () => {
     expect(montar([['Qual o seu nome?', 'Você é'], ['Ana Inventada', 'Crismando']]).linhaTitulos).toBe(1);
   });
 
+  it('lista sem "Situação": a pessoa diz se é de quem saiu ou de quem crismou', () => {
+    const p = montar([['DESISTÊNCIAS'], ['Nome do Crismando', 'Data', 'Observação ', '', 'Ordem Alfabética'],
+      ['Ana Inventada Souza', '10/06/2025', 'Foi de intercâmbio', '', ''], ['Bruno Inventado', '', '', '', ''], ['', '', '', '', 'Bruno Inventado']]);
+    expect(lerHistorico(p, 'situacao', 'crisma', 2025)).toMatchObject({ erro: null, pedeLista: true });
+    const sairam = lerHistorico(p, 'situacao', 'crisma', 2025, 'saiu').linhas.map((l) => l.conteudo && 'situacao' in l.conteudo && l.conteudo.situacao);
+    expect(sairam).toEqual(['intercambio', 'saiu', null]);
+    expect(lerHistorico(p, 'situacao', 'crisma', 2025, 'crismado').linhas[0].conteudo).toMatchObject({ situacao: 'crismado' });
+  });
+
   it('falta coluna obrigatória: não importa', () => {
     expect(lerHistorico(montar([['Nome completo', 'Data do retiro'], ['x', '01/01/2025']]), 'retiros', 'goff', 2025).erro).toBe('Falta a coluna "Retiro".');
   });

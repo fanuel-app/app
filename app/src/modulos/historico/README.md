@@ -14,7 +14,7 @@ Importar planilhas de anos anteriores, já organizadas (não de formulário), em
 | Modelo | Colunas | Grupos | Procura a pessoa em |
 |---|---|---|---|
 | `divisoes` | Nome completo*, Data de nascimento, Salinha, Célula | com `salinhas` em `grupos.config.modulos` | turma do ano |
-| `situacao` | Nome completo*, Data de nascimento, Situação*, Data, Motivo | todos (Intercâmbio e Crismado só com `crisma_matriculas`) | turma do ano |
+| `situacao` | Nome completo*, Data de nascimento, Situação, Data, Motivo ou Observação | todos (Intercâmbio e Crismado só com `crisma_matriculas`) | turma do ano |
 | `presencas` | Nome completo*, Data de nascimento, uma coluna por encontro (data no título) | com chamada (`temChamada`) | turma do ano |
 | `retiros` | Nome completo*, Data de nascimento, Celular, Retiro*, Data do retiro*, Como, Função | todos | todo o app (cria ficha mínima) |
 
@@ -27,11 +27,11 @@ Importar planilhas de anos anteriores, já organizadas (não de formulário), em
 ## Regras de negócio
 1. **Achar a pessoa** (`acharPessoa`): nome normalizado igual = certo (o nascimento desempata); senão, um único nome com semelhança ≥ 0,85 (≥ 0,70 com o mesmo nascimento) = parecido, que a pessoa confirma; nascimento diferente nunca é a mesma pessoa. Mais de um candidato = fica de fora. Nos retiros (`acharPessoas`), quem vai ganhar ficha nova vale para as linhas seguintes: uma ficha por pessoa, com os dados que mais se repetem (`montarLinhas`). Parecido recusado ganha ficha própria nos retiros, menos nos grupos com `grupos.config.retiro_com_inscricao` (Crisma).
 2. **Salinhas e células:** a célula é o número que houver no texto, no ministério de tipo `celulas` do grupo (criada se não existir no ano; funcao `participante`). Trocar de salinha ou célula apaga a anterior (`antes.reativar`). A casa não entra: nas planilhas da Crisma ela só organiza a chamada.
-3. **Situação:** Saiu → `desistente` (Crisma) ou `saiu`; Intercâmbio → `intercambio`; Crismado → `crismado` (sem data de saída). O valor anterior vai para `antes.voltar`.
+3. **Situação:** Saiu → `desistente` (Crisma) ou `saiu`; Intercâmbio → `intercambio`; Crismado → `crismado` (sem data de saída). O valor anterior vai para `antes.voltar`. Sem a coluna Situação, a pessoa escolhe na tela se a lista é de quem saiu ou crismou (fora da Crisma, é sempre de quem saiu); na de quem saiu, observação com "interc" vira intercâmbio.
 4. **Presenças:** P ou 0 = presente; F ou 1 = falta; J = justificada; A = atraso (as chamadas da Crisma usam 0/1 em 2025 e P/F/A/J em 2026). Vale sempre o ano escolhido (`lerEncontro`): título sem ano, ou data como número, entra nele; data escrita de outro ano fica de fora, também nos retiros. Acha o encontro ou retiro do dia; se não houver, cria um encontro com o tema que vier depois da data no título. Não sobrescreve marcação existente.
 5. **Retiros:** acha o retiro pelo nome (`serie` = nome normalizado) no grupo e no ano, ou cria. Participação com `status_inscricao = 'confirmado'`.
 6. Reimportar a mesma planilha não duplica nada.
 7. "Desfazer" (o mesmo das inscrições): apaga o que foi criado, reativa o que foi apagado e volta a situação na turma.
 
 ## Testes
-`historico.test.ts`: modelos por grupo, colunas e valores, achar a pessoa, leitura das presenças (também com datas em número, como vêm pelo link), linha dos títulos, e importar + desfazer os quatro modelos sobre o seed fictício.
+`historico.test.ts`: modelos por grupo, colunas e valores, achar a pessoa, leitura das presenças (também com datas em número, como vêm pelo link), linha dos títulos, lista sem Situação, e importar + desfazer os quatro modelos sobre o seed fictício.
