@@ -3,7 +3,7 @@ titulo: Como importar uma planilha
 perfis: [coord_geral, coord_ministerio]
 telas: [/g/:grupo/pessoas/importar, /g/:grupo/pessoas/historico]
 video: "não tem"
-atualizado_em: 2026-12-03
+atualizado_em: 2026-12-07
 ---
 
 # Como importar uma planilha
@@ -12,7 +12,7 @@ atualizado_em: 2026-12-03
 
 **Quem pode fazer:** coordenação geral do grupo, secretaria e coordenação geral do Fanuel.
 
-Para usar só o link, sem baixar, veja [Como conectar uma planilha](conectar-planilha.md). Planilhas antigas, já organizadas (casas, presenças, retiros passados), entram por outro caminho: [Como importar o histórico](importar-historico.md).
+Para usar só o link, sem baixar, veja [Como conectar uma planilha](conectar-planilha.md). Planilhas de anos anteriores (salinhas e células, quem saiu, presenças, retiros passados) entram por outro caminho: [Como importar o histórico](importar-historico.md).
 
 ## Passo a passo
 
@@ -25,7 +25,7 @@ Para usar só o link, sem baixar, veja [Como conectar uma planilha](conectar-pla
 
 ![A escolha Que formulário é este?](img/importar-planilha-1.jpg)
 
-4. Toque em **Escolher a planilha**.
+4. Toque em **Escolher a planilha**. A planilha pode ter um título em cima das colunas, e a coluna do nome pode se chamar **Crismando**.
 5. Confira para onde vai cada coluna e toque em **Continuar**. Nas inscrições de retiro e de servos, os sacramentos e o ano escolar não aparecem como campo: se o formulário perguntar, vira resposta da inscrição.
    - O app escolhe sozinho o que reconhece (nome, nascimento, **Ano escolar**…).
    - **Foto (link do Drive):** a coluna do upload da foto no Form. O app guarda só onde a foto está no Drive e mostra na ficha se a pessoa **tem** ou **não tem** foto. A foto aparece no **Carômetro**, para quem tem acesso à pasta de fotos.
