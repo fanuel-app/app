@@ -1,5 +1,6 @@
 // Pessoas, ficha e importação guiada no adaptador local (PGlite). Usado por RepositorioPGliteLocal.
 // Regras: nada é apagado de verdade (deleted_at); toda importação guarda o que fez, para poder desfazer.
+import { idadeEm } from '../datas';
 import type {
  PGlite, Transaction } from '@electric-sql/pglite';
 import { situacaoDaPessoa } from './pglite-faltas';
@@ -49,7 +50,7 @@ export async function idDoAno(db: Banco, ano: number): Promise<string> {
 // ---------------- Lista ----------------
 
 export async function pessoasDoGrupo(db: Banco, grupo: SlugGrupo, ano: number): Promise<PessoaLista[]> {
-  const r = await db.query<PessoaLista>(
+  const r = await db.query<Omit<PessoaLista, 'idade'> & { nasc: string | null }>(
     `with g as (select id from grupos where slug = $1),
      a as (select id from anos where ano = $2),
      turma as (
@@ -82,7 +83,7 @@ export async function pessoasDoGrupo(db: Banco, grupo: SlugGrupo, ano: number): 
        from casa_membros cmb join casas c on c.id = cmb.casa_id
        where c.grupo_id = (select id from g) and c.ano_id = (select id from a) and cmb.deleted_at is null
      )
-     select p.id, p.nome, p.nome_busca as "nomeBusca", extract(year from age(p.data_nascimento))::int as idade, p.telefone,
+     select p.id, p.nome, p.nome_busca as "nomeBusca", to_char(p.data_nascimento, 'YYYY-MM-DD') as nasc, p.telefone,
        array_remove(array[
          case when t.pessoa_id is not null then 'turma' end,
          case when e.pessoa_id is not null then 'equipe' end,
@@ -100,7 +101,7 @@ export async function pessoasDoGrupo(db: Banco, grupo: SlugGrupo, ano: number): 
      order by p.nome_busca`,
     [grupo, ano, TURMA_DO_GRUPO[grupo]],
   );
-  return r.rows;
+  return r.rows.map(({ nasc, ...p }) => ({ ...p, idade: idadeEm(nasc) }));
 }
 
 // ---------------- Carômetro ----------------
@@ -159,16 +160,16 @@ const NOME_STATUS_CRISMA: Record<string, string> = {
 };
 
 export async function ficha(db: Banco, pessoaId: string, ano: number, grupo: SlugGrupo): Promise<Ficha | null> {
-  const p = await db.query<Record<string, string | null> & { idade: number | null; atualizado: string }>(
-    `select p.*, to_char(p.data_nascimento, 'YYYY-MM-DD') as nasc, extract(year from age(p.data_nascimento))::int as idade,
+  const p = await db.query<Record<string, string | null> & { atualizado: string }>(
+    `select p.*, to_char(p.data_nascimento, 'YYYY-MM-DD') as nasc,
             to_char(p.updated_at, 'YYYY-MM-DD"T"HH24:MI:SS') as atualizado, d.cpf
      from pessoas p left join pessoas_documentos d on d.pessoa_id = p.id and d.deleted_at is null
      where p.id = $1 and p.deleted_at is null`, [pessoaId]);
   const x = p.rows[0];
   if (!x) return null;
 
-  const resp = await db.query<{ ordem: number; nome: string; parentesco: string | null; telefone: string | null; email: string | null }>(
-    `select ordem, nome, parentesco, telefone, email from responsaveis where pessoa_id = $1 and deleted_at is null order by ordem`, [pessoaId]);
+  const resp = await db.query<{ ordem: number; nome: string; parentesco: string | null; telefone: string | null }>(
+    `select ordem, nome, parentesco, telefone from responsaveis where pessoa_id = $1 and deleted_at is null order by ordem`, [pessoaId]);
   const cons = await db.query<{ tipo: 'dados' | 'imagem'; concedido: boolean; data: string | null }>(
     `select tipo, concedido, to_char(data, 'YYYY-MM-DD') as data from consentimentos where pessoa_id = $1 and deleted_at is null order by created_at`, [pessoaId]);
 
@@ -243,12 +244,12 @@ export async function ficha(db: Banco, pessoaId: string, ano: number, grupo: Slu
      order by a.ano desc, e.data_inicio nulls first`, [pessoaId]);
 
   return {
-    id: pessoaId, nome: x.nome!, apelido: x.apelido, dataNascimento: x.nasc, idade: x.idade, telefone: x.telefone,
+    id: pessoaId, nome: x.nome!, apelido: x.apelido, dataNascimento: x.nasc, idade: idadeEm(x.nasc), telefone: x.telefone,
     genero: x.genero as Ficha['genero'], escola: x.escola, bairro: x.bairro, rua: x.rua,
     paroquia: fixa.rows[0]?.paroquia ?? x.paroquia, paroquiaFixa: !!fixa.rows[0],
     batizado: logico(x.batizado), batismoParoquia: x.batismo_paroquia,
     primeiraComunhao: logico(x.primeira_comunhao), comunhaoParoquia: x.primeira_comunhao_paroquia,
-    observacoes: x.observacoes, temFoto: !!x.foto_drive_id,
+    observacoes: x.observacoes, fotoDriveId: x.foto_drive_id,
     cpf: x.cpf, responsaveis: resp.rows, consentimentos: cons.rows,
     inscricoes: insc.rows,
     casa: ag.rows[0]?.casa ?? null, salinha: ag.rows[0]?.salinha ?? null, celula: ag.rows[0]?.celula ?? null,
@@ -277,8 +278,8 @@ const ATRIBUIR = COLUNAS.map((c, i) => `${c} = $${i + 2}`).join(', ');
 async function inserirResponsaveis(db: Banco, pessoaId: string, lista: ResponsavelEntrada[], criados: Criado[]) {
   for (const [i, r] of lista.filter((x) => !vazio(x.nome)).slice(0, 2).entries()) {
     const id = crypto.randomUUID();
-    await db.query(`insert into responsaveis (id, pessoa_id, ordem, nome, parentesco, telefone, email) values ($1, $2, $3, $4, $5, $6, $7)`,
-      [id, pessoaId, i + 1, r.nome.trim(), r.parentesco || null, r.telefone || null, r.email || null]);
+    await db.query(`insert into responsaveis (id, pessoa_id, ordem, nome, parentesco, telefone) values ($1, $2, $3, $4, $5, $6)`,
+      [id, pessoaId, i + 1, r.nome.trim(), r.parentesco || null, r.telefone || null]);
     criados.push({ tabela: 'responsaveis', id });
   }
 }
@@ -334,7 +335,7 @@ async function entradaAtual(db: Banco, pessoaId: string): Promise<PessoaEntrada>
     `select p.*, to_char(p.data_nascimento, 'YYYY-MM-DD') as nasc, d.cpf
      from pessoas p left join pessoas_documentos d on d.pessoa_id = p.id and d.deleted_at is null where p.id = $1`, [pessoaId]);
   const x = r.rows[0];
-  const resp = await db.query<ResponsavelEntrada>(`select nome, parentesco, telefone, email from responsaveis where pessoa_id = $1 and deleted_at is null order by ordem`, [pessoaId]);
+  const resp = await db.query<ResponsavelEntrada>(`select nome, parentesco, telefone from responsaveis where pessoa_id = $1 and deleted_at is null order by ordem`, [pessoaId]);
   return {
     nome: x.nome!, apelido: x.apelido, dataNascimento: x.nasc, telefone: x.telefone, genero: x.genero as PessoaEntrada['genero'],
     escola: x.escola, bairro: x.bairro, rua: x.rua, paroquia: x.paroquia, observacoes: x.observacoes, cpf: x.cpf, responsaveis: resp.rows,
@@ -475,7 +476,7 @@ export async function criarPessoa(db: PGlite, d: PessoaEntrada, grupo: SlugGrupo
 
 export async function atualizarPessoa(db: PGlite, pessoaId: string, d: PessoaEntrada): Promise<void> {
   await db.transaction(async (tx) => {
-    // O formulário não tem a foto: sem ela na entrada, a foto que já existe fica.
+    // Sem a foto na entrada, a que já existe fica. O formulário manda `null` para remover.
     const foto = d.fotoDriveId === undefined ? (await entradaAtual(tx, pessoaId)).fotoDriveId : d.fotoDriveId;
     await aplicarAtualizacao(tx, pessoaId, { ...d, fotoDriveId: foto }, 'manual', d.responsaveis !== undefined);
   });
@@ -538,8 +539,8 @@ export async function comparacao(db: Banco, grupo: SlugGrupo, ano: number): Prom
   const p = await db.query<Omit<PessoaComparavel, 'naTurma' | 'responsaveis'>>(
     `select p.id, p.nome, to_char(p.data_nascimento, 'YYYY-MM-DD') as "dataNascimento", p.telefone, d.cpf
      from pessoas p left join pessoas_documentos d on d.pessoa_id = p.id and d.deleted_at is null where p.deleted_at is null`);
-  const r = await db.query<{ pessoa_id: string; nome: string; telefone: string | null; email: string | null }>(
-    `select pessoa_id, nome, telefone, email from responsaveis where deleted_at is null order by ordem`);
+  const r = await db.query<{ pessoa_id: string; nome: string; telefone: string | null }>(
+    `select pessoa_id, nome, telefone from responsaveis where deleted_at is null order by ordem`);
   const resp = new Map<string, PessoaComparavel['responsaveis']>();
   for (const { pessoa_id, ...x } of r.rows) resp.set(pessoa_id, [...(resp.get(pessoa_id) ?? []), x]);
   const c = await db.query<Comparacao['conferidos'][number]>(`select pessoa_a as a, pessoa_b as b, tipo from pares_conferidos where deleted_at is null`);

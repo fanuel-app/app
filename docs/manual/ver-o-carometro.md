@@ -3,7 +3,7 @@ titulo: Como ver o carômetro
 perfis: [coord_ministerio, coord_geral, nucleo]
 telas: [/g/:grupo/carometro, /nucleo/carometro, /g/:grupo/pessoas, /nucleo/filtros]
 video: "não tem"
-atualizado_em: 2026-12-03
+atualizado_em: 2026-12-07
 ---
 
 # Como ver o carômetro
@@ -45,6 +45,7 @@ No **Núcleo**, o mesmo vale para **Filtros**: escolha um filtro e toque em **Ve
 
 - A foto vem do Form de inscrição: a pessoa envia a foto, e o Google guarda numa pasta do Drive.
 - Ao importar ou conectar a planilha, o app reconhece a coluna da foto sozinho.
+- Também dá para colocar, trocar ou tirar a foto na ficha, em **Editar ficha**. Veja [Como cadastrar ou editar uma ficha](cadastrar-ou-editar-ficha.md).
 - O app não guarda a foto. Ele mostra a foto que está no Drive, usando a conta do Google que está aberta no navegador.
 
 ## Deu algo errado?

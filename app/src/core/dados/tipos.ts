@@ -125,7 +125,7 @@ export const NOME_PARTICIPANTE: Record<SlugGrupo, { um: string; varios: string }
   inter: { um: 'Participante', varios: 'Participantes' }, acorda: { um: 'Voluntário', varios: 'Voluntários' },
 };
 
-export interface ResponsavelEntrada { nome: string; parentesco?: string | null; telefone?: string | null; email?: string | null }
+export interface ResponsavelEntrada { nome: string; parentesco?: string | null; telefone?: string | null }
 
 /** Dados de uma ficha para criar ou atualizar (formulário e importação usam o mesmo formato). */
 export interface PessoaEntrada {
@@ -218,8 +218,8 @@ export interface Ficha {
   primeiraComunhao: boolean | null;
   comunhaoParoquia: string | null;
   observacoes: string | null;
-  /** Só se tem foto no Drive. A imagem aparece no carômetro, não na ficha. */
-  temFoto: boolean;
+  /** Código do arquivo da foto no Drive (a imagem fica lá). */
+  fotoDriveId: string | null;
   cpf: string | null;
   responsaveis: (ResponsavelEntrada & { ordem: number })[];
   consentimentos: { tipo: 'dados' | 'imagem'; concedido: boolean; data: string | null }[];
@@ -411,7 +411,7 @@ export interface DadosPainel { por: Chamada['por']; hoje: string; pessoas: Pesso
 // ---------- Repetidas e irmãos ----------
 export interface PessoaComparavel {
   id: string; nome: string; dataNascimento: string | null; telefone: string | null; cpf: string | null;
-  responsaveis: { nome: string; telefone: string | null; email: string | null }[];
+  responsaveis: { nome: string; telefone: string | null }[];
   /** Está na turma do grupo no ano escolhido. */
   naTurma: boolean;
 }

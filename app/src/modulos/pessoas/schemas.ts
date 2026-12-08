@@ -18,13 +18,11 @@ export function cpfValido(cpf: string): boolean {
 const opcional = <T extends z.ZodTypeAny>(s: T) => z.preprocess((v) => (typeof v === 'string' && v.trim() === '' ? null : v), s.nullish());
 
 const telefone = opcional(z.string().regex(/^\d{10,11}$/, 'Use o celular com DDD, só números. Ex.: 31999998888'));
-const email = opcional(z.string().email('Este e-mail parece incompleto. Ex.: nome@gmail.com'));
 
 const esquemaResponsavel = z.object({
   nome: z.string().trim(),
   parentesco: opcional(z.string().trim()),
   telefone,
-  email,
 });
 
 const esquemaPessoa = z.object({

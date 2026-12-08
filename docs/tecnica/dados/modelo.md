@@ -40,7 +40,7 @@ importacoes (log + mapeamento de colunas por formulário)
 ## Tabelas
 
 ### `pessoas`: cadastro único
-nome, nome_normalizado (sem acentos e em minúsculas, usado na busca), apelido, data_nascimento, telefone (só dígitos com DDD, ex.: `31999999999`), escola, bairro, rua (rua e número), regiao, paroquia, batizado, batismo_paroquia, primeira_comunhao, primeira_comunhao_paroquia, foto_drive_id (só o ID do arquivo no Drive, sem imagem no banco), observacoes. A coluna `email` existe, mas o app não usa mais (só `responsaveis.email`). `grupos.config.paroquia`: quem foi da turma do grupo é mostrado como dessa paróquia (Crisma: Paróquia Bom Jesus do Vale).
+nome, nome_normalizado (sem acentos e em minúsculas, usado na busca), apelido, data_nascimento, telefone (só dígitos com DDD, ex.: `31999999999`), escola, bairro, rua (rua e número), regiao, paroquia, batizado, batismo_paroquia, primeira_comunhao, primeira_comunhao_paroquia, foto_drive_id (só o ID do arquivo no Drive, sem imagem no banco), observacoes. A coluna `email` existe, mas o app não usa mais. `grupos.config.paroquia`: quem foi da turma do grupo é mostrado como dessa paróquia (Crisma: Paróquia Bom Jesus do Vale).
 - **Duplicados**, por ordem de confiança:
   1. **CPF**, quando os dois registros têm: junta automaticamente, com relatório;
   2. telefone normalizado;
@@ -58,7 +58,7 @@ pessoa_id, cpf (só os 11 dígitos, validado pelo dígito verificador), rg (text
 - O CPF também é **opcional**: a pessoa pode existir sem ele (ex.: servos antigos).
 
 ### `responsaveis`: até 2 por pessoa (menores)
-pessoa_id, ordem (1 | 2), nome, telefone, email, parentesco, observacao, no_grupo_de_pais (bool: entrou no grupo de WhatsApp dos pais).
+pessoa_id, ordem (1 | 2), nome, telefone, email, parentesco, observacao, no_grupo_de_pais (bool: entrou no grupo de WhatsApp dos pais). A coluna `email` existe, mas o app não usa mais.
 
 ### `pessoas_saude`: dados sensíveis de saúde (acesso restrito)
 pessoa_id, restricao_alimentar, necessidades_especiais, medicamentos, observacao. Visível só para a coordenação, a secretaria e quem coordena o retiro.
@@ -184,7 +184,7 @@ pessoa × grupo × ano, status (`ativo` | `saiu`), data_saida, motivo_saida. Par
 - `importacao_itens`: o que cada linha fez (`criada` | `atualizada` | `ignorada`), `antes` (como a ficha estava, contém dado pessoal, inclusive CPF; no histórico, `reativar` = linhas apagadas que voltam e `voltar` = situação anterior na turma) e `criados` (inclusive eventos, salinhas e células criados pela importação). É o que permite **desfazer**. Inscrição de servos cria `equipe_membros` com papel `servo` e sem ministério ([ADR-0009](../adr/0009-tipos-de-formulario-e-historico.md)). Na fase B, `importacao_itens` precisa da mesma restrição de acesso de `pessoas_documentos` e de um prazo de guarda.
 
 ### Foto na ficha
-`pessoas.foto_drive_id` guarda só o código do arquivo no Drive, tirado do link do upload do Form (`open?id=`, `uc?id=`, `/file/d/<id>/`; com vários links, vale o primeiro; link que não é do Drive vira aviso e não grava). A ficha mostra só "tem / não tem". O carômetro mostra a miniatura direto do Drive (`drive.google.com/thumbnail`), com o login do Google de quem abre: o app nunca baixa nem guarda a imagem, e quem não tem acesso à pasta vê a inicial (ADR-0008). Planilha conectada não troca uma foto que já existe (não vira dúvida); importação de arquivo troca.
+`pessoas.foto_drive_id` guarda só o código do arquivo no Drive, tirado do link do upload do Form (`open?id=`, `uc?id=`, `/file/d/<id>/`; com vários links, vale o primeiro; link que não é do Drive vira aviso e não grava). Também dá para colar o link no formulário da ficha, ou remover a foto. A ficha e o carômetro mostram a miniatura direto do Drive (`drive.google.com/thumbnail`), com o login do Google de quem abre: o app nunca baixa nem guarda a imagem, e quem não tem acesso à pasta vê a inicial (ADR-0008). Planilha conectada não troca uma foto que já existe (não vira dúvida); importação de arquivo troca.
 
 ### `inscricao_respostas` (migration 20261203000001)
 pessoa_id, grupo_id, ano_id, evento_id (retiro; vazio = turma), campo (`ano_escolar` ou vazio), pergunta (título da coluna), resposta. Respostas do formulário que não são campo da ficha. Desfazíveis pela importação. **Fase B:** pode ter dado sensível (saúde, se o Form perguntar), então precisa do acesso restrito de `pessoas_documentos`.

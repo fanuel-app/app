@@ -3,7 +3,7 @@ titulo: Modelo de formulário de retiro
 perfis: [coord_geral, coord_ministerio]
 telas: [/g/:grupo/pessoas/importar]
 video: "não tem"
-atualizado_em: 2026-12-03
+atualizado_em: 2026-12-07
 ---
 
 # Modelo de formulário de retiro
@@ -32,11 +32,10 @@ Crie as perguntas com **estes títulos**, nesta ordem. Pode mudar a ordem, mas n
 | 12 | Nome do responsável | Resposta curta | não | Obrigatório para menores de 18 anos |
 | 13 | Parentesco do responsável | Resposta curta | não | |
 | 14 | Celular do responsável | Resposta curta | não | |
-| 15 | E-mail do responsável | Resposta curta | não | |
-| 16 | Foto do rosto | Upload de arquivo | não | Aparece no carômetro |
-| 17 | Autorizo o uso dos meus dados (LGPD) pelo Fanuel para organizar o retiro | Múltipla escolha: Sim / Não | sim | |
-| 18 | Autorizo o uso da minha imagem (fotos e vídeos) nas redes do Fanuel | Múltipla escolha: Sim / Não | sim | |
-| 19 | Comprovante de pagamento | Upload de arquivo | não | Fica só no formulário: o app não importa |
+| 15 | Foto do rosto | Upload de arquivo | não | Aparece no carômetro |
+| 16 | Autorizo o uso dos meus dados (LGPD) pelo Fanuel para organizar o retiro | Múltipla escolha: Sim / Não | sim | |
+| 17 | Autorizo o uso da minha imagem (fotos e vídeos) nas redes do Fanuel | Múltipla escolha: Sim / Não | sim | |
+| 18 | Comprovante de pagamento | Upload de arquivo | não | Fica só no formulário: o app não importa |
 
 O app também vê essa lista na tela de importação: em **Que formulário é este?**, escolha **Inscrição num retiro** e toque em **Ver o modelo de formulário para retiros**.
 
@@ -46,7 +45,7 @@ Pode acrescentar perguntas no fim (ex.: tamanho da camiseta, carona). Na importa
 
 ## Bom saber
 
-- **No Forms, desligue "Coletar e-mails"** ou ignore essa coluna: a ficha da pessoa não guarda e-mail (só a dos responsáveis).
+- **No Forms, desligue "Coletar e-mails"** ou ignore essa coluna: o app não guarda e-mail de ninguém.
 - **Upload de arquivo** exige que quem responde entre com uma conta do Google. A foto fica numa pasta do seu Drive. Compartilhe essa pasta só com quem deve ver as fotos (veja [Como ver o carômetro](ver-o-carometro.md)).
 - **Saúde e autorizações:** os textos de autorização são sugestão. **A validar** com a assessoria jurídica da paróquia, junto com quem pode ver a resposta sobre saúde.
 - **Menores de 18 anos:** os dados e as autorizações devem ser dados pelo responsável.

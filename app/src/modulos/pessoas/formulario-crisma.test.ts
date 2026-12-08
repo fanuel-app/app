@@ -17,8 +17,17 @@ describe('formulário da Crisma', () => {
     const m = mapearColunas(H, { 'Endereço de e-mail': 'email' });
     expect(H.map((h) => m[h])).toEqual([
       'ignorar', 'ignorar', 'sacramentos', 'ignorar', 'ignorar', 'batismoParoquia', 'primeiraComunhao', 'comunhaoParoquia',
-      'ignorar', 'nome', 'bairro', 'rua', 'resp1Email', 'ignorar',
+      'ignorar', 'nome', 'bairro', 'rua', 'ignorar', 'ignorar',
     ]);
+  });
+
+  it('não importa o e-mail do responsável, nem como resposta, mesmo lembrado de antes', () => {
+    const cab = ['Nome completo', 'Nome do responsável 1', 'E-mail do responsável 1'];
+    const m = mapearColunas(cab, { 'E-mail do responsável 1': 'resp1Email' });
+    const l = converterLinha(['Pessoa Inventada', 'Mãe Inventada', 'mae@exemplo.com'], cab, m, 2);
+    expect(m['E-mail do responsável 1']).toBe('ignorar');
+    expect(l.respostas).toEqual([]);
+    expect(l.dados.responsaveis).toEqual([{ nome: 'Mãe Inventada', parentesco: null, telefone: null }]);
   });
 
   it('guarda sacramentos e endereço, usa a paróquia da Crisma e desfaz', async () => {

@@ -8,7 +8,7 @@ import { respondeuMaisDeUmaVez } from './sincronizar';
 let n = 0;
 const p = (nome: string, x: Partial<PessoaComparavel> & { resp?: string; mae?: string } = {}): PessoaComparavel => ({
   id: `p${String(++n).padStart(3, '0')}`, nome, dataNascimento: null, telefone: null, cpf: null, naTurma: true,
-  responsaveis: x.resp || x.mae ? [{ nome: x.mae ?? 'Responsável Inventado', telefone: x.resp ?? null, email: null }] : [], ...x,
+  responsaveis: x.resp || x.mae ? [{ nome: x.mae ?? 'Responsável Inventado', telefone: x.resp ?? null }] : [], ...x,
 });
 const nomes = (l: PessoaComparavel[]) => l.map((x) => x.nome);
 const rodar = (pessoas: PessoaComparavel[]) => semelhantes({ pessoas, conferidos: [] });

@@ -11,6 +11,7 @@ const PASTA = '../docs/manual/img/';
 const DIA = new Date('2026-12-06T09:30:00-03:00'); // domingo com encontro nos dados fictícios
 const VESPERA = new Date('2026-12-05T20:00:00-03:00'); // os dados fictícios nascem na véspera: a chamada do domingo fica por fazer
 const ALTURA_MAXIMA = 600;
+const FOTO_INVENTADA = '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="400"><rect width="320" height="400" fill="#9aabbd"/><circle cx="160" cy="150" r="70" fill="#fff"/><rect x="60" y="240" width="200" height="200" rx="90" fill="#fff"/></svg>';
 
 /** Espera a tela terminar de carregar (dados, fontes e imagens). */
 async function pronta(page: Page) {
@@ -112,7 +113,14 @@ test('prints do manual', async ({ page }) => {
   await page.getByLabel('Data de nascimento').first().fill('2011-05-17');
   await page.getByLabel('Celular').first().fill('(31) 98765-1122');
   await recorte(page, 'cadastrar-ou-editar-ficha-2', page.getByLabel('Nome completo').first().locator('xpath=ancestor::*[contains(@class,"cartao")][1]').locator('xpath=./*[1]'), page.getByLabel('Celular').first());
+  // A miniatura do Drive é trocada por um desenho: os prints não usam foto de ninguém.
+  await page.route('https://drive.google.com/thumbnail**', (r) => r.fulfill({ contentType: 'image/svg+xml', body: FOTO_INVENTADA }));
+  const foto = page.getByLabel('Link da foto no Drive');
+  await foto.fill('https://drive.google.com/file/d/codigoFicticioDoDrive123/view');
+  await destacar(foto);
+  await recorte(page, 'cadastrar-ou-editar-ficha-4', foto.locator('xpath=ancestor::fieldset[1]'));
   await page.getByRole('button', { name: 'Cadastrar pessoa' }).click();
+  await page.locator('.ficha-topo img').waitFor();
   await recorte(page, 'cadastrar-ou-editar-ficha-3', page.locator('.ficha-topo'));
 
   // ---------- Como conferir repetidas e irmãos ----------

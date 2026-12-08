@@ -3,7 +3,7 @@ titulo: Como conferir repetidas e irmãos
 perfis: [coord_geral, coord_ministerio]
 telas: [/g/:grupo/pessoas/conferir, /g/:grupo/pessoas/:pessoa]
 video: "não tem"
-atualizado_em: 2026-12-02
+atualizado_em: 2026-12-07
 ---
 
 # Como conferir repetidas e irmãos
@@ -32,7 +32,7 @@ atualizado_em: 2026-12-02
 ## Como o app descobre
 
 - **Repetida:** mesmo CPF, ou nome igual ou muito parecido junto com o mesmo nascimento, celular ou responsável.
-- **Irmãos:** mesmo celular ou e-mail de responsável, ou o mesmo nome de responsável junto com o mesmo sobrenome. Neste último caso, confira, porque pode ser coincidência.
+- **Irmãos:** mesmo celular de responsável, ou o mesmo nome de responsável junto com o mesmo sobrenome. Neste último caso, confira, porque pode ser coincidência.
 
 ## Bom saber
 
