@@ -290,7 +290,7 @@ test('prints do manual', async ({ page }) => {
   await recorte(page, 'montar-o-ano-1', page.locator('.fnl-aviso', { hasText: 'Planejar 2027' }));
   await comecar.click();
   await pronta(page);
-  await recorte(page, 'montar-o-ano-2', page.locator('.montar__grupos'), page.locator('.montar__listas'));
+  await recorte(page, 'montar-o-ano-2', page.locator('.montar__grupos'));
   await page.getByRole('button', { name: /^Novos: líderes de célula/ }).click();
   await page.getByRole('button', { name: /^Serviram no ano passado/ }).click();
   const circulo = page.locator('.montar__linha').first().getByRole('button', { name: /^Pôr na equipe de Persê/ });
@@ -298,6 +298,9 @@ test('prints do manual', async ({ page }) => {
   await recorte(page, 'montar-o-ano-3', page.locator('.montar__linha').nth(0), page.locator('.montar__linha').nth(1));
   await circulo.click();
   await pronta(page);
+  const finalizadas = page.getByRole('button', { name: 'Equipes finalizadas' });
+  await destacar(finalizadas);
+  await recorte(page, 'montar-o-ano-4', finalizadas);
 
   // ---------- Como montar a equipe e os ministérios do ano ----------
   // Goff traz a equipe de 2026, adiciona uma pessoa sem ministério e distribui.

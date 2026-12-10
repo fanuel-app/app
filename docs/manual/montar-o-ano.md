@@ -21,13 +21,13 @@ Em **dezembro**, a página **Núcleo** mostra o aviso **Planejar 2027**.
 
 ![O aviso para começar o ano, na página do Núcleo](img/montar-o-ano-1.jpg)
 
-Depois que o ano começa, e até março, a página **Núcleo** mostra **Montar a equipe de 2027**, para voltar à montagem. No resto do ano, a montagem fica em **Servos › Montar a equipe de cada grupo › Todos os grupos**, e as mudanças do dia a dia ficam na aba **Equipe** de cada grupo.
+Depois que o ano começa, a página **Núcleo** mostra **Montar a equipe de 2027**, para voltar à montagem, até alguém do Núcleo tocar em **Equipes finalizadas** (veja abaixo). Depois disso, a tela continua em **Servos › Ajustar as equipes › Todos os grupos** (com o título **Equipes de 2027**), e as mudanças do dia a dia ficam na aba **Equipe** de cada grupo.
 
 ## Ver quem pode servir
 
 No topo, cada grupo mostra quantos servos já tem no ano e quantos estão sem ministério. Toque num grupo para abrir a equipe dele.
 
-![Os grupos e as listas de quem pode servir](img/montar-o-ano-2.jpg)
+![Os grupos e quantos servos cada um já tem](img/montar-o-ano-2.jpg)
 
 Em **Quem mostrar**, marque uma lista ou mais (toque de novo para desmarcar). Com mais de uma, aparecem todas as pessoas juntas. As marcadas ficam com ✓:
 - **Serviram no ano passado:** quem estava em alguma equipe, com o grupo e a recomendação da coordenação.
@@ -51,6 +51,14 @@ Na linha da pessoa, toque no círculo do grupo, ao lado de **2027:** (P = Persê
 **Pronto!** O círculo fica pintado e a pessoa entra na equipe do grupo, ainda sem ministério. Toque de novo para tirar. Se foi sem querer, toque em **Desfazer**.
 
 O ministério de cada um se escolhe depois, na aba **Equipe** do grupo. Para mudar o papel, mover de ministério ou tirar da equipe, abra a equipe do grupo: veja [Como montar a equipe e os ministérios do ano](montar-a-equipe.md).
+
+## Quando as equipes estiverem prontas
+
+No fim da página, toque em **Equipes finalizadas**.
+
+![O botão Equipes finalizadas](img/montar-o-ano-4.jpg)
+
+**Pronto!** O atalho **Montar a equipe de 2027** sai da página **Núcleo**. Ajustes depois continuam em **Servos › Ajustar as equipes › Todos os grupos** e na aba **Equipe** de cada grupo. Se concluiu antes da hora, toque em **Reabrir** na mesma tela.
 
 ## Deu algo errado?
 

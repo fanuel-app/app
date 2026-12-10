@@ -26,7 +26,7 @@ Sem tabela nova: `equipe_membros` (uma linha por pessoa e ministério) e `minist
 4. `coordenacao`, `secretaria` e `celulas` (`MINISTERIOS_FIXOS`) não encerram: a chamada e Meus crismandos dependem de `secretaria`. Só encerra ministério vazio no ano.
 5. Trazer o ano anterior: ministério encerrado vira "sem ministério"; quem tem recomendação `pausar` ou `trocar_grupo` vem desmarcado (`vemMarcado`, em `regras.ts`).
 6. Papéis aceitos aqui: `coord_geral`, `coord_ministerio`, `servo`. `coord_geral_fanuel` não é mexido por esta tela.
-7. Começar o ano (`comecarAno`) fica na página **Núcleo** e vale para todos os grupos. `passoDoAno`: o aviso de começar o ano seguinte aparece só em dezembro; o atalho para montar, depois de começar e até março (a validar). A tela também abre por **Servos › Todos os grupos**.
+7. Começar o ano (`comecarAno`) fica na página **Núcleo** e vale para todos os grupos. `passoDoAno`: o aviso de começar o ano seguinte aparece só em dezembro; o atalho para montar, depois de começar e até o Núcleo tocar em **Equipes finalizadas** (`anos.montagem_concluida_em`, migration `20261210000001`; **Reabrir** desfaz). A tela também abre por **Servos › Todos os grupos**.
 8. Servo novo pelo caminho do servo (`novo` em `montagemDoAno`): foi líder de célula no ano anterior (`celula_membros.funcao = 'conduz'`; na tela, "líder de célula") e não serviu em ministério que não seja Células. A lista "Serviram" não repete essas pessoas (`filtrarMontagem`).
 9. Mensagens de erro do app são `ErroAmigavel` (texto pronto para a pessoa); qualquer outro erro vira uma frase genérica.
 
