@@ -6,6 +6,7 @@ import { test, type Locator, type Page } from '@playwright/test';
 
 type Perfil = { tipo: string; grupo?: string; ministerio?: string };
 const SECRETARIA_CRISMA: Perfil = { tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'secretaria' };
+const COORD_GOFF: Perfil = { tipo: 'coord_geral', grupo: 'goff' };
 // Caminho a partir de app/, onde o comando roda.
 const PASTA = '../docs/manual/img/';
 const DIA = new Date('2026-12-06T09:30:00-03:00'); // domingo com encontro nos dados fictícios
@@ -271,4 +272,41 @@ test('prints do manual', async ({ page }) => {
   await abrir(page, '/dados');
   await destacar(page.getByRole('button', { name: 'Exportar tudo' }));
   await recorte(page, 'levar-dados-para-outro-aparelho-1', cartaoCom(page, 'Levar para outro aparelho'));
+
+  // Por último: abre o ano de 2027 neste navegador, o que muda o ano mostrado nas outras telas.
+  // ---------- Como montar a equipe e os ministérios do ano ----------
+  // Goff: abre 2027, traz a equipe de 2026, adiciona uma pessoa sem ministério e distribui.
+  await abrir(page, '/g/goff/equipe', COORD_GOFF);
+  await page.getByRole('button', { name: 'Começar a equipe de 2027' }).click();
+  await pronta(page);
+  const trazer = page.getByRole('button', { name: /^Trazer a equipe de 2026/ }).last();
+  await destacar(trazer);
+  await recorte(page, 'montar-a-equipe-1', page.locator('.fnl-vazio'));
+  await trazer.click();
+  await pronta(page);
+  const confirmarTrazer = page.getByRole('button', { name: /^Trazer \d+ pessoas? para 2027/ });
+  await destacar(confirmarTrazer);
+  await recorte(page, 'montar-a-equipe-2', page.getByRole('heading', { name: 'Trazer a equipe de 2026' }), page.locator('.equipe__lista li').nth(3));
+  await confirmarTrazer.click();
+  await pronta(page);
+  await page.getByRole('button', { name: 'Adicionar pessoas' }).click();
+  await page.getByLabel('Buscar pelo nome').fill('mar');
+  await page.waitForTimeout(800);
+  await page.locator('[aria-label="Pessoas encontradas"] input').first().check();
+  await page.locator('[aria-label="Pessoas encontradas"] input').nth(1).check();
+  await destacar(page.getByRole('button', { name: 'Adicionar à equipe' }));
+  await recortar(page, 'montar-a-equipe-3', [page.getByLabel('Buscar pelo nome'), page.getByRole('button', { name: 'Adicionar à equipe' })], 900);
+  await page.getByRole('button', { name: 'Adicionar à equipe' }).click();
+  await pronta(page);
+  const semMinisterio = page.locator('section[aria-label="Sem ministério"]');
+  await semMinisterio.locator('input[type=checkbox]').first().check();
+  await semMinisterio.locator('input[type=checkbox]').nth(1).check();
+  await page.evaluate(() => document.querySelectorAll<HTMLElement>('.aviso-flutuante').forEach((el) => { el.style.display = 'none'; })); // o aviso de "Desfazer" cobre o recorte
+  await destacar(page.getByLabel('Mudar de ministério'));
+  await recorte(page, 'montar-a-equipe-4', page.locator('.equipe__barra'), semMinisterio);
+  await page.getByRole('button', { name: 'Limpar escolha' }).click();
+  await page.getByRole('button', { name: 'Ministérios do grupo' }).click();
+  await page.getByRole('button', { name: 'Mais opções: Braço' }).click();
+  await destacar(page.getByRole('button', { name: 'Mais opções: Braço' }));
+  await recorte(page, 'montar-a-equipe-5', page.getByRole('heading', { name: 'Ministérios em uso' }), page.locator('.equipe__opcoes'));
 });

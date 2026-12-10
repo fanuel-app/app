@@ -270,9 +270,9 @@ O histórico completo da pessoa, entre todos os grupos, fica visível só para a
   - situação do retiro obrigatório.
 
 **P3: Equipes de servos**
-- Equipe por grupo/ano com ministérios, incluindo o ministério Células e suas células.
-- Coordenadores de ministério.
-- "Copiar equipe do ano passado".
+- Equipe por grupo/ano com ministérios, incluindo o ministério Células e suas células. **Feito no protótipo (2026-12-09):** aba **Equipe** com a equipe por ministério, criar/renomear/encerrar ministérios, adicionar pessoas, distribuir quem está sem ministério e mudar papel. Faltam as células (lotação, pedidos de troca).
+- Coordenadores de ministério (papel na aba Equipe: feito).
+- "Copiar equipe do ano passado": feito (**Trazer a equipe de 2026**, com quem a coordenação recomendou pausar desmarcado).
 - Histórico de serviço na ficha.
 - **Avaliação dos servos** pela coordenação geral do grupo (formulário), alimentando a página "Servos" do Núcleo.
 - Tela **"Equipe e acessos"** na área das coordenações: quem tem acesso, com qual papel, e quando entrou pela última vez. No protótipo é simulada; na produção, controla o acesso de verdade.

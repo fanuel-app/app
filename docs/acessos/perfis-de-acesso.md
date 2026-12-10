@@ -8,8 +8,10 @@
 | **Coordenação geral do grupo** (faz parte do **Núcleo**) | 2 ou 3 pessoas por grupo, no ano | Tudo do seu grupo (incluindo convidar, remover e mudar o papel dos servos) **e** as páginas do Núcleo: todos os grupos, Servos (com avaliações) e Filtros prontos. Entra direto no próprio grupo; o Núcleo fica no menu |
 | **Coordenação geral do Fanuel** (faz parte do **Núcleo**) | Quem coordena o Fanuel inteiro, sem um grupo específico | As páginas do Núcleo e todos os grupos. Entra direto no Núcleo |
 | **Coordenação de outros ministérios** (ex.: células): **a confirmar** se vai ter acesso | Quem coordena um ministério | No desenho atual: ver o grupo, sem contatos, e fazer o orçamento do ministério. Não aparece na escolha de perfil do protótipo |
-| **Secretaria** | Servos da secretaria do grupo (todos ou só a coordenação dela: a confirmar) | Pessoas, contatos, importação, retiros e equipe do próprio grupo. Na Crisma, também chamada, faltas, meus crismandos e painel |
+| **Secretaria** | Servos da secretaria do grupo (todos ou só a coordenação dela: a confirmar) | Pessoas, contatos, importação e retiros do próprio grupo. **Não vê a aba Equipe.** Na Crisma, também chamada, faltas, meus crismandos e painel |
 | **Manutenção técnica** | Quem mantém o sistema | Ver a saúde técnica (tamanho do banco, backups, erros). Não é um cargo do grupo |
+
+**Equipe e ministérios (aba Equipe):** o Núcleo vê a equipe de todos os grupos. Montar a equipe (trazer o ano anterior, adicionar, distribuir, mudar papel, tirar) e cuidar dos ministérios (criar, renomear, encerrar): coordenação geral do próprio grupo e coordenação geral do Fanuel. A secretaria e as outras coordenações não veem a aba.
 
 **Servo não é um perfil de acesso.** Quem serve aparece na equipe, no histórico e nas avaliações, mas só a secretaria e as coordenações entram no app.
 
