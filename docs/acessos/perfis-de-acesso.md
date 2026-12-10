@@ -21,7 +21,7 @@
 
 **Avaliação dos servos:** o Núcleo (todas as coordenações gerais) vê todas; cada coordenação geral escreve as do próprio grupo. Quem está sendo avaliado não vê a avaliação, a menos que seja do Núcleo. O formato (recomendação + pontos fortes + a desenvolver + observação, sem nota) é uma proposta **a definir com o Núcleo**.
 
-**Filtros (histórico de todos os grupos):** Núcleo. Mostram nome, idade, ano do Crisma e onde a pessoa serve; abrem a ficha. **Copiar nomes e celulares** e **Baixar planilha** levam o celular (o Núcleo já vê os contatos). Os filtros salvos valem para todo o Núcleo: qualquer coordenação geral cria, muda e apaga (com Desfazer).
+**Filtros (histórico de todos os grupos):** Núcleo. Mostram nome, idade, ano do Crisma e onde a pessoa serve; abrem a ficha. **Copiar nomes e celulares** e **Baixar planilha** levam o celular (o Núcleo já vê os contatos). Os filtros criados pelo Núcleo valem para todo o Núcleo: qualquer coordenação geral cria, muda e apaga (com Desfazer).
 
 **Pessoas:** todos do grupo veem a lista e a ficha. Celular, endereço, CPF, sacramentos, contatos dos responsáveis, observações e respostas da inscrição: coordenações gerais e secretaria. Histórico em todos os grupos: todos os perfis que entram no app. Criar, editar, apagar e importar (inclusive **Importar histórico**): todas as coordenações gerais (o Núcleo), em qualquer grupo, e a secretaria do grupo. **Marcar que saiu** (e **Voltar para a turma**): só a secretaria da Crisma, na ficha de quem é crismando no ano; a coordenação geral do grupo e a do Fanuel veem o aviso de quem saiu, sem os botões.
 

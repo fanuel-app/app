@@ -152,8 +152,8 @@ export function MontarAno() {
         </div>
         {salvos.length > 0 && (
           <div className="montar__salvos">
-            <span className="fnl-campo__rotulo">Filtros salvos</span>
-            <div className="opcoes" role="group" aria-label="Filtros salvos">
+            <span className="fnl-campo__rotulo">Filtros criados</span>
+            <div className="opcoes" role="group" aria-label="Filtros criados">
               {salvos.map((f) => {
                 const marcado = salvosMarcados.includes(f.id);
                 return (
@@ -187,7 +187,7 @@ export function MontarAno() {
           {condicoes.length > 0 && (
             <div className="montador__salvar">
               <label className="fnl-campo" htmlFor="montar-nome-filtro" style={{ flex: 1 }}>
-                <span className="fnl-campo__rotulo">Nome para guardar em Filtros salvos</span>
+                <span className="fnl-campo__rotulo">Nome do filtro (todo o Núcleo vê)</span>
                 <input id="montar-nome-filtro" className="fnl-campo__entrada" value={nomeNovo} onChange={(e) => setNomeNovo(e.target.value)} placeholder="Ex.: Música da Persê" />
               </label>
               <Botao disabled={!nomeNovo.trim()} onClick={salvar}>Salvar filtro</Botao>

@@ -38,7 +38,7 @@ export function FiltrosProntos() {
 
   useEffect(() => { try { sessionStorage.setItem(CHAVE_ATUAL, JSON.stringify(atual)); } catch { /* sem armazenamento */ } }, [atual]);
   useEffect(() => { Promise.all([dados.retiros(), dados.anos()]).then(([r, a]) => { setRetiros(r); setAnos(a); }); }, [dados, versao]);
-  useEffect(() => { carregarFiltrosSalvos(dados).then(setSalvos, () => setErro('Não consegui abrir os filtros salvos. Recarregue a página.')); }, [dados, versao]);
+  useEffect(() => { carregarFiltrosSalvos(dados).then(setSalvos, () => setErro('Não consegui abrir os filtros criados. Recarregue a página.')); }, [dados, versao]);
   useEffect(() => { if (!aviso) return; const t = setTimeout(() => setAviso(null), 10000); return () => clearTimeout(t); }, [aviso]);
 
   const prontos = useMemo(() => filtrosProntos(ano), [ano]);
@@ -129,7 +129,7 @@ export function FiltrosProntos() {
         <ListaFiltros filtros={prontos} selecionado={selecionado} retiros={retiros} aoEscolher={aplicar} />
         {salvos.length > 0 && (
           <>
-            <h2 className="titulo-3">Salvos pelo Núcleo</h2>
+            <h2 className="titulo-3">Filtros criados</h2>
             <ListaFiltros filtros={salvos} selecionado={selecionado} retiros={retiros} aoEscolher={aplicar} aoApagar={apagar} />
           </>
         )}

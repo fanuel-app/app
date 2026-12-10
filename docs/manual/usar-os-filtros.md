@@ -41,7 +41,7 @@ atualizado_em: 2026-12-10
 
 ![O nome do filtro e o botão Salvar filtro](img/usar-os-filtros-5.jpg)
 
-**Pronto!** O filtro aparece em **Salvos pelo Núcleo**, para todo o Núcleo, e também em **Montar a equipe**. Se você mudar um filtro salvo, aparece o botão **Salvar mudanças**.
+**Pronto!** O filtro aparece em **Filtros criados**, para todo o Núcleo, e também em **Montar a equipe**. Se você mudar um filtro criado, aparece o botão **Salvar mudanças**.
 
 ## As condições
 
