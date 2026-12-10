@@ -14,14 +14,14 @@ import { FotoDrive } from '../carometro/FotoDrive';
 interface Resp { nome: string; parentesco: string; telefone: string }
 interface Form {
   nome: string; apelido: string; dataNascimento: string; telefone: string; cpf: string; genero: string;
-  escola: string; bairro: string; rua: string; paroquia: string; observacoes: string; foto: string; resp: [Resp, Resp]; dados: string; imagem: string;
+  escola: string; bairro: string; rua: string; paroquia: string; observacoes: string; foto: string; resp: [Resp, Resp];
   batizado: string; batismoParoquia: string; primeiraComunhao: string; comunhaoParoquia: string;
 }
 const respVazio = (): Resp => ({ nome: '', parentesco: '', telefone: '' });
 const VAZIO: Form = {
   nome: '', apelido: '', dataNascimento: '', telefone: '', cpf: '', genero: '', escola: '', bairro: '', rua: '', paroquia: '', observacoes: '', foto: '',
   batizado: '', batismoParoquia: '', primeiraComunhao: '', comunhaoParoquia: '',
-  resp: [respVazio(), respVazio()], dados: '', imagem: '',
+  resp: [respVazio(), respVazio()],
 };
 const simNao = (v: string) => (v === 'sim' ? true : v === 'nao' ? false : null);
 const resposta = (v: boolean | null) => (v == null ? '' : v ? 'sim' : 'nao');
@@ -45,14 +45,12 @@ export function FormularioPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoa
         const y = x.responsaveis[i];
         return y ? { nome: y.nome, parentesco: y.parentesco ?? '', telefone: formatarTelefone(y.telefone) } : respVazio();
       };
-      const ultimo = (t: 'dados' | 'imagem') => [...x.consentimentos].reverse().find((c) => c.tipo === t);
-      const sn = (t: 'dados' | 'imagem') => { const c = ultimo(t); return c ? (c.concedido ? 'sim' : 'nao') : ''; };
       setParoquiaFixa(x.paroquiaFixa);
       setF({
         batizado: resposta(x.batizado), batismoParoquia: x.batismoParoquia ?? '', primeiraComunhao: resposta(x.primeiraComunhao), comunhaoParoquia: x.comunhaoParoquia ?? '',
         nome: x.nome, apelido: x.apelido ?? '', dataNascimento: x.dataNascimento ?? '', telefone: formatarTelefone(x.telefone),
         cpf: x.cpf ?? '', genero: x.genero ?? '', escola: x.escola ?? '', bairro: x.bairro ?? '', rua: x.rua ?? '', paroquia: x.paroquiaFixa ? '' : x.paroquia ?? '', observacoes: x.observacoes ?? '', foto: linkDrive(x.fotoDriveId),
-        resp: [r(0), r(1)], dados: sn('dados'), imagem: sn('imagem'),
+        resp: [r(0), r(1)],
       });
       setSegundo(x.responsaveis.length > 1);
     });
@@ -78,7 +76,6 @@ export function FormularioPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoa
     primeiraComunhao: simNao(f.primeiraComunhao), comunhaoParoquia: f.primeiraComunhao === 'nao' ? '' : f.comunhaoParoquia,
     fotoDriveId: fotoId,
     responsaveis: f.resp.filter((r) => r.nome.trim()).map((r) => ({ nome: arrumarNome(r.nome), parentesco: r.parentesco, telefone: lerTelefone(r.telefone) })),
-    consentimentoDados: simNao(f.dados), consentimentoImagem: simNao(f.imagem),
   });
 
   const salvar = async (e: React.FormEvent) => {
@@ -173,13 +170,6 @@ export function FormularioPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoa
         {f.batizado !== 'nao' && campo('batismoParoquia', 'Paróquia do batismo')}
         <SimNao id="p-comunhao" rotulo="Fez a Primeira Comunhão" valor={f.primeiraComunhao} aoMudar={(v) => set('primeiraComunhao', v)} />
         {f.primeiraComunhao !== 'nao' && campo('comunhaoParoquia', 'Paróquia da Primeira Comunhão')}
-      </fieldset>
-
-      <fieldset className="cartao formulario__parte">
-        <legend className="titulo-3">Autorizações</legend>
-        <p className="apoio">Como a pessoa (ou o responsável, se for menor de idade) respondeu no formulário de inscrição.</p>
-        <SimNao id="p-dados" rotulo="Autoriza o uso dos dados pelo Fanuel" valor={f.dados} aoMudar={(v) => set('dados', v)} />
-        <SimNao id="p-imagem" rotulo="Autoriza o uso de imagem (fotos e vídeos)" valor={f.imagem} aoMudar={(v) => set('imagem', v)} />
       </fieldset>
 
       <div className="formulario__acoes">
