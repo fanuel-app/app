@@ -85,7 +85,7 @@ pessoa_id, tipo (`dados` | `imagem`), concedido (bool), data, origem (`form` | `
 slug (`perse`, `crisma`, `goff`, `master`, `inter`, `acorda`), nome, dia_semana, config (jsonb: módulos ativos e regras, ex.: `{ "presenca": true, "retiro_obrigatorio": 1, "limite_faltas": 3, "celulas": { "frequencia": "semanal" } }`).
 
 ### `anos`
-ano (int), ativo (bool), equipe_aberta (bool: o Núcleo abriu o ano para montar a equipe; faz o ano aparecer no seletor mesmo sem turma ou encontros).
+ano (int), ativo (bool), equipe_aberta (bool: o Núcleo abriu o ano para montar a equipe; faz o ano aparecer no seletor mesmo sem turma ou encontros), montagem_concluida_em (timestamptz: quando o Núcleo concluiu a montagem da equipe do ano; nulo = ainda montando, e o início do Núcleo mostra o atalho).
 
 ### `ministerios`
 grupo_id, nome, tipo (`secretaria` | `braco` | `midia` | `decoracao` | `acolhida` | `animacao` | `musica` | `coordenacao` | `celulas` | `outro`), ordem. O catálogo vale para todos os anos. Encerrar preenche `deleted_at` (só se ninguém estiver nele no ano) e os anos passados continuam mostrando o nome. `coordenacao`, `secretaria` e `celulas` não podem ser encerrados (outras telas dependem deles). Ministérios criados pelo Núcleo têm tipo `outro`.
