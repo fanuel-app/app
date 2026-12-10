@@ -5,7 +5,7 @@ import type { Copia, RepositorioDados } from './repositorio';
 import type {
   Atribuicao, Carometro, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, NovoEncontro, ConfigGrupo, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, PessoaParecida,
   ResumoGrupo, ResumoImportacao, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo,
-  CandidatoEquipe, EquipeDoGrupo, LinhaEquipe, NovoMembro, PapelEquipe, PessoaParaEquipe,
+  CandidatoEquipe, EquipeDoGrupo, LinhaEquipe, NovoMembro, PapelEquipe, PessoaMontagem, PessoaParaEquipe, ResumoEquipe,
 } from './tipos';
 import { TURMA_DO_GRUPO } from './tipos';
 import type { Comparacao, TipoConferencia } from './tipos';
@@ -224,8 +224,13 @@ export class RepositorioPGliteLocal implements RepositorioDados {
     const positivas: string[] = [];
     const negativas: string[] = [];
     for (const c of condicoes) {
-      if (c.tipo === 'crismou') {
+      if (c.tipo === 'conduziu_celula') {
+        positivas.push(`select m.pessoa_id from celula_membros m join celulas ce on ce.id = m.celula_id join anos a on a.id = ce.ano_id where m.funcao = 'conduz' and a.ano = ${p(c.ano)} and m.deleted_at is null and ce.deleted_at is null`);
+      } else if (c.tipo === 'crismou') {
         positivas.push(`select cm.pessoa_id from crisma_matriculas cm join anos a on a.id = cm.ano_id where cm.status = 'crismado' and a.ano = ${p(c.ano)} and cm.deleted_at is null`);
+      } else if (c.tipo === 'no_ministerio') {
+        positivas.push(`select em.pessoa_id from equipe_membros em join ministerios m on m.id = em.ministerio_id join grupos g on g.id = em.grupo_id join anos a on a.id = em.ano_id
+          where lower(m.nome) = lower(${p(c.ministerio)}) and a.ano = ${p(c.ano)} and em.deleted_at is null${c.grupo === 'todos' ? '' : ` and g.slug = ${p(c.grupo)}`}`);
       } else if (c.tipo === 'na_equipe') {
         positivas.push(`select em.pessoa_id from equipe_membros em join grupos g on g.id = em.grupo_id join anos a on a.id = em.ano_id where g.slug = ${p(c.grupo)} and a.ano = ${p(c.ano)} and em.deleted_at is null`);
       } else {
@@ -311,6 +316,8 @@ export class RepositorioPGliteLocal implements RepositorioDados {
   encerrarMinisterio(id: string, ano: number): Promise<void> { return equipe.encerrarMinisterio(this.pg, id, ano); }
   reabrirMinisterio(id: string): Promise<void> { return equipe.reabrirMinisterio(this.pg, id); }
   comecarAno(ano: number): Promise<void> { return equipe.comecarAno(this.pg, ano); }
+  montagemDoAno(ano: number, ids?: string[]): Promise<PessoaMontagem[]> { return equipe.montagemDoAno(this.pg, ano, ids); }
+  resumoEquipes(ano: number): Promise<ResumoEquipe[]> { return equipe.resumoEquipes(this.pg, ano); }
 
   // ---------- Planilhas conectadas ----------
   planilhasConectadas(grupo: SlugGrupo): Promise<PlanilhaConectada[]> { return conexoes.planilhasConectadas(this.pg, grupo); }

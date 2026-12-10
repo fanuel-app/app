@@ -30,6 +30,8 @@ const caminhos = {
   chama: <path d="M12 10.94c2.33-3.31.17-7.82-1-8.94 0 3.4-2.24 5.3-3.67 6.71C5.9 10.1 5 12 5 14.29 5 18 8.13 21 12 21s7-3 7-6.71c0-1.71-1.23-4.4-2.33-5.59-2.08 3.35-3.26 3.35-4.67 2.24" />,
   // Equipe: o crachá de servo.
   cracha: <><path d="M10 6H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-6" /><rect x="10" y="3" width="4" height="5" rx="1" /><rect x="7" y="12" width="3" height="4" /><path d="M14 12h4M14 16h2" /></>,
+  // Servos (Núcleo): a cruz, de contorno.
+  cruz: <path d="M10 2.5h4v5h5v4h-5v10h-4v-10H5v-4h5z" />,
   // Núcleo: os grupos unidos (círculos).
   circulos: <><circle cx="12" cy="7" r="4" /><circle cx="6.5" cy="17" r="4" /><circle cx="17.5" cy="17" r="4" /></>,
   // Filtros prontos: encontrar pessoas numa lista.

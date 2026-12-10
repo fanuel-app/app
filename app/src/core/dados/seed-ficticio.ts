@@ -199,6 +199,12 @@ export function gerarDatasetFicticio(op: OpcoesSeed = {}): Dataset {
     });
   }
   gerarHistorico(d, { ano, hoje, anoId, grupoId, equipePorGrupo: equipePorGrupo(d), servos, novaPessoa });
+  // Servos novos pelo caminho do servo: jovens que só conduziram célula este ano (prontos para entrar numa equipe no ano que vem).
+  // Fica no fim para não mudar o resto dos dados fictícios.
+  for (const celula of celulaIds.slice(0, 20)) {
+    const jovem = equipe('crisma', 'servo', 'celulas', novaPessoa(17, 19));
+    d.celula_membros.push({ id: uuid(), celula_id: celula, pessoa_id: jovem.id, funcao: 'conduz' });
+  }
   return d;
 }
 

@@ -29,6 +29,7 @@ import { Conferencia } from './modulos/pessoas/Conferencia';
 import { Carometro } from './modulos/carometro/Carometro';
 import { Historico } from './modulos/historico/Historico';
 import { Equipe } from './modulos/equipe/Equipe';
+import { MontarAno } from './modulos/equipe/MontarAno';
 
 const ehGrupo = (s?: string): s is SlugGrupo => GRUPOS.some((g) => g.slug === s);
 
@@ -98,6 +99,7 @@ const router = createHashRouter([
   { path: '/', element: <Inicio /> },
   { path: '/nucleo', element: <SoNucleo><InicioNucleo /></SoNucleo> },
   { path: '/nucleo/servos', element: <SoNucleo><ServosNucleo /></SoNucleo> },
+  { path: '/nucleo/montar', element: <SoNucleo><MontarAno /></SoNucleo> },
   { path: '/nucleo/filtros', element: <SoNucleo><FiltrosProntos /></SoNucleo> },
   { path: '/nucleo/carometro', element: <SoNucleo><Carometro grupo={null} /></SoNucleo> },
   { path: '/dados', element: <Comum><DadosAparelho /></Comum> },

@@ -5,7 +5,7 @@ import { normalizar } from '../importacao/texto';
 import { idDoAno, idDoGrupo, type Banco } from './pglite-pessoas';
 import {
   ErroAmigavel, MINISTERIOS_FIXOS, type CandidatoEquipe, type EquipeDoGrupo, type LinhaEquipe, type MembroEquipe, type MinisterioEquipe,
-  type NovoMembro, type PapelEquipe, type PessoaParaEquipe, type Recomendacao, type SlugGrupo,
+  type NovoMembro, type PapelEquipe, type PessoaMontagem, type PessoaParaEquipe, type Recomendacao, type ResumoEquipe, type SlugGrupo,
 } from './tipos';
 
 const PAPEIS_DO_GRUPO: PapelEquipe[] = ['coord_geral', 'coord_ministerio', 'servo'];
@@ -191,4 +191,57 @@ export async function buscarParaEquipe(db: Banco, grupo: SlugGrupo, ano: number,
 export async function comecarAno(db: PGlite, ano: number): Promise<void> {
   const id = await idDoAno(db, ano);
   await db.query(`update anos set equipe_aberta = true where id = $1`, [id]);
+}
+
+/**
+ * Pessoas para montar a equipe do ano, de todos os grupos: quem serviu no ano anterior, quem conduziu célula no ano anterior
+ * e quem já está numa equipe do ano. Com `ids`, só essas pessoas (resultado de um filtro).
+ */
+export async function montagemDoAno(db: Banco, ano: number, ids?: string[]): Promise<PessoaMontagem[]> {
+  const r = await db.query<{ lista: PessoaMontagem[] | null }>(
+    `with ant as (select id from anos where ano = $1 - 1),
+     cur as (select id from anos where ano = $1),
+     conduziu as (
+       select distinct m.pessoa_id from celula_membros m join celulas c on c.id = m.celula_id
+       where m.funcao = 'conduz' and m.deleted_at is null and c.deleted_at is null and c.ano_id = (select id from ant)),
+     antes as (
+       select em.pessoa_id, g.slug as grupo,
+              (array_agg(em.papel order by case em.papel when 'coord_geral' then 1 when 'coord_ministerio' then 2 else 3 end))[1] as papel,
+              coalesce(bool_and(m.tipo = 'celulas'), false) as so_celulas,
+              (select a.recomendacao from avaliacoes_servo a where a.pessoa_id = em.pessoa_id and a.grupo_id = em.grupo_id and a.ano_id = em.ano_id and a.deleted_at is null limit 1) as recomendacao
+       from equipe_membros em join grupos g on g.id = em.grupo_id left join ministerios m on m.id = em.ministerio_id
+       where em.ano_id = (select id from ant) and em.deleted_at is null and em.papel = any($3::text[])
+       group by em.pessoa_id, g.slug, em.grupo_id, em.ano_id),
+     agora as (
+       select em.pessoa_id, g.slug as grupo, bool_and(em.ministerio_id is null) as sem
+       from equipe_membros em join grupos g on g.id = em.grupo_id
+       where em.ano_id = (select id from cur) and em.deleted_at is null and em.papel = any($3::text[])
+       group by em.pessoa_id, g.slug)
+     select json_agg(json_build_object(
+              'pessoaId', p.id, 'nome', p.nome, 'idade', extract(year from age(p.data_nascimento))::int,
+              'antes', coalesce((select json_agg(json_build_object('grupo', a.grupo, 'papel', a.papel, 'recomendacao', a.recomendacao) order by a.grupo) from antes a where a.pessoa_id = p.id), '[]'),
+              'conduziuCelula', exists (select 1 from conduziu c where c.pessoa_id = p.id),
+              'novo', exists (select 1 from conduziu c where c.pessoa_id = p.id) and not exists (select 1 from antes a where a.pessoa_id = p.id and not a.so_celulas),
+              'agora', coalesce((select json_agg(json_build_object('grupo', x.grupo, 'semMinisterio', x.sem) order by x.grupo) from agora x where x.pessoa_id = p.id), '[]')
+            ) order by p.nome_busca) as lista
+     from pessoas p
+     where p.deleted_at is null and (
+       ($2::uuid[] is not null and p.id = any($2::uuid[]))
+       or ($2::uuid[] is null and (exists (select 1 from antes a where a.pessoa_id = p.id) or exists (select 1 from conduziu c where c.pessoa_id = p.id)
+                                   or exists (select 1 from agora x where x.pessoa_id = p.id))))`,
+    [ano, ids ?? null, PAPEIS_DO_GRUPO]);
+  return r.rows[0]?.lista ?? [];
+}
+
+/** Quantos servos cada grupo já tem no ano, e quantos ainda estão sem ministério. */
+export async function resumoEquipes(db: Banco, ano: number): Promise<ResumoEquipe[]> {
+  const r = await db.query<ResumoEquipe>(
+    `select g.slug as grupo,
+            count(distinct em.pessoa_id)::int as servos,
+            count(distinct em.pessoa_id) filter (where em.ministerio_id is null and not exists (
+              select 1 from equipe_membros o where o.pessoa_id = em.pessoa_id and o.grupo_id = em.grupo_id and o.ano_id = em.ano_id and o.ministerio_id is not null and o.deleted_at is null))::int as "semMinisterio"
+     from grupos g left join equipe_membros em on em.grupo_id = g.id and em.deleted_at is null and em.papel = any($2::text[])
+       and em.ano_id = (select id from anos where ano = $1)
+     group by g.slug`, [ano, PAPEIS_DO_GRUPO]);
+  return r.rows;
 }

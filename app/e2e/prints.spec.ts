@@ -282,11 +282,26 @@ test('prints do manual', async ({ page }) => {
   await recorte(page, 'levar-dados-para-outro-aparelho-1', cartaoCom(page, 'Levar para outro aparelho'));
 
   // Por último: abre o ano de 2027 neste navegador, o que muda o ano mostrado nas outras telas.
-  // ---------- Como montar a equipe e os ministérios do ano ----------
-  // Goff: abre 2027, traz a equipe de 2026, adiciona uma pessoa sem ministério e distribui.
-  await abrir(page, '/g/goff/equipe', COORD_GOFF);
-  await page.getByRole('button', { name: 'Começar a equipe de 2027' }).click();
+  // ---------- Como montar o ano novo ----------
+  // Núcleo abre 2027 e põe um servo novo na Persê.
+  await abrir(page, '/nucleo', { tipo: 'coord_geral_fanuel' });
+  const comecar = page.getByRole('button', { name: 'Começar', exact: true });
+  await destacar(comecar);
+  await recorte(page, 'montar-o-ano-1', page.locator('.fnl-aviso', { hasText: 'Planejar 2027' }));
+  await comecar.click();
   await pronta(page);
+  await recorte(page, 'montar-o-ano-2', page.locator('.montar__grupos'), page.locator('.montar__listas'));
+  await page.getByRole('button', { name: /^Novos: líderes de célula/ }).click();
+  await page.getByRole('button', { name: /^Serviram no ano passado/ }).click();
+  const circulo = page.locator('.montar__linha').first().getByRole('button', { name: /^Pôr na equipe de Persê/ });
+  await destacar(circulo);
+  await recorte(page, 'montar-o-ano-3', page.locator('.montar__linha').nth(0), page.locator('.montar__linha').nth(1));
+  await circulo.click();
+  await pronta(page);
+
+  // ---------- Como montar a equipe e os ministérios do ano ----------
+  // Goff traz a equipe de 2026, adiciona uma pessoa sem ministério e distribui.
+  await abrir(page, '/g/goff/equipe', COORD_GOFF);
   const trazer = page.getByRole('button', { name: /^Trazer a equipe de 2026/ }).last();
   await destacar(trazer);
   await recorte(page, 'montar-a-equipe-1', page.locator('.fnl-vazio'));

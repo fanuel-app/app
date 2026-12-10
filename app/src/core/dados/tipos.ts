@@ -101,8 +101,11 @@ export const GRUPOS_COM_RETIRO: SlugGrupo[] = ['perse', 'crisma', 'goff', 'maste
 /** "qualquer" = qualquer retiro daquele grupo naquele ano. */
 export type Condicao =
   | { tipo: 'crismou'; ano: number }
+  | { tipo: 'conduziu_celula'; ano: number }
   | { tipo: 'participou' | 'serviu' | 'nao_participou' | 'nao_serviu'; grupo: SlugGrupo; serie: string | 'qualquer'; ano: number }
-  | { tipo: 'na_equipe'; grupo: SlugGrupo; ano: number };
+  | { tipo: 'na_equipe'; grupo: SlugGrupo; ano: number }
+  /** Pelo nome do ministério, para juntar o mesmo ministério de vários grupos (ex.: todas as Secretarias). */
+  | { tipo: 'no_ministerio'; grupo: SlugGrupo | 'todos'; ministerio: string; ano: number };
 
 export interface PessoaFiltrada {
   pessoaId: string;
@@ -431,6 +434,18 @@ export interface LinhaEquipe { id: string; ministerioId: string | null; papel: P
 /** Quem serviu no ano anterior e pode vir para a equipe deste ano. */
 export interface CandidatoEquipe { pessoaId: string; nome: string; linhas: { ministerioId: string | null; papel: PapelEquipe }[]; recomendacao: Recomendacao | null }
 export interface PessoaParaEquipe { id: string; nome: string; idade: number | null }
+/** Onde a pessoa serviu no ano anterior (um item por grupo; o ministério fica na aba Equipe do grupo). */
+export interface ServicoAnterior { grupo: SlugGrupo; papel: PapelEquipe; recomendacao: Recomendacao | null }
+/** Uma pessoa na tela de montar o ano: o que fez no ano anterior e onde já está no ano que está sendo montado. */
+export interface PessoaMontagem {
+  pessoaId: string; nome: string; idade: number | null;
+  antes: ServicoAnterior[];
+  conduziuCelula: boolean;
+  /** Servo novo pelo caminho do servo: conduziu célula no ano anterior e não serviu em equipe fora do ministério Células. */
+  novo: boolean;
+  agora: { grupo: SlugGrupo; semMinisterio: boolean }[];
+}
+export interface ResumoEquipe { grupo: SlugGrupo; servos: number; semMinisterio: number }
 
 /** Erro com texto já pronto para a pessoa ler (as telas mostram a mensagem como está). */
 export class ErroAmigavel extends Error {}

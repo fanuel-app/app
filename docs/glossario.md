@@ -27,6 +27,7 @@ Termos usados **igualmente** nas telas, no código de domínio e em toda a docum
 | **Núcleo** | Todas as coordenações gerais dos grupos + o coordenador geral do Fanuel. É o nível mais alto de acesso | derivado de `equipe_membros` | **"admin"** |
 | **Manutenção técnica** | Quem mantém o sistema funcionando. Papel técnico, fora da hierarquia do grupo | flag `manutencao_tecnica` | "admin", "superusuário" |
 | **Célula** | Encontro em casa, com ~20 pessoas, por região. Na Crisma é semanal; no Goff e no Master, quinzenal. É um ministério da equipe | `celulas` | — |
+| **Líder de célula** | Servo que conduz uma célula. No app é o caminho para virar servo de uma equipe ("Novos: líderes de célula" em Montar a equipe) | `celula_membros.funcao = 'conduz'` | Condutor |
 | **Encontro** | Reunião semanal de um grupo | evento tipo `encontro` | "aula", "sessão" |
 | **Retiro** | Evento maior do grupo (2 por ano na maioria) | evento tipo `retiro` | — |
 | **Ação** | Atividade do Acorda | evento tipo `acao` | — |

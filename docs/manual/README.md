@@ -15,6 +15,7 @@ A página **Ajuda** do app mostra estes artigos, nesta ordem e com estes título
 - [Como ver o carômetro](ver-o-carometro.md)
 
 ### Equipe
+- [Como montar o ano novo (todos os grupos)](montar-o-ano.md)
 - [Como montar a equipe e os ministérios do ano](montar-a-equipe.md)
 
 ### Planilhas e formulários

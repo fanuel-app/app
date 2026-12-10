@@ -11,7 +11,7 @@
 | **Secretaria** | Servos da secretaria do grupo (todos ou só a coordenação dela: a confirmar) | Pessoas, contatos, importação e retiros do próprio grupo. **Não vê a aba Equipe.** Na Crisma, também chamada, faltas, meus crismandos e painel |
 | **Manutenção técnica** | Quem mantém o sistema | Ver a saúde técnica (tamanho do banco, backups, erros). Não é um cargo do grupo |
 
-**Equipe e ministérios (aba Equipe):** o Núcleo vê a equipe de todos os grupos. Montar a equipe (trazer o ano anterior, adicionar, distribuir, mudar papel, tirar) e cuidar dos ministérios (criar, renomear, encerrar): coordenação geral do próprio grupo e coordenação geral do Fanuel. A secretaria e as outras coordenações não veem a aba.
+**Equipe e ministérios (aba Equipe):** o Núcleo vê a equipe de todos os grupos. Montar a equipe (trazer o ano anterior, adicionar, distribuir, mudar papel, tirar) e cuidar dos ministérios (criar, renomear, encerrar): coordenação geral do próprio grupo e coordenação geral do Fanuel. A secretaria e as outras coordenações não veem a aba. Em **Núcleo › Montar a equipe** (todos os grupos), o Núcleo vê tudo e cada um põe pessoas só nas equipes em que pode mexer; **Começar o ano** abre o ano para todos os grupos.
 
 **Servo não é um perfil de acesso.** Quem serve aparece na equipe, no histórico e nas avaliações, mas só a secretaria e as coordenações entram no app.
 

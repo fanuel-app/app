@@ -26,3 +26,29 @@
 .equipe__campo-largo { grid-column: 1 / -1; }
 /* "Voltar" aqui é botão (as telas internas não têm endereço próprio): mesmo visual do link de voltar. */
 button.voltar { background: none; border: 0; padding: 0; cursor: pointer; }
+.montar__grupos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+@media (min-width: 900px) { .montar__grupos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.montar__grupo { display: grid; gap: var(--space-1); justify-items: start; text-decoration: none; color: var(--ink); }
+.montar__alerta { color: var(--danger); font-weight: 600; }
+/* Montar o ano: onde serviu (cor do grupo) e círculos para pôr nas equipes do ano novo. */
+.montar__linha { flex-wrap: wrap; }
+.montar__pessoa { flex: 1 1 200px; }
+.montar__nome { color: var(--fanuel-azul); text-decoration: underline; text-underline-offset: 3px; justify-self: start; }
+.montar__antes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.montar__onde { display: inline-flex; align-items: center; gap: var(--space-1); font: 400 14px/20px var(--font-ui); color: var(--ink); }
+.montar__onde::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--cor, var(--ink-muted)); flex: none; }
+.montar__onde strong { font-weight: 600; color: var(--cor); }
+.montar__onde--celula { color: var(--ink-muted); }
+.montar__onde--celula::before { background: none; border: 2px solid var(--ink-muted); width: 6px; height: 6px; }
+.montar__para { display: flex; align-items: center; gap: 0; flex: none; margin-left: auto; }
+.montar__para > .fnl-chamada__apoio { margin-right: var(--space-1); }
+.montar__circulo { width: var(--toque-minimo); height: var(--toque-minimo); display: grid; place-items: center; background: none; border: 0; border-radius: 50%; padding: 0; cursor: pointer; }
+.montar__circulo span { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--cor); color: var(--cor); background: var(--surface); font: 600 14px/1 var(--font-ui); }
+.montar__circulo[aria-pressed="true"] span { background: var(--cor); color: var(--on-color); }
+.montar__circulo:disabled { cursor: default; }
+.montar__circulo:disabled:not([aria-pressed="true"]) span { opacity: .35; }
+@media (max-width: 599px) { .montar__para { margin-left: 0; } }
+.montar__listas { display: grid; gap: var(--space-3); }
+.montar__salvos { display: grid; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--border); }
+.montar__listas .opcoes__item svg { width: 18px; height: 18px; margin-right: var(--space-1); }
+.montar__novo { border: 2px solid var(--fanuel-azul); }

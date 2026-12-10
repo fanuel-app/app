@@ -1,5 +1,6 @@
 // Regras da aba Equipe: agrupar por ministério, contar e escolher quem vem marcado ao trazer o ano anterior.
-import { ErroAmigavel, type CandidatoEquipe, type EquipeDoGrupo, type LinhaEquipe, type MembroEquipe, type MinisterioEquipe, type PapelEquipe } from '../../core/dados/tipos';
+import { normalizar } from '../../core/importacao/texto';
+import { ErroAmigavel, type CandidatoEquipe, type PessoaMontagem, type SlugGrupo, type EquipeDoGrupo, type LinhaEquipe, type MembroEquipe, type MinisterioEquipe, type PapelEquipe } from '../../core/dados/tipos';
 
 /** Roda uma mudança na equipe; mostra o "Desfazer" se algo mudou. Devolve se deu certo. */
 export type Executar = (acao: () => Promise<LinhaEquipe[]>, texto: string) => Promise<boolean>;
@@ -32,3 +33,35 @@ export function resumo(eq: EquipeDoGrupo) {
 
 /** Quem vem marcado ao trazer a equipe do ano anterior: todos, menos quem a coordenação recomendou pausar ou trocar de grupo. */
 export const vemMarcado = (c: CandidatoEquipe) => c.recomendacao !== 'pausar' && c.recomendacao !== 'trocar_grupo';
+
+export type Lista = 'serviram' | 'novos' | 'filtro';
+/**
+ * Filtros da tela Montar o ano. A pessoa aparece se está em pelo menos uma das `listas` escolhidas.
+ * "Serviram" não repete os servos novos (líderes de célula que só serviram nas células), que têm a lista deles.
+ * `doFiltro`: ids de quem atende às condições do novo filtro. `busca` já vem sem acento.
+ */
+export function filtrarMontagem(
+  pessoas: PessoaMontagem[],
+  f: { listas: Lista[]; doFiltro?: string[]; busca: string; soSemEquipe: boolean; grupoAntes: 'todos' | SlugGrupo },
+): PessoaMontagem[] {
+  const naLista = (p: PessoaMontagem) =>
+    (f.listas.includes('serviram') && p.antes.length > 0 && !p.novo && (f.grupoAntes === 'todos' || p.antes.some((a) => a.grupo === f.grupoAntes))) ||
+    (f.listas.includes('novos') && p.novo) ||
+    (f.listas.includes('filtro') && (f.doFiltro ?? []).includes(p.pessoaId));
+  return pessoas.filter((p) =>
+    naLista(p) &&
+    (!f.soSemEquipe || p.agora.length === 0) &&
+    (!f.busca || normalizar(p.nome).includes(f.busca)));
+}
+
+/**
+ * O que a página do Núcleo oferece sobre o ano: em dezembro, começar o ano seguinte; depois de começar e até março,
+ * o atalho para montar a equipe. No resto do ano, nada: as mudanças ficam na aba Equipe de cada grupo. (Março: a validar.)
+ */
+export function passoDoAno(ultimoAno: number, hoje: Date): { acao: 'montar' | 'comecar'; ano: number } | null {
+  const anoHoje = hoje.getFullYear();
+  const mes = hoje.getMonth();
+  if (ultimoAno === anoHoje && mes === 11) return { acao: 'comecar', ano: ultimoAno + 1 };
+  if (ultimoAno > anoHoje || (ultimoAno === anoHoje && mes <= 2)) return { acao: 'montar', ano: ultimoAno };
+  return null;
+}

@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { RepositorioPGliteLocal } from './pglite-local';
 import { gerarDatasetFicticio } from './seed-ficticio';
+import { GRUPOS, type SlugGrupo } from './tipos';
 
 const repo = new RepositorioPGliteLocal();
 beforeAll(async () => {
@@ -89,5 +90,42 @@ describe('equipe e ministérios', () => {
     const c = candidatos.find((x) => gente.some((g) => g.pessoaId === x.pessoaId))!;
     expect(c.linhas.every((l) => l.ministerioId !== min.id)).toBe(true);
     await repo.reabrirMinisterio(min.id);
+  });
+});
+
+describe('montar o ano (Núcleo)', () => {
+  it('mostra quem serviu, quem conduziu célula e quem é servo novo pelas células', async () => {
+    await repo.comecarAno(2027);
+    const lista = await repo.montagemDoAno(2027);
+    expect(lista.some((p) => p.antes.length > 0)).toBe(true);
+    const novos = lista.filter((p) => p.novo);
+    expect(novos.length).toBeGreaterThan(10);
+    // Quem conduziu célula e só serviu no ministério Células é "novo"
+    for (const n of novos) expect(n.conduziuCelula).toBe(true);
+    const r = await repo.resumoEquipes(2027);
+    expect(r).toHaveLength(6);
+  });
+
+  it('com ids, devolve só essas pessoas; o filtro "conduziu célula" acha os condutores', async () => {
+    const condutores = await repo.buscarPorCondicoes([{ tipo: 'conduziu_celula', ano: 2026 }]);
+    expect(condutores.length).toBeGreaterThan(50);
+    const lista = await repo.montagemDoAno(2027, condutores.slice(0, 3).map((p) => p.pessoaId));
+    expect(lista).toHaveLength(3);
+    expect(lista.every((p) => p.conduziuCelula)).toBe(true);
+  });
+
+  it('filtro por ministério acha quem serviu nele no ano, num grupo ou em todos', async () => {
+    const naSecretaria = async (g: SlugGrupo) => {
+      const eq = await repo.equipeDoGrupo(g, 2026);
+      const sec = eq.ministerios.find((m) => m.nome === 'Secretaria');
+      return eq.membros.filter((m) => m.ministerioId === sec?.id).map((m) => m.pessoaId);
+    };
+    const ids = (l: { pessoaId: string }[]) => [...new Set(l.map((p) => p.pessoaId))].sort();
+    const daPerse = await repo.buscarPorCondicoes([{ tipo: 'no_ministerio', grupo: 'perse', ministerio: 'secretaria', ano: 2026 }]);
+    expect(ids(daPerse)).toEqual([...new Set(await naSecretaria('perse'))].sort());
+    const todas = (await Promise.all(GRUPOS.map((g) => naSecretaria(g.slug)))).flat();
+    const deTodos = await repo.buscarPorCondicoes([{ tipo: 'no_ministerio', grupo: 'todos', ministerio: 'Secretaria', ano: 2026 }]);
+    expect(ids(deTodos)).toEqual([...new Set(todas)].sort());
+    expect(ids(deTodos).length).toBeGreaterThan(ids(daPerse).length);
   });
 });

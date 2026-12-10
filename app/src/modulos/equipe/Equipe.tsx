@@ -15,7 +15,7 @@ import './equipe.css';
 type Modo = 'lista' | 'adicionar' | 'trazer' | 'ministerios';
 /** Equipe do grupo no ano, por ministério. Núcleo: a coordenação geral do grupo e a do Fanuel montam; as demais coordenações gerais só veem. */
 export function Equipe({ grupo }: { grupo: SlugGrupo }) {
-  const { dados, versao, ano, anos, perfil, atualizarEstado, escolherAno } = useApp();
+  const { dados, versao, ano, perfil, atualizarEstado } = useApp();
   const pode = !!perfil && podeEditarEquipe(perfil, grupo);
   const [eq, setEq] = useState<EquipeDoGrupo | null>(null);
   const [modo, setModo] = useState<Modo>('lista');
@@ -47,11 +47,6 @@ export function Equipe({ grupo }: { grupo: SlugGrupo }) {
     if (!feito) return;
     try { await dados.desfazerEquipe(feito.antes); setFeito(null); await atualizarEstado(); } catch { setErro('Não consegui desfazer. Tente de novo.'); }
   };
-  const comecarProximo = async () => {
-    await dados.comecarAno(ano + 1);
-    await atualizarEstado();
-    escolherAno(ano + 1);
-  };
   const aoMarcar = (id: string) => setMarcados((m) => (m.includes(id) ? m.filter((x) => x !== id) : [...m, id]));
   const pessoasMarcadas = [...new Set(eq.membros.filter((m) => marcados.includes(m.id)).map((m) => m.pessoaId))];
 
@@ -72,7 +67,6 @@ export function Equipe({ grupo }: { grupo: SlugGrupo }) {
   const tirar = async () => {
     if (await executar(() => dados.tirarDaEquipe(grupo, ano, pessoasMarcadas), `${pessoasMarcadas.length} ${pessoasMarcadas.length === 1 ? 'pessoa saiu' : 'pessoas saíram'} da equipe de ${ano}`)) setMarcados([]);
   };
-  const podeComecarProximo = pode && eq.membros.length > 0 && ano === Math.max(...anos, ano) && !anos.includes(ano + 1);
 
   const toast = feito && (
     <div className="aviso-flutuante">
@@ -106,7 +100,6 @@ export function Equipe({ grupo }: { grupo: SlugGrupo }) {
         <div className="linha-botoes equipe__acoes">
           {eq.membros.length > 0 && <Botao icone="mais" onClick={() => setModo('adicionar')}>Adicionar pessoas</Botao>}
           <Botao variante={eq.membros.length > 0 ? 'secundario' : 'discreto'} onClick={() => setModo('ministerios')}>Ministérios do grupo</Botao>
-          {podeComecarProximo && <Botao variante="discreto" onClick={comecarProximo}>Começar a equipe de {ano + 1}</Botao>}
         </div>
       )}
 
