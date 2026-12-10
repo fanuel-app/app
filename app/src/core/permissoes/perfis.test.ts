@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { ehNucleo, gruposVisiveis, lerPerfilSalvo, PERFIS_DEMONSTRACAO, podeFazerChamada, podeUsarFiltros, podeVerContatos, podeVerGrupo, rotuloPerfil } from './perfis';
+import { ehNucleo, gruposVisiveis, lerPerfilSalvo, PERFIS_DEMONSTRACAO, podeEditarEquipe, podeFazerChamada, podeUsarFiltros, podeVerEquipe, podeVerContatos, podeVerGrupo, rotuloPerfil } from './perfis';
 
 describe('perfis', () => {
   it('coordenação geral de qualquer grupo é do Núcleo e vê todos os grupos', () => {
@@ -25,6 +25,16 @@ describe('perfis', () => {
   it('secretaria vê contatos; coordenação de células não', () => {
     expect(podeVerContatos({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'secretaria' })).toBe(true);
     expect(podeVerContatos({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'celulas' })).toBe(false);
+  });
+  it('equipe: o Núcleo vê, a secretaria não; só a coordenação do próprio grupo (e a do Fanuel) altera', () => {
+    const secretaria = { tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'secretaria' } as const;
+    const crisma = { tipo: 'coord_geral', grupo: 'crisma' } as const;
+    expect(podeVerEquipe(secretaria)).toBe(false);
+    expect(podeVerEquipe(crisma)).toBe(true);
+    expect(podeEditarEquipe(secretaria, 'crisma')).toBe(false);
+    expect(podeEditarEquipe(crisma, 'crisma')).toBe(true);
+    expect(podeEditarEquipe(crisma, 'perse')).toBe(false);
+    expect(podeEditarEquipe({ tipo: 'coord_geral_fanuel' }, 'perse')).toBe(true);
   });
   it('rótulos usam o vocabulário do grupo', () => {
     expect(rotuloPerfil({ tipo: 'coord_geral_fanuel' })).toBe('Coordenação geral do Fanuel');
