@@ -7,7 +7,7 @@ import { useApp } from '../contexto';
 import { NOME_PARTICIPANTE, nomeDoGrupo, temRetiros, type SlugGrupo } from '../dados/tipos';
 import { ARTIGOS } from '../../modulos/ajuda/artigos';
 import { artigoDaTela } from '../../modulos/ajuda/manual';
-import { ehNucleo, papelNoGrupo, podeFazerChamada, podeFazerOrcamento, podeVerFaltas, podeVerFinanceiro, rotuloPerfil, type Perfil } from '../permissoes/perfis';
+import { ehNucleo, papelNoGrupo, podeFazerChamada, podeFazerOrcamento, podeVerEquipe, podeVerFaltas, podeVerFinanceiro, rotuloPerfil, type Perfil } from '../permissoes/perfis';
 
 interface ItemMenu { para: string; rotulo: string; icone: NomeIcone }
 
@@ -40,7 +40,7 @@ function itensDoMenu(grupo: SlugGrupo | null, perfil: Perfil | null): ItemMenu[]
   if (perfil && podeVerFaltas(perfil, grupo)) itens.push({ para: `/g/${grupo}/faltas`, rotulo: 'Faltas', icone: 'alerta' });
   if (perfil && podeVerFaltas(perfil, grupo)) itens.push({ para: `/g/${grupo}/painel`, rotulo: 'Painel', icone: 'painel' });
   itens.push({ para: `/g/${grupo}/carometro`, rotulo: 'Carômetro', icone: 'equipe' });
-  itens.push({ para: `/g/${grupo}/equipe`, rotulo: 'Equipe', icone: 'cracha' });
+  if (perfil && podeVerEquipe(perfil)) itens.push({ para: `/g/${grupo}/equipe`, rotulo: 'Equipe', icone: 'cracha' });
   if (perfil && podeVerFinanceiro(perfil, grupo)) itens.push({ para: `/g/${grupo}/financeiro`, rotulo: 'Financeiro', icone: 'dinheiro' });
   if (perfil && podeFazerOrcamento(perfil, grupo)) itens.push({ para: `/g/${grupo}/orcamento`, rotulo: 'Orçamento', icone: 'dinheiro' });
   if (nucleo) itens.push({ para: '/nucleo', rotulo: 'Núcleo', icone: 'circulos' });

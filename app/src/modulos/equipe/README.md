@@ -1,0 +1,36 @@
+# Módulo: equipe (Equipe e ministérios)
+
+> Camada 1 (técnica).
+
+## Para que serve
+A coordenação geral do grupo (e a do Fanuel) monta a equipe de servos do ano e cuida dos ministérios do grupo, principalmente no começo do ano.
+
+## Grupos que usam
+Todos. A lista de ministérios padrão de cada grupo vem de `tiposDeMinisterio()` em `core/dados/base.ts`; cada grupo pode ampliar, renomear e encerrar a sua.
+
+## Telas
+| Rota | Tela | Perfis que acessam | Artigo do manual |
+|---|---|---|---|
+| `/g/:grupo/equipe` | `Equipe.tsx` (lista por ministério, barra de ações) e, dentro dela, `AdicionarPessoas.tsx`, `TrazerEquipe.tsx`, `MinisteriosDoGrupo.tsx` | Ver: `podeVerEquipe` (Núcleo). Mudar: `podeEditarEquipe` (coordenação geral do próprio grupo e coordenação geral do Fanuel) | `montar-a-equipe.md` |
+
+As três telas internas não têm rota própria: são "modos" da mesma página, e **Voltar** leva à lista.
+
+## Dados
+Sem tabela nova: `equipe_membros` (uma linha por pessoa e ministério) e `ministerios` (migration `20261128000001`). A migration `20261209000001` só acrescenta `anos.equipe_aberta`, para um ano novo aparecer no seletor antes de ter turma. Operações em `core/dados/pglite-equipe.ts`.
+
+## Regras de negócio
+1. Toda mudança devolve como as linhas estavam (`LinhaEquipe[]`); `desfazerEquipe` as restaura. É o "Desfazer" da tela. Nada é apagado: tirar da equipe e encerrar ministério preenchem `deleted_at`.
+2. "Sem ministério" = `ministerio_id` vazio. Ao pôr essa pessoa num ministério, a mesma linha é usada.
+3. Mover para onde a pessoa já está (ou para "sem ministério" quando ela serve em outro) apaga a linha repetida.
+4. `coordenacao`, `secretaria` e `celulas` (`MINISTERIOS_FIXOS`) não encerram: a chamada e Meus crismandos dependem de `secretaria`. Só encerra ministério vazio no ano.
+5. Trazer o ano anterior: ministério encerrado vira "sem ministério"; quem tem recomendação `pausar` ou `trocar_grupo` vem desmarcado (`vemMarcado`, em `regras.ts`).
+6. Papéis aceitos aqui: `coord_geral`, `coord_ministerio`, `servo`. `coord_geral_fanuel` não é mexido por esta tela.
+7. Mensagens de erro do app são `ErroAmigavel` (texto pronto para a pessoa); qualquer outro erro vira uma frase genérica.
+
+## Testes
+`regras.test.ts` (agrupar, contar, quem vem marcado), `core/dados/pglite-equipe.test.ts` (SQL de verdade no PGlite) e `core/permissoes/perfis.test.ts`.
+
+## Pendências
+- Confirmar com a coordenação: só a coordenação geral do próprio grupo altera? (hoje sim; as outras do Núcleo só veem)
+- Células (lotação, pedidos de troca) e o formulário de avaliação dos servos ficam para depois.
+- Fase B: a regra real fica no banco (RLS); aqui só decidimos o que a tela mostra.
