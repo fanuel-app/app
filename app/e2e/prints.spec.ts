@@ -305,6 +305,26 @@ test('prints do manual', async ({ page }) => {
   await destacar(finalizadas);
   await recorte(page, 'montar-o-ano-4', finalizadas);
 
+  // ---------- Como usar os filtros ----------
+  // 2027 já está aberto: os prontos olham 2026. "Serviram nos dois retiros da Persê" e depois "Só em um" também.
+  await abrir(page, '/nucleo/filtros', { tipo: 'coord_geral_fanuel' });
+  const pronto = page.getByRole('button', { name: /^Serviram nos dois retiros da Persê/ });
+  await destacar(pronto);
+  await recorte(page, 'usar-os-filtros-1', page.getByRole('heading', { name: 'Prontos' }), page.locator('.filtros-prontos li').nth(3));
+  await pronto.click();
+  const umSo = page.locator('.montador__quantos label', { hasText: 'Só em um' });
+  await umSo.click();
+  await destacar(umSo);
+  await recorte(page, 'usar-os-filtros-2', page.locator('.montador'));
+  await recorte(page, 'usar-os-filtros-3', page.locator('.filtros-resultado .resultado-topo'), page.locator('.filtros-resultado .lista-servos li').nth(2));
+  await page.getByRole('button', { name: 'Adicionar condição' }).click();
+  await page.getByRole('button', { name: 'Pelo menos uma' }).click();
+  await destacar(page.getByRole('button', { name: 'Pelo menos uma' }));
+  await recortar(page, 'usar-os-filtros-4', [page.locator('.montador__modo'), page.locator('.montador__linha').nth(1)], 900);
+  await page.getByLabel(/Salvar como filtro novo/).fill('Persê ou Goff em 2026');
+  await destacar(page.getByRole('button', { name: 'Salvar filtro' }));
+  await recorte(page, 'usar-os-filtros-5', page.locator('.montador__salvar'));
+
   // ---------- Como montar a equipe e os ministérios do ano ----------
   // Goff traz a equipe de 2026, adiciona uma pessoa sem ministério e distribui.
   await abrir(page, '/g/goff/equipe', COORD_GOFF);

@@ -144,10 +144,27 @@ button { font: inherit; }
 .filtros-prontos__item { display: grid; gap: var(--space-1); width: 100%; height: 100%; text-align: left; padding: var(--space-4); padding-right: var(--space-12); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); cursor: pointer; color: var(--ink); }
 .filtros-prontos__item:hover { background: var(--surface-sunken); }
 .filtros-prontos__item--ativo { border: 2px solid var(--fanuel-azul); background: var(--fanuel-azul-tint); }
-.filtros-prontos__meu { margin-left: var(--space-2); font: 600 12px/16px var(--font-ui); padding: 2px var(--space-2); border-radius: var(--radius-pill); background: var(--surface-sunken); color: var(--ink-muted); vertical-align: middle; }
 .filtros-prontos__apagar { position: absolute; top: var(--space-2); right: var(--space-2); min-height: 36px; font-size: 14px; }
+.filtros-prontos__item:not(.filtros-prontos__item--meu) { padding-right: var(--space-4); }
+.filtros-lista { display: grid; gap: var(--space-3); }
+.filtros-lista > h2 { margin: 0; }
+/* No celular, os filtros viram uma lista curta só com o nome; a explicação aparece nas condições. */
+@media (max-width: 699px) {
+  .filtros-prontos { gap: var(--space-2); }
+  .filtros-prontos__item { min-height: var(--toque-minimo); padding: var(--space-3) var(--space-4); align-content: center; }
+  .filtros-prontos__item--meu { padding-right: var(--space-12); }
+  .filtros-prontos__descricao { display: none; }
+  .filtros-prontos__apagar { top: 50%; transform: translateY(-50%); }
+}
+.montador { display: grid; gap: var(--space-3); scroll-margin-top: calc(var(--space-12) + var(--space-6)); } /* abaixo do topo fixo do celular */
+.montador__modo { display: grid; gap: var(--space-2); }
+.montador__quantos { order: 2; flex: 1 1 100%; border: 0; margin: 0; padding: 0; min-width: 0; }
+.montador__quantos legend { padding: 0; margin-bottom: var(--space-1); }
+.filtros-resultado { display: grid; gap: var(--space-3); }
+.filtros-resultado .resultado-topo { margin-bottom: 0; }
+.filtros-resultado .resultado-topo .linha-botoes { gap: 0 var(--space-2); }
+.filtros-resultado .lista-servos__linha { text-decoration: none; }
 .montador__cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.montador__frases { margin: 0; padding-left: var(--space-6); display: grid; gap: var(--space-1); font: 400 15px/22px var(--font-ui); }
 /* Uma condição: em cima, "Quem"/"e" e o X para remover; embaixo, os campos dividem a linha toda (o ano é mais estreito). */
 .montador__linha { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2) var(--space-3); padding: var(--space-2) var(--space-3) var(--space-3); border-radius: var(--radius-md); background: var(--surface-sunken); }
 .montador__e { flex: 1 0 calc(100% - var(--toque-minimo) - var(--space-3)); align-self: center; font: 600 13px/16px var(--font-ui); text-transform: uppercase; letter-spacing: .04em; color: var(--ink-muted); }

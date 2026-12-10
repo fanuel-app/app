@@ -3,7 +3,7 @@
 import { PGlite } from '@electric-sql/pglite';
 import type { Copia, RepositorioDados } from './repositorio';
 import type {
-  Atribuicao, Carometro, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, NovoEncontro, ConfigGrupo, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, PessoaParecida,
+  Atribuicao, Carometro, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, NovoEncontro, ConfigGrupo, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, FiltroSalvo, ModoFiltro, PessoaParecida,
   ResumoGrupo, ResumoImportacao, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo,
   CandidatoEquipe, EquipeDoGrupo, LinhaEquipe, NovoMembro, PapelEquipe, PessoaMontagem, PessoaParaEquipe, ResumoEquipe,
 } from './tipos';
@@ -29,6 +29,7 @@ const ORDEM_TABELAS = [
   'crisma_matriculas', 'grupo_participantes', 'casas', 'casa_membros', 'salinhas', 'salinha_membros', 'celulas', 'celula_membros',
   'eventos', 'presencas', 'avaliacoes_servo', 'participacoes', 'importacoes', 'importacao_itens',
   'planilhas_conectadas', 'planilha_respostas', 'contatos_familia', 'carteira_acompanhamento', 'pares_conferidos', 'inscricao_respostas',
+  'filtros_salvos',
 ] as const;
 
 export class RepositorioPGliteLocal implements RepositorioDados {
@@ -214,48 +215,92 @@ export class RepositorioPGliteLocal implements RepositorioDados {
     return r.rows.map((x) => x.ano);
   }
 
-  async buscarPorCondicoes(condicoes: Condicao[]): Promise<PessoaFiltrada[]> {
+  async buscarPorCondicoes(condicoes: Condicao[], modo: ModoFiltro = 'todas'): Promise<PessoaFiltrada[]> {
     if (condicoes.length === 0) return [];
     const params: unknown[] = [];
     const p = (v: unknown) => {
       params.push(v);
       return '$' + params.length;
     };
-    const positivas: string[] = [];
-    const negativas: string[] = [];
-    for (const c of condicoes) {
-      if (c.tipo === 'conduziu_celula') {
-        positivas.push(`select m.pessoa_id from celula_membros m join celulas ce on ce.id = m.celula_id join anos a on a.id = ce.ano_id where m.funcao = 'conduz' and a.ano = ${p(c.ano)} and m.deleted_at is null and ce.deleted_at is null`);
-      } else if (c.tipo === 'crismou') {
-        positivas.push(`select cm.pessoa_id from crisma_matriculas cm join anos a on a.id = cm.ano_id where cm.status = 'crismado' and a.ano = ${p(c.ano)} and cm.deleted_at is null`);
-      } else if (c.tipo === 'no_ministerio') {
-        positivas.push(`select em.pessoa_id from equipe_membros em join ministerios m on m.id = em.ministerio_id join grupos g on g.id = em.grupo_id join anos a on a.id = em.ano_id
-          where lower(m.nome) = lower(${p(c.ministerio)}) and a.ano = ${p(c.ano)} and em.deleted_at is null${c.grupo === 'todos' ? '' : ` and g.slug = ${p(c.grupo)}`}`);
-      } else if (c.tipo === 'na_equipe') {
-        positivas.push(`select em.pessoa_id from equipe_membros em join grupos g on g.id = em.grupo_id join anos a on a.id = em.ano_id where g.slug = ${p(c.grupo)} and a.ano = ${p(c.ano)} and em.deleted_at is null`);
-      } else {
-        const tipo = c.tipo === 'participou' || c.tipo === 'nao_participou' ? 'participante' : 'servo';
-        const serie = c.serie === 'qualquer' ? '' : ` and e.serie = ${p(c.serie)}`;
-        const sql = `select pa.pessoa_id from participacoes pa join eventos e on e.id = pa.evento_id join grupos g on g.id = e.grupo_id join anos a on a.id = e.ano_id
-                     where pa.tipo = '${tipo}' and g.slug = ${p(c.grupo)} and a.ano = ${p(c.ano)}${serie} and pa.deleted_at is null and coalesce(pa.status_inscricao, '') <> 'cancelado'`;
-        (c.tipo.startsWith('nao_') ? negativas : positivas).push(sql);
+    const todas = `select id as pessoa_id from pessoas where deleted_at is null`;
+    // Cada condição vira o conjunto de pessoas que a atendem; depois junta com "e" (intersect) ou "ou" (union).
+    const conjunto = (c: Condicao): string => {
+      switch (c.tipo) {
+        case 'conduziu_celula':
+        case 'na_celula':
+          return `select m.pessoa_id from celula_membros m join celulas ce on ce.id = m.celula_id join anos a on a.id = ce.ano_id
+            ${c.tipo === 'na_celula' ? `join ministerios mi on mi.id = ce.ministerio_id join grupos g on g.id = mi.grupo_id` : ''}
+            where m.funcao = '${c.tipo === 'conduziu_celula' ? 'conduz' : 'participante'}' and a.ano = ${p(c.ano)} and m.deleted_at is null and ce.deleted_at is null
+            ${c.tipo === 'na_celula' ? `and g.slug = ${p(c.grupo)}` : ''}`;
+        case 'crismou':
+          return `select cm.pessoa_id from crisma_matriculas cm join anos a on a.id = cm.ano_id where cm.status = 'crismado' and cm.deleted_at is null${c.ano == null ? '' : ` and a.ano = ${p(c.ano)}`}`;
+        case 'no_ministerio':
+          return `select em.pessoa_id from equipe_membros em join ministerios m on m.id = em.ministerio_id join grupos g on g.id = em.grupo_id join anos a on a.id = em.ano_id
+            where lower(m.nome) = lower(${p(c.ministerio)}) and a.ano = ${p(c.ano)} and em.deleted_at is null${c.grupo === 'todos' ? '' : ` and g.slug = ${p(c.grupo)}`}`;
+        case 'na_equipe':
+          return `select em.pessoa_id from equipe_membros em join grupos g on g.id = em.grupo_id join anos a on a.id = em.ano_id where g.slug = ${p(c.grupo)} and a.ano = ${p(c.ano)} and em.deleted_at is null`;
+        case 'sem_equipe':
+          return `${todas} except select em.pessoa_id from equipe_membros em join anos a on a.id = em.ano_id where a.ano = ${p(c.ano)} and em.deleted_at is null`;
+        case 'participou_retiros':
+        case 'serviu_retiros': {
+          // Em quantos retiros do grupo no ano (0 entra: quem não foi a nenhum).
+          const tipo = c.tipo === 'participou_retiros' ? 'participante' : 'servo';
+          return `select x.id as pessoa_id from (
+              select p.id, (select count(distinct e.id) from participacoes pa join eventos e on e.id = pa.evento_id join grupos g on g.id = e.grupo_id join anos a on a.id = e.ano_id
+                            where pa.pessoa_id = p.id and pa.tipo = '${tipo}' and e.tipo = 'retiro' and g.slug = ${p(c.grupo)} and a.ano = ${p(c.ano)}
+                              and pa.deleted_at is null and e.deleted_at is null and coalesce(pa.status_inscricao, '') <> 'cancelado')::int as n
+              from pessoas p where p.deleted_at is null) x
+            where x.n = any(${p(c.quantos)}::int[])`;
+        }
+        default: {
+          const tipo = c.tipo === 'participou' || c.tipo === 'nao_participou' ? 'participante' : 'servo';
+          const serie = c.serie === 'qualquer' ? '' : ` and e.serie = ${p(c.serie)}`;
+          const sql = `select pa.pessoa_id from participacoes pa join eventos e on e.id = pa.evento_id join grupos g on g.id = e.grupo_id join anos a on a.id = e.ano_id
+                       where pa.tipo = '${tipo}' and g.slug = ${p(c.grupo)} and a.ano = ${p(c.ano)}${serie} and pa.deleted_at is null and coalesce(pa.status_inscricao, '') <> 'cancelado'`;
+          return c.tipo.startsWith('nao_') ? `${todas} except ${sql}` : sql;
+        }
       }
-    }
-    // Só condições negativas: parte de todas as pessoas. O distinct abaixo vale para uma condição só (quem foi a vários retiros).
-    const base = positivas.length ? positivas.map((q) => `(${q})`).join(' intersect ') : `(select id as pessoa_id from pessoas where deleted_at is null)`;
-    const ids = negativas.length ? `${base} except ${negativas.map((q) => `(${q})`).join(' except ')}` : base;
+    };
+    const ids = condicoes.map((c) => `(${conjunto(c)})`).join(modo === 'todas' ? ' intersect ' : ' union ');
     const r = await this.pg.query<PessoaFiltrada>(
       `with ids as (select distinct pessoa_id from (${ids}) x), ativo as (select id from anos where ativo limit 1)
-       select p.id as "pessoaId", p.nome, extract(year from age(p.data_nascimento))::int as idade,
+       select p.id as "pessoaId", p.nome, extract(year from age(p.data_nascimento))::int as idade, p.telefone,
               (select max(a.ano) from crisma_matriculas cm join anos a on a.id = cm.ano_id where cm.pessoa_id = p.id and cm.status = 'crismado') as "anoCrisma",
               coalesce((select array_agg(distinct g.slug) from equipe_membros em join grupos g on g.id = em.grupo_id
-                        where em.pessoa_id = p.id and em.ano_id = (select id from ativo) and em.deleted_at is null), '{}') as "gruposNoAno"
+                        where em.pessoa_id = p.id and em.ano_id = (select id from ativo) and em.deleted_at is null), '{}') as "gruposNoAno",
+              coalesce(
+                (select g.slug from equipe_membros em join grupos g on g.id = em.grupo_id join anos a on a.id = em.ano_id
+                  where em.pessoa_id = p.id and em.deleted_at is null order by a.ano desc limit 1),
+                (select g.slug from participacoes pa join eventos e on e.id = pa.evento_id join grupos g on g.id = e.grupo_id
+                  where pa.pessoa_id = p.id and pa.deleted_at is null order by e.data_inicio desc limit 1),
+                'crisma') as grupo
        from pessoas p join ids on ids.pessoa_id = p.id
        where p.deleted_at is null
        order by p.nome_busca`,
       params,
     );
     return r.rows;
+  }
+
+  // ---------- Filtros salvos (Núcleo) ----------
+  async filtrosSalvos(): Promise<FiltroSalvo[]> {
+    const r = await this.pg.query<FiltroSalvo>(`select id, nome, condicoes, modo from filtros_salvos where deleted_at is null order by created_at`);
+    return r.rows;
+  }
+
+  async salvarFiltro(f: FiltroSalvo): Promise<void> {
+    await this.pg.query(
+      `insert into filtros_salvos (id, nome, condicoes, modo) values ($1, $2, $3, $4)
+       on conflict (id) do update set nome = excluded.nome, condicoes = excluded.condicoes, modo = excluded.modo, deleted_at = null`,
+      [f.id, f.nome, JSON.stringify(f.condicoes), f.modo]);
+  }
+
+  async apagarFiltro(id: string): Promise<void> {
+    await this.pg.query(`update filtros_salvos set deleted_at = now() where id = $1`, [id]);
+  }
+
+  async restaurarFiltro(id: string): Promise<void> {
+    await this.pg.query(`update filtros_salvos set deleted_at = null where id = $1`, [id]);
   }
 
   // ---------- Pessoas e importação (P1): implementação em pglite-pessoas.ts ----------

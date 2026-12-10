@@ -149,7 +149,12 @@ Os dados do app começam em **2025**. Não haverá importação de anos anterior
 ### Histórico e filtros prontos
 - Quem **crismou** em cada ano: `crisma_matriculas` com `status = 'crismado'` no `ano_id` daquele ano (um registro de `anos` por ano).
 - Quem **participou** ou **serviu** num retiro: `participacoes.tipo` (`participante` | `servo`) no evento de tipo `retiro`, identificado por `grupo + serie + ano`.
-- A busca (`buscarPorCondicoes`) cruza as condições com `intersect` e as condições "não…" com `except`. Os nomes dos retiros dos outros grupos nos dados fictícios (Mandamentos, Milagres, Ecclesiae, Raízes, Retiro Master 1/2) são **exemplos, a confirmar**.
+- Quem **frequentou** ou **conduziu** célula: `celula_membros.funcao` (`participante` | `conduz`); o grupo vem de `celulas.ministerio_id → ministerios.grupo_id`.
+- Os retiros contam **pela quantidade** no ano (`participou_retiros` / `serviu_retiros` com `quantos`, ex.: `[2]` = nos dois, `[0]` = em nenhum), porque os nomes mudam todo ano.
+- A busca (`buscarPorCondicoes(condicoes, modo)`) transforma cada condição num conjunto de pessoas e cruza com `intersect` (`modo = 'todas'`) ou junta com `union` (`'alguma'`). Condições de "não" partem de todas as pessoas com `except`.
+
+### `filtros_salvos` (migration 20261210000003)
+nome, condicoes (jsonb, no formato de `Condicao` em `app/src/core/dados/tipos.ts`), modo (`todas` | `alguma`). Sem grupo nem ano: vale para todo o Núcleo e os prontos não ficam aqui (são do app, em `modulos/filtros/condicoes.ts`). Acesso: Núcleo. Antes, os filtros ficavam no `localStorage` do aparelho; eles vêm para cá na primeira vez que a tela Filtros abre. Os nomes dos retiros dos outros grupos nos dados fictícios (Mandamentos, Milagres, Ecclesiae, Raízes, Retiro Master 1/2) são **exemplos, a confirmar**.
 
 ### `avaliacoes_servo` (migration 0002)
 pessoa_id, grupo_id, ano_id, avaliador_pessoa_id, recomendacao (`continuar` | `trocar_grupo` | `trocar_ministerio` | `pausar`), pontos_fortes, a_desenvolver, observacao. Uma por pessoa, grupo e ano. Sem nota numérica. Acesso: Núcleo e coordenação geral do grupo.
