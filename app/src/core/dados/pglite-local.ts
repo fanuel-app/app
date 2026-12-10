@@ -316,6 +316,8 @@ export class RepositorioPGliteLocal implements RepositorioDados {
   encerrarMinisterio(id: string, ano: number): Promise<void> { return equipe.encerrarMinisterio(this.pg, id, ano); }
   reabrirMinisterio(id: string): Promise<void> { return equipe.reabrirMinisterio(this.pg, id); }
   comecarAno(ano: number): Promise<void> { return equipe.comecarAno(this.pg, ano); }
+  montagemConcluida(ano: number): Promise<boolean> { return equipe.montagemConcluida(this.pg, ano); }
+  concluirMontagem(ano: number, concluida: boolean): Promise<void> { return equipe.concluirMontagem(this.pg, ano, concluida); }
   montagemDoAno(ano: number, ids?: string[]): Promise<PessoaMontagem[]> { return equipe.montagemDoAno(this.pg, ano, ids); }
   resumoEquipes(ano: number): Promise<ResumoEquipe[]> { return equipe.resumoEquipes(this.pg, ano); }
 

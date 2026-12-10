@@ -52,3 +52,6 @@ button.voltar { background: none; border: 0; padding: 0; cursor: pointer; }
 .montar__salvos { display: grid; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--border); }
 .montar__listas .opcoes__item svg { width: 18px; height: 18px; margin-right: var(--space-1); }
 .montar__novo { border: 2px solid var(--fanuel-azul); }
+.montar__concluir { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2) var(--space-3); }
+.montar__concluir .apoio { display: inline-flex; align-items: center; gap: var(--space-1); }
+.montar__concluir .apoio svg { width: 18px; height: 18px; color: var(--success); flex: none; }

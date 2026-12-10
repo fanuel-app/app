@@ -128,4 +128,13 @@ describe('montar o ano (Núcleo)', () => {
     expect(ids(deTodos)).toEqual([...new Set(todas)].sort());
     expect(ids(deTodos).length).toBeGreaterThan(ids(daPerse).length);
   });
+
+  it('concluir e reabrir a montagem do ano', async () => {
+    await repo.comecarAno(2027);
+    expect(await repo.montagemConcluida(2027)).toBe(false);
+    await repo.concluirMontagem(2027, true);
+    expect(await repo.montagemConcluida(2027)).toBe(true);
+    await repo.concluirMontagem(2027, false);
+    expect(await repo.montagemConcluida(2027)).toBe(false);
+  });
 });

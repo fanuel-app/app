@@ -38,10 +38,12 @@ export function MontarAno() {
   const [anosDados, setAnosDados] = useState<number[]>([]);
   const [feito, setFeito] = useState<{ texto: string; antes: LinhaEquipe[] } | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [concluida, setConcluida] = useState(false);
 
   useEffect(() => {
     Promise.all([dados.montagemDoAno(ano), dados.resumoEquipes(ano)]).then(([l, r]) => { setLista(l); setResumo(r); }, () => setErro('Não consegui abrir esta tela. Recarregue a página.'));
   }, [dados, ano, versao]);
+  useEffect(() => { dados.montagemConcluida(ano).then(setConcluida); }, [dados, ano, versao]);
   useEffect(() => { Promise.all([dados.retiros(), dados.anos()]).then(([r, a]) => { setRetiros(r); setAnosDados(a); }); }, [dados, versao]);
   useEffect(() => { setCondicoes([{ tipo: 'conduziu_celula', ano: ano - 1 }]); }, [ano]);
   useEffect(() => {
@@ -95,6 +97,11 @@ export function MontarAno() {
       await atualizarEstado();
     } catch (e) { setErro(textoDoErro(e)); }
   };
+  /** Concluir tira o atalho do início do Núcleo; reabrir traz de volta. */
+  const marcarConcluida = async (sim: boolean) => {
+    setErro(null);
+    try { await dados.concluirMontagem(ano, sim); await atualizarEstado(); } catch { setErro('Não consegui salvar. Tente de novo.'); }
+  };
   const desfazer = async () => {
     if (!feito) return;
     try { await dados.desfazerEquipe(feito.antes); setFeito(null); await atualizarEstado(); } catch { setErro('Não consegui desfazer. Tente de novo.'); }
@@ -110,7 +117,8 @@ export function MontarAno() {
 
   return (
     <div className="tela">
-      <CabecalhoPagina titulo={`Montar a equipe de ${ano}`}>
+      {/* Depois de finalizadas, a mesma tela serve para ajustar: o título deixa de falar em montar. */}
+      <CabecalhoPagina titulo={concluida ? `Equipes de ${ano}` : `Montar a equipe de ${ano}`}>
         Todos os grupos num lugar só: veja quem serviu em {ano - 1}, os servos novos e quem ainda não está em nenhuma equipe de {ano}.
         {pode ? '' : ' Quem monta é a coordenação geral de cada grupo e a do Fanuel.'}
       </CabecalhoPagina>
@@ -213,7 +221,7 @@ export function MontarAno() {
             {visiveis.slice(0, 300).map((p) => {
               return (
                 <li key={p.pessoaId} className="equipe__linha montar__linha">
-                  <Linha p={p} ano={ano} />
+                  <Linha p={p} ano={ano} rotulo={concluida ? `Equipes de ${ano}` : 'Montar a equipe'} />
                   <div className="montar__para" role="group" aria-label={`Equipes de ${ano} de ${p.nome}`}>
                     <span className="fnl-chamada__apoio">{ano}:</span>
                     {GRUPOS.map((g) => {
@@ -236,6 +244,19 @@ export function MontarAno() {
         </section>
       )}
 
+      {/* No fim da página: quando as equipes estão prontas, o atalho sai do início do Núcleo. */}
+      {pode && (
+        <div className="montar__concluir">
+          {concluida ? (
+            <>
+              <span className="apoio"><Icone nome="check" /> Equipes de {ano} finalizadas: o atalho saiu do início do Núcleo.</span>
+              <Botao variante="discreto" onClick={() => marcarConcluida(false)}>Reabrir</Botao>
+            </>
+          ) : (
+            <Botao variante="secundario" icone="check" onClick={() => marcarConcluida(true)}>Equipes finalizadas</Botao>
+          )}
+        </div>
+      )}
       {feito && (
         <div className="aviso-flutuante">
           <Aviso tipo="sucesso" titulo={feito.texto} acao={<Botao variante="secundario" onClick={desfazer}>Desfazer</Botao>} />
@@ -245,12 +266,12 @@ export function MontarAno() {
   );
 }
 
-function Linha({ p, ano }: { p: PessoaMontagem; ano: number }) {
+function Linha({ p, ano, rotulo }: { p: PessoaMontagem; ano: number; rotulo: string }) {
   const recomendacoes = p.antes.filter((a) => a.recomendacao && a.recomendacao !== 'continuar');
   return (
     <span className="equipe__pessoa montar__pessoa">
       <Link className="fnl-chamada__nome montar__nome" to={`/g/${p.agora[0]?.grupo ?? p.antes[0]?.grupo ?? 'crisma'}/pessoas/${p.pessoaId}`}
-        state={{ voltar: { para: '/nucleo/montar', rotulo: 'Montar a equipe' } }} aria-label={`Ver a ficha de ${p.nome}`}>{p.nome}</Link>
+        state={{ voltar: { para: '/nucleo/montar', rotulo } }} aria-label={`Ver a ficha de ${p.nome}`}>{p.nome}</Link>
       <span className="fnl-chamada__apoio">{p.idade != null ? `${p.idade} anos` : 'Idade não informada'}</span>
       <span className="montar__antes">
         <span className="fnl-chamada__apoio">{ano - 1}:</span>

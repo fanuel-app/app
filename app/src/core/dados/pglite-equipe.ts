@@ -193,6 +193,16 @@ export async function comecarAno(db: PGlite, ano: number): Promise<void> {
   await db.query(`update anos set equipe_aberta = true where id = $1`, [id]);
 }
 
+export async function montagemConcluida(db: Banco, ano: number): Promise<boolean> {
+  const r = await db.query<{ ok: boolean }>(`select montagem_concluida_em is not null as ok from anos where ano = $1 and deleted_at is null`, [ano]);
+  return r.rows[0]?.ok ?? false;
+}
+
+export async function concluirMontagem(db: Banco, ano: number, concluida: boolean): Promise<void> {
+  const id = await idDoAno(db, ano);
+  await db.query(`update anos set montagem_concluida_em = ${concluida ? 'now()' : 'null'}, updated_at = now() where id = $1`, [id]);
+}
+
 /**
  * Pessoas para montar a equipe do ano, de todos os grupos: quem serviu no ano anterior, quem conduziu célula no ano anterior
  * e quem já está numa equipe do ano. Com `ids`, só essas pessoas (resultado de um filtro).
