@@ -295,6 +295,18 @@ O histórico completo da pessoa, entre todos os grupos, fica visível só para a
 - **Convite gera acesso:** a pessoa é incluída na equipe e o acesso acompanha o ano.
 - O adaptador Supabase substitui o local: cópia local + atualização automática ("Atualizado há 2 min"), com edição online.
 - Migração dos dados: reimportação a partir das planilhas, ou importação do "Exportar tudo" do protótipo.
+- **Edição simultânea** (ADR-0011):
+  - **Supabase Realtime** (assinatura de mudanças no Postgres) só nas telas em que várias pessoas mexem ao mesmo tempo:
+    - Equipe (montar a equipe e os ministérios);
+    - Chamada;
+    - check-in de retiro, quando existir.
+  - As outras telas continuam com a atualização normal ao abrir ("Atualizado há X min").
+  - **Presença** (opcional) na Equipe, para mostrar quem está com a tela aberta: "Ana e João estão montando a equipe agora".
+  - **Aviso de conflito com checagem otimista pelo `updated_at`:**
+    - ao salvar, se a linha mudou desde que a pessoa abriu, o app não sobrescreve;
+    - em vez disso, mostra em PT-BR simples algo como "Fulana acabou de mudar isso", com a opção de ver a versão nova.
+    - O Realtime **mostra** o resultado, mas **não impede** que uma gravação apague a outra. Quem impede é a checagem do `updated_at`.
+  - Os avisos do Realtime respeitam o RLS. Por isso, os testes "consegue / não consegue" cobrem também o **recebimento de mudanças** (ex.: um servo não recebe mudanças de outro grupo).
 
 **B3: Proteção e operação**
 - Backup semanal compactado no repositório privado.
@@ -315,6 +327,7 @@ O histórico completo da pessoa, entre todos os grupos, fica visível só para a
     - status dos deploys e Actions;
     - erros do app;
     - última atividade (risco de pausa).
+    - Realtime: pico de conexões simultâneas × 200 e mensagens do mês × 2 milhões (limites do plano gratuito, ADR-0011).
   - **Tráfego:** **a validar** se o Supabase expõe esse número no plano gratuito. Se não expuser, mostro uma estimativa e um link para o painel do Supabase.
   - Avisos críticos (backup parado, banco perto do limite) aparecem também para o Núcleo.
 - **Entregável da fase B:** a Crisma e as equipes usando o sistema de verdade.
