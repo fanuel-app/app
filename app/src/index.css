@@ -148,16 +148,13 @@ button { font: inherit; }
 .filtros-prontos__apagar { position: absolute; top: var(--space-2); right: var(--space-2); min-height: 36px; font-size: 14px; }
 .montador__cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .montador__frases { margin: 0; padding-left: var(--space-6); display: grid; gap: var(--space-1); font: 400 15px/22px var(--font-ui); }
-.montador__linha { display: grid; grid-template-columns: 1fr auto; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface-sunken); align-items: end; }
-.montador__linha .fnl-campo { grid-column: 1 / -1; max-width: none; }
-.montador__e { font: 600 13px/16px var(--font-ui); text-transform: uppercase; letter-spacing: .04em; color: var(--ink-muted); }
-.montador__remover { color: var(--ink-muted); grid-row: 1; grid-column: 2; justify-self: end; }
-@media (min-width: 900px) {
-  .montador__linha { grid-template-columns: 48px 1.4fr 1fr 1.2fr 0.8fr auto; }
-  .montador__linha .fnl-campo { grid-column: auto; }
-  .montador__e { align-self: center; padding-top: var(--space-6); }
-  .montador__remover { grid-row: auto; grid-column: auto; }
-}
+/* Uma condição: em cima, "Quem"/"e" e o X para remover; embaixo, os campos dividem a linha toda (o ano é mais estreito). */
+.montador__linha { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2) var(--space-3); padding: var(--space-2) var(--space-3) var(--space-3); border-radius: var(--radius-md); background: var(--surface-sunken); }
+.montador__e { flex: 1 0 calc(100% - var(--toque-minimo) - var(--space-3)); align-self: center; font: 600 13px/16px var(--font-ui); text-transform: uppercase; letter-spacing: .04em; color: var(--ink-muted); }
+.montador__remover { color: var(--ink-muted); flex: none; margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2)) 0 0; }
+.montador__linha .fnl-campo { order: 1; flex: 1 1 130px; max-width: none; min-width: 0; }
+.montador__linha .fnl-campo:has(select[id$="-tipo"]) { flex: 1.5 1 180px; }
+.montador__linha .fnl-campo:has(select[id$="-ano"]) { flex: 0 1 110px; }
 .montador__salvar { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-end; padding-top: var(--space-3); border-top: 1px solid var(--border); }
 .atalho-servos__logo { width: 64px; height: auto; flex: none; }
 

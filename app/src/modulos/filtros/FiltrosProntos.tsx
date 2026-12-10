@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Aviso, Botao, EstadoVazio, EtiquetaGrupo, Seletor } from '../../design-system/componentes';
-import { Icone } from '../../design-system/icones';
+import { Aviso, Botao, EstadoVazio, EtiquetaGrupo } from '../../design-system/componentes';
 import { useApp } from '../../core/contexto';
 import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import type { ListaEscolhida } from '../carometro/regras';
-import { GRUPOS, nomeDoGrupo, type Condicao, type PessoaFiltrada, type RetiroInfo, type SlugGrupo } from '../../core/dados/tipos';
+import { nomeDoGrupo, type Condicao, type PessoaFiltrada, type RetiroInfo } from '../../core/dados/tipos';
+import { descreverCondicao, gravarSalvos, lerSalvos, type FiltroSalvo } from './condicoes';
+import { LinhaCondicao } from './LinhaCondicao';
 
 // ---------- Filtros prontos (o "caminho do servo") ----------
-interface FiltroSalvo { id: string; nome: string; descricao: string; condicoes: Condicao[]; meu?: boolean }
 
 function prontos(ano: number): FiltroSalvo[] {
   return [
@@ -40,32 +40,6 @@ function prontos(ano: number): FiltroSalvo[] {
   ];
 }
 
-const TIPOS: { valor: Condicao['tipo']; texto: string }[] = [
-  { valor: 'crismou', texto: 'Crismou em' },
-  { valor: 'participou', texto: 'Participou do retiro' },
-  { valor: 'serviu', texto: 'Serviu no retiro' },
-  { valor: 'nao_participou', texto: 'Não participou do retiro' },
-  { valor: 'nao_serviu', texto: 'Não serviu no retiro' },
-  { valor: 'na_equipe', texto: 'Está na equipe de' },
-];
-
-function descreverCondicao(c: Condicao, retiros: RetiroInfo[]): string {
-  if (c.tipo === 'crismou') return `Crismou em ${c.ano}`;
-  if (c.tipo === 'na_equipe') return `Está na equipe de ${nomeDoGrupo(c.grupo)} em ${c.ano}`;
-  const VERBO = { participou: 'Participou de', serviu: 'Serviu em', nao_participou: 'Não participou de', nao_serviu: 'Não serviu em' } as const;
-  const nome = c.serie === 'qualquer'
-    ? `qualquer retiro de ${nomeDoGrupo(c.grupo)}`
-    : `${retiros.find((r) => r.grupo === c.grupo && r.serie === c.serie)?.nome ?? c.serie} (${nomeDoGrupo(c.grupo)})`;
-  return `${VERBO[c.tipo]} ${nome} em ${c.ano}`;
-}
-
-const CHAVE_SALVOS = 'fanuel.filtrosSalvos';
-function lerSalvos(): FiltroSalvo[] {
-  try { return JSON.parse(localStorage.getItem(CHAVE_SALVOS) ?? '[]') as FiltroSalvo[]; } catch { return []; }
-}
-function gravarSalvos(l: FiltroSalvo[]) {
-  try { localStorage.setItem(CHAVE_SALVOS, JSON.stringify(l)); } catch { /* sem armazenamento */ }
-}
 
 /** Filtros por histórico: quem crismou, participou ou serviu em quais retiros. */
 export function FiltrosProntos() {
@@ -183,33 +157,3 @@ export function FiltrosProntos() {
     </div>
   );
 }
-
-function LinhaCondicao({ indice, c, anos, retiros, aoMudar, aoRemover }: {
-  indice: number; c: Condicao; anos: number[]; retiros: RetiroInfo[]; aoMudar: (c: Condicao) => void; aoRemover: () => void;
-}) {
-  const id = (s: string) => `cond-${indice}-${s}`;
-  const mudarTipo = (tipo: Condicao['tipo']) => {
-    if (tipo === 'crismou') aoMudar({ tipo, ano: c.ano });
-    else if (tipo === 'na_equipe') aoMudar({ tipo, grupo: 'grupo' in c ? c.grupo : 'crisma', ano: c.ano });
-    else aoMudar({ tipo, grupo: 'grupo' in c ? c.grupo : 'goff', serie: 'serie' in c ? c.serie : 'qualquer', ano: c.ano });
-  };
-  const gruposComRetiro = GRUPOS.filter((g) => retiros.some((r) => r.grupo === g.slug));
-  return (
-    <div className="montador__linha">
-      <span className="montador__e">{indice === 0 ? 'Quem' : 'e'}</span>
-      <Seletor id={id('tipo')} rotulo="Condição" valor={c.tipo} aoMudar={(v) => mudarTipo(v as Condicao['tipo'])} opcoes={TIPOS.map((t) => [t.valor, t.texto])} />
-      {'grupo' in c && (
-        <Seletor id={id('grupo')} rotulo="Grupo" valor={c.grupo}
-          aoMudar={(v) => aoMudar(c.tipo === 'na_equipe' ? { ...c, grupo: v as SlugGrupo } : { ...c, grupo: v as SlugGrupo, serie: 'qualquer' } as Condicao)}
-          opcoes={(c.tipo === 'na_equipe' ? GRUPOS : gruposComRetiro).map((g) => [g.slug, g.nome])} />
-      )}
-      {'serie' in c && (
-        <Seletor id={id('retiro')} rotulo="Retiro" valor={c.serie} aoMudar={(v) => aoMudar({ ...c, serie: v })}
-          opcoes={[['qualquer', 'Qualquer retiro'], ...[...new Map(retiros.filter((r) => r.grupo === c.grupo).map((r) => [r.serie, r.nome])).entries()]]} />
-      )}
-      <Seletor id={id('ano')} rotulo="Ano" valor={String(c.ano)} aoMudar={(v) => aoMudar({ ...c, ano: Number(v) } as Condicao)} opcoes={anos.map((a) => [String(a), String(a)])} />
-      <button type="button" className="fnl-topo__icone montador__remover" aria-label="Remover condição" onClick={aoRemover}><Icone nome="x" /></button>
-    </div>
-  );
-}
-
