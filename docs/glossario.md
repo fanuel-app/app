@@ -48,7 +48,8 @@ Termos usados **igualmente** nas telas, no código de domínio e em toda a docum
 | **Contato com a família** | Ligação ou mensagem para os responsáveis, registrada na ficha | `contatos_familia` | — |
 | **Avaliação do servo** | Registro da coordenação geral sobre cada servo no ano: recomendação para o próximo ano (continuar, trocar de grupo, trocar de ministério, pausar), pontos fortes, a desenvolver | `avaliacoes_servo` | "nota" |
 | **Caminho do servo** | Sequência típica: crismou → retiros do Goff → serve na Persê → dá célula de Crisma → entra em equipe | — | — |
-| **Filtro pronto** | Busca salva por histórico, em frases: "crismou em 2025 e foi a um retiro do Goff em 2026 e não serviu na Persê" | — | "query", "segmento" (na tela) |
+| **Filtro pronto** | Busca por histórico que já vem no app, em frases, para planejar o ano escolhido olhando o ano anterior: "crismou e foi aos dois retiros do Goff em 2026 e não serviu na Persê" | `filtrosProntos` | "query", "segmento" (na tela) |
+| **Filtro salvo** | Filtro montado e guardado com nome pelo Núcleo. Vale para todo o Núcleo e aparece também em Montar a equipe | `filtros_salvos` | "visão" (é outra coisa: a da lista de Pessoas) |
 | **Carômetro** | Página do app com foto, nome e apelido das pessoas do grupo, separadas por casa, salinha, célula ou ministério. Serve também para uma lista escolhida (Pessoas filtradas, Filtros do Núcleo) | — | — |
 | **Visão salva** | Filtros da lista de Pessoas guardados com um nome, só naquele aparelho | — | "view" |
 | **Participante** | Quem participa de um grupo num ano sem ser da equipe. Na Crisma é crismando; no Acorda a tela usa "voluntário" (**a confirmar**) | `grupo_participantes` | "membro" |

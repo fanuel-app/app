@@ -1,125 +1,183 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { Aviso, Botao, EstadoVazio, EtiquetaGrupo } from '../../design-system/componentes';
 import { useApp } from '../../core/contexto';
 import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
+import { baixarArquivo } from '../../core/arquivos';
+import { hojeIso } from '../../core/datas';
+import { gerarCsv } from '../../core/importacao/planilha';
+import { normalizar } from '../../core/importacao/texto';
 import type { ListaEscolhida } from '../carometro/regras';
-import { nomeDoGrupo, type Condicao, type PessoaFiltrada, type RetiroInfo } from '../../core/dados/tipos';
-import { descreverCondicao, gravarSalvos, lerSalvos, type FiltroSalvo } from './condicoes';
+import { formatarTelefone } from '../pessoas/formato';
+import { nomeDoGrupo, type Condicao, type ModoFiltro, type PessoaFiltrada, type RetiroInfo } from '../../core/dados/tipos';
+import { carregarFiltrosSalvos, descreverFiltro, filtrosProntos, type FiltroSalvo } from './condicoes';
 import { LinhaCondicao } from './LinhaCondicao';
 
-// ---------- Filtros prontos (o "caminho do servo") ----------
-
-function prontos(ano: number): FiltroSalvo[] {
-  return [
-    {
-      id: 'servir-perse', nome: 'Prontos para servir na Persê',
-      descricao: `Crismaram em ${ano - 1}, foram a um retiro do Goff em ${ano} e ainda não serviram na Persê.`,
-      condicoes: [{ tipo: 'crismou', ano: ano - 1 }, { tipo: 'participou', grupo: 'goff', serie: 'qualquer', ano }, { tipo: 'nao_serviu', grupo: 'perse', serie: 'qualquer', ano }],
-    },
-    {
-      id: 'celula-crisma', nome: 'Podem dar célula de Crisma no próximo ano',
-      descricao: `Serviram em pelo menos um retiro da Persê em ${ano}.`,
-      condicoes: [{ tipo: 'serviu', grupo: 'perse', serie: 'qualquer', ano }],
-    },
-    {
-      id: 'dois-perse', nome: 'Serviram nos dois retiros da Persê',
-      descricao: `Serviram no Mandamentos e no Milagres de ${ano}.`,
-      condicoes: [{ tipo: 'serviu', grupo: 'perse', serie: 'mandamentos', ano }, { tipo: 'serviu', grupo: 'perse', serie: 'milagres', ano }],
-    },
-    {
-      id: 'crismou-ano-passado', nome: `Crismaram em ${ano - 1}`,
-      descricao: `Toda a turma que recebeu o Crisma em ${ano - 1}.`,
-      condicoes: [{ tipo: 'crismou', ano: ano - 1 }],
-    },
-    {
-      id: 'dois-retiros-crisma', nome: 'Fizeram os dois retiros da Crisma',
-      descricao: `Participaram do Kerigma e do Jovens Sarados de ${ano}.`,
-      condicoes: [{ tipo: 'participou', grupo: 'crisma', serie: 'kerigma', ano }, { tipo: 'participou', grupo: 'crisma', serie: 'jovens_sarados', ano }],
-    },
-  ];
+/** O que está na tela, guardado na aba do navegador: ao voltar da ficha, o filtro continua como estava. */
+interface Atual { selecionado: string | null; condicoes: Condicao[]; modo: ModoFiltro; busca: string }
+const CHAVE_ATUAL = 'fanuel.filtros.atual';
+const VAZIO: Atual = { selecionado: null, condicoes: [], modo: 'todas', busca: '' };
+function lerAtual(): Atual {
+  try { return { ...VAZIO, ...JSON.parse(sessionStorage.getItem(CHAVE_ATUAL) ?? '{}') }; } catch { return VAZIO; }
 }
 
-
-/** Filtros por histórico: quem crismou, participou ou serviu em quais retiros. */
+/** Filtros por histórico: quem crismou, foi ou serviu nos retiros, frequentou célula ou serviu em qual equipe. */
 export function FiltrosProntos() {
-  const { dados, versao, ano: anoSelecionado } = useApp();
+  const { dados, versao, ano } = useApp();
   const navegar = useNavigate();
   const [retiros, setRetiros] = useState<RetiroInfo[]>([]);
   const [anos, setAnos] = useState<number[]>([]);
-  const [condicoes, setCondicoes] = useState<Condicao[]>([]);
-  const [selecionado, setSelecionado] = useState<string | null>(null);
+  const [atual, setAtual] = useState<Atual>(lerAtual);
+  const { selecionado, condicoes, modo, busca } = atual;
   const [resultado, setResultado] = useState<PessoaFiltrada[] | null>(null);
-  const [salvos, setSalvos] = useState<FiltroSalvo[]>(() => lerSalvos());
+  const [salvos, setSalvos] = useState<FiltroSalvo[]>([]);
   const [nomeNovo, setNomeNovo] = useState('');
-  const [montando, setMontando] = useState(false);
+  const [aviso, setAviso] = useState<{ texto: string; desfazer?: () => void } | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
+  const condicoesRef = useRef<HTMLElement>(null);
 
+  useEffect(() => { try { sessionStorage.setItem(CHAVE_ATUAL, JSON.stringify(atual)); } catch { /* sem armazenamento */ } }, [atual]);
   useEffect(() => { Promise.all([dados.retiros(), dados.anos()]).then(([r, a]) => { setRetiros(r); setAnos(a); }); }, [dados, versao]);
-  const anoAtual = anoSelecionado;
-  const lista = useMemo(() => [...prontos(anoAtual), ...salvos.map((s) => ({ ...s, meu: true }))], [anoAtual, salvos]);
-  // Ao trocar o ano, um filtro pronto selecionado é recalculado para o novo ano.
+  useEffect(() => { carregarFiltrosSalvos(dados).then(setSalvos, () => setErro('Não consegui abrir os filtros salvos. Recarregue a página.')); }, [dados, versao]);
+  useEffect(() => { if (!aviso) return; const t = setTimeout(() => setAviso(null), 10000); return () => clearTimeout(t); }, [aviso]);
+
+  const prontos = useMemo(() => filtrosProntos(ano), [ano]);
+  // Ao trocar o ano, um filtro pronto escolhido é recalculado para o novo ano (ao abrir a tela, continua como estava).
+  const anoAntes = useRef(ano);
   useEffect(() => {
-    const f = prontos(anoAtual).find((x) => x.id === selecionado);
-    if (f) setCondicoes(f.condicoes);
-  }, [anoAtual]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (anoAntes.current === ano) return;
+    anoAntes.current = ano;
+    const f = prontos.find((x) => x.id === selecionado);
+    if (f) setAtual((a) => ({ ...a, condicoes: f.condicoes, modo: f.modo }));
+  }, [prontos]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (condicoes.length === 0) { setResultado(null); return; }
     let vivo = true;
-    dados.buscarPorCondicoes(condicoes).then((r) => { if (vivo) setResultado(r); });
+    dados.buscarPorCondicoes(condicoes, modo).then((r) => { if (vivo) setResultado(r); }, () => { if (vivo) setErro('Não consegui buscar. Tente de novo.'); });
     return () => { vivo = false; };
-  }, [dados, condicoes, versao]);
+  }, [dados, condicoes, modo, versao]);
 
-  const aplicar = (f: FiltroSalvo) => { setSelecionado(f.id); setCondicoes(f.condicoes); setMontando(false); };
-  const novaCondicao = (): Condicao => ({ tipo: 'participou', grupo: 'goff', serie: 'qualquer', ano: anoAtual });
-  const mudar = (i: number, c: Condicao) => { setSelecionado(null); setCondicoes((l) => l.map((x, k) => (k === i ? c : x))); };
-  const remover = (i: number) => { setSelecionado(null); setCondicoes((l) => l.filter((_, k) => k !== i)); };
-  const salvar = () => {
-    const novo: FiltroSalvo = { id: crypto.randomUUID(), nome: nomeNovo.trim(), descricao: condicoes.map((c) => descreverCondicao(c, retiros)).join(' · '), condicoes };
-    const l = [...salvos, novo];
-    setSalvos(l); gravarSalvos(l); setNomeNovo(''); setSelecionado(novo.id);
+  const escolhido: (FiltroSalvo & { descricao?: string }) | null = [...prontos, ...salvos].find((f) => f.id === selecionado) ?? null;
+  const alterado = !!escolhido && (JSON.stringify(escolhido.condicoes) !== JSON.stringify(condicoes) || escolhido.modo !== modo);
+  const meu = escolhido && salvos.some((f) => f.id === escolhido.id) ? escolhido : null;
+
+  const aplicar = (f: FiltroSalvo) => {
+    setAtual({ selecionado: f.id, condicoes: f.condicoes, modo: f.modo, busca: '' });
+    // No celular a lista de filtros é longa: leva direto para as condições e o resultado.
+    requestAnimationFrame(() => condicoesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   };
-  const apagarSalvo = (id: string) => { const l = salvos.filter((s) => s.id !== id); setSalvos(l); gravarSalvos(l); };
+  const novaCondicao = (): Condicao => ({ tipo: 'participou_retiros', grupo: 'goff', quantos: [2], ano: ano - 1 });
+  const mudarCondicoes = (f: (l: Condicao[]) => Condicao[]) => setAtual((a) => ({ ...a, condicoes: f(a.condicoes) }));
+  const limpar = () => setAtual(VAZIO);
 
+  const salvarNovo = async () => {
+    const novo: FiltroSalvo = { id: crypto.randomUUID(), nome: nomeNovo.trim(), condicoes, modo };
+    try { await dados.salvarFiltro(novo); } catch { setErro('Não consegui salvar o filtro. Tente de novo.'); return; }
+    setSalvos((l) => [...l, novo]); setNomeNovo(''); setAtual((a) => ({ ...a, selecionado: novo.id }));
+    setAviso({ texto: `Filtro "${novo.nome}" salvo para todo o Núcleo` });
+  };
+  const salvarMudancas = async () => {
+    if (!meu) return;
+    const f = { ...meu, condicoes, modo };
+    try { await dados.salvarFiltro(f); } catch { setErro('Não consegui salvar o filtro. Tente de novo.'); return; }
+    setSalvos((l) => l.map((x) => (x.id === f.id ? f : x)));
+    setAviso({ texto: `Mudanças salvas em "${f.nome}"` });
+  };
+  const apagar = async (f: FiltroSalvo) => {
+    try { await dados.apagarFiltro(f.id); } catch { setErro('Não consegui apagar o filtro. Tente de novo.'); return; }
+    setSalvos((l) => l.filter((x) => x.id !== f.id));
+    setAviso({
+      texto: `Filtro "${f.nome}" apagado`,
+      desfazer: async () => { await dados.restaurarFiltro(f.id); setSalvos(await carregarFiltrosSalvos(dados)); setAviso(null); },
+    });
+  };
+
+  const visiveis = useMemo(() => {
+    if (!resultado) return [];
+    const b = normalizar(busca.trim());
+    return b ? resultado.filter((p) => normalizar(p.nome).includes(b)) : resultado;
+  }, [resultado, busca]);
+  const nomeArquivo = (escolhido?.nome ?? 'filtro').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const baixar = () => {
+    const linhas = visiveis.map((p) => [p.nome, p.idade, p.anoCrisma, formatarTelefone(p.telefone), p.gruposNoAno.map(nomeDoGrupo).join(', ')]);
+    baixarArquivo(`${nomeArquivo}-${hojeIso()}.csv`, gerarCsv(['Nome', 'Idade', 'Crismou em', 'Celular', 'Serve em'], linhas), 'text/csv;charset=utf-8');
+  };
+  const copiar = async () => {
+    const texto = visiveis.map((p) => [p.nome, formatarTelefone(p.telefone)].filter(Boolean).join(' · ')).join('\n');
+    try {
+      await navigator.clipboard.writeText(texto);
+      setAviso({ texto: `Copiado: ${visiveis.length} ${visiveis.length === 1 ? 'pessoa' : 'pessoas'}, com nome e celular. Cole no WhatsApp ou numa planilha.` });
+    } catch { setErro('Não consegui copiar. Use "Baixar planilha".'); }
+  };
+
+  const antes = ano - 1;
   return (
     <div className="tela">
-      <CabecalhoPagina titulo="Filtros prontos">Encontre pessoas pelo histórico: quem crismou, participou ou serviu em quais retiros. Os filtros prontos usam o ano escolhido.</CabecalhoPagina>
+      <CabecalhoPagina titulo="Filtros">
+        Encontre pessoas pelo histórico: quem crismou, foi ou serviu nos retiros, frequentou célula ou está numa equipe.
+        Os filtros prontos olham o que aconteceu em {antes} para planejar {ano}.
+      </CabecalhoPagina>
+      {erro && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>}
+      {aviso && (
+        <Aviso tipo="sucesso" titulo={aviso.texto}
+          acao={aviso.desfazer ? <Botao variante="secundario" onClick={aviso.desfazer}>Desfazer</Botao> : undefined} />
+      )}
 
-      <ul className="filtros-prontos">
-        {lista.map((f) => (
-          <li key={f.id}>
-            <button type="button" className={`filtros-prontos__item${selecionado === f.id ? ' filtros-prontos__item--ativo' : ''}`} onClick={() => aplicar(f)}>
-              <span className="titulo-3">{f.nome}{f.meu && <span className="filtros-prontos__meu">meu</span>}</span>
-              <span className="apoio">{f.descricao}</span>
-            </button>
-            {f.meu && <button type="button" className="fnl-btn fnl-btn--discreto filtros-prontos__apagar" onClick={() => apagarSalvo(f.id)} aria-label={`Apagar o filtro ${f.nome}`}>Apagar</button>}
-          </li>
-        ))}
-      </ul>
-
-      <section className="cartao">
-        <div className="montador__cab">
-          <h2 className="titulo-3" style={{ margin: 0 }}>{condicoes.length ? 'Condições' : 'Montar meu filtro'}</h2>
-          {!montando && <Botao variante="secundario" icone="busca" onClick={() => { setMontando(true); if (!condicoes.length) setCondicoes([novaCondicao()]); }}>{condicoes.length ? 'Ajustar condições' : 'Montar filtro'}</Botao>}
-        </div>
-        {!montando && condicoes.length > 0 && (
-          <ul className="montador__frases">{condicoes.map((c, i) => <li key={i}>{i > 0 && <strong>e </strong>}{descreverCondicao(c, retiros)}</li>)}</ul>
-        )}
-        {montando && (
+      <section aria-labelledby="titulo-prontos" className="filtros-lista">
+        <h2 id="titulo-prontos" className="titulo-3">Prontos</h2>
+        <ListaFiltros filtros={prontos} selecionado={selecionado} retiros={retiros} aoEscolher={aplicar} />
+        {salvos.length > 0 && (
           <>
-            <p className="apoio">A pessoa precisa atender <strong>todas</strong> as condições.</p>
-            {condicoes.map((c, i) => <LinhaCondicao key={i} indice={i} c={c} anos={anos} retiros={retiros} aoMudar={(x) => mudar(i, x)} aoRemover={() => remover(i)} />)}
+            <h2 className="titulo-3">Salvos pelo Núcleo</h2>
+            <ListaFiltros filtros={salvos} selecionado={selecionado} retiros={retiros} aoEscolher={aplicar} aoApagar={apagar} />
+          </>
+        )}
+      </section>
+
+      <section className="cartao montador" ref={condicoesRef} aria-labelledby="titulo-condicoes">
+        <div className="montador__cab">
+          <div>
+            <h2 id="titulo-condicoes" className="titulo-3" style={{ margin: 0 }}>{escolhido && !alterado ? escolhido.nome : condicoes.length ? 'Meu filtro' : 'Montar meu filtro'}</h2>
+            {escolhido && (alterado || escolhido.descricao) && (
+              <p className="apoio" style={{ margin: 0 }}>{alterado ? `Ajustado a partir de "${escolhido.nome}".` : escolhido.descricao}</p>
+            )}
+          </div>
+          {condicoes.length > 0 && <Botao variante="discreto" icone="x" onClick={limpar}>Limpar</Botao>}
+        </div>
+        {condicoes.length === 0 ? (
+          <div className="linha-botoes">
+            <p className="apoio" style={{ margin: 0, flex: '1 1 260px' }}>Escolha um filtro acima ou monte o seu, juntando condições.</p>
+            <Botao variante="secundario" icone="mais" onClick={() => setAtual({ ...VAZIO, condicoes: [novaCondicao()] })}>Montar filtro</Botao>
+          </div>
+        ) : (
+          <>
+            {condicoes.length > 1 && (
+              <div className="montador__modo" role="group" aria-label="A pessoa precisa atender">
+                <span className="apoio">A pessoa precisa atender</span>
+                <div className="opcoes">
+                  {([['todas', 'Todas as condições'], ['alguma', 'Pelo menos uma']] as [ModoFiltro, string][]).map(([m, t]) => (
+                    <button key={m} type="button" className={`opcoes__item${modo === m ? ' opcoes__item--marcado' : ''}`} aria-pressed={modo === m}
+                      onClick={() => setAtual((a) => ({ ...a, modo: m }))}>{t}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {condicoes.map((c, i) => (
+              <LinhaCondicao key={i} indice={i} c={c} anos={anos} retiros={retiros} ligacao={modo === 'alguma' ? 'ou' : 'e'}
+                aoMudar={(x) => mudarCondicoes((l) => l.map((y, k) => (k === i ? x : y)))} aoRemover={() => mudarCondicoes((l) => l.filter((_, k) => k !== i))} />
+            ))}
             <div className="linha-botoes">
-              <Botao variante="secundario" onClick={() => { setSelecionado(null); setCondicoes((l) => [...l, novaCondicao()]); }}>Adicionar condição</Botao>
-              <Botao variante="discreto" onClick={() => setMontando(false)}>Pronto</Botao>
+              <Botao variante="secundario" icone="mais" onClick={() => mudarCondicoes((l) => [...l, novaCondicao()])}>Adicionar condição</Botao>
+              {meu && alterado && <Botao variante="secundario" onClick={salvarMudancas}>Salvar mudanças em "{meu.nome}"</Botao>}
             </div>
-            {condicoes.length > 0 && (
+            {(!escolhido || alterado) && (
               <div className="montador__salvar">
                 <label className="fnl-campo" htmlFor="nome-filtro" style={{ flex: 1 }}>
-                  <span className="fnl-campo__rotulo">Salvar como filtro pronto</span>
+                  <span className="fnl-campo__rotulo">Salvar como filtro novo (todo o Núcleo vê)</span>
                   <input id="nome-filtro" className="fnl-campo__entrada" value={nomeNovo} onChange={(e) => setNomeNovo(e.target.value)} placeholder="Ex.: Convidar para o Master" />
                 </label>
-                <Botao disabled={!nomeNovo.trim()} onClick={salvar}>Salvar filtro</Botao>
+                <Botao disabled={!nomeNovo.trim()} onClick={salvarNovo}>Salvar filtro</Botao>
               </div>
             )}
           </>
@@ -128,18 +186,31 @@ export function FiltrosProntos() {
 
       {resultado && (
         resultado.length === 0 ? (
-          <EstadoVazio icone="busca" titulo="Ninguém atende a essas condições">Tente tirar ou mudar alguma condição.</EstadoVazio>
+          <EstadoVazio icone="busca" titulo="Ninguém atende a essas condições">Tente marcar outra caixinha, tirar ou mudar alguma condição.</EstadoVazio>
         ) : (
-          <section aria-label="Resultado">
+          <section aria-labelledby="titulo-resultado" className="filtros-resultado">
             <div className="resultado-topo">
-              <p className="titulo-3" style={{ margin: 0 }}>{resultado.length} {resultado.length === 1 ? 'pessoa' : 'pessoas'}</p>
-              <Botao variante="discreto" icone="equipe" onClick={() => navegar('/nucleo/carometro', { state: { ids: resultado.map((p) => p.pessoaId), origem: 'Filtros' } satisfies ListaEscolhida })}>Ver no carômetro</Botao>
+              <h2 id="titulo-resultado" className="titulo-3" style={{ margin: 0 }} aria-live="polite">
+                {busca.trim() ? `${visiveis.length} de ${resultado.length}` : resultado.length} {resultado.length === 1 ? 'pessoa' : 'pessoas'}
+              </h2>
+              <div className="linha-botoes">
+                <Botao variante="discreto" icone="equipe" onClick={() => navegar('/nucleo/carometro', { state: { ids: visiveis.map((p) => p.pessoaId), origem: 'Filtros' } satisfies ListaEscolhida })}>Ver no carômetro</Botao>
+                <Botao variante="discreto" icone="copiar" onClick={copiar}>Copiar nomes e celulares</Botao>
+                <Botao variante="discreto" icone="baixar" onClick={baixar}>Baixar planilha</Botao>
+              </div>
             </div>
-            {resultado.length > 200 && <Aviso tipo="info" titulo={`Mostrando as primeiras 200 de ${resultado.length}`}>Adicione uma condição para refinar.</Aviso>}
+            <label className="fnl-campo" htmlFor="busca-resultado">
+              <span className="fnl-campo__rotulo">Buscar no resultado</span>
+              <input id="busca-resultado" type="search" className="fnl-campo__entrada" value={busca} placeholder="Nome ou parte do nome"
+                onChange={(e) => setAtual((a) => ({ ...a, busca: e.target.value }))} />
+            </label>
+            {visiveis.length === 0 && <p className="apoio">Ninguém com esse nome no resultado.</p>}
+            {visiveis.length > 200 && <Aviso tipo="info" titulo={`Mostrando as primeiras 200 de ${visiveis.length}`}>Busque pelo nome ou adicione uma condição. A planilha e o "Copiar" levam todas.</Aviso>}
             <ul className="lista-servos">
-              {resultado.slice(0, 200).map((p) => (
+              {visiveis.slice(0, 200).map((p) => (
                 <li key={p.pessoaId}>
-                  <div className="lista-servos__linha" style={{ cursor: 'default' }}>
+                  <Link className="lista-servos__linha" to={`/g/${p.grupo}/pessoas/${p.pessoaId}`} state={{ voltar: { para: '/nucleo/filtros', rotulo: 'Filtros' } }}
+                    aria-label={`Ver a ficha de ${p.nome}`}>
                     <span className="lista-servos__pessoa">
                       <span className="fnl-chamada__nome">{p.nome}</span>
                       <span className="fnl-chamada__apoio">{p.idade != null ? `${p.idade} anos` : ''}{p.anoCrisma ? ` · crismou em ${p.anoCrisma}` : ''}</span>
@@ -147,7 +218,7 @@ export function FiltrosProntos() {
                     <span className="lista-servos__etiquetas">
                       {p.gruposNoAno.map((g) => <EtiquetaGrupo key={g} grupo={g}>{nomeDoGrupo(g)}</EtiquetaGrupo>)}
                     </span>
-                  </div>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -155,5 +226,25 @@ export function FiltrosProntos() {
         )
       )}
     </div>
+  );
+}
+
+/** Cartões dos filtros. No celular, só o nome (a explicação aparece nas condições). */
+function ListaFiltros({ filtros, selecionado, retiros, aoEscolher, aoApagar }: {
+  filtros: (FiltroSalvo & { descricao?: string })[]; selecionado: string | null; retiros: RetiroInfo[]; aoEscolher: (f: FiltroSalvo) => void; aoApagar?: (f: FiltroSalvo) => void;
+}) {
+  return (
+    <ul className="filtros-prontos">
+      {filtros.map((f) => (
+        <li key={f.id}>
+          <button type="button" className={`filtros-prontos__item${selecionado === f.id ? ' filtros-prontos__item--ativo' : ''}${aoApagar ? ' filtros-prontos__item--meu' : ''}`}
+            aria-pressed={selecionado === f.id} onClick={() => aoEscolher(f)}>
+            <span className="titulo-3">{f.nome}</span>
+            <span className="apoio filtros-prontos__descricao">{f.descricao ?? descreverFiltro(f, retiros)}</span>
+          </button>
+          {aoApagar && <button type="button" className="fnl-btn fnl-btn--discreto filtros-prontos__apagar" onClick={() => aoApagar(f)} aria-label={`Apagar o filtro ${f.nome}`}>Apagar</button>}
+        </li>
+      ))}
+    </ul>
   );
 }

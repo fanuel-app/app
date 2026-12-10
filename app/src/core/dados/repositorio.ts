@@ -1,6 +1,6 @@
 import type {
   Comparacao, TipoConferencia,
-  Atribuicao, Carometro, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, NovoEncontro, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, PessoaParecida,
+  Atribuicao, Carometro, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, NovoEncontro, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, FiltroSalvo, ModoFiltro, PessoaParecida,
   ResumoGrupo, ResumoImportacao, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo,
   CandidatoEquipe, EquipeDoGrupo, LinhaEquipe, NovoMembro, PapelEquipe, PessoaMontagem, PessoaParaEquipe, ResumoEquipe,
 } from './tipos';
@@ -32,8 +32,15 @@ export interface RepositorioDados {
   retiros(): Promise<RetiroInfo[]>;
   /** Anos com dados (mais recente primeiro). */
   anos(): Promise<number[]>;
-  /** Pessoas que atendem TODAS as condições. */
-  buscarPorCondicoes(condicoes: Condicao[]): Promise<PessoaFiltrada[]>;
+  /** Pessoas que atendem todas as condições (ou pelo menos uma, com `modo = 'alguma'`). */
+  buscarPorCondicoes(condicoes: Condicao[], modo?: ModoFiltro): Promise<PessoaFiltrada[]>;
+  /** Filtros salvos com nome (Filtros e Montar a equipe), para todo o Núcleo. */
+  filtrosSalvos(): Promise<FiltroSalvo[]>;
+  /** Cria ou atualiza pelo id. */
+  salvarFiltro(f: FiltroSalvo): Promise<void>;
+  /** Apaga (soft delete). `restaurarFiltro` desfaz. */
+  apagarFiltro(id: string): Promise<void>;
+  restaurarFiltro(id: string): Promise<void>;
 
   // ---------- Pessoas (P1) ----------
   /** Pessoas ligadas ao grupo no ano: turma (crismandos/participantes), equipe e quem foi aos retiros. */

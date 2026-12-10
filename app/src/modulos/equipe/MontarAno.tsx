@@ -11,7 +11,7 @@ import {
   type Condicao, type LinhaEquipe, type PessoaMontagem, type ResumoEquipe, type RetiroInfo, type SlugGrupo,
 } from '../../core/dados/tipos';
 import { LinhaCondicao } from '../filtros/LinhaCondicao';
-import { descreverCondicao, gravarSalvos, lerSalvos, type FiltroSalvo } from '../filtros/condicoes';
+import { carregarFiltrosSalvos, descreverFiltro, type FiltroSalvo } from '../filtros/condicoes';
 import { filtrarMontagem, textoDoErro, type Lista } from './regras';
 import './equipe.css';
 
@@ -28,7 +28,7 @@ export function MontarAno() {
   const [soSemEquipe, setSoSemEquipe] = useState(false);
   const [grupoAntes, setGrupoAntes] = useState<'todos' | SlugGrupo>('todos');
   const [condicoes, setCondicoes] = useState<Condicao[]>([{ tipo: 'conduziu_celula', ano: ano - 1 }]);
-  const [salvos, setSalvos] = useState<FiltroSalvo[]>(() => lerSalvos());
+  const [salvos, setSalvos] = useState<FiltroSalvo[]>([]);
   const [salvosMarcados, setSalvosMarcados] = useState<string[]>([]);
   const [montando, setMontando] = useState(false);
   // Pessoas de cada filtro ativo: 'novo' (o que está sendo montado) e os salvos marcados, pelo id.
@@ -46,16 +46,17 @@ export function MontarAno() {
   useEffect(() => { dados.montagemConcluida(ano).then(setConcluida); }, [dados, ano, versao]);
   useEffect(() => { Promise.all([dados.retiros(), dados.anos()]).then(([r, a]) => { setRetiros(r); setAnosDados(a); }); }, [dados, versao]);
   useEffect(() => { setCondicoes([{ tipo: 'conduziu_celula', ano: ano - 1 }]); }, [ano]);
+  useEffect(() => { carregarFiltrosSalvos(dados).then(setSalvos, () => setSalvos([])); }, [dados, versao]);
   useEffect(() => {
-    const ativos: [string, Condicao[]][] = [
-      ...salvos.filter((f) => salvosMarcados.includes(f.id)).map((f) => [f.id, f.condicoes] as [string, Condicao[]]),
-      ...(montando ? [['novo', condicoes] as [string, Condicao[]]] : []),
+    const ativos: [string, Condicao[], FiltroSalvo['modo']][] = [
+      ...salvos.filter((f) => salvosMarcados.includes(f.id)).map((f) => [f.id, f.condicoes, f.modo] as [string, Condicao[], FiltroSalvo['modo']]),
+      ...(montando ? [['novo', condicoes, 'todas'] as [string, Condicao[], FiltroSalvo['modo']]] : []),
     ];
     let vivo = true;
     (async () => {
       const r: Record<string, PessoaMontagem[]> = {};
-      for (const [id, cs] of ativos) {
-        const achadas = cs.length ? await dados.buscarPorCondicoes(cs) : [];
+      for (const [id, cs, modo] of ativos) {
+        const achadas = cs.length ? await dados.buscarPorCondicoes(cs, modo) : [];
         r[id] = achadas.length ? await dados.montagemDoAno(ano, achadas.map((p) => p.pessoaId)) : [];
       }
       if (vivo) setResultados(r);
@@ -76,10 +77,10 @@ export function MontarAno() {
     },
     [listas, lista, resultados, busca, soSemEquipe, grupoAntes]);
 
-  const salvar = () => {
-    const novo: FiltroSalvo = { id: crypto.randomUUID(), nome: nomeNovo.trim(), descricao: condicoes.map((c) => descreverCondicao(c, retiros)).join(' · '), condicoes };
-    const l = [...salvos, novo];
-    setSalvos(l); gravarSalvos(l); setNomeNovo('');
+  const salvar = async () => {
+    const novo: FiltroSalvo = { id: crypto.randomUUID(), nome: nomeNovo.trim(), condicoes, modo: 'todas' };
+    try { await dados.salvarFiltro(novo); } catch { setErro('Não consegui salvar o filtro. Tente de novo.'); return; }
+    setSalvos((l) => [...l, novo]); setNomeNovo('');
     // O filtro salvo passa a valer como os outros, já marcado.
     setSalvosMarcados((m) => [...m, novo.id]); setMontando(false);
   };
@@ -151,12 +152,12 @@ export function MontarAno() {
         </div>
         {salvos.length > 0 && (
           <div className="montar__salvos">
-            <span className="fnl-campo__rotulo">Meus filtros</span>
-            <div className="opcoes" role="group" aria-label="Meus filtros">
+            <span className="fnl-campo__rotulo">Filtros salvos</span>
+            <div className="opcoes" role="group" aria-label="Filtros salvos">
               {salvos.map((f) => {
                 const marcado = salvosMarcados.includes(f.id);
                 return (
-                  <button key={f.id} type="button" className={`opcoes__item${marcado ? ' opcoes__item--marcado' : ''}`} aria-pressed={marcado} title={f.descricao} onClick={() => alternarSalvo(f.id)}>
+                  <button key={f.id} type="button" className={`opcoes__item${marcado ? ' opcoes__item--marcado' : ''}`} aria-pressed={marcado} title={descreverFiltro(f, retiros)} onClick={() => alternarSalvo(f.id)}>
                     {marcado && <Icone nome="check" />}{f.nome}{marcado && resultados[f.id] ? ` (${resultados[f.id].length})` : ''}
                   </button>
                 );
@@ -186,7 +187,7 @@ export function MontarAno() {
           {condicoes.length > 0 && (
             <div className="montador__salvar">
               <label className="fnl-campo" htmlFor="montar-nome-filtro" style={{ flex: 1 }}>
-                <span className="fnl-campo__rotulo">Nome para guardar em Meus filtros</span>
+                <span className="fnl-campo__rotulo">Nome para guardar em Filtros salvos</span>
                 <input id="montar-nome-filtro" className="fnl-campo__entrada" value={nomeNovo} onChange={(e) => setNomeNovo(e.target.value)} placeholder="Ex.: Música da Persê" />
               </label>
               <Botao disabled={!nomeNovo.trim()} onClick={salvar}>Salvar filtro</Botao>

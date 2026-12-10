@@ -100,12 +100,27 @@ export const GRUPOS_COM_RETIRO: SlugGrupo[] = ['perse', 'crisma', 'goff', 'maste
 
 /** "qualquer" = qualquer retiro daquele grupo naquele ano. */
 export type Condicao =
-  | { tipo: 'crismou'; ano: number }
+  /** `ano: null` = crismou em qualquer ano. */
+  | { tipo: 'crismou'; ano: number | null }
   | { tipo: 'conduziu_celula'; ano: number }
-  | { tipo: 'participou' | 'serviu' | 'nao_participou' | 'nao_serviu'; grupo: SlugGrupo; serie: string | 'qualquer'; ano: number }
+  /** Em quantos retiros do grupo, no ano, a pessoa participou ou serviu (ex.: [2] = nos dois; [1, 2] = em pelo menos um; [0] = em nenhum).
+   *  Pela quantidade e não pelo nome, porque os nomes dos retiros mudam todo ano (menos os da Crisma). */
+  | { tipo: 'participou_retiros' | 'serviu_retiros'; grupo: SlugGrupo; quantos: number[]; ano: number }
+  /** Frequentou uma célula do grupo no ano (sem ser líder). */
+  | { tipo: 'na_celula'; grupo: SlugGrupo; ano: number }
   | { tipo: 'na_equipe'; grupo: SlugGrupo; ano: number }
+  /** Não está em nenhuma equipe no ano. */
+  | { tipo: 'sem_equipe'; ano: number }
   /** Pelo nome do ministério, para juntar o mesmo ministério de vários grupos (ex.: todas as Secretarias). */
-  | { tipo: 'no_ministerio'; grupo: SlugGrupo | 'todos'; ministerio: string; ano: number };
+  | { tipo: 'no_ministerio'; grupo: SlugGrupo | 'todos'; ministerio: string; ano: number }
+  /** Antigas (um retiro pelo nome). Filtros guardados antes viram `participou_retiros`/`serviu_retiros` ao abrir (ver `atualizarCondicao`). */
+  | { tipo: 'participou' | 'serviu' | 'nao_participou' | 'nao_serviu'; grupo: SlugGrupo; serie: string | 'qualquer'; ano: number };
+
+/** A pessoa precisa atender todas as condições, ou pelo menos uma. */
+export type ModoFiltro = 'todas' | 'alguma';
+
+/** Filtro guardado com nome. Fica no banco, para todo o Núcleo. */
+export interface FiltroSalvo { id: string; nome: string; condicoes: Condicao[]; modo: ModoFiltro }
 
 export interface PessoaFiltrada {
   pessoaId: string;
@@ -113,6 +128,9 @@ export interface PessoaFiltrada {
   idade: number | null;
   anoCrisma: number | null;
   gruposNoAno: SlugGrupo[]; // equipes em que serve no ano ativo
+  telefone: string | null;
+  /** Grupo em que a ficha abre: onde serve no ano ativo, senão o último grupo por onde passou. */
+  grupo: SlugGrupo;
 }
 
 // ---------- Pessoas (P1) ----------

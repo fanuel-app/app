@@ -205,12 +205,25 @@ export function gerarDatasetFicticio(op: OpcoesSeed = {}): Dataset {
       pontos_fortes: faker.helpers.arrayElement(FORTES), a_desenvolver: faker.helpers.arrayElement(DESENVOLVER),
     });
   }
-  gerarHistorico(d, { ano, hoje, anoId, grupoId, equipePorGrupo: equipePorGrupo(d), servos, novaPessoa });
+  const turmaPassada = gerarHistorico(d, { ano, hoje, anoId, grupoId, equipePorGrupo: equipePorGrupo(d), servos, novaPessoa });
   // Servos novos pelo caminho do servo: jovens que só conduziram célula este ano (prontos para entrar numa equipe no ano que vem).
   // Fica no fim para não mudar o resto dos dados fictícios.
   for (const celula of celulaIds.slice(0, 20)) {
     const jovem = equipe('crisma', 'servo', 'celulas', novaPessoa(17, 19));
     d.celula_membros.push({ id: uuid(), celula_id: celula, pessoa_id: jovem.id, funcao: 'conduz' });
+  }
+  // Células do Goff no ano (quinzenais): servos do Goff conduzem; parte da turma que crismou no ano passado frequenta.
+  if (minId.goff.celulas) {
+    const lideres = equipePorGrupo(d).get(grupoId.goff) ?? [];
+    const goffIds = Array.from({ length: 8 }, (_, i) => {
+      const id = uuid();
+      d.celulas.push({ id, ministerio_id: minId.goff.celulas, ano_id: anoId, numero: i + 1, regiao: faker.helpers.arrayElement(REGIOES), dia_semana: 'quinta', frequencia: 'quinzenal' });
+      if (lideres[i]) d.celula_membros.push({ id: uuid(), celula_id: id, pessoa_id: lideres[i], funcao: 'conduz' });
+      return id;
+    });
+    turmaPassada.forEach((pessoaId, i) => {
+      if (faker.datatype.boolean(0.4)) d.celula_membros.push({ id: uuid(), celula_id: goffIds[i % goffIds.length], pessoa_id: pessoaId, funcao: 'participante' });
+    });
   }
   return d;
 }
@@ -252,7 +265,8 @@ interface CtxHistorico {
  * o ano de 2025 (início dos dados do app), quem crismou em 2025, retiros de 2025 e 2026 de todos os grupos e quem participou/serviu.
  * Segue o caminho real: crisma → retiros do Goff → serve na Persê → dá célula de Crisma → equipe.
  */
-function gerarHistorico(d: Dataset, c: CtxHistorico) {
+/** Devolve quem crismou no ano passado (para as células do Goff). */
+function gerarHistorico(d: Dataset, c: CtxHistorico): unknown[] {
   const anoIdPor = new Map<number, string>([[c.ano, c.anoId]]);
   // Os dados do app começam em 2025: não existe histórico anterior.
   for (let a = PRIMEIRO_ANO; a < c.ano; a++) {
@@ -334,5 +348,5 @@ function gerarHistorico(d: Dataset, c: CtxHistorico) {
     }
     const inter = c.equipePorGrupo.get(c.grupoId.inter) ?? [];
     for (const g of GRUPOS) for (const r of RETIROS_POR_GRUPO[g.slug]) for (const pid of inter) if (faker.datatype.boolean(0.25)) part(`${g.slug}:${r.serie}:${a}`, pid, 'servo', 'Intercessão');
-  }
+  }  return jovens.map((j) => j.id);
 }
