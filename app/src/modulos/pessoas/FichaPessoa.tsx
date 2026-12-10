@@ -5,11 +5,12 @@ import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { NOME_PARTICIPANTE, nomeDoGrupo, type Ficha, type PessoaComparavel, type SlugGrupo } from '../../core/dados/tipos';
 import { podeEditarPessoas, podeVerContatos } from '../../core/permissoes/perfis';
-import { formatarData, formatarTelefone, linkWhatsapp, mascararCpf } from './formato';
+import { formatarData, formatarIdade, formatarTelefone, linkWhatsapp, mascararCpf } from './formato';
 import { SaidaTurma } from './SaidaTurma';
 import { semelhantes } from './semelhantes';
 import { EtiquetaCasa } from './EtiquetaCasa';
 import { AdicionarIrmao } from './AdicionarIrmao';
+import { FotoDrive } from '../carometro/FotoDrive';
 
 type Aba = 'dados' | 'familia' | 'historico';
 
@@ -67,11 +68,11 @@ export function FichaPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoaId: s
         : <Link to=".." relative="path" className="voltar"><Icone nome="voltar" />Pessoas</Link>}
 
       <section className="fnl-ficha ficha-topo" style={{ ['--grupo' as string]: `var(--grupo-${grupo})` }}>
-        <div className="fnl-ficha__inicial" aria-hidden="true">{iniciais}</div>
+        <FotoDrive key={ficha.fotoDriveId} driveId={ficha.fotoDriveId} className="ficha-foto" reserva={<div className="fnl-ficha__inicial" aria-hidden="true">{iniciais}</div>} />
         <div className="fnl-ficha__corpo">
           <h1 className="fnl-ficha__nome">{ficha.nome}</h1>
           <p className="apoio">
-            {[ficha.apelido && `“${ficha.apelido}”`, ficha.idade != null && `${ficha.idade} anos`].filter(Boolean).join(' · ') || ' '}
+            {[ficha.apelido && `“${ficha.apelido}”`, ficha.idade != null && formatarIdade(ficha.idade)].filter(Boolean).join(' · ') || ' '}
           </p>
           <div className="fnl-ficha__etiquetas">
             {situacaoNoGrupo && <EtiquetaGrupo grupo={grupo}>{nomeDoGrupo(grupo)} {ano} · {situacaoNoGrupo === 'Participante' ? NOME_PARTICIPANTE[grupo].um : situacaoNoGrupo}</EtiquetaGrupo>}
@@ -97,7 +98,7 @@ export function FichaPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoaId: s
         <div role="tabpanel" id="painel-dados" aria-labelledby="aba-dados" className="tela">
           <section className="cartao">
             <dl className="ficha-dados">
-              <Dado rotulo="Nascimento">{ficha.dataNascimento ? `${formatarData(ficha.dataNascimento)}${ficha.idade != null ? ` (${ficha.idade} anos)` : ''}` : null}</Dado>
+              <Dado rotulo="Nascimento">{ficha.dataNascimento ? `${formatarData(ficha.dataNascimento)}${ficha.idade != null ? ` (${formatarIdade(ficha.idade)})` : ''}` : null}</Dado>
               {contatos && (
                 <Dado rotulo="Celular">{ficha.telefone && <Telefone t={ficha.telefone} />}</Dado>
               )}
@@ -115,7 +116,7 @@ export function FichaPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoaId: s
               {(ficha.salinha || ficha.celula) && <Dado rotulo="Salinha">{ficha.salinha}</Dado>}
               {(ficha.salinha || ficha.celula) && <Dado rotulo="Célula">{ficha.celula}</Dado>}
               {contatos && <Dado rotulo="Observações">{ficha.observacoes}</Dado>}
-              <Dado rotulo="Foto">{ficha.temFoto ? 'Tem (no Drive)' : 'Não tem'}</Dado>
+              <Dado rotulo="Foto">{ficha.fotoDriveId ? 'Tem (no Drive)' : 'Não tem'}</Dado>
             </dl>
             {!contatos && <p className="apoio">Celular, endereço, CPF, sacramentos, observações e respostas da inscrição aparecem só para a coordenação e a secretaria.</p>}
           </section>
@@ -189,7 +190,6 @@ export function FichaPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoaId: s
               {contatos ? (
                 <dl className="ficha-dados">
                   <Dado rotulo="Celular">{r.telefone && <Telefone t={r.telefone} />}</Dado>
-                  <Dado rotulo="E-mail">{r.email}</Dado>
                 </dl>
               ) : <p className="apoio">Os contatos aparecem só para a coordenação e a secretaria.</p>}
             </section>

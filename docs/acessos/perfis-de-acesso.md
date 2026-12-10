@@ -25,6 +25,8 @@
 
 **Pessoas:** todos do grupo veem a lista e a ficha. Celular, endereço, CPF, sacramentos, contatos dos responsáveis, observações e respostas da inscrição: coordenações gerais e secretaria. Histórico em todos os grupos: todos os perfis que entram no app. Criar, editar, apagar e importar (inclusive **Importar histórico**): coordenação geral do grupo, secretaria do grupo e coordenação geral do Fanuel.
 
+**Foto na ficha:** igual ao carômetro. Todos do grupo veem, mas **a foto só aparece para quem tem acesso à pasta de fotos no Drive**; para os outros, aparecem as iniciais. Colocar, trocar ou remover: quem pode editar a ficha.
+
 **Repetidas e irmãos:** quem edita as pessoas do grupo. A comparação usa as fichas de todos os grupos. Os irmãos na ficha aparecem para quem vê contatos.
 
 **Carômetro:** todos do grupo veem a página do grupo, com nome e apelido. O Núcleo também vê o carômetro do resultado de **Filtros**, com pessoas de todos os grupos. **A foto só aparece para quem tem acesso à pasta de fotos no Drive**; para os outros, aparece a inicial. Quem dá acesso às fotos é o dono da pasta, no Drive.

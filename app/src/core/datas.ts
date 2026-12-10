@@ -3,6 +3,12 @@ export function hojeIso(d = new Date()): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+/** Idade em anos completos, pelo relógio do aparelho. Sem data, ou com data no futuro: null. */
+export function idadeEm(nascimento: string | null | undefined, hoje = hojeIso()): number | null {
+  if (!nascimento || !/^\d{4}-\d{2}-\d{2}$/.test(nascimento) || nascimento > hoje) return null;
+  return Number(hoje.slice(0, 4)) - Number(nascimento.slice(0, 4)) - (hoje.slice(5) < nascimento.slice(5) ? 1 : 0);
+}
+
 const FORMATOS = {
   /** "sábado, 8 de fevereiro" */
   longo: { weekday: 'long', day: 'numeric', month: 'long' },

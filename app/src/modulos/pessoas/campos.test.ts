@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { linkDrive } from './formato';
 import { arrumarNome, assinatura, converterLinha, lerCpf, lerData, lerDriveId, lerSimNao, lerTelefone, mapearColunas, reconhecer } from './campos';
 import { cpfValido } from './schemas';
 
@@ -29,6 +30,7 @@ describe('reconhecer colunas', () => {
     expect(lerDriveId(`https://drive.google.com/open?id=${id}, https://drive.google.com/open?id=outroArquivo12345`)).toBe(id);
     expect(lerDriveId('https://exemplo.com/foto.jpg?id=1AbCdEfGhIjKlMn')).toBeNull();
     expect(lerDriveId('minha foto')).toBeNull();
+    expect(lerDriveId(linkDrive(id))).toBe(id); // o link que o formulário mostra ao editar
     const cab = ['Nome completo', 'Foto do crismando'];
     const m = mapearColunas(cab);
     expect(converterLinha(['Pessoa Inventada', `https://drive.google.com/open?id=${id}`], cab, m, 2).dados.fotoDriveId).toBe(id);
@@ -101,7 +103,7 @@ describe('converter linha', () => {
     expect(r.avisos).toEqual([]);
     expect(r.dados).toEqual({
       nome: 'João Pedro Souza', dataNascimento: '2010-04-10', telefone: '31988887777', cpf: '52998224725',
-      responsaveis: [{ nome: 'Ana Souza', parentesco: 'Mãe', telefone: '31977776666', email: null }],
+      responsaveis: [{ nome: 'Ana Souza', parentesco: 'Mãe', telefone: '31977776666' }],
       consentimentoDados: true, consentimentoImagem: false, batismoParoquia: 'Paróquia X',
     });
   });

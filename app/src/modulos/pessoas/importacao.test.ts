@@ -89,20 +89,29 @@ describe('importação de ponta a ponta (dados fictícios)', () => {
     expect(await anoEscolar()).toBeUndefined();
   }, 60_000);
 
-  it('grava a foto, mantém ao editar pelo formulário e desfaz', async () => {
+  it('grava a foto, mantém quando a edição ou a planilha não trazem foto, remove e desfaz', async () => {
     const repo = new RepositorioPGliteLocal();
     await repo.iniciar();
     await repo.carregarDataset(gerarDatasetFicticio({ hoje: new Date('2026-11-28T12:00:00') }));
     const id = await repo.criarPessoa({ nome: 'Pessoa Inventada Sem Foto' }, 'crisma', 2026);
-    expect((await repo.ficha(id, 2026, 'crisma'))!.temFoto).toBe(false);
+    expect((await repo.ficha(id, 2026, 'crisma'))!.fotoDriveId).toBeNull();
     const r = await repo.importar({
       grupo: 'crisma', ano: 2026, arquivo: 'x.csv', assinatura: 'x', mapeamento: {},
       linhas: [{ linha: 2, dados: { nome: 'Pessoa Inventada Sem Foto', fotoDriveId: 'arquivoInventado123' }, decisao: { tipo: 'atualizar', pessoaId: id } }],
     });
-    expect((await repo.ficha(id, 2026, 'crisma'))!.temFoto).toBe(true);
+    expect((await repo.ficha(id, 2026, 'crisma'))!.fotoDriveId).toBe('arquivoInventado123');
     await repo.atualizarPessoa(id, { nome: 'Pessoa Inventada Com Foto' });
     expect((await repo.entradaDaPessoa(id)).fotoDriveId).toBe('arquivoInventado123');
+    // Planilha sem foto (ou com a coluna vazia) não apaga a que já existe.
+    await repo.importar({
+      grupo: 'crisma', ano: 2026, arquivo: 'y.csv', assinatura: 'y', mapeamento: {},
+      linhas: [{ linha: 2, dados: { nome: 'Pessoa Inventada Com Foto', fotoDriveId: null }, decisao: { tipo: 'atualizar', pessoaId: id } }],
+    });
+    expect((await repo.entradaDaPessoa(id)).fotoDriveId).toBe('arquivoInventado123');
+    // "Remover foto" no formulário manda null.
+    await repo.atualizarPessoa(id, { nome: 'Pessoa Inventada Com Foto', fotoDriveId: null });
+    expect((await repo.ficha(id, 2026, 'crisma'))!.fotoDriveId).toBeNull();
     await repo.desfazerImportacao(r.id);
-    expect((await repo.ficha(id, 2026, 'crisma'))!.temFoto).toBe(false);
+    expect((await repo.ficha(id, 2026, 'crisma'))!.fotoDriveId).toBeNull();
   }, 60_000);
 });

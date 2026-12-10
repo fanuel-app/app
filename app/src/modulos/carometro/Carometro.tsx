@@ -6,24 +6,16 @@ import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import { buscaCombina, normalizar } from '../../core/importacao/texto';
 import { podeEditarPessoas } from '../../core/permissoes/perfis';
 import { doGrupo, NOME_PARTICIPANTE, type Carometro as DadosCarometro, type PessoaCarometro, type SlugGrupo } from '../../core/dados/tipos';
-import { enderecoFoto, quemAparece, secoes, separacoesPossiveis, type ListaEscolhida, type QuemAparece, type Separacao } from './regras';
+import { FotoDrive } from './FotoDrive';
+import { quemAparece, secoes, separacoesPossiveis, type ListaEscolhida, type QuemAparece, type Separacao } from './regras';
 
 const NOME_SEPARACAO: Record<Separacao, string> = { casa: 'Casa', salinha: 'Salinha', celula: 'Célula', ministerio: 'Ministério', alfabetica: 'Ordem alfabética' };
 
-function Foto({ p }: { p: PessoaCarometro }) {
-  const [falhou, setFalhou] = useState(false);
-  return (
-    <div className="carometro__foto">
-      {p.fotoDriveId && !falhou
-        ? <img src={enderecoFoto(p.fotoDriveId)} alt="" loading="lazy" referrerPolicy="no-referrer" width={160} height={200} onError={() => setFalhou(true)} />
-        : <span className="carometro__inicial" aria-hidden="true">{p.nome.trim()[0]?.toUpperCase()}</span>}
-    </div>
-  );
-}
-
 const Conteudo = ({ p }: { p: PessoaCarometro }) => (
   <>
-    <Foto p={p} />
+    <div className="carometro__foto">
+      <FotoDrive driveId={p.fotoDriveId} reserva={<span className="carometro__inicial" aria-hidden="true">{p.nome.trim()[0]?.toUpperCase()}</span>} />
+    </div>
     <span className="carometro__nome">{p.nome}</span>
     {p.apelido && <span className="carometro__apelido">{p.apelido}</span>}
   </>

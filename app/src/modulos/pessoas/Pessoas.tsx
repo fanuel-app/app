@@ -11,7 +11,7 @@ import { NOME_PARTICIPANTE, doGrupo, type PessoaLista, type SlugGrupo } from '..
 import { podeEditarPessoas, podeVerContatos } from '../../core/permissoes/perfis';
 import type { ListaEscolhida } from '../carometro/regras';
 import { semelhantes } from './semelhantes';
-import { formatarData, formatarTelefone } from './formato';
+import { formatarData, formatarTelefone, formatarIdade } from './formato';
 
 interface Filtros { busca: string; vinculo: 'todos' | 'turma' | 'equipe' | 'retiro'; situacao: 'atuais' | 'sairam' | 'todas'; casa: string; anoEscolar: string }
 const INICIAL: Filtros = { busca: '', vinculo: 'todos', situacao: 'atuais', casa: 'todas', anoEscolar: 'todos' };
@@ -246,7 +246,7 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
 /** O motivo da saída pode ser pessoal: só para quem vê contatos. */
 function descricao(p: PessoaLista, umDaTurma: string, verMotivo: boolean): string {
   const partes: string[] = [];
-  if (p.idade != null) partes.push(`${p.idade} anos`);
+  if (p.idade != null) partes.push(formatarIdade(p.idade));
   if (p.anoEscolar) partes.push(p.anoEscolar);
   if (p.situacao === 'saiu') partes.push(`Saiu${p.saida?.data ? ` em ${formatarData(p.saida.data)}` : ''}${verMotivo && p.saida?.motivo ? ` (${p.saida.motivo})` : ''}`);
   else if (p.situacao === 'crismado') partes.push('Crismou');

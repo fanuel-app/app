@@ -8,7 +8,7 @@ export interface Familia { pessoas: PessoaComparavel[]; motivos: string[]; pares
 export interface Semelhantes { repetidas: Repetida[]; familias: Familia[] }
 interface Montagem { pessoas: Map<string, PessoaComparavel>; motivos: Set<string>; pares: [string, string][]; pendentes: [string, string][] }
 
-/** Um mesmo contato em mais gente que isso é número genérico ("não tenho"), não família. */
+/** Um mesmo celular em mais gente que isso é número genérico ("não tenho"), não família. */
 const MAXIMO_POR_CONTATO = 6;
 
 const primeiro = (n: string) => normalizar(n).split(' ')[0];
@@ -21,7 +21,7 @@ function mesmoPrimeiroNome(a: string, b: string): boolean {
   return x === y || (Math.min(x.length, y.length) >= 5 && x.slice(-1) === y.slice(-1) && distancia(x, y, 1) <= 1);
 }
 
-const contatosResp = (p: PessoaComparavel) => p.responsaveis.flatMap((r) => [r.telefone && `tel:${r.telefone}`, r.email && `mail:${r.email.toLowerCase()}`].filter(Boolean) as string[]);
+const celularesResp = (p: PessoaComparavel) => p.responsaveis.flatMap((r) => (r.telefone ? [r.telefone] : []));
 
 /** Por que as duas fichas parecem a mesma pessoa; null se não parecem. */
 function motivoRepetida(a: PessoaComparavel, b: PessoaComparavel): string | null {
@@ -35,8 +35,8 @@ function motivoRepetida(a: PessoaComparavel, b: PessoaComparavel): string | null
   const outraPessoa = !!(a.cpf && b.cpf && a.cpf !== b.cpf && a.dataNascimento && b.dataNascimento);
   if (identico && !outraPessoa) return 'mesmo nome';
   if (a.telefone && a.telefone === b.telefone) return 'nome parecido e mesmo celular';
-  const doB = new Set(contatosResp(b));
-  return contatosResp(a).some((c) => doB.has(c)) ? 'nome parecido e mesmo responsável' : null;
+  const doB = new Set(celularesResp(b));
+  return celularesResp(a).some((c) => doB.has(c)) ? 'nome parecido e mesmo responsável' : null;
 }
 
 /** Chaves que juntam quem vale a pena comparar (evita comparar todo mundo com todo mundo). */
@@ -58,7 +58,7 @@ export function semelhantes({ pessoas, conferidos }: Comparacao): Semelhantes {
   const repetidas = new Map<string, Repetida>();
   paraCadaPar(grupos(pessoas, (p) => [
     p.cpf && `cpf:${p.cpf}`, p.dataNascimento && `nasc:${p.dataNascimento}`, p.telefone && `tel:${p.telefone}`,
-    `nome:${primeiro(p.nome).slice(0, 3)}`, ...contatosResp(p).map((c) => `resp:${c}`),
+    `nome:${primeiro(p.nome).slice(0, 3)}`, ...celularesResp(p).map((c) => `resp:${c}`),
   ]), (a, b) => {
     const k = chavePar(a.id, b.id);
     if (repetidas.has(k) || diferentes.has(k) || irmaosConfirmados.has(k) || !(a.naTurma || b.naTurma)) return;
@@ -66,7 +66,7 @@ export function semelhantes({ pessoas, conferidos }: Comparacao): Semelhantes {
     if (motivo) repetidas.set(k, { a, b, motivo });
   });
 
-  // Irmãos: mesmo celular ou e-mail de responsável; ou mesmo nome de responsável junto com o mesmo sobrenome.
+  // Irmãos: mesmo celular de responsável; ou mesmo nome de responsável junto com o mesmo sobrenome.
   const ligacoes = new Map<string, { a: PessoaComparavel; b: PessoaComparavel; motivos: Set<string> }>();
   const ligar = (a: PessoaComparavel, b: PessoaComparavel, motivo: string) => {
     const k = chavePar(a.id, b.id);
@@ -75,9 +75,9 @@ export function semelhantes({ pessoas, conferidos }: Comparacao): Semelhantes {
     l.motivos.add(motivo);
     ligacoes.set(k, l);
   };
-  const porContato = grupos(pessoas, contatosResp);
-  for (const [k, l] of porContato) if (l.length > MAXIMO_POR_CONTATO) porContato.delete(k);
-  paraCadaPar(porContato, (a, b, k) => ligar(a, b, k.startsWith('tel:') ? 'mesmo celular de responsável' : 'mesmo e-mail de responsável'));
+  const porCelular = grupos(pessoas, celularesResp);
+  for (const [k, l] of porCelular) if (l.length > MAXIMO_POR_CONTATO) porCelular.delete(k);
+  paraCadaPar(porCelular, (a, b) => ligar(a, b, 'mesmo celular de responsável'));
   const sobrenomes = (p: PessoaComparavel) => normalizar(p.nome).split(' ').slice(1).filter((s) => s.length > 2 && s !== 'dos' && s !== 'das');
   const porResponsavel = grupos(pessoas, (p) => p.responsaveis.map((r) => normalizar(r.nome)).filter((n) => n.split(' ').length >= 3));
   for (const [k, l] of porResponsavel) if (l.length > MAXIMO_POR_CONTATO) porResponsavel.delete(k);

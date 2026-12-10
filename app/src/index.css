@@ -196,6 +196,7 @@ button { font: inherit; }
 .lista-pessoas__casa .fnl-casa__cor { display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: 0; }
 
 .ficha-topo { max-width: none; }
+.ficha-foto { width: 80px; height: 100px; object-fit: cover; border-radius: var(--radius-md); background: var(--surface-sunken); }
 .abas { display: flex; gap: var(--space-1); border-bottom: 1px solid var(--border); overflow-x: auto; }
 .abas__aba { min-height: var(--toque-minimo); padding: 0 var(--space-4); background: none; border: 0; border-bottom: 3px solid transparent; font: 600 15px/20px var(--font-ui); color: var(--ink-muted); cursor: pointer; white-space: nowrap; }
 .abas__aba[aria-selected="true"] { color: var(--fanuel-azul); border-bottom-color: var(--fanuel-azul); }

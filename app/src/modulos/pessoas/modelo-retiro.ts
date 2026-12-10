@@ -36,7 +36,6 @@ export const MODELO_RETIRO: PerguntaModelo[] = [
   { pergunta: 'Nome do responsável', tipo: 'Resposta curta', obrigatoria: false, ajuda: 'Obrigatório para menores de 18 anos.', campo: 'resp1Nome' },
   { pergunta: 'Parentesco do responsável', tipo: 'Resposta curta', obrigatoria: false, campo: 'resp1Parentesco' },
   { pergunta: 'Celular do responsável', tipo: 'Resposta curta', obrigatoria: false, campo: 'resp1Telefone' },
-  { pergunta: 'E-mail do responsável', tipo: 'Resposta curta', obrigatoria: false, campo: 'resp1Email' },
   { pergunta: 'Foto do rosto', tipo: 'Upload de arquivo', obrigatoria: false, ajuda: 'Aparece no carômetro.', campo: 'foto' },
   {
     pergunta: 'Autorizo o uso dos meus dados (LGPD) pelo Fanuel para organizar o retiro', tipo: 'Múltipla escolha', obrigatoria: true,
