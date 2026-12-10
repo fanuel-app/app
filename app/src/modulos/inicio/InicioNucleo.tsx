@@ -11,7 +11,10 @@ import { passoDoAno } from '../equipe/regras';
 export function InicioNucleo() {
   const { dados, versao, ano, anos, atualizarEstado, escolherAno } = useApp();
   const navegar = useNavigate();
-  const passo = passoDoAno(Math.max(ano, ...anos), new Date());
+  const ultimoAno = Math.max(ano, ...anos);
+  const [concluida, setConcluida] = useState<boolean | null>(null);
+  useEffect(() => { dados.montagemConcluida(ultimoAno).then(setConcluida); }, [dados, versao, ultimoAno]);
+  const passo = concluida == null ? null : passoDoAno(ultimoAno, new Date(), concluida);
   /** Abre o ano seguinte para todos os grupos e vai direto para a montagem. */
   const comecar = async () => {
     if (!passo) return;

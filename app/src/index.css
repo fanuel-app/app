@@ -160,6 +160,9 @@ button { font: inherit; }
 /* Aviso de uma linha com botão: texto e botão alinhados no meio. */
 .aviso-ano .fnl-aviso { align-items: center; }
 .aviso-ano .fnl-aviso svg { margin-top: 0; }
+.atalho-equipe { display: inline-flex; align-items: center; min-height: var(--toque-minimo); padding: 0 var(--space-4); border-radius: var(--radius-pill); background: var(--cor, var(--fanuel-azul)); color: var(--on-color); font: 600 15px/20px var(--font-ui); text-decoration: none; }
+.atalho-equipe:hover { filter: brightness(1.12); }
+.atalho-equipe:focus-visible { outline: 3px solid var(--fanuel-azul); outline-offset: 2px; }
 .atalho-servos__icone { width: 40px; height: 40px; flex: none; color: var(--fanuel-azul); }
 
 .cab-pagina { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }

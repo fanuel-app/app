@@ -65,12 +65,14 @@ export function ServosNucleo() {
     <div className="tela">
       <CabecalhoPagina titulo="Servos">Os servos do Fanuel em {ano}, onde servem e como foram avaliados. As avaliações são vistas só pelo Núcleo (as coordenações gerais).</CabecalhoPagina>
 
-      <section className="cartao" aria-label="Montar a equipe">
-        <h2 className="titulo-3" style={{ margin: 0 }}>Montar a equipe de cada grupo</h2>
-        <p className="apoio">Equipe do ano, ministérios e quem ainda está sem ministério. A coordenação geral de cada grupo e a do Fanuel podem mudar; as demais só veem.</p>
+      <section className="cartao" aria-label="Ajustar as equipes">
+        <h2 className="titulo-3" style={{ margin: 0 }}>Ajustar as equipes</h2>
+        <p className="apoio">Quem está na equipe do ano, os ministérios e quem ainda está sem ministério. A coordenação geral de cada grupo e a do Fanuel podem mudar; as demais só veem.</p>
         <div className="opcoes">
-          <Link to="/nucleo/montar" className="opcoes__item">Todos os grupos</Link>
-          {GRUPOS.map((g) => <Link key={g.slug} to={`/g/${g.slug}/equipe`} className="opcoes__item">{g.nome}</Link>)}
+          <Link to="/nucleo/montar" className="atalho-equipe">Todos os grupos</Link>
+          {GRUPOS.map((g) => (
+            <Link key={g.slug} to={`/g/${g.slug}/equipe`} className="atalho-equipe" style={{ '--cor': `var(--grupo-${g.slug})` } as React.CSSProperties}>{g.nome}</Link>
+          ))}
         </div>
       </section>
 

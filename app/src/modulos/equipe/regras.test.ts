@@ -41,10 +41,12 @@ describe('regras da equipe', () => {
     expect(filtrarMontagem(lista, { ...f, listas: [] })).toEqual([]);
   });
   it('a página do Núcleo: começar em dezembro, montar até março, nada no resto do ano', () => {
-    expect(passoDoAno(2026, new Date(2026, 11, 10))).toEqual({ acao: 'comecar', ano: 2027 });
-    expect(passoDoAno(2027, new Date(2026, 11, 10))).toEqual({ acao: 'montar', ano: 2027 });
-    expect(passoDoAno(2027, new Date(2027, 2, 31))).toEqual({ acao: 'montar', ano: 2027 });
-    expect(passoDoAno(2027, new Date(2027, 3, 1))).toBeNull();
-    expect(passoDoAno(2026, new Date(2026, 10, 30))).toBeNull();
+    expect(passoDoAno(2026, new Date(2026, 11, 10), false)).toEqual({ acao: 'comecar', ano: 2027 });
+    expect(passoDoAno(2026, new Date(2026, 11, 10), true)).toEqual({ acao: 'comecar', ano: 2027 });
+    expect(passoDoAno(2027, new Date(2026, 11, 10), false)).toEqual({ acao: 'montar', ano: 2027 });
+    // Sem prazo: o atalho fica até concluir a montagem.
+    expect(passoDoAno(2027, new Date(2027, 5, 1), false)).toEqual({ acao: 'montar', ano: 2027 });
+    expect(passoDoAno(2027, new Date(2027, 1, 1), true)).toBeNull();
+    expect(passoDoAno(2026, new Date(2027, 1, 1), false)).toBeNull();
   });
 });

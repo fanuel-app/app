@@ -55,13 +55,12 @@ export function filtrarMontagem(
 }
 
 /**
- * O que a página do Núcleo oferece sobre o ano: em dezembro, começar o ano seguinte; depois de começar e até março,
- * o atalho para montar a equipe. No resto do ano, nada: as mudanças ficam na aba Equipe de cada grupo. (Março: a validar.)
+ * O que a página do Núcleo oferece sobre o ano: em dezembro, começar o ano seguinte; depois de começar, o atalho para
+ * montar a equipe, até o Núcleo concluir a montagem. Depois disso, os ajustes ficam em Servos e na aba Equipe de cada grupo.
  */
-export function passoDoAno(ultimoAno: number, hoje: Date): { acao: 'montar' | 'comecar'; ano: number } | null {
+export function passoDoAno(ultimoAno: number, hoje: Date, concluida: boolean): { acao: 'montar' | 'comecar'; ano: number } | null {
   const anoHoje = hoje.getFullYear();
-  const mes = hoje.getMonth();
-  if (ultimoAno === anoHoje && mes === 11) return { acao: 'comecar', ano: ultimoAno + 1 };
-  if (ultimoAno > anoHoje || (ultimoAno === anoHoje && mes <= 2)) return { acao: 'montar', ano: ultimoAno };
+  if (ultimoAno === anoHoje && hoje.getMonth() === 11) return { acao: 'comecar', ano: ultimoAno + 1 };
+  if (ultimoAno >= anoHoje && !concluida) return { acao: 'montar', ano: ultimoAno };
   return null;
 }
