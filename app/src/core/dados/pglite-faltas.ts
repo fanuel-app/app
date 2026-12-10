@@ -12,20 +12,32 @@ export async function situacaoNaTurma(db: PGlite, pessoaId: string, grupo: SlugG
   const motivo = s?.motivo?.trim() || null;
   const r = TURMA_DO_GRUPO[grupo] === 'matricula_crisma'
     ? await db.query(
-      `update crisma_matriculas set status = $3, data_saida = $4::date, motivo_saida = $5 where pessoa_id = $1 and ano_id = $2 and deleted_at is null and status <> 'crismado' returning id`,
-      [pessoaId, anoId, s ? (s.intercambio ? 'intercambio' : 'desistente') : 'ativo', data, motivo])
+      `update crisma_matriculas set status = $3, data_saida = $4::date, motivo_saida = $5, faltas_na_saida = $6 where pessoa_id = $1 and ano_id = $2 and deleted_at is null and status <> 'crismado' returning id`,
+      [pessoaId, anoId, s ? (s.intercambio ? 'intercambio' : 'desistente') : 'ativo', data, s?.intercambio ? null : motivo,
+        s?.intercambio && data ? await faltasAte(db, pessoaId, grupo, ano, data) : null])
     : await db.query(
       `update grupo_participantes set status = $4, data_saida = $5::date, motivo_saida = $6 where pessoa_id = $1 and ano_id = $2 and grupo_id = $3 and deleted_at is null returning id`,
       [pessoaId, anoId, await idDoGrupo(db, grupo), s ? 'saiu' : 'ativo', data, motivo]);
   if (!r.rows.length) throw new Error('Esta pessoa não está na turma deste ano.');
 }
 
+/** Faltas da pessoa até um dia, com a mesma regra da tela Faltas (que marcas contam e se o retiro conta como encontro). */
+async function faltasAte(db: Banco, pessoaId: string, grupo: SlugGrupo, ano: number, dia: string): Promise<number> {
+  const g = await db.query<{ config: ConfigGrupo | null }>(`select config from grupos where slug = $1`, [grupo]);
+  const r = await db.query<{ faltas: number }>(
+    `select count(*)::int as faltas from presencas x join eventos ev on ev.id = x.evento_id join grupos g on g.id = ev.grupo_id join anos a on a.id = ev.ano_id
+     where x.pessoa_id = $1 and g.slug = $2 and a.ano = $3 and ev.data_inicio <= $4::date and x.deleted_at is null and ev.deleted_at is null and x.status = any($5::text[])
+       and (ev.tipo = 'encontro' or (ev.tipo = 'retiro' and coalesce((g.config->>'retiro_conta_como_encontro')::boolean, false)))`,
+    [pessoaId, grupo, ano, dia, statusDeFalta(grupo, ano, g.rows[0]?.config)]);
+  return r.rows[0].faltas;
+}
+
 export async function situacaoDaPessoa(db: Banco, pessoaId: string, grupo: SlugGrupo, ano: number): Promise<SituacaoTurma | null> {
   const r = await db.query<SituacaoTurma>(
-    `select case when status in ('desistente','intercambio') then 'saiu' else status end as situacao, status = 'intercambio' as intercambio, to_char(data_saida, 'YYYY-MM-DD') as data, motivo_saida as motivo
+    `select case when status in ('desistente','intercambio') then 'saiu' else status end as situacao, status = 'intercambio' as intercambio, to_char(data_saida, 'YYYY-MM-DD') as data, motivo_saida as motivo, faltas_na_saida as faltas
      from crisma_matriculas where $4 = 'matricula_crisma' and pessoa_id = $1 and ano_id = (select id from anos where ano = $3) and deleted_at is null
      union all
-     select status, false, to_char(data_saida, 'YYYY-MM-DD'), motivo_saida from grupo_participantes
+     select status, false, to_char(data_saida, 'YYYY-MM-DD'), motivo_saida, null::int from grupo_participantes
      where $4 = 'participantes' and pessoa_id = $1 and grupo_id = (select id from grupos where slug = $2) and ano_id = (select id from anos where ano = $3) and deleted_at is null
      limit 1`, [pessoaId, grupo, ano, TURMA_DO_GRUPO[grupo]]);
   return r.rows[0] ?? null;

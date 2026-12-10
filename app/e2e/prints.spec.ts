@@ -102,7 +102,7 @@ test('prints do manual', async ({ page }) => {
   await page.getByRole('button', { name: /^Filtros/ }).click();
   await recorte(page, 'encontrar-uma-pessoa-2', cartaoCom(page, 'Buscar pelo nome'));
   await page.locator('.lista-pessoas a').first().click();
-  await recorte(page, 'encontrar-uma-pessoa-3', page.locator('.ficha-topo'), page.getByRole('tab').first());
+  await recorte(page, 'encontrar-uma-pessoa-3', page.locator('.ficha-topo'), page.locator('.ficha-caminhada h2'));
 
   // ---------- Como cadastrar ou editar uma ficha ----------
   await abrir(page, '/g/crisma/pessoas');
@@ -137,9 +137,12 @@ test('prints do manual', async ({ page }) => {
   await abrir(page, '/g/crisma/pessoas');
   await page.locator('.lista-pessoas a').filter({ hasText: 'Crismando' }).nth(3).click(); // alguém da turma
   await pronta(page);
+  // Marcar que saiu fica na parte "Crisma 2026" da ficha, que abre com um toque.
+  const secao = page.locator('details.ficha-secao', { hasText: 'Crisma 2026' });
+  if (!(await secao.evaluate((d) => (d as HTMLDetailsElement).open))) await secao.locator('summary').click();
   const marcar = page.getByRole('button', { name: 'Marcar que saiu' }).first();
-  await destacar(marcar);
-  await recorte(page, 'marcar-que-saiu-1', page.locator('.ficha-topo'), marcar);
+  await destacar(secao.locator('summary'), marcar);
+  await recorte(page, 'marcar-que-saiu-1', secao.locator('summary'), marcar);
   await marcar.click();
   await page.getByLabel('Motivo (opcional)').selectOption({ index: 2 });
   const confirmar = page.locator('form').getByRole('button', { name: 'Marcar que saiu' });
@@ -148,7 +151,7 @@ test('prints do manual', async ({ page }) => {
   await confirmar.click();
   await pronta(page);
   const voltar = page.getByRole('button', { name: 'Voltar para a turma' });
-  await recorte(page, 'marcar-que-saiu-3', page.locator('.ficha-topo'), voltar.locator('xpath=../..'));
+  await recorte(page, 'marcar-que-saiu-3', secao.locator('summary'), voltar.locator('xpath=../..'));
   await voltar.click();
 
   // ---------- Como ver o carômetro ----------

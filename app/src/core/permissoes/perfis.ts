@@ -1,7 +1,7 @@
 // Perfis de acesso (docs/acessos/perfis-de-acesso.md).
 // Fase A: o perfil é só simulado pelo "Ver como". Esconder um botão NÃO é segurança:
 // na fase B a regra real fica no banco (RLS). Aqui decidimos apenas o que a tela mostra.
-import { GRUPOS, nomeDoGrupo, temChamada, type SlugGrupo } from '../dados/tipos';
+import { GRUPOS, TURMA_DO_GRUPO, nomeDoGrupo, temChamada, type SlugGrupo } from '../dados/tipos';
 
 // O Núcleo = todas as coordenações gerais dos grupos + o coordenador geral do Fanuel.
 // Por isso não existe um perfil "Núcleo" separado: quem é coordenação geral de um grupo já é do Núcleo.
@@ -76,15 +76,22 @@ export function podeVerContatos(p: Perfil): boolean {
   return ehNucleo(p) || (p.tipo === 'coord_ministerio' && p.ministerio === 'secretaria');
 }
 
-/** Criar e editar fichas, importar planilhas: coordenação geral do grupo, coordenação geral do Fanuel e a secretaria do grupo. */
+const ehSecretariaDo = (p: Perfil, grupo: SlugGrupo) => p.tipo === 'coord_ministerio' && p.ministerio === 'secretaria' && p.grupo === grupo;
+
+/** Criar, editar e apagar fichas, importar e conectar planilhas: todas as coordenações gerais (o Núcleo), em qualquer grupo,
+ *  e a coordenação da secretaria do próprio grupo. */
 export function podeEditarPessoas(p: Perfil, grupo: SlugGrupo): boolean {
-  return p.tipo === 'coord_geral_fanuel' || (p.tipo === 'coord_geral' && p.grupo === grupo)
-    || (p.tipo === 'coord_ministerio' && p.ministerio === 'secretaria' && p.grupo === grupo);
+  return ehNucleo(p) || ehSecretariaDo(p, grupo);
+}
+
+/** Marcar que saiu da turma (e voltar): só a secretaria do grupo, e só onde a turma é matrícula da Crisma. */
+export function podeMarcarSaida(p: Perfil, grupo: SlugGrupo): boolean {
+  return TURMA_DO_GRUPO[grupo] === 'matricula_crisma' && ehSecretariaDo(p, grupo);
 }
 
 /** Faixas de faltas e contatos com a família: secretaria e coordenação geral do grupo, e coordenação geral do Fanuel. */
 export function podeVerFaltas(p: Perfil, grupo: SlugGrupo): boolean {
-  return temChamada(grupo) && podeEditarPessoas(p, grupo);
+  return temChamada(grupo) && (p.tipo === 'coord_geral_fanuel' || (p.tipo === 'coord_geral' && p.grupo === grupo) || ehSecretariaDo(p, grupo));
 }
 
 /** Ver a aba Equipe (a lista dos servos): só o Núcleo. A secretaria e as outras coordenações não veem. */

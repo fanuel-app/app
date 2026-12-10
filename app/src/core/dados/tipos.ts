@@ -375,7 +375,9 @@ export interface Chamada {
 export interface Marca { pessoaId: string; status: StatusPresenca | null; motivo?: string | null }
 
 // ---------- Saída da turma e faltas (P2) ----------
-export interface SituacaoTurma { situacao: 'ativo' | 'saiu' | 'crismado'; intercambio: boolean; data: string | null; motivo: string | null }
+/** `faltas`: no intercâmbio, quantas faltas a pessoa tinha até o dia em que saiu (o app conta ao marcar). */
+export interface SituacaoTurma { situacao: 'ativo' | 'saiu' | 'crismado'; intercambio: boolean; data: string | null; motivo: string | null; faltas: number | null }
+/** No intercâmbio o motivo é o próprio intercâmbio: `motivo` é ignorado. */
 export interface Saida { intercambio: boolean; data: string; motivo: string | null }
 
 export type ResultadoContato = 'feito' | 'sem_resposta' | 'retornar' | 'dispensado';

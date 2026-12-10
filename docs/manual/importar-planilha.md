@@ -3,14 +3,14 @@ titulo: Como importar uma planilha
 perfis: [coord_geral, coord_ministerio]
 telas: [/g/:grupo/pessoas/importar, /g/:grupo/pessoas/historico]
 video: "não tem"
-atualizado_em: 2026-12-07
+atualizado_em: 2026-12-10
 ---
 
 # Como importar uma planilha
 
 **Para que serve:** trazer as respostas de um formulário de inscrição para o app, sem digitar: inscrição no grupo, num retiro ou de servos.
 
-**Quem pode fazer:** coordenação geral do grupo, secretaria e coordenação geral do Fanuel.
+**Quem pode fazer:** todas as coordenações gerais (o Núcleo), em qualquer grupo, e a secretaria do grupo.
 
 Para usar só o link, sem baixar, veja [Como conectar uma planilha](conectar-planilha.md). Planilhas de anos anteriores (salinhas e células, quem saiu, presenças, retiros passados) entram por outro caminho: [Como importar o histórico](importar-historico.md).
 

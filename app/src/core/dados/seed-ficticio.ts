@@ -2,7 +2,7 @@
 // Inspirado no tamanho real da Crisma 2026 (~650 inscritos, ~544 ativos, casas, salinhas, células).
 // Nunca use dados reais aqui: o repositório é público.
 import { fakerPT_BR as faker } from '@faker-js/faker';
-import { CONFIG, MINISTERIOS_BASE, NOME_MINISTERIO, tiposDeMinisterio } from './base';
+import { CONFIG, MINISTERIOS_BASE, NOME_MINISTERIO, statusDeFalta, tiposDeMinisterio } from './base';
 import type { SlugGrupo } from './tipos';
 import { GRUPOS } from './tipos';
 
@@ -162,12 +162,13 @@ export function gerarDatasetFicticio(op: OpcoesSeed = {}): Dataset {
     d.consentimentos.push({ id: uuid(), pessoa_id: p.id, tipo: 'dados', concedido: true, data: `${ano}-02-01`, origem: 'importacao', dado_por_responsavel: true });
     const saiu = i < SAIRAM;
     const saidaIdx = saiu ? faker.number.int({ min: 1, max: Math.max(1, passados.length - 1) }) : passados.length;
-    d.crisma_matriculas.push({
+    const matricula: Linha = {
       id: uuid(), pessoa_id: p.id, ano_id: anoId,
       status: saiu ? faker.helpers.arrayElement(['desistente', 'desistente', 'desistente', 'intercambio']) : 'ativo',
       data_saida: saiu ? passados[saidaIdx]?.data ?? null : null,
-      motivo_saida: saiu ? faker.helpers.arrayElement(['Horário de treino', 'Mudou de cidade', 'Intercâmbio', 'Não informou']) : null,
-    });
+      motivo_saida: saiu ? faker.helpers.arrayElement(['Horário de treino', 'Mudou de cidade', 'Não informou', 'Não informou']) : null,
+    };
+    d.crisma_matriculas.push(matricula);
     d.casa_membros.push({ id: uuid(), casa_id: casaIds[i % casaIds.length].id, pessoa_id: p.id });
     d.salinha_membros.push({ id: uuid(), salinha_id: salinhaIds[i % salinhaIds.length], pessoa_id: p.id, funcao: 'crismando' });
     d.celula_membros.push({ id: uuid(), celula_id: celulaIds[i % celulaIds.length], pessoa_id: p.id, funcao: 'participante' });
@@ -180,6 +181,12 @@ export function gerarDatasetFicticio(op: OpcoesSeed = {}): Dataset {
       d.presencas.push({ id: uuid(), evento_id: e.id, pessoa_id: p.id, status });
       if (e.retiro && status === 'presente') d.participacoes.push({ id: uuid(), evento_id: e.id, pessoa_id: p.id, tipo: 'participante', status_inscricao: 'confirmado' });
     });
+    // Intercâmbio: o motivo é o próprio intercâmbio, e fica guardado quantas faltas tinha até sair (na Crisma, o retiro conta como encontro).
+    if (matricula.status === 'intercambio') {
+      const contam: string[] = statusDeFalta('crisma', ano);
+      matricula.motivo_saida = null;
+      matricula.faltas_na_saida = d.presencas.filter((x) => x.pessoa_id === p.id && contam.includes(String(x.status))).length;
+    }
   }
   // Avaliações de servos (proposta): ~60% dos servos já avaliados pela coordenação geral do grupo.
   const coordDoGrupo = new Map<string, string>();

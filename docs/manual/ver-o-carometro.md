@@ -3,7 +3,7 @@ titulo: Como ver o carômetro
 perfis: [coord_ministerio, coord_geral, nucleo]
 telas: [/g/:grupo/carometro, /nucleo/carometro, /g/:grupo/pessoas, /nucleo/filtros]
 video: "não tem"
-atualizado_em: 2026-12-07
+atualizado_em: 2026-12-10
 ---
 
 # Como ver o carômetro
@@ -53,6 +53,6 @@ No **Núcleo**, o mesmo vale para **Filtros**: escolha um filtro e toque em **Ve
 | O que aparece | O que fazer |
 |---|---|
 | A letra inicial no lugar da foto, para todo mundo | Entre no Google, no navegador, com a conta que tem acesso à pasta de fotos. Se ainda não tem acesso, peça a quem é dono da pasta |
-| A inicial só para algumas pessoas | Essas pessoas não enviaram foto, ou o link da foto na planilha não é do Drive. Confira na ficha: **Foto: Não tem** |
+| A inicial só para algumas pessoas | Essas pessoas não enviaram foto, ou o link da foto na planilha não é do Drive. Confira em **Editar ficha**: se o campo **Link da foto no Drive** está vazio, a pessoa não tem foto |
 | No iPhone, nenhuma foto aparece | Ainda estamos testando no iPhone. Por enquanto, use o computador |
 | Falta alguém | Confira o ano no alto da tela e **Quem aparece**. Quem saiu da turma não aparece |

@@ -3,14 +3,14 @@ titulo: Como conferir repetidas e irmãos
 perfis: [coord_geral, coord_ministerio]
 telas: [/g/:grupo/pessoas/conferir, /g/:grupo/pessoas/:pessoa]
 video: "não tem"
-atualizado_em: 2026-12-07
+atualizado_em: 2026-12-10
 ---
 
 # Como conferir repetidas e irmãos
 
 **Para que serve:** achar inscrições repetidas e saber quem é irmão.
 
-**Quem pode fazer:** coordenação geral do grupo, secretaria e coordenação geral do Fanuel.
+**Quem pode fazer:** todas as coordenações gerais (o Núcleo), em qualquer grupo, e a secretaria do grupo.
 
 ## Passo a passo
 
@@ -39,4 +39,4 @@ atualizado_em: 2026-12-07
 - O app nunca junta nem apaga fichas sozinho por causa destes avisos.
 - Antes de apagar uma ficha, veja se ela tem algo que a outra não tem.
 - **São pessoas diferentes**, **Confirmar irmãos** e **Não são irmãos** ainda não têm **Desfazer**. Para voltar atrás em irmãos, toque no botão contrário (um anula o outro).
-- O app não achou um irmão (por exemplo, outro responsável e outro celular)? Abra a ficha, toque em **Família** e em **Adicionar irmão**. Digite o nome e toque na pessoa. Ela já entra como irmã confirmada, e aparece **Desfazer** logo em seguida.
+- O app não achou um irmão (por exemplo, outro responsável e outro celular)? Abra a ficha, toque em **Família**, em **Mais informações**, e depois em **Adicionar irmão**. Digite o nome e toque na pessoa. Ela já entra como irmã confirmada, e aparece **Desfazer** logo em seguida.

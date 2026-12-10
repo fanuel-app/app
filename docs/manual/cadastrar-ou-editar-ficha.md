@@ -3,14 +3,14 @@ titulo: Como cadastrar ou editar uma ficha
 perfis: [coord_geral, coord_ministerio]
 telas: [/g/:grupo/pessoas/nova, /g/:grupo/pessoas/:pessoa/editar]
 video: "não tem"
-atualizado_em: 2026-12-07
+atualizado_em: 2026-12-10
 ---
 
 # Como cadastrar ou editar uma ficha
 
 **Para que serve:** incluir uma pessoa ou corrigir os dados dela.
 
-**Quem pode fazer:** coordenação geral do grupo, secretaria e coordenação geral do Fanuel.
+**Quem pode fazer:** todas as coordenações gerais (o Núcleo), em qualquer grupo, e a secretaria do grupo.
 
 ## Passo a passo
 
@@ -40,6 +40,7 @@ Embaixo da data de nascimento aparece a idade. Se ela não fizer sentido, confir
 
 - Em **Sacramentos**, marque o batismo e a Primeira Comunhão e escreva a paróquia de cada um.
 - Quem é da Crisma aparece como da **Paróquia Bom Jesus do Vale**. Não precisa preencher.
+- As autorizações de uso dos dados e de imagem não aparecem na ficha. Elas vêm do formulário de inscrição, junto com a planilha.
 
 Para tirar alguém das listas, abra a ficha e toque em **Apagar ficha**. Se foi sem querer, toque em **Desfazer** logo em seguida.
 

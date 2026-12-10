@@ -3,14 +3,14 @@ titulo: Como conectar uma planilha
 perfis: [coord_geral, coord_ministerio]
 telas: [/g/:grupo/pessoas/planilhas, /g/:grupo/retiros]
 video: "não tem"
-atualizado_em: 2026-12-07
+atualizado_em: 2026-12-10
 ---
 
 # Como conectar uma planilha
 
 **Para que serve:** as respostas do formulário entram no app sozinhas, na turma, num retiro ou na equipe (inscrição de servos).
 
-**Quem pode fazer:** coordenação geral do grupo, secretaria e coordenação geral do Fanuel, no aparelho que tem a chave do Google.
+**Quem pode fazer:** todas as coordenações gerais (o Núcleo), em qualquer grupo, e a secretaria do grupo, no aparelho que tem a chave do Google.
 
 ## Passo a passo
 
