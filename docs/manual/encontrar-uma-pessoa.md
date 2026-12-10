@@ -3,14 +3,14 @@ titulo: Como encontrar uma pessoa
 perfis: [coord_ministerio, coord_geral, nucleo]
 telas: [/g/:grupo/pessoas, /g/:grupo/pessoas/:pessoa]
 video: "não tem"
-atualizado_em: 2026-12-03
+atualizado_em: 2026-12-10
 ---
 
 # Como encontrar uma pessoa
 
 **Para que serve:** achar alguém do grupo e ver a ficha.
 
-**Quem pode fazer:** todos. Celular, endereço, CPF, sacramentos e observações aparecem só para a coordenação geral e a secretaria.
+**Quem pode fazer:** todos. Celular, CPF, sacramentos e observações aparecem só para a coordenação geral e a secretaria.
 
 ## Passo a passo
 
@@ -25,9 +25,17 @@ atualizado_em: 2026-12-03
 
 4. Toque no nome.
 
-![O topo da ficha da pessoa](img/encontrar-uma-pessoa-3.jpg)
+![O topo da ficha e a Caminhada no Fanuel](img/encontrar-uma-pessoa-3.jpg)
 
-**Pronto!** A ficha abre com **Dados**, **Família** e **Histórico**. Em **Família** aparecem os responsáveis e os irmãos; para incluir um irmão, veja [Como conferir repetidas e irmãos](repetidas-e-irmaos.md).
+**Pronto!** A ficha abre com a **Caminhada no Fanuel**: tudo o que a pessoa fez nos grupos, ano a ano, a partir de 2025 (turma, equipe e retiros). Em cima, quantos anos, quantos retiros e quantos anos servindo.
+
+Embaixo, em **Mais informações**, toque numa parte para abrir:
+- **Dados pessoais:** nascimento, celular, CPF e observações. Escola e endereço não aparecem na ficha; ficam em **Editar ficha**.
+- **Família:** os responsáveis e os irmãos. Para incluir um irmão, veja [Como conferir repetidas e irmãos](repetidas-e-irmaos.md).
+- **Crisma 2026** (só para quem é da Crisma no ano): salinha, célula, presença e sacramentos.
+- **Respostas das inscrições:** o que a pessoa respondeu nos formulários de inscrição (grupo e retiros).
+
+O app lembra, neste aparelho, quais partes você deixou abertas. Para falar com a pessoa, toque em **WhatsApp** ou **Ligar**, no topo da ficha.
 
 - **Salvar esta visão** guarda os filtros com um nome, só neste aparelho.
 - **Baixar planilha** baixa a lista que está na tela.

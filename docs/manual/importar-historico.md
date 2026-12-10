@@ -3,14 +3,14 @@ titulo: Como importar o histórico (anos anteriores)
 perfis: [coord_geral, coord_ministerio]
 telas: [/g/:grupo/pessoas/historico]
 video: "não tem"
-atualizado_em: 2026-12-07
+atualizado_em: 2026-12-10
 ---
 
 # Como importar o histórico (anos anteriores)
 
 **Para que serve:** trazer para o app as planilhas antigas, já organizadas (não de formulário): salinhas e células, quem saiu e quem crismou, presenças e retiros passados. Daqui para frente, as inscrições entram pelos formulários ([Como importar uma planilha](importar-planilha.md)).
 
-**Quem pode fazer:** coordenação geral do grupo, secretaria e coordenação geral do Fanuel.
+**Quem pode fazer:** todas as coordenações gerais (o Núcleo), em qualquer grupo, e a secretaria do grupo.
 
 ## Antes: os modelos
 

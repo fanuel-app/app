@@ -23,7 +23,7 @@
 
 **Filtros prontos (histórico de todos os grupos):** Núcleo. Mostram nome, idade, ano do Crisma e onde a pessoa serve; sem contatos.
 
-**Pessoas:** todos do grupo veem a lista e a ficha. Celular, endereço, CPF, sacramentos, contatos dos responsáveis, observações e respostas da inscrição: coordenações gerais e secretaria. Histórico em todos os grupos: todos os perfis que entram no app. Criar, editar, apagar e importar (inclusive **Importar histórico**): coordenação geral do grupo, secretaria do grupo e coordenação geral do Fanuel.
+**Pessoas:** todos do grupo veem a lista e a ficha. Celular, endereço, CPF, sacramentos, contatos dos responsáveis, observações e respostas da inscrição: coordenações gerais e secretaria. Histórico em todos os grupos: todos os perfis que entram no app. Criar, editar, apagar e importar (inclusive **Importar histórico**): todas as coordenações gerais (o Núcleo), em qualquer grupo, e a secretaria do grupo. **Marcar que saiu** (e **Voltar para a turma**): só a secretaria da Crisma, na ficha de quem é crismando no ano; a coordenação geral do grupo e a do Fanuel veem o aviso de quem saiu, sem os botões.
 
 **Foto na ficha:** igual ao carômetro. Todos do grupo veem, mas **a foto só aparece para quem tem acesso à pasta de fotos no Drive**; para os outros, aparecem as iniciais. Colocar, trocar ou remover: quem pode editar a ficha.
 

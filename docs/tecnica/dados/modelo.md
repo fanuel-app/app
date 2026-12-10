@@ -80,6 +80,7 @@ grupo_id, nome, texto com campos (`{nome}`, `{faltas}`, `{limite_faltas}`, `{dat
 
 ### `consentimentos`
 pessoa_id, tipo (`dados` | `imagem`), concedido (bool), data, origem (`form` | `importacao` | `manual`), dado_por_responsavel (bool).
+A ficha e o formulário de edição não mostram nem mudam as autorizações (a mensagem de autorização vem nos formulários de inscrição); elas entram pela importação. `Ficha.consentimentos` continua sendo lido, sem uso na tela.
 
 ### `grupos`
 slug (`perse`, `crisma`, `goff`, `master`, `inter`, `acorda`), nome, dia_semana, config (jsonb: módulos ativos e regras, ex.: `{ "presenca": true, "retiro_obrigatorio": 1, "limite_faltas": 3, "celulas": { "frequencia": "semanal" } }`).
@@ -174,7 +175,8 @@ evento_id (encontro ou encontro de célula), pessoa_id, status (`presente` | `at
 - **Reposição (Intensivão):** evento do tipo `encontro` com `formato = 'reposicao'`. A presença nele abate faltas conforme regra configurável (**a confirmar**).
 
 ### `crisma_matriculas`
-pessoa_id, ano_id, status (`ativo` | `desistente` | `intercambio` | `crismado`), data_saida, motivo_saida, disponibilidade (texto: rotina e restrições de horário, como na aba "Obs").
+pessoa_id, ano_id, status (`ativo` | `desistente` | `intercambio` | `crismado`), data_saida, motivo_saida, faltas_na_saida, disponibilidade (texto: rotina e restrições de horário, como na aba "Obs").
+- `faltas_na_saida` (migration `20261210000002`): no **intercâmbio**, quantas faltas a pessoa tinha até `data_saida`, contadas ao marcar com a mesma regra da tela Faltas (`statusDeFalta` e `retiro_conta_como_encontro`). Fica guardado para quando ela voltar. No intercâmbio `motivo_saida` fica nulo (o motivo é o próprio intercâmbio). Nulo também em quem só saiu, voltou para a turma ou teve a saída importada pelo histórico.
 - O limite de faltas fica em `grupos.config.limite_faltas` (hoje **5** na Crisma, segundo a mensagem-modelo).
 
 ### `grupo_participantes` (migration 20261129000001)
