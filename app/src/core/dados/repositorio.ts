@@ -2,7 +2,7 @@ import type {
   Comparacao, TipoConferencia,
   Atribuicao, Carometro, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, NovoEncontro, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, PessoaParecida,
   ResumoGrupo, ResumoImportacao, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo,
-  CandidatoEquipe, EquipeDoGrupo, LinhaEquipe, NovoMembro, PapelEquipe, PessoaParaEquipe,
+  CandidatoEquipe, EquipeDoGrupo, LinhaEquipe, NovoMembro, PapelEquipe, PessoaMontagem, PessoaParaEquipe, ResumoEquipe,
 } from './tipos';
 
 /** Todas as tabelas, linha por linha ("Exportar tudo" / "Importar tudo"). */
@@ -117,6 +117,9 @@ export interface RepositorioDados {
   /** Só se ninguém estiver nele em `ano`. */
   encerrarMinisterio(id: string, ano: number): Promise<void>;
   reabrirMinisterio(id: string): Promise<void>;
+  /** Montar o ano (Núcleo): quem serviu no ano anterior, quem conduziu célula e quem já está numa equipe do ano. Com `ids`, só essas pessoas. */
+  montagemDoAno(ano: number, ids?: string[]): Promise<PessoaMontagem[]>;
+  resumoEquipes(ano: number): Promise<ResumoEquipe[]>;
   /** Abre o ano para montar a equipe (passa a aparecer no seletor de ano). */
   comecarAno(ano: number): Promise<void>;
 
