@@ -122,6 +122,10 @@ export interface RepositorioDados {
   resumoEquipes(ano: number): Promise<ResumoEquipe[]>;
   /** Abre o ano para montar a equipe (passa a aparecer no seletor de ano). */
   comecarAno(ano: number): Promise<void>;
+  /** Se o Núcleo já marcou a montagem da equipe do ano como concluída. */
+  montagemConcluida(ano: number): Promise<boolean>;
+  /** Marca (ou desmarca, para reabrir) a montagem da equipe do ano como concluída. */
+  concluirMontagem(ano: number, concluida: boolean): Promise<void>;
 
   // ---------- Planilhas conectadas ----------
   planilhasConectadas(grupo: SlugGrupo): Promise<PlanilhaConectada[]>;
