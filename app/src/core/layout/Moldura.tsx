@@ -22,7 +22,7 @@ function itensDoMenu(grupo: SlugGrupo | null, perfil: Perfil | null): ItemMenu[]
     if (perfil && perfil.tipo !== 'coord_geral_fanuel') itens.push({ para: `/g/${perfil.grupo}`, rotulo: nomeDoGrupo(perfil.grupo), icone: 'voltar' });
     if (nucleo) {
       itens.push({ para: '/nucleo', rotulo: 'Núcleo', icone: 'circulos' });
-      itens.push({ para: '/nucleo/servos', rotulo: 'Servos', icone: 'cracha' });
+      itens.push({ para: '/nucleo/servos', rotulo: 'Servos', icone: 'cruz' });
       itens.push({ para: '/nucleo/filtros', rotulo: 'Filtros', icone: 'listaLupa' });
     }
     itens.push({ para: '/dados', rotulo: 'Dados', icone: 'dados' });
