@@ -1,20 +1,46 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { EtiquetaGrupo, LogoChamas } from '../../design-system/componentes';
+import { Link, useNavigate } from 'react-router-dom';
+import { Aviso, Botao, EtiquetaGrupo, LogoChamas } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import { GRUPOS, type ResumoGrupo } from '../../core/dados/tipos';
+import { passoDoAno } from '../equipe/regras';
 
 /** Início do Núcleo: todos os grupos lado a lado. */
 export function InicioNucleo() {
-  const { dados, versao, ano } = useApp();
+  const { dados, versao, ano, anos, atualizarEstado, escolherAno } = useApp();
+  const navegar = useNavigate();
+  const passo = passoDoAno(Math.max(ano, ...anos), new Date());
+  /** Abre o ano seguinte para todos os grupos e vai direto para a montagem. */
+  const comecar = async () => {
+    if (!passo) return;
+    await dados.comecarAno(passo.ano);
+    await atualizarEstado();
+    escolherAno(passo.ano);
+    navegar('/nucleo/montar');
+  };
   const [resumos, setResumos] = useState<ResumoGrupo[]>([]);
   useEffect(() => { Promise.all(GRUPOS.map((g) => dados.resumoGrupo(g.slug, ano))).then(setResumos); }, [dados, versao, ano]);
 
   return (
     <div className="tela">
       <CabecalhoPagina titulo="Núcleo">Todos os grupos do Fanuel em {ano}. O Núcleo são as coordenações gerais dos grupos e o coordenador geral do Fanuel.</CabecalhoPagina>
+      {passo?.acao === 'comecar' && (
+        <div className="aviso-ano">
+          <Aviso tipo="info" titulo={`Planejar ${passo.ano}`} acao={<Botao variante="secundario" onClick={comecar}>Começar</Botao>} />
+        </div>
+      )}
+      {passo?.acao === 'montar' && (
+        <Link to="/nucleo/montar" className="cartao atalho-servos" onClick={() => escolherAno(passo.ano)}>
+          <Icone nome="cruz" className="atalho-servos__icone" />
+          <span style={{ flex: 1 }}>
+            <span className="titulo-3" style={{ display: 'block' }}>Montar a equipe de {passo.ano}</span>
+            <span className="apoio">Todos os grupos num lugar só: quem serviu no ano anterior, os servos novos e quem ainda não tem equipe</span>
+          </span>
+          <Icone nome="seta" className="lista-grupos__seta" />
+        </Link>
+      )}
       <Link to="/nucleo/servos" className="cartao atalho-servos">
         <LogoChamas className="atalho-servos__logo" alt="" />
         <span style={{ flex: 1 }}>

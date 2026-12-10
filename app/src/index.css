@@ -157,6 +157,10 @@ button { font: inherit; }
 .montador__linha .fnl-campo:has(select[id$="-ano"]) { flex: 0 1 110px; }
 .montador__salvar { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-end; padding-top: var(--space-3); border-top: 1px solid var(--border); }
 .atalho-servos__logo { width: 64px; height: auto; flex: none; }
+/* Aviso de uma linha com botão: texto e botão alinhados no meio. */
+.aviso-ano .fnl-aviso { align-items: center; }
+.aviso-ano .fnl-aviso svg { margin-top: 0; }
+.atalho-servos__icone { width: 40px; height: 40px; flex: none; color: var(--fanuel-azul); }
 
 .cab-pagina { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
 .cab-pagina__texto { flex: 1 1 260px; min-width: 0; }

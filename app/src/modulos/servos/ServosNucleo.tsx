@@ -69,6 +69,7 @@ export function ServosNucleo() {
         <h2 className="titulo-3" style={{ margin: 0 }}>Montar a equipe de cada grupo</h2>
         <p className="apoio">Equipe do ano, ministérios e quem ainda está sem ministério. A coordenação geral de cada grupo e a do Fanuel podem mudar; as demais só veem.</p>
         <div className="opcoes">
+          <Link to="/nucleo/montar" className="opcoes__item">Todos os grupos</Link>
           {GRUPOS.map((g) => <Link key={g.slug} to={`/g/${g.slug}/equipe`} className="opcoes__item">{g.nome}</Link>)}
         </div>
       </section>
