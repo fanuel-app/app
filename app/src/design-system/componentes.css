@@ -106,9 +106,9 @@ select.fnl-campo__entrada { appearance: none; -webkit-appearance: none; padding-
 .fnl-ano--escuro .fnl-ano__select option { color: var(--ink); }
 
 /* Aviso */
-.fnl-aviso { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); border: 1px solid transparent; max-width: 560px; }
+.fnl-aviso { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-start; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); border: 1px solid transparent; max-width: 560px; }
 .fnl-aviso svg { width: 20px; height: 20px; flex: none; margin-top: 2px; }
-.fnl-aviso__texto { flex: 1; min-width: 0; }
+.fnl-aviso__texto { flex: 1 1 140px; min-width: 0; } /* sem espaço (texto com menos de 140px), o botão do aviso desce para baixo do texto */
 .fnl-aviso__titulo { font: 600 16px/24px var(--font-ui); }
 .fnl-aviso__corpo { font: 400 14px/20px var(--font-ui); color: var(--ink); }
 .fnl-aviso--info { background: var(--info-tint); color: var(--info); }
