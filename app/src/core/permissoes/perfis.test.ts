@@ -49,13 +49,29 @@ describe('perfis', () => {
 });
 
 describe('editar pessoas', () => {
-  it('coordenação geral do grupo, do Fanuel e a secretaria do grupo editam; outros ministérios e grupos não', async () => {
+  it('todas as coordenações gerais e a secretaria do próprio grupo editam; outros ministérios e a secretaria de outro grupo não', async () => {
     const { podeEditarPessoas } = await import('./perfis');
     expect(podeEditarPessoas({ tipo: 'coord_geral', grupo: 'crisma' }, 'crisma')).toBe(true);
-    expect(podeEditarPessoas({ tipo: 'coord_geral', grupo: 'crisma' }, 'perse')).toBe(false);
+    expect(podeEditarPessoas({ tipo: 'coord_geral', grupo: 'crisma' }, 'perse')).toBe(true);
     expect(podeEditarPessoas({ tipo: 'coord_geral_fanuel' }, 'goff')).toBe(true);
     expect(podeEditarPessoas({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'secretaria' }, 'crisma')).toBe(true);
     expect(podeEditarPessoas({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'acolhida' }, 'crisma')).toBe(false);
     expect(podeEditarPessoas({ tipo: 'coord_ministerio', grupo: 'perse', ministerio: 'secretaria' }, 'crisma')).toBe(false);
+  });
+});
+
+describe('marcar que saiu', () => {
+  it('só a secretaria da Crisma', async () => {
+    const { podeMarcarSaida } = await import('./perfis');
+    expect(podeMarcarSaida({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'secretaria' }, 'crisma')).toBe(true);
+    expect(podeMarcarSaida({ tipo: 'coord_geral', grupo: 'crisma' }, 'crisma')).toBe(false);
+    expect(podeMarcarSaida({ tipo: 'coord_geral_fanuel' }, 'crisma')).toBe(false);
+    expect(podeMarcarSaida({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'acolhida' }, 'crisma')).toBe(false);
+    expect(podeMarcarSaida({ tipo: 'coord_ministerio', grupo: 'perse', ministerio: 'secretaria' }, 'perse')).toBe(false);
+  });
+  it('as faltas continuam só com a coordenação geral do próprio grupo, a do Fanuel e a secretaria', async () => {
+    const { podeVerFaltas } = await import('./perfis');
+    expect(podeVerFaltas({ tipo: 'coord_geral', grupo: 'goff' }, 'crisma')).toBe(false);
+    expect(podeVerFaltas({ tipo: 'coord_geral_fanuel' }, 'crisma')).toBe(true);
   });
 });
