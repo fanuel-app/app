@@ -40,6 +40,18 @@ describe('saída e faltas no repositório', () => {
     await repo.marcarPresencas(ultimo.id, [{ pessoaId: z.id, status: 'justificada' }]);
     expect((await repo.faltas('crisma', 2026)).pessoas.find((q) => q.id === z.id)).toMatchObject({ faltas: 1, seguidas: 1, justificadas: 1 });
     expect((await repo.ficha(z.id, 2026, 'crisma'))!.presenca).toMatchObject({ faltas: 1, justificadas: 1, justificadaConta: true });
+
+    // Intercâmbio guarda as faltas até o dia da saída, com a mesma regra (justificada conta); as de depois ficam de fora.
+    const w = (await repo.faltas('crisma', 2026)).pessoas.find((q) => q.id !== z.id && q.faltas === 0 && q.justificadas === 0)!;
+    const [depois, dia, antes] = (await repo.encontros('crisma', 2026)).filter((e) => e.data < '2026-11-29');
+    await repo.marcarPresencas(antes.id, [{ pessoaId: w.id, status: 'falta' }]);
+    await repo.marcarPresencas(dia.id, [{ pessoaId: w.id, status: 'justificada' }]);
+    await repo.marcarPresencas(depois.id, [{ pessoaId: w.id, status: 'falta' }]);
+    await repo.marcarSaida(w.id, 'crisma', 2026, { intercambio: true, data: dia.data, motivo: null });
+    expect((await repo.ficha(w.id, 2026, 'crisma'))!.turma).toEqual({ situacao: 'saiu', intercambio: true, data: dia.data, motivo: null, faltas: 2 });
+    // Quem só saiu (sem intercâmbio) não tem faltas guardadas.
+    await repo.marcarSaida(w.id, 'crisma', 2026, { intercambio: false, data: dia.data, motivo: 'Mudou de cidade' });
+    expect((await repo.ficha(w.id, 2026, 'crisma'))!.turma).toMatchObject({ motivo: 'Mudou de cidade', faltas: null });
   }, 120_000);
 
   it('bate com "em risco", tira quem saiu, volta, e registra contatos', async () => {
@@ -59,18 +71,20 @@ describe('saída e faltas no repositório', () => {
     expect([z2.seguidas >= 3, faixaDe(z2, faixas)?.chave]).toEqual([true, 'seguidas']);
 
     const x = p.pessoas[0];
-    expect((await repo.ficha(x.id, 2026, 'crisma'))!.turma).toEqual({ situacao: 'ativo', intercambio: false, data: null, motivo: null });
+    expect((await repo.ficha(x.id, 2026, 'crisma'))!.turma).toEqual({ situacao: 'ativo', intercambio: false, data: null, motivo: null, faltas: null });
     const antes = await repo.resumoGrupo('crisma', 2026);
-    await repo.marcarSaida(x.id, 'crisma', 2026, { intercambio: true, data: '2026-11-20', motivo: ' Intercâmbio no Canadá ' });
-    expect((await repo.ficha(x.id, 2026, 'crisma'))!.turma).toEqual({ situacao: 'saiu', intercambio: true, data: '2026-11-20', motivo: 'Intercâmbio no Canadá' });
+    // Intercâmbio: o motivo é o próprio intercâmbio (o informado é ignorado).
+    await repo.marcarSaida(x.id, 'crisma', 2026, { intercambio: true, data: '2026-11-20', motivo: 'Outro motivo' });
+    expect((await repo.ficha(x.id, 2026, 'crisma'))!.turma).toMatchObject({ situacao: 'saiu', intercambio: true, data: '2026-11-20', motivo: null });
     expect((await repo.faltas('crisma', 2026)).pessoas.some((y) => y.id === x.id)).toBe(false);
     const depois = await repo.resumoGrupo('crisma', 2026);
     expect([depois.participantesAtivos, depois.sairam, depois.emRisco]).toEqual([antes.participantesAtivos - 1, antes.sairam + 1, antes.emRisco - 1]);
     const e29 = (await repo.encontros('crisma', 2026)).find((e) => e.data === '2026-11-29')!;
     expect((await repo.chamada(e29.id))!.pessoas.some((y) => y.id === x.id)).toBe(false);
     const linha = (await repo.pessoasDoGrupo('crisma', 2026)).find((y) => y.id === x.id)!;
-    expect(linha).toMatchObject({ situacao: 'saiu', saida: { data: '2026-11-20', motivo: 'Intercâmbio no Canadá' } });
+    expect(linha).toMatchObject({ situacao: 'saiu', saida: { data: '2026-11-20', motivo: null } });
     await repo.voltarParaTurma(x.id, 'crisma', 2026);
+    expect((await repo.ficha(x.id, 2026, 'crisma'))!.turma).toMatchObject({ situacao: 'ativo', faltas: null });
     expect((await repo.resumoGrupo('crisma', 2026)).participantesAtivos).toBe(antes.participantesAtivos);
 
     // outros grupos, e quem não é da turma ou já crismou
