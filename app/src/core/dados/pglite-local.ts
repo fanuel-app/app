@@ -5,6 +5,7 @@ import type { Copia, RepositorioDados } from './repositorio';
 import type {
   Atribuicao, Carometro, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, NovoEncontro, ConfigGrupo, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, PessoaParecida,
   ResumoGrupo, ResumoImportacao, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo,
+  CandidatoEquipe, EquipeDoGrupo, LinhaEquipe, NovoMembro, PapelEquipe, PessoaParaEquipe,
 } from './tipos';
 import { TURMA_DO_GRUPO } from './tipos';
 import type { Comparacao, TipoConferencia } from './tipos';
@@ -13,6 +14,7 @@ import * as pessoas from './pglite-pessoas';
 import { importarHistorico } from './pglite-historico';
 import { dadosPainel } from './pglite-painel';
 import * as faltas from './pglite-faltas';
+import * as equipe from './pglite-equipe';
 import * as chamadas from './pglite-chamada';
 import { hojeIso } from '../datas';
 import * as conexoes from './pglite-conexoes';
@@ -202,9 +204,9 @@ export class RepositorioPGliteLocal implements RepositorioDados {
   }
 
   async anos(): Promise<number[]> {
-    // Só anos com algum dado (equipe, turma, participantes ou evento).
+    // Só anos com algum dado (equipe, turma, participantes ou evento) ou abertos pelo Núcleo para montar a equipe.
     const r = await this.pg.query<{ ano: number }>(
-      `select a.ano from anos a where a.deleted_at is null and (exists (select 1 from equipe_membros e where e.ano_id = a.id)
+      `select a.ano from anos a where a.deleted_at is null and (a.equipe_aberta or exists (select 1 from equipe_membros e where e.ano_id = a.id)
          or exists (select 1 from crisma_matriculas c where c.ano_id = a.id and c.deleted_at is null)
          or exists (select 1 from grupo_participantes gp where gp.ano_id = a.id and gp.deleted_at is null)
          or exists (select 1 from eventos v where v.ano_id = a.id))
@@ -294,6 +296,21 @@ export class RepositorioPGliteLocal implements RepositorioDados {
   atribuir(grupo: SlugGrupo, ano: number, itens: Atribuicao[]): Promise<void> { return faltas.atribuir(this.pg, grupo, ano, itens); }
 
   painel(grupo: SlugGrupo, ano: number): Promise<DadosPainel> { return dadosPainel(this.pg, grupo, ano, hojeIso()); }
+
+  // ---------- Equipe e ministérios ----------
+  equipeDoGrupo(grupo: SlugGrupo, ano: number): Promise<EquipeDoGrupo> { return equipe.equipeDoGrupo(this.pg, grupo, ano); }
+  equipeDoAnoAnterior(grupo: SlugGrupo, ano: number): Promise<CandidatoEquipe[]> { return equipe.equipeDoAnoAnterior(this.pg, grupo, ano); }
+  buscarParaEquipe(grupo: SlugGrupo, ano: number, texto: string): Promise<PessoaParaEquipe[]> { return equipe.buscarParaEquipe(this.pg, grupo, ano, texto); }
+  adicionarNaEquipe(grupo: SlugGrupo, ano: number, itens: NovoMembro[]): Promise<LinhaEquipe[]> { return equipe.adicionarNaEquipe(this.pg, grupo, ano, itens); }
+  moverMembros(grupo: SlugGrupo, ano: number, ids: string[], ministerioId: string | null): Promise<LinhaEquipe[]> { return equipe.moverMembros(this.pg, grupo, ano, ids, ministerioId); }
+  definirPapel(grupo: SlugGrupo, ano: number, ids: string[], papel: PapelEquipe): Promise<LinhaEquipe[]> { return equipe.definirPapel(this.pg, grupo, ano, ids, papel); }
+  tirarDaEquipe(grupo: SlugGrupo, ano: number, pessoaIds: string[]): Promise<LinhaEquipe[]> { return equipe.tirarDaEquipe(this.pg, grupo, ano, pessoaIds); }
+  desfazerEquipe(linhas: LinhaEquipe[]): Promise<void> { return equipe.restaurarEquipe(this.pg, linhas); }
+  criarMinisterio(grupo: SlugGrupo, nome: string): Promise<string> { return equipe.criarMinisterio(this.pg, grupo, nome); }
+  renomearMinisterio(id: string, nome: string): Promise<void> { return equipe.renomearMinisterio(this.pg, id, nome); }
+  encerrarMinisterio(id: string, ano: number): Promise<void> { return equipe.encerrarMinisterio(this.pg, id, ano); }
+  reabrirMinisterio(id: string): Promise<void> { return equipe.reabrirMinisterio(this.pg, id); }
+  comecarAno(ano: number): Promise<void> { return equipe.comecarAno(this.pg, ano); }
 
   // ---------- Planilhas conectadas ----------
   planilhasConectadas(grupo: SlugGrupo): Promise<PlanilhaConectada[]> { return conexoes.planilhasConectadas(this.pg, grupo); }
