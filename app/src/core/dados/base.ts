@@ -19,6 +19,9 @@ export function statusDeFalta(grupo: SlugGrupo, ano: number, config?: ConfigGrup
   return desde != null && ano >= desde ? ['falta', 'justificada'] : ['falta'];
 }
 
+/** Primeiro ano com histórico no app (planilhas importadas). A ficha avisa que a Caminhada no Fanuel começa nele. */
+export const HISTORICO_DESDE = 2025;
+
 export const MINISTERIOS_BASE = ['coordenacao', 'secretaria', 'braco', 'midia', 'decoracao', 'acolhida', 'animacao', 'musica'] as const;
 export const NOME_MINISTERIO: Record<string, string> = {
   coordenacao: 'Coordenação', secretaria: 'Secretaria', braco: 'Braço', midia: 'Mídia', decoracao: 'Decoração',

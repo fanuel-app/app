@@ -8,20 +8,18 @@ import { podeEditarPessoas, podeVerContatos } from '../../core/permissoes/perfis
 import { formatarData, formatarIdade, formatarTelefone, linkWhatsapp, mascararCpf } from './formato';
 import { SaidaTurma } from './SaidaTurma';
 import { semelhantes } from './semelhantes';
-import { EtiquetaCasa } from './EtiquetaCasa';
 import { AdicionarIrmao } from './AdicionarIrmao';
 import { FotoDrive } from '../carometro/FotoDrive';
+import { HISTORICO_DESDE } from '../../core/dados/base';
+import { papelNoAno, porAno, resumoCaminhada } from './caminhada';
 
-type Aba = 'dados' | 'familia' | 'historico';
-
-/** Ficha da pessoa: dados, família (responsáveis) e o histórico em todos os grupos. */
+/** Ficha da pessoa: o histórico em todos os grupos (Caminhada no Fanuel) em destaque; grupo do ano, família, dados pessoais e inscrições em partes que abrem com um toque. */
 export function FichaPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoaId: string }) {
   const { dados, versao, ano, perfil, atualizarEstado } = useApp();
   const navegar = useNavigate();
   // Quem abriu a ficha de fora de Pessoas (ex.: Servos do Núcleo) diz para onde o "voltar" leva.
   const voltar = (useLocation().state as { voltar?: { para: string; rotulo: string } } | null)?.voltar;
   const [ficha, setFicha] = useState<Ficha | null | undefined>(undefined);
-  const [aba, setAba] = useState<Aba>('dados');
   const [verCpf, setVerCpf] = useState(false);
   const [irmaos, setIrmaos] = useState<{ pessoas: PessoaComparavel[]; confirmados: boolean; todas: PessoaComparavel[] }>({ pessoas: [], confirmados: false, todas: [] });
   useEffect(() => {
@@ -48,12 +46,15 @@ export function FichaPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoaId: s
   const editar = podeEditarPessoas(perfil, grupo);
   const contatos = podeVerContatos(perfil);
   const historico = ficha.historico;
+  const resumo = resumoCaminhada(historico);
   const iniciais = ficha.nome.split(' ').filter(Boolean).map((p) => p[0]).filter((_, i, a) => i === 0 || i === a.length - 1).join('').toUpperCase();
-  const situacaoNoGrupo = ficha.historico.find((h) => h.ano === ano && h.grupo === grupo && h.tipo === 'turma')?.descricao;
-  const consentimento = (t: 'dados' | 'imagem') => {
-    const c = [...ficha.consentimentos].reverse().find((x) => x.tipo === t);
-    return c ? (c.concedido ? `Sim${c.data ? ` (${formatarData(c.data)})` : ''}` : 'Não') : 'Não informado';
-  };
+  const papel = papelNoAno(historico, grupo, ano);
+  const nomePapel = papel && (papel.tipo === 'turma' && papel.descricao === 'Participante' ? NOME_PARTICIPANTE[grupo].um : papel.descricao);
+  // Parte do grupo no ano (hoje, só a Crisma tem): saída da turma, salinha, célula, presença e sacramentos.
+  const doGrupo = !!(ficha.turma || ficha.casa || ficha.salinha || ficha.celula || ficha.presenca);
+  const saida = ficha.turma?.situacao === 'saiu' ? `${ficha.turma.intercambio ? 'Saiu para intercâmbio' : 'Saiu da turma'}${ficha.turma.data ? ` em ${formatarData(ficha.turma.data)}` : ''}` : null;
+  const telefone = contatos ? ficha.telefone : null;
+  const nResp = ficha.responsaveis.length;
 
   const apagar = async () => {
     await dados.apagarPessoa(ficha.id);
@@ -71,154 +72,173 @@ export function FichaPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoaId: s
         <FotoDrive key={ficha.fotoDriveId} driveId={ficha.fotoDriveId} className="ficha-foto" reserva={<div className="fnl-ficha__inicial" aria-hidden="true">{iniciais}</div>} />
         <div className="fnl-ficha__corpo">
           <h1 className="fnl-ficha__nome">{ficha.nome}</h1>
-          <p className="apoio">
+          <p className="ficha-topo__idade">
             {[ficha.apelido && `“${ficha.apelido}”`, ficha.idade != null && formatarIdade(ficha.idade)].filter(Boolean).join(' · ') || ' '}
           </p>
           <div className="fnl-ficha__etiquetas">
-            {situacaoNoGrupo && <EtiquetaGrupo grupo={grupo}>{nomeDoGrupo(grupo)} {ano} · {situacaoNoGrupo === 'Participante' ? NOME_PARTICIPANTE[grupo].um : situacaoNoGrupo}</EtiquetaGrupo>}
-            {ficha.casa && <EtiquetaCasa casa={ficha.casa} />}
+            {nomePapel && <EtiquetaGrupo grupo={grupo}>{nomeDoGrupo(grupo)} {ano} · {nomePapel}</EtiquetaGrupo>}
           </div>
         </div>
+        {(telefone || editar) && (
+          <div className="ficha-topo__acoes">
+            {telefone && telefone.length === 11 && <a href={linkWhatsapp(telefone)} target="_blank" rel="noreferrer" className="fnl-btn fnl-btn--secundario">WhatsApp</a>}
+            {telefone && <a href={`tel:${telefone}`} className="fnl-btn fnl-btn--secundario">Ligar</a>}
+            {editar && <Link to="editar" className="fnl-btn fnl-btn--secundario"><Icone nome="editar" />Editar ficha</Link>}
+          </div>
+        )}
       </section>
 
-      {editar && (
-        <div className="linha-botoes">
-          <Link to="editar" className="fnl-btn fnl-btn--secundario"><Icone nome="editar" />Editar ficha</Link>
-        </div>
-      )}
-      {editar && <SaidaTurma ficha={ficha} grupo={grupo} aoMudar={atualizarEstado} />}
+      <div className="ficha-colunas">
+        <section className="cartao ficha-caminhada" aria-labelledby="titulo-caminhada">
+          <h2 id="titulo-caminhada" className="titulo-3">Caminhada no Fanuel <span className="ficha-caminhada__desde">(a partir de {HISTORICO_DESDE})</span></h2>
+          {historico.length === 0 ? (
+            <p className="apoio">Ainda não há nada registrado. Turma, equipe e retiros aparecem aqui conforme forem registrados.</p>
+          ) : (
+            <>
+              <div className="ficha-caminhada__resumo">
+                <Numero valor={resumo.anos} um="ano no Fanuel" varios="anos no Fanuel" />
+                <Numero valor={resumo.retiros} um="retiro" varios="retiros" />
+                <Numero valor={resumo.anosServindo} um="ano servindo" varios="anos servindo" />
+              </div>
+              <ol className="historico">
+                {porAno(historico).map(([a, itens]) => (
+                  <li key={a}>
+                    <span className="historico__ano">{a}</span>
+                    <ul>{itens.map((h, i) => <li key={i}><EtiquetaGrupo grupo={h.grupo}>{nomeDoGrupo(h.grupo)}</EtiquetaGrupo> {h.descricao}</li>)}</ul>
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+        </section>
 
-      <div className="abas" role="tablist" aria-label="Partes da ficha">
-        {([['dados', 'Dados'], ['familia', 'Família'], ['historico', 'Histórico']] as [Aba, string][]).map(([k, t]) => (
-          <button key={k} type="button" role="tab" id={`aba-${k}`} aria-selected={aba === k} aria-controls={`painel-${k}`} className="abas__aba" onClick={() => setAba(k)}>{t}</button>
-        ))}
-      </div>
-
-      {aba === 'dados' && (
-        <div role="tabpanel" id="painel-dados" aria-labelledby="aba-dados" className="tela">
-          <section className="cartao">
+        <div className="ficha-secoes">
+          <p className="sobretitulo">Mais informações</p>
+          <Secao id="dados" titulo="Dados pessoais"
+            resumo={[contatos && ficha.observacoes && 'Tem observação', contatos ? 'Nascimento, celular, CPF' : 'Nascimento'].filter(Boolean).join(' · ')}>
             <dl className="ficha-dados">
               <Dado rotulo="Nascimento">{ficha.dataNascimento ? `${formatarData(ficha.dataNascimento)}${ficha.idade != null ? ` (${formatarIdade(ficha.idade)})` : ''}` : null}</Dado>
-              {contatos && (
-                <Dado rotulo="Celular">{ficha.telefone && <Telefone t={ficha.telefone} />}</Dado>
-              )}
+              {contatos && <Dado rotulo="Celular">{ficha.telefone && <Telefone t={ficha.telefone} />}</Dado>}
               {contatos && (
                 <Dado rotulo="CPF">
                   {ficha.cpf && <>{verCpf ? `${ficha.cpf.slice(0, 3)}.${ficha.cpf.slice(3, 6)}.${ficha.cpf.slice(6, 9)}-${ficha.cpf.slice(9)}` : mascararCpf(ficha.cpf)}
                     <button type="button" className="fnl-ficha__mostrar" onClick={() => setVerCpf((v) => !v)}>{verCpf ? 'esconder' : 'mostrar'}</button></>}
                 </Dado>
               )}
-              <Dado rotulo="Gênero">{ficha.genero === 'feminino' ? 'Feminino' : ficha.genero === 'masculino' ? 'Masculino' : null}</Dado>
-              <Dado rotulo="Escola">{ficha.escola}</Dado>
-              <Dado rotulo="Bairro">{ficha.bairro}</Dado>
-              {contatos && <Dado rotulo="Rua e número">{ficha.rua}</Dado>}
-              <Dado rotulo="Paróquia">{ficha.paroquia}</Dado>
-              {(ficha.salinha || ficha.celula) && <Dado rotulo="Salinha">{ficha.salinha}</Dado>}
-              {(ficha.salinha || ficha.celula) && <Dado rotulo="Célula">{ficha.celula}</Dado>}
+              {!doGrupo && ficha.paroquia && <Dado rotulo="Paróquia">{ficha.paroquia}</Dado>}
               {contatos && <Dado rotulo="Observações">{ficha.observacoes}</Dado>}
-              <Dado rotulo="Foto">{ficha.fotoDriveId ? 'Tem (no Drive)' : 'Não tem'}</Dado>
             </dl>
-            {!contatos && <p className="apoio">Celular, endereço, CPF, sacramentos, observações e respostas da inscrição aparecem só para a coordenação e a secretaria.</p>}
-          </section>
+            {!contatos && <p className="apoio">Celular, CPF, sacramentos, observações e respostas da inscrição aparecem só para as coordenações gerais e a secretaria.</p>}
+          </Secao>
 
-          {contatos && (
-            <section className="cartao">
-              <h2 className="titulo-3" style={{ margin: 0 }}>Sacramentos</h2>
-              <dl className="ficha-dados">
-                <Dado rotulo="Batismo">{sacramento(ficha.batizado, ficha.batismoParoquia)}</Dado>
-                <Dado rotulo="Primeira Comunhão">{sacramento(ficha.primeiraComunhao, ficha.comunhaoParoquia)}</Dado>
-              </dl>
-            </section>
-          )}
-
-          {contatos && ficha.inscricoes.map((i) => (
-            <section key={i.titulo} className="cartao">
-              <h2 className="titulo-3" style={{ margin: 0 }}>{i.titulo}</h2>
-              <dl className="ficha-dados ficha-dados--empilhado">
-                {i.respostas.map((r) => <Dado key={r.pergunta} rotulo={r.campo === 'ano_escolar' ? 'Ano escolar' : r.pergunta}>{r.resposta}</Dado>)}
-              </dl>
-            </section>
-          ))}
-
-          {ficha.presenca && (
-            <section aria-label={`Presença em ${ano}`}>
-              <h2 className="titulo-3">Presença nos encontros de {ano}</h2>
-              <div className="grade-numeros">
-                <CartaoNumero rotulo="Presenças" valor={String(ficha.presenca.presentes)} />
-                <CartaoNumero rotulo="Atrasos" valor={String(ficha.presenca.atrasos)} />
-                <CartaoNumero rotulo={ficha.presenca.justificadaConta ? 'Faltas (com justificadas)' : 'Faltas'} valor={String(ficha.presenca.faltas)} />
-                <CartaoNumero rotulo="Justificadas" valor={String(ficha.presenca.justificadas)} />
+          <Secao id="familia" titulo="Família"
+            resumo={[nResp ? `${nResp} ${nResp === 1 ? 'responsável' : 'responsáveis'}` : 'Nenhum responsável', contatos && irmaos.pessoas.length > 0 && `${irmaos.pessoas.length} ${irmaos.pessoas.length === 1 ? 'irmão' : 'irmãos'}`].filter(Boolean).join(' · ')}>
+            {ficha.responsaveis.length === 0 ? (
+              <p className="apoio">{editar ? 'Nenhum responsável cadastrado. Toque em Editar ficha para incluir.' : 'Nenhum responsável cadastrado. Quem é maior de idade não precisa.'}</p>
+            ) : ficha.responsaveis.map((r) => (
+              <div key={r.ordem}>
+                <p className="sobretitulo">Responsável {r.ordem}{r.parentesco ? ` · ${r.parentesco}` : ''}</p>
+                <p className="ficha-secao__nome">{r.nome}</p>
+                {contatos && r.telefone && <Telefone t={r.telefone} />}
               </div>
-            </section>
+            ))}
+            {!contatos && nResp > 0 && <p className="apoio">Os contatos aparecem só para as coordenações gerais e a secretaria.</p>}
+            {contatos && irmaos.pessoas.length > 0 && (
+              <div>
+                <p className="sobretitulo">Irmãos</p>
+                <div className="ficha-secao__links">{irmaos.pessoas.map((p) => <Link key={p.id} to={`../${p.id}`} relative="path" className="link">{p.nome}</Link>)}</div>
+                <p className="apoio">{irmaos.confirmados ? 'Irmãos confirmados.' : 'Encontrados pelo app e ainda não confirmados. Para confirmar, use Repetidas e irmãos na lista de pessoas.'}</p>
+              </div>
+            )}
+            {contatos && editar && <AdicionarIrmao pessoaId={ficha.id} nome={ficha.nome} pessoas={irmaos.todas} irmaos={irmaos.pessoas.map((p) => p.id)} />}
+          </Secao>
+
+          {doGrupo && (
+            <Secao id="grupo" titulo={`${nomeDoGrupo(grupo)} ${ano}`}
+              resumo={[saida, ficha.presenca && `${ficha.presenca.presentes} presenças · ${ficha.presenca.faltas} faltas`].filter(Boolean).join(' · ') || 'Salinha, célula e presença'}>
+              <SaidaTurma ficha={ficha} grupo={grupo} aoMudar={atualizarEstado} />
+              <dl className="ficha-dados">
+                {(ficha.salinha || ficha.celula) && <Dado rotulo="Salinha">{ficha.salinha}</Dado>}
+                {(ficha.salinha || ficha.celula) && <Dado rotulo="Célula">{ficha.celula}</Dado>}
+                <Dado rotulo="Paróquia">{ficha.paroquia}</Dado>
+              </dl>
+              {ficha.presenca && (
+                <div aria-label={`Presença em ${ano}`}>
+                  <h3 className="ficha-secao__subtitulo">Presença nos encontros de {ano}</h3>
+                  <div className="grade-numeros">
+                    <CartaoNumero rotulo="Presenças" valor={String(ficha.presenca.presentes)} />
+                    <CartaoNumero rotulo="Atrasos" valor={String(ficha.presenca.atrasos)} />
+                    <CartaoNumero rotulo={ficha.presenca.justificadaConta ? 'Faltas (com justificadas)' : 'Faltas'} valor={String(ficha.presenca.faltas)} />
+                    <CartaoNumero rotulo="Justificadas" valor={String(ficha.presenca.justificadas)} />
+                  </div>
+                </div>
+              )}
+              {contatos && (
+                <div>
+                  <h3 className="ficha-secao__subtitulo">Sacramentos</h3>
+                  <dl className="ficha-dados">
+                    <Dado rotulo="Batismo">{sacramento(ficha.batizado, ficha.batismoParoquia)}</Dado>
+                    <Dado rotulo="Primeira Comunhão">{sacramento(ficha.primeiraComunhao, ficha.comunhaoParoquia)}</Dado>
+                  </dl>
+                </div>
+              )}
+            </Secao>
           )}
 
-          <section className="cartao">
-            <h2 className="titulo-3" style={{ margin: 0 }}>Autorizações</h2>
-            <dl className="ficha-dados">
-              <Dado rotulo="Uso dos dados">{consentimento('dados')}</Dado>
-              <Dado rotulo="Uso de imagem">{consentimento('imagem')}</Dado>
-            </dl>
-          </section>
-
-          {editar && (
-            <section className="ficha-perigo">
-              <Botao variante="perigo" icone="lixeira" onClick={apagar}>Apagar ficha</Botao>
-              <p className="apoio">A ficha sai das listas. Logo depois aparece a opção de desfazer.</p>
-            </section>
-          )}
-        </div>
-      )}
-
-      {aba === 'familia' && (
-        <div role="tabpanel" id="painel-familia" aria-labelledby="aba-familia" className="tela">
-          {contatos && irmaos.pessoas.length > 0 && (
-            <section className="cartao">
-              <h2 className="titulo-3" style={{ margin: 0 }}>Irmãos</h2>
-              {irmaos.pessoas.map((p) => <Link key={p.id} to={`../${p.id}`} relative="path" className="link">{p.nome}</Link>)}
-              <p className="apoio">{irmaos.confirmados ? 'Irmãos confirmados.' : 'Encontrados pelo app e ainda não confirmados. Para confirmar, use Repetidas e irmãos na lista de pessoas.'}</p>
-            </section>
-          )}
-          {contatos && editar && <AdicionarIrmao pessoaId={ficha.id} nome={ficha.nome} pessoas={irmaos.todas} irmaos={irmaos.pessoas.map((p) => p.id)} />}
-          {ficha.responsaveis.length === 0 ? (
-            <EstadoVazio icone="pessoas" titulo="Nenhum responsável cadastrado">
-              {editar ? 'Toque em Editar ficha para incluir.' : 'Quem é maior de idade não precisa de responsável.'}
-            </EstadoVazio>
-          ) : ficha.responsaveis.map((r) => (
-            <section key={r.ordem} className="cartao">
-              <p className="sobretitulo">Responsável {r.ordem}{r.parentesco ? ` · ${r.parentesco}` : ''}</p>
-              <p className="titulo-3" style={{ margin: 0 }}>{r.nome}</p>
-              {contatos ? (
-                <dl className="ficha-dados">
-                  <Dado rotulo="Celular">{r.telefone && <Telefone t={r.telefone} />}</Dado>
-                </dl>
-              ) : <p className="apoio">Os contatos aparecem só para a coordenação e a secretaria.</p>}
-            </section>
-          ))}
-        </div>
-      )}
-
-      {aba === 'historico' && (
-        <div role="tabpanel" id="painel-historico" aria-labelledby="aba-historico" className="tela">
-          {historico.length === 0 ? (
-            <EstadoVazio icone="calendario" titulo="Sem histórico ainda">Turma, equipe e retiros aparecem aqui conforme forem registrados.</EstadoVazio>
-          ) : (
-            <ol className="historico">
-              {[...new Set(historico.map((h) => h.ano))].map((a) => (
-                <li key={a}>
-                  <span className="historico__ano">{a}</span>
-                  <ul>
-                    {historico.filter((h) => h.ano === a).map((h, i) => (
-                      <li key={i}><EtiquetaGrupo grupo={h.grupo}>{nomeDoGrupo(h.grupo)}</EtiquetaGrupo> {h.descricao}</li>
-                    ))}
-                  </ul>
-                </li>
+          {contatos && ficha.inscricoes.length > 0 && (
+            <Secao id="inscricoes" titulo="Respostas das inscrições" resumo={`${ficha.inscricoes.length} ${ficha.inscricoes.length === 1 ? 'formulário respondido' : 'formulários respondidos'}`}>
+              {ficha.inscricoes.map((i) => (
+                <div key={i.titulo}>
+                  <h3 className="ficha-secao__subtitulo">{i.titulo}</h3>
+                  <dl className="ficha-dados ficha-dados--empilhado">
+                    {i.respostas.map((r) => <Dado key={r.pergunta} rotulo={r.campo === 'ano_escolar' ? 'Ano escolar' : r.pergunta}>{r.resposta}</Dado>)}
+                  </dl>
+                </div>
               ))}
-            </ol>
+            </Secao>
           )}
         </div>
+      </div>
+
+      {editar && (
+        <section className="ficha-perigo">
+          <Botao variante="perigo" icone="lixeira" onClick={apagar}>Apagar ficha</Botao>
+          <p className="apoio">A ficha sai das listas. Logo depois aparece a opção de desfazer.</p>
+        </section>
       )}
     </div>
   );
+}
+
+const CHAVE_ABERTAS = 'fanuel.ficha.abertas';
+function lerAbertas(): string[] {
+  try { return JSON.parse(localStorage.getItem(CHAVE_ABERTAS) ?? '[]') as string[]; } catch { return []; }
+}
+
+/** Parte da ficha que abre e fecha com um toque. O app lembra, neste aparelho, quais ficaram abertas. */
+function Secao({ id, titulo, resumo, children }: { id: string; titulo: string; resumo: string; children: ReactNode }) {
+  const [aberta, setAberta] = useState(() => lerAbertas().includes(id));
+  const mudar = (e: React.SyntheticEvent<HTMLDetailsElement>) => {
+    const agora = e.currentTarget.open;
+    setAberta(agora);
+    try {
+      const outras = lerAbertas().filter((x) => x !== id);
+      localStorage.setItem(CHAVE_ABERTAS, JSON.stringify(agora ? [...outras, id] : outras));
+    } catch { /* sem armazenamento: só não lembra */ }
+  };
+  return (
+    <details className="cartao ficha-secao" open={aberta} onToggle={mudar}>
+      <summary>
+        <span className="ficha-secao__cabeca"><span className="ficha-secao__titulo">{titulo}</span><span className="apoio">{resumo}</span></span>
+        <span className="ficha-secao__seta" aria-hidden="true" />
+      </summary>
+      <div className="ficha-secao__corpo">{children}</div>
+    </details>
+  );
+}
+
+function Numero({ valor, um, varios }: { valor: number; um: string; varios: string }) {
+  return <div className="ficha-caminhada__numero"><strong>{valor}</strong><span>{valor === 1 ? um : varios}</span></div>;
 }
 
 /** "Sim · Paróquia X", "Não", só a paróquia, ou nada (aparece "Não informado"). */
