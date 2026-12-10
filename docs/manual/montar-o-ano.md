@@ -32,9 +32,9 @@ No topo, cada grupo mostra quantos servos já tem no ano e quantos estão sem mi
 Em **Quem mostrar**, marque uma lista ou mais (toque de novo para desmarcar). Com mais de uma, aparecem todas as pessoas juntas. As marcadas ficam com ✓:
 - **Serviram no ano passado:** quem estava em alguma equipe, com o grupo e a recomendação da coordenação.
 - **Novos: líderes de célula:** quem foi líder de célula no ano passado e não serviu em outro ministério. São os servos novos pelo caminho do servo.
-- **Meus filtros:** os filtros que você salvou (aqui ou na tela **Filtros**). Marque como as listas.
+- **Filtros salvos:** os filtros salvos pelo Núcleo (aqui ou na tela **Filtros**). Marque como as listas.
 
-Para criar um filtro, toque em **Novo filtro** e monte as condições (ex.: **Foi líder de célula em 2026** e **Serviu no retiro** do Goff, ou **Serviu no ministério** Secretaria em 2026. No **Grupo**, escolha **Todos** para ver as Secretarias de todos os grupos, ou um grupo só). Enquanto monta, quem atende já aparece na lista. Para guardar, escreva um nome e toque em **Salvar filtro**: ele vai para **Meus filtros**, já marcado. Para apagar um filtro salvo, use a tela **Filtros**.
+Para criar um filtro, toque em **Novo filtro** e monte as condições (ex.: **Foi líder de célula** em 2026 e **Serviu nos retiros** do Goff, **Nos dois**, ou **Serviu no ministério** Secretaria em 2026. No **Grupo**, escolha **Todos** para ver as Secretarias de todos os grupos, ou um grupo só). Enquanto monta, quem atende já aparece na lista. Para guardar, escreva um nome e toque em **Salvar filtro**: ele vai para **Filtros salvos**, já marcado. Para apagar ou mudar um filtro salvo, use a tela **Filtros** (veja [Como usar os filtros](usar-os-filtros.md)).
 
 Toque no nome da pessoa para abrir a ficha dela. **Voltar** traz de volta para esta tela.
 

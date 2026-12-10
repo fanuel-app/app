@@ -17,6 +17,7 @@ A página **Ajuda** do app mostra estes artigos, nesta ordem e com estes título
 ### Equipe
 - [Como montar o ano novo (todos os grupos)](montar-o-ano.md)
 - [Como montar a equipe e os ministérios do ano](montar-a-equipe.md)
+- [Como usar os filtros](usar-os-filtros.md)
 
 ### Planilhas e formulários
 - [Como importar uma planilha](importar-planilha.md)
