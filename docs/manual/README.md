@@ -14,6 +14,9 @@ A página **Ajuda** do app mostra estes artigos, nesta ordem e com estes título
 - [Como conferir repetidas e irmãos](repetidas-e-irmaos.md)
 - [Como ver o carômetro](ver-o-carometro.md)
 
+### Equipe
+- [Como montar a equipe e os ministérios do ano](montar-a-equipe.md)
+
 ### Planilhas e formulários
 - [Como importar uma planilha](importar-planilha.md)
 - [Como conectar uma planilha](conectar-planilha.md)

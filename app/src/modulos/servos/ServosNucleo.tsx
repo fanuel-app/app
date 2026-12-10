@@ -65,6 +65,14 @@ export function ServosNucleo() {
     <div className="tela">
       <CabecalhoPagina titulo="Servos">Os servos do Fanuel em {ano}, onde servem e como foram avaliados. As avaliações são vistas só pelo Núcleo (as coordenações gerais).</CabecalhoPagina>
 
+      <section className="cartao" aria-label="Montar a equipe">
+        <h2 className="titulo-3" style={{ margin: 0 }}>Montar a equipe de cada grupo</h2>
+        <p className="apoio">Equipe do ano, ministérios e quem ainda está sem ministério. A coordenação geral de cada grupo e a do Fanuel podem mudar; as demais só veem.</p>
+        <div className="opcoes">
+          {GRUPOS.map((g) => <Link key={g.slug} to={`/g/${g.slug}/equipe`} className="opcoes__item">{g.nome}</Link>)}
+        </div>
+      </section>
+
       <section className="cartao filtros" aria-label="Filtros">
         <label className="fnl-campo filtros__busca" htmlFor="busca-servo">
           <span className="fnl-campo__rotulo">Buscar pelo nome</span>

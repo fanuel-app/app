@@ -1,0 +1,28 @@
+/* Aba Equipe (Núcleo): lista por ministério e barra de ações da escolha. Só tokens do design system. */
+.equipe__acoes { align-items: stretch; }
+.equipe__secao { gap: var(--space-2); }
+.equipe__secao--sem { border-color: var(--fanuel-azul); }
+.equipe__contagem { margin-left: var(--space-2); }
+.equipe__lista { list-style: none; margin: 0; padding: 0; }
+.equipe__linha { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--toque-minimo); border-top: 1px solid var(--border); padding: var(--space-2) 0; }
+.equipe__linha:first-child { border-top: 0; }
+.equipe__linha--min { flex-wrap: wrap; }
+.equipe__mais { flex: none; width: var(--toque-minimo); height: var(--toque-minimo); display: grid; place-items: center; background: none; border: 0; border-radius: var(--radius-md); color: var(--ink-muted); cursor: pointer; }
+.equipe__mais[aria-expanded="true"] { background: var(--surface-sunken); color: var(--fanuel-azul); }
+.equipe__mais svg { width: 22px; height: 22px; }
+.equipe__opcoes { display: grid; gap: var(--space-2); width: 100%; padding-bottom: var(--space-2); }
+.equipe__opcoes .opcoes__item svg { width: 18px; height: 18px; }
+.equipe__escolha { display: flex; align-items: center; gap: var(--space-3); flex: 1 1 auto; min-width: 0; min-height: var(--toque-minimo); cursor: pointer; }
+.equipe__escolha input { width: 22px; height: 22px; accent-color: var(--fanuel-azul); flex: none; margin: 0; }
+.equipe__pessoa { display: grid; min-width: 0; gap: 2px; }
+.equipe__recomendacao { color: var(--ink); font-weight: 600; }
+.equipe__ficha { display: inline-flex; align-items: center; min-height: var(--toque-minimo); padding: 0 var(--space-2); color: var(--fanuel-azul); font: 600 15px/20px var(--font-ui); text-decoration: none; flex: none; }
+.equipe__barra { position: sticky; top: var(--space-2); z-index: 5; gap: var(--space-3); box-shadow: var(--shadow-overlay); }
+.equipe__barra-topo { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.equipe__barra-campos { display: grid; gap: var(--space-3); }
+.equipe__editar { display: grid; gap: var(--space-3); width: 100%; }
+@media (min-width: 560px) { .equipe__barra-campos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.equipe__barra-campos--duplo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.equipe__campo-largo { grid-column: 1 / -1; }
+/* "Voltar" aqui é botão (as telas internas não têm endereço próprio): mesmo visual do link de voltar. */
+button.voltar { background: none; border: 0; padding: 0; cursor: pointer; }

@@ -85,13 +85,14 @@ pessoa_id, tipo (`dados` | `imagem`), concedido (bool), data, origem (`form` | `
 slug (`perse`, `crisma`, `goff`, `master`, `inter`, `acorda`), nome, dia_semana, config (jsonb: módulos ativos e regras, ex.: `{ "presenca": true, "retiro_obrigatorio": 1, "limite_faltas": 3, "celulas": { "frequencia": "semanal" } }`).
 
 ### `anos`
-ano (int), ativo (bool).
+ano (int), ativo (bool), equipe_aberta (bool: o Núcleo abriu o ano para montar a equipe; faz o ano aparecer no seletor mesmo sem turma ou encontros).
 
 ### `ministerios`
-grupo_id, nome, tipo (`secretaria` | `braco` | `midia` | `decoracao` | `acolhida` | `animacao` | `musica` | `coordenacao` | `celulas` | `outro`), ordem.
+grupo_id, nome, tipo (`secretaria` | `braco` | `midia` | `decoracao` | `acolhida` | `animacao` | `musica` | `coordenacao` | `celulas` | `outro`), ordem. O catálogo vale para todos os anos. Encerrar preenche `deleted_at` (só se ninguém estiver nele no ano) e os anos passados continuam mostrando o nome. `coordenacao`, `secretaria` e `celulas` não podem ser encerrados (outras telas dependem deles). Ministérios criados pelo Núcleo têm tipo `outro`.
 
 ### `equipe_membros`: de onde saem as permissões
 pessoa_id, grupo_id, ano_id, ministerio_id (null para a coordenação geral), papel (`coord_geral_fanuel` | `coord_geral` | `coord_ministerio` | `servo`).
+- Uma linha por pessoa **por ministério**: quem serve em dois tem duas linhas; `ministerio_id` vazio = "Sem ministério" (ex.: veio da inscrição de servos). Tirar da equipe preenche `deleted_at`.
 - `servo` diz que a pessoa serve na equipe; **não dá acesso ao app**. Entram só a secretaria e as coordenações (2026-11-29).
 - **Núcleo** = `coord_geral` de qualquer grupo no ano ativo, mais `coord_geral_fanuel`.
 

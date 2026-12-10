@@ -417,3 +417,20 @@ export interface PessoaComparavel {
 }
 export type TipoConferencia = 'pessoas_diferentes' | 'nao_sao_irmaos' | 'irmaos';
 export interface Comparacao { pessoas: PessoaComparavel[]; conferidos: { a: string; b: string; tipo: TipoConferencia }[] }
+
+// ---------- Equipe e ministérios (Núcleo) ----------
+/** Ministérios que o app usa para outras telas (chamada, células): podem ser renomeados, nunca encerrados. */
+export const MINISTERIOS_FIXOS = ['coordenacao', 'secretaria', 'celulas'];
+export interface MinisterioEquipe { id: string; nome: string; tipo: string; encerrado: boolean; fixo: boolean }
+/** Uma linha da equipe: a pessoa num ministério. Quem serve em dois ministérios tem duas linhas. */
+export interface MembroEquipe { id: string; pessoaId: string; nome: string; idade: number | null; papel: PapelEquipe; ministerioId: string | null }
+export interface EquipeDoGrupo { ministerios: MinisterioEquipe[]; membros: MembroEquipe[] }
+export interface NovoMembro { pessoaId: string; ministerioId: string | null; papel: PapelEquipe }
+/** Como a linha estava antes de uma mudança: serve para o "Desfazer". */
+export interface LinhaEquipe { id: string; ministerioId: string | null; papel: PapelEquipe; apagada: boolean }
+/** Quem serviu no ano anterior e pode vir para a equipe deste ano. */
+export interface CandidatoEquipe { pessoaId: string; nome: string; linhas: { ministerioId: string | null; papel: PapelEquipe }[]; recomendacao: Recomendacao | null }
+export interface PessoaParaEquipe { id: string; nome: string; idade: number | null }
+
+/** Erro com texto já pronto para a pessoa ler (as telas mostram a mensagem como está). */
+export class ErroAmigavel extends Error {}

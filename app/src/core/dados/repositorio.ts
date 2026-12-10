@@ -2,6 +2,7 @@ import type {
   Comparacao, TipoConferencia,
   Atribuicao, Carometro, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, NovoEncontro, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, PessoaParecida,
   ResumoGrupo, ResumoImportacao, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo,
+  CandidatoEquipe, EquipeDoGrupo, LinhaEquipe, NovoMembro, PapelEquipe, PessoaParaEquipe,
 } from './tipos';
 
 /** Todas as tabelas, linha por linha ("Exportar tudo" / "Importar tudo"). */
@@ -98,6 +99,26 @@ export interface RepositorioDados {
 
   /** Números da turma no ano (painel). */
   painel(grupo: SlugGrupo, ano: number): Promise<DadosPainel>;
+
+  // ---------- Equipe e ministérios (Núcleo) ----------
+  equipeDoGrupo(grupo: SlugGrupo, ano: number): Promise<EquipeDoGrupo>;
+  /** Quem serviu no ano anterior e ainda não está na equipe de `ano`. */
+  equipeDoAnoAnterior(grupo: SlugGrupo, ano: number): Promise<CandidatoEquipe[]>;
+  /** Pessoas (de qualquer grupo) que ainda não estão na equipe do grupo no ano. */
+  buscarParaEquipe(grupo: SlugGrupo, ano: number, texto: string): Promise<PessoaParaEquipe[]>;
+  /** As mudanças de equipe devolvem como as linhas estavam: passe para `desfazerEquipe` para voltar. */
+  adicionarNaEquipe(grupo: SlugGrupo, ano: number, itens: NovoMembro[]): Promise<LinhaEquipe[]>;
+  moverMembros(grupo: SlugGrupo, ano: number, ids: string[], ministerioId: string | null): Promise<LinhaEquipe[]>;
+  definirPapel(grupo: SlugGrupo, ano: number, ids: string[], papel: PapelEquipe): Promise<LinhaEquipe[]>;
+  tirarDaEquipe(grupo: SlugGrupo, ano: number, pessoaIds: string[]): Promise<LinhaEquipe[]>;
+  desfazerEquipe(linhas: LinhaEquipe[]): Promise<void>;
+  criarMinisterio(grupo: SlugGrupo, nome: string): Promise<string>;
+  renomearMinisterio(id: string, nome: string): Promise<void>;
+  /** Só se ninguém estiver nele em `ano`. */
+  encerrarMinisterio(id: string, ano: number): Promise<void>;
+  reabrirMinisterio(id: string): Promise<void>;
+  /** Abre o ano para montar a equipe (passa a aparecer no seletor de ano). */
+  comecarAno(ano: number): Promise<void>;
 
   // ---------- Planilhas conectadas ----------
   planilhasConectadas(grupo: SlugGrupo): Promise<PlanilhaConectada[]>;

@@ -87,6 +87,15 @@ export function podeVerFaltas(p: Perfil, grupo: SlugGrupo): boolean {
   return temChamada(grupo) && podeEditarPessoas(p, grupo);
 }
 
+/** Ver a aba Equipe (a lista dos servos): só o Núcleo. A secretaria e as outras coordenações não veem. */
+export function podeVerEquipe(p: Perfil): boolean {
+  return ehNucleo(p);
+}
+/** Montar a equipe e os ministérios do grupo: coordenação geral do próprio grupo e coordenação geral do Fanuel. As outras coordenações gerais só veem. */
+export function podeEditarEquipe(p: Perfil, grupo: SlugGrupo): boolean {
+  return p.tipo === 'coord_geral_fanuel' || (p.tipo === 'coord_geral' && p.grupo === grupo);
+}
+
 export function grupoInicial(p: Perfil): SlugGrupo | null {
   return p.tipo === 'coord_geral_fanuel' ? null : p.grupo;
 }

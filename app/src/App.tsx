@@ -3,7 +3,7 @@ import { Aviso } from './design-system/componentes';
 import { useApp } from './core/contexto';
 import { Moldura } from './core/layout/Moldura';
 import { GRUPOS, type SlugGrupo } from './core/dados/tipos';
-import { ehNucleo, grupoInicial, podeEditarPessoas, podeFazerChamada, podeFazerOrcamento, podeVerFaltas, podeVerFinanceiro, podeVerGrupo } from './core/permissoes/perfis';
+import { ehNucleo, grupoInicial, podeEditarPessoas, podeFazerChamada, podeFazerOrcamento, podeVerEquipe, podeVerFaltas, podeVerFinanceiro, podeVerGrupo } from './core/permissoes/perfis';
 import { TelaEntrada } from './modulos/entrada/TelaEntrada';
 import { InicioGrupo } from './modulos/inicio/InicioGrupo';
 import { InicioNucleo } from './modulos/inicio/InicioNucleo';
@@ -28,6 +28,7 @@ import { Importar } from './modulos/pessoas/Importar';
 import { Conferencia } from './modulos/pessoas/Conferencia';
 import { Carometro } from './modulos/carometro/Carometro';
 import { Historico } from './modulos/historico/Historico';
+import { Equipe } from './modulos/equipe/Equipe';
 
 const ehGrupo = (s?: string): s is SlugGrupo => GRUPOS.some((g) => g.slug === s);
 
@@ -44,6 +45,7 @@ function RotaGrupo({ pagina }: { pagina: PaginaGrupo }) {
   if (!ehGrupo(grupo) || !podeVerGrupo(perfil, grupo)) return <Navigate to="/" replace />;
   if ((pagina === 'chamada' || pagina === 'fazer-chamada') && !podeFazerChamada(perfil, grupo)) return <Navigate to={`/g/${grupo}`} replace />;
   if ((pagina === 'faltas' || pagina === 'painel' || pagina === 'crismandos' || pagina === 'distribuir') && !podeVerFaltas(perfil, grupo)) return <Navigate to={`/g/${grupo}`} replace />;
+  if (pagina === 'equipe' && !podeVerEquipe(perfil)) return <Navigate to={`/g/${grupo}`} replace />;
   if (pagina === 'financeiro' && !podeVerFinanceiro(perfil, grupo)) return <Navigate to={`/g/${grupo}`} replace />;
   if (pagina === 'orcamento' && !podeFazerOrcamento(perfil, grupo)) return <Navigate to={`/g/${grupo}`} replace />;
   if (SO_QUEM_EDITA_PESSOAS.includes(pagina) && !podeEditarPessoas(perfil, grupo)) return <Navigate to={`/g/${grupo}/pessoas`} replace />;
@@ -68,7 +70,7 @@ function RotaGrupo({ pagina }: { pagina: PaginaGrupo }) {
       {pagina === 'fazer-chamada' && <FazerChamada key={evento} grupo={grupo} eventoId={evento!} />}
       {pagina === 'financeiro' && <EmBreve titulo="Financeiro" versao="C5" icone="dinheiro">Os orçamentos de todos os ministérios num lugar só: previsto × gasto por ministério, entradas × saídas, saldo e reembolsos pendentes. A coordenação geral aprova cada orçamento.</EmBreve>}
       {pagina === 'orcamento' && <EmBreve titulo="Orçamento" versao="C5" icone="dinheiro">O orçamento do seu ministério: itens previstos, gastos com comprovante e PIX para reembolso. Ele é enviado para a coordenação geral aprovar.</EmBreve>}
-      {pagina === 'equipe' && <EmBreve titulo="Equipe" versao="P3" icone="cracha">Equipe do ano por ministério, células e quem tem acesso a quê.</EmBreve>}
+      {pagina === 'equipe' && <Equipe grupo={grupo} />}
     </Moldura>
   );
 }

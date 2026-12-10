@@ -19,7 +19,8 @@ Termos usados **igualmente** nas telas, no código de domínio e em toda a docum
 | **Respostas da inscrição** | O que a pessoa respondeu no formulário e não é campo da ficha (ex.: ano escolar, "já participou do Fanuel?"). Fica na ficha, por grupo e ano | `inscricao_respostas` | "campos extras", "metadados" |
 | **Servo** | Quem serve na equipe de um grupo num ano | papel `servo` (não é perfil de acesso) | "voluntário", "staff" |
 | **Equipe** | Conjunto de servos de um grupo num ano | `equipe_membros` | "time" |
-| **Ministério** | Divisão interna da equipe: secretaria, braço, mídia, decoração, acolhida, animação, música, coordenação, células | `ministerios` | "área", "departamento" |
+| **Ministério** | Divisão interna da equipe: secretaria, braço, mídia, decoração, acolhida, animação, música, coordenação, células. Cada grupo tem a sua lista, que a coordenação geral pode ampliar, renomear e **encerrar** (nunca "apagar") | `ministerios` | "área", "departamento" |
+| **Sem ministério** | Quem entrou na equipe do ano (ex.: pela inscrição de servos) e ainda não foi distribuído | `equipe_membros.ministerio_id` vazio | "não alocado" |
 | **Coordenação geral (do grupo)** | 2 ou 3 pessoas que coordenam um grupo num ano | papel `coord_geral` | "admin", "gestor" |
 | **Coordenação de ministério** | Quem coordena um ministério dentro da equipe | papel `coord_ministerio` | — |
 | **Coordenador geral do Fanuel** | Coordenação acima de todos os grupos | papel `coord_geral_fanuel` | — |
