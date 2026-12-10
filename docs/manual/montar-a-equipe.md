@@ -14,7 +14,7 @@ atualizado_em: 2026-12-09
 
 ## Começar a equipe do ano
 
-1. No menu do grupo, abra **Equipe**. Se o ano novo ainda não aparece no seletor, toque em **Começar a equipe de 2027**.
+1. No menu do grupo, abra **Equipe** e escolha o ano novo no seletor de ano. Se ele ainda não aparece, o Núcleo começa o ano em dezembro, com o aviso **Planejar 2027** da página **Núcleo** (veja [Como montar o ano novo](montar-o-ano.md)).
 2. Com a equipe vazia, toque em **Trazer a equipe de 2026**.
 
 ![A equipe do ano ainda vazia e o botão para trazer a do ano anterior](img/montar-a-equipe-1.jpg)

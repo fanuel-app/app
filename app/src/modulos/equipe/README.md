@@ -11,6 +11,7 @@ Todos. A lista de ministérios padrão de cada grupo vem de `tiposDeMinisterio()
 ## Telas
 | Rota | Tela | Perfis que acessam | Artigo do manual |
 |---|---|---|---|
+| `/nucleo/montar` (atalhos em `/nucleo` e `/nucleo/servos`) | `MontarAno.tsx` (todos os grupos: resumo, quem serviu, servos novos, filtro; um círculo por grupo põe ou tira da equipe, sem ministério) | Ver: Núcleo. Pôr na equipe: os grupos em que `podeEditarEquipe` | `montar-o-ano.md` |
 | `/g/:grupo/equipe` | `Equipe.tsx` (lista por ministério, barra de ações) e, dentro dela, `AdicionarPessoas.tsx`, `TrazerEquipe.tsx`, `MinisteriosDoGrupo.tsx` | Ver: `podeVerEquipe` (Núcleo). Mudar: `podeEditarEquipe` (coordenação geral do próprio grupo e coordenação geral do Fanuel) | `montar-a-equipe.md` |
 
 As três telas internas não têm rota própria: são "modos" da mesma página, e **Voltar** leva à lista.
@@ -25,10 +26,12 @@ Sem tabela nova: `equipe_membros` (uma linha por pessoa e ministério) e `minist
 4. `coordenacao`, `secretaria` e `celulas` (`MINISTERIOS_FIXOS`) não encerram: a chamada e Meus crismandos dependem de `secretaria`. Só encerra ministério vazio no ano.
 5. Trazer o ano anterior: ministério encerrado vira "sem ministério"; quem tem recomendação `pausar` ou `trocar_grupo` vem desmarcado (`vemMarcado`, em `regras.ts`).
 6. Papéis aceitos aqui: `coord_geral`, `coord_ministerio`, `servo`. `coord_geral_fanuel` não é mexido por esta tela.
-7. Mensagens de erro do app são `ErroAmigavel` (texto pronto para a pessoa); qualquer outro erro vira uma frase genérica.
+7. Começar o ano (`comecarAno`) fica na página **Núcleo** e vale para todos os grupos. `passoDoAno`: o aviso de começar o ano seguinte aparece só em dezembro; o atalho para montar, depois de começar e até março (a validar). A tela também abre por **Servos › Todos os grupos**.
+8. Servo novo pelo caminho do servo (`novo` em `montagemDoAno`): foi líder de célula no ano anterior (`celula_membros.funcao = 'conduz'`; na tela, "líder de célula") e não serviu em ministério que não seja Células. A lista "Serviram" não repete essas pessoas (`filtrarMontagem`).
+9. Mensagens de erro do app são `ErroAmigavel` (texto pronto para a pessoa); qualquer outro erro vira uma frase genérica.
 
 ## Testes
-`regras.test.ts` (agrupar, contar, quem vem marcado), `core/dados/pglite-equipe.test.ts` (SQL de verdade no PGlite) e `core/permissoes/perfis.test.ts`.
+`regras.test.ts` (agrupar, contar, quem vem marcado, filtros da montagem), `core/dados/pglite-equipe.test.ts` (SQL de verdade no PGlite) e `core/permissoes/perfis.test.ts`.
 
 ## Pendências
 - Confirmar com a coordenação: só a coordenação geral do próprio grupo altera? (hoje sim; as outras do Núcleo só veem)

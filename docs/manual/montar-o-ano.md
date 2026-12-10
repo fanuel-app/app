@@ -1,0 +1,60 @@
+---
+titulo: Como montar o ano novo (todos os grupos)
+perfis: [coord_geral, nucleo]
+telas: [/nucleo/montar]
+video: "não tem"
+atualizado_em: 2026-12-10
+---
+
+# Como montar o ano novo (todos os grupos)
+
+**Para que serve:** no começo do ano, abrir o ano novo e distribuir os servos entre as equipes de todos os grupos, olhando quem serviu no ano anterior e os servos novos.
+
+**Quem pode fazer:** o Núcleo vê a tela e começa o ano. Põe pessoas numa equipe a coordenação geral do grupo (só no próprio grupo) e a coordenação geral do Fanuel (em todos).
+
+## Começar o ano
+
+Em **dezembro**, a página **Núcleo** mostra o aviso **Planejar 2027**.
+
+1. Abra **Núcleo**, no menu.
+2. Toque em **Começar**. O ano passa a aparecer no seletor de ano de todas as telas, e o app abre a tela **Montar a equipe de 2027**.
+
+![O aviso para começar o ano, na página do Núcleo](img/montar-o-ano-1.jpg)
+
+Depois que o ano começa, e até março, a página **Núcleo** mostra **Montar a equipe de 2027**, para voltar à montagem. No resto do ano, a montagem fica em **Servos › Montar a equipe de cada grupo › Todos os grupos**, e as mudanças do dia a dia ficam na aba **Equipe** de cada grupo.
+
+## Ver quem pode servir
+
+No topo, cada grupo mostra quantos servos já tem no ano e quantos estão sem ministério. Toque num grupo para abrir a equipe dele.
+
+![Os grupos e as listas de quem pode servir](img/montar-o-ano-2.jpg)
+
+Em **Quem mostrar**, marque uma lista ou mais (toque de novo para desmarcar). Com mais de uma, aparecem todas as pessoas juntas. As marcadas ficam com ✓:
+- **Serviram no ano passado:** quem estava em alguma equipe, com o grupo e a recomendação da coordenação.
+- **Novos: líderes de célula:** quem foi líder de célula no ano passado e não serviu em outro ministério. São os servos novos pelo caminho do servo.
+- **Meus filtros:** os filtros que você salvou (aqui ou na tela **Filtros**). Marque como as listas.
+
+Para criar um filtro, toque em **Novo filtro** e monte as condições (ex.: **Foi líder de célula em 2026** e **Serviu no retiro** do Goff, ou **Serviu no ministério** Secretaria em 2026. No **Grupo**, escolha **Todos** para ver as Secretarias de todos os grupos, ou um grupo só). Enquanto monta, quem atende já aparece na lista. Para guardar, escreva um nome e toque em **Salvar filtro**: ele vai para **Meus filtros**, já marcado. Para apagar um filtro salvo, use a tela **Filtros**.
+
+Toque no nome da pessoa para abrir a ficha dela. **Voltar** traz de volta para esta tela.
+
+Marque **Só quem ainda não está em nenhuma equipe** para ver só quem falta distribuir. Com ela marcada, quem você põe numa equipe sai da lista na hora.
+
+Cada pessoa mostra em que grupos serviu em 2026, com a cor de cada grupo, e se foi líder de célula.
+
+## Pôr na equipe
+
+Na linha da pessoa, toque no círculo do grupo, ao lado de **2027:** (P = Persê, C = Crisma, G = Goff, M = Master, I = Inter, A = Acorda).
+
+![O círculo da Persê na linha de um servo novo](img/montar-o-ano-3.jpg)
+
+**Pronto!** O círculo fica pintado e a pessoa entra na equipe do grupo, ainda sem ministério. Toque de novo para tirar. Se foi sem querer, toque em **Desfazer**.
+
+O ministério de cada um se escolhe depois, na aba **Equipe** do grupo. Para mudar o papel, mover de ministério ou tirar da equipe, abra a equipe do grupo: veja [Como montar a equipe e os ministérios do ano](montar-a-equipe.md).
+
+## Deu algo errado?
+
+| O que aparece | O que fazer |
+|---|---|
+| "Ninguém aqui" | Todo mundo da lista já está numa equipe, ou nenhuma lista está escolhida. Desmarque **Só quem ainda não está em nenhuma equipe** ou escolha uma lista. |
+| O círculo de um grupo está apagado | Você vê a tela, mas não monta a equipe desse grupo: isso é da coordenação geral de cada grupo e da do Fanuel. |
