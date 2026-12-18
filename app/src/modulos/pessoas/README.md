@@ -62,7 +62,7 @@ No PC (a partir de 1100px), a Caminhada fica numa coluna larga e as outras parte
 15. **Idade:** `idadeEm` (`core/datas.ts`), pelo relógio do aparelho, no formulário, na ficha e na lista. O `age()` do PGlite usa a data em UTC (depois das 21h de Brasília já é o dia seguinte); Filtros, Servos e Painel ainda calculam no banco.
 
 ## Planilhas conectadas
-Regras e cuidados com a chave na [ADR-0007](../../../../docs/tecnica/adr/0007-planilhas-conectadas-com-conta-de-servico.md). `sincronizar.ts` (regras), `estadoSync.ts` (quando roda), `core/google/` (chave e leitura).
+Na turma de um grupo com a tela [Inscrições](../inscricoes/README.md), as respostas passam pela triagem: quem tem problema espera lá, sem ficha. Regras e cuidados com a chave na [ADR-0007](../../../../docs/tecnica/adr/0007-planilhas-conectadas-com-conta-de-servico.md). `sincronizar.ts` (regras), `estadoSync.ts` (quando roda), `core/google/` (chave e leitura).
 
 ## Testes
 `sincronizar.test.ts`, `core/google/google.test.ts`, `campos.test.ts`, `importacao.test.ts` (ponta a ponta, 650 linhas, gêmeos e irmãos), `core/importacao/planilha.test.ts`, `core/dados/pglite-local.test.ts`.

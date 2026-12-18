@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useAvisoTemporario } from '../../design-system/avisoTemporario';
 import { Aviso, Botao } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
@@ -19,7 +20,7 @@ export function MinisteriosDoGrupo({ grupo, ano, equipe, aoMudar }: { grupo: Slu
   const [aberto, setAberto] = useState<string | null>(null);
   const [editando, setEditando] = useState<{ id: string; nome: string } | null>(null);
   const [erro, setErro] = useState<string | null>(null);
-  const [aviso, setAviso] = useState<string | null>(null);
+  const [aviso, setAviso] = useAvisoTemporario<string>();
   const ativos = equipe.ministerios.filter((m) => !m.encerrado);
   const encerrados = equipe.ministerios.filter((m) => m.encerrado);
   const qtd = (id: string) => new Set(equipe.membros.filter((x) => x.ministerioId === id).map((x) => x.pessoaId)).size;
@@ -38,7 +39,7 @@ export function MinisteriosDoGrupo({ grupo, ano, equipe, aoMudar }: { grupo: Slu
         <p className="apoio">A lista vale para todos os anos. Mudar o nome muda também nos anos passados. Encerrar um ministério tira ele das listas, mas quem já serviu nele continua no histórico.</p>
       </div>
       {erro && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>}
-      {aviso && <Aviso tipo="sucesso" titulo={aviso} />}
+      {aviso && <Aviso tipo="sucesso" titulo={aviso} aoFechar={() => setAviso(null)} />}
       <section className="cartao">
         <h2 className="titulo-3" style={{ margin: 0 }}>Ministérios em uso</h2>
         <ul className="equipe__lista">

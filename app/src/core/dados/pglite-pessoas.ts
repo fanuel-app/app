@@ -4,6 +4,9 @@ import { idadeEm } from '../datas';
 import type {
  PGlite, Transaction } from '@electric-sql/pglite';
 import { situacaoDaPessoa } from './pglite-faltas';
+import { vazio } from '../../modulos/pessoas/comparar';
+import { mesclar } from '../../modulos/pessoas/mesclar';
+import { NAO_ACEITA, guardarEsperando, naoFoiAceita } from './pglite-inscricoes';
 import { statusDeFalta } from './base';
 import { normalizar, semelhancaNomes } from '../importacao/texto';
 import {
@@ -30,7 +33,6 @@ export interface Antes {
   voltar?: Voltar[];
 }
 
-const vazio = (v: unknown) => v == null || (typeof v === 'string' && v.trim() === '');
 
 export async function idDoGrupo(db: Banco, grupo: SlugGrupo): Promise<string> {
   const r = await db.query<{ id: string }>(`select id from grupos where slug = $1`, [grupo]);
@@ -69,7 +71,7 @@ export async function pessoasDoGrupo(db: Banco, grupo: SlugGrupo, ano: number): 
      retiro as (
        select distinct pa.pessoa_id from participacoes pa join eventos e on e.id = pa.evento_id
        where e.grupo_id = (select id from g) and e.ano_id = (select id from a) and e.tipo = 'retiro'
-         and pa.deleted_at is null and coalesce(pa.status_inscricao, '') <> 'cancelado'
+         and pa.deleted_at is null and coalesce(pa.status_inscricao, '') <> 'cancelado' and not ${NAO_ACEITA('pa.pessoa_id', '(select id from g)', '(select id from a)')}
      ),
      ids as (select pessoa_id from turma union select pessoa_id from equipe union select pessoa_id from retiro),
      escolar as (
@@ -309,8 +311,10 @@ export async function inserirFicha(db: Banco, d: PessoaEntrada, origem: 'manual'
 }
 
 /** Põe a pessoa na turma do grupo no ano, se ainda não estiver. */
-async function porNaTurma(db: Banco, pessoaId: string, grupo: SlugGrupo, ano: number): Promise<Criado | null> {
+export async function porNaTurma(db: Banco, pessoaId: string, grupo: SlugGrupo, ano: number): Promise<Criado | null> {
   const anoId = await idDoAno(db, ano);
+  // Quem não foi aceito não volta por outra importação: só por Inscrições › Voltar atrás.
+  if (await naoFoiAceita(db, pessoaId, await idDoGrupo(db, grupo), anoId)) return null;
   const id = crypto.randomUUID();
   if (TURMA_DO_GRUPO[grupo] === 'matricula_crisma') {
     // Matrícula apagada (ex.: importação desfeita) volta como ativa; matrícula existente fica como está.
@@ -327,21 +331,24 @@ async function porNaTurma(db: Banco, pessoaId: string, grupo: SlugGrupo, ano: nu
   return r.rows[0] ? { tabela: 'grupo_participantes', id: r.rows[0].id } : null;
 }
 
-/** A ficha atual no formato de entrada (para mesclar com a planilha). */
-async function entradaAtual(db: Banco, pessoaId: string): Promise<PessoaEntrada> {
-  const r = await db.query<Record<string, string | null>>(
+/** As fichas no formato de entrada (para mesclar com a planilha e para as Inscrições). */
+export async function entradasAtuais(db: Banco, ids: string[]): Promise<Map<string, PessoaEntrada>> {
+  const r = await db.query<Record<string, string | null> & { id: string }>(
     `select p.*, to_char(p.data_nascimento, 'YYYY-MM-DD') as nasc, d.cpf
-     from pessoas p left join pessoas_documentos d on d.pessoa_id = p.id and d.deleted_at is null where p.id = $1`, [pessoaId]);
-  const x = r.rows[0];
-  const resp = await db.query<ResponsavelEntrada>(`select nome, parentesco, telefone from responsaveis where pessoa_id = $1 and deleted_at is null order by ordem`, [pessoaId]);
-  return {
+     from pessoas p left join pessoas_documentos d on d.pessoa_id = p.id and d.deleted_at is null where p.id = any($1::uuid[])`, [ids]);
+  const resp = await db.query<ResponsavelEntrada & { pessoa_id: string }>(
+    `select pessoa_id, nome, parentesco, telefone from responsaveis where pessoa_id = any($1::uuid[]) and deleted_at is null order by ordem`, [ids]);
+  const responsaveis = new Map<string, ResponsavelEntrada[]>();
+  for (const { pessoa_id, ...x } of resp.rows) responsaveis.set(pessoa_id, [...(responsaveis.get(pessoa_id) ?? []), x]);
+  return new Map(r.rows.map((x) => [x.id, {
     nome: x.nome!, apelido: x.apelido, dataNascimento: x.nasc, telefone: x.telefone, genero: x.genero as PessoaEntrada['genero'],
-    escola: x.escola, bairro: x.bairro, rua: x.rua, paroquia: x.paroquia, observacoes: x.observacoes, cpf: x.cpf, responsaveis: resp.rows,
+    escola: x.escola, bairro: x.bairro, rua: x.rua, paroquia: x.paroquia, observacoes: x.observacoes, cpf: x.cpf, responsaveis: responsaveis.get(x.id) ?? [],
     batizado: x.batizado as unknown as boolean | null, batismoParoquia: x.batismo_paroquia,
     primeiraComunhao: x.primeira_comunhao as unknown as boolean | null, comunhaoParoquia: x.primeira_comunhao_paroquia,
     fotoDriveId: x.foto_drive_id,
-  };
+  }]));
 }
+export const entradaAtual = async (db: Banco, pessoaId: string): Promise<PessoaEntrada> => (await entradasAtuais(db, [pessoaId])).get(pessoaId)!;
 
 export async function entradaDaPessoa(db: Banco, pessoaId: string): Promise<PessoaEntrada> {
   const e = await entradaAtual(db, pessoaId);
@@ -393,7 +400,7 @@ export async function acharOuCriarRetiro(db: Banco, grupoId: string, anoId: stri
  * Grava as respostas da inscrição. Resposta igual à que já está fica como está; diferente substitui a anterior
  * (a anterior é apagada e volta se a importação for desfeita).
  */
-async function gravarRespostas(db: Banco, pessoaId: string, grupoId: string, anoId: string, eventoId: string | null,
+export async function gravarRespostas(db: Banco, pessoaId: string, grupoId: string, anoId: string, eventoId: string | null,
   respostas: RespostaInscricao[], criados: Criado[], apagadas: string[]) {
   for (const r of respostas) {
     const atual = await db.query<{ id: string; resposta: string; campo: string | null }>(
@@ -413,18 +420,9 @@ async function gravarRespostas(db: Banco, pessoaId: string, grupoId: string, ano
 }
 
 /** Planilha por cima da ficha: o que veio preenchido na planilha vale; o que veio vazio mantém o que já existia. */
-function mesclar(atual: PessoaEntrada, nova: PessoaEntrada): PessoaEntrada {
-  const r: PessoaEntrada = { ...atual };
-  for (const [k, v] of Object.entries(nova) as [keyof PessoaEntrada, unknown][]) {
-    if (k === 'responsaveis') continue;
-    if (!vazio(v)) (r as unknown as Record<string, unknown>)[k] = v;
-  }
-  if (nova.responsaveis?.some((x) => !vazio(x.nome))) r.responsaveis = nova.responsaveis;
-  return r;
-}
 
 /** Atualiza a ficha. Devolve como estava antes e o que foi criado, para poder desfazer. */
-async function aplicarAtualizacao(db: Banco, pessoaId: string, d: PessoaEntrada, origem: 'manual' | 'importacao', trocarResponsaveis: boolean) {
+export async function aplicarAtualizacao(db: Banco, pessoaId: string, d: PessoaEntrada, origem: 'manual' | 'importacao', trocarResponsaveis: boolean) {
   const antesP = await db.query<Record<string, unknown>>(
     `select ${COLUNAS.map((c) => (c === 'data_nascimento' ? `to_char(data_nascimento, 'YYYY-MM-DD') as data_nascimento` : c)).join(', ')}, deleted_at
      from pessoas where id = $1`, [pessoaId]);
@@ -594,6 +592,7 @@ export async function importar(db: PGlite, pedido: PedidoImportacao): Promise<Re
         const f = await inserirFicha(tx, l.dados, 'importacao');
         const t = await vincular(f.id);
         if (t) f.criados.push(t);
+        for (const outra of l.diferentesDe ?? []) await conferirPar(tx, f.id, outra, 'pessoas_diferentes');
         await gravarRespostas(tx, f.id, grupoId, anoId, eventoId, l.respostas ?? [], f.criados, []);
         criadas++;
         itens.push([crypto.randomUUID(), id, l.linha, f.id, 'criada', null, JSON.stringify([...f.criados, ...doRetiro.splice(0)])]);
@@ -612,9 +611,13 @@ export async function importar(db: PGlite, pedido: PedidoImportacao): Promise<Re
         itens.push([crypto.randomUUID(), id, l.linha, pessoaId, 'atualizada', JSON.stringify(antes), JSON.stringify([...criados, ...doRetiro.splice(0)])]);
       }
     }
+    for (const n of pedido.esperam ?? []) {
+      const inscricao = await guardarEsperando(tx, grupoId, anoId, pedido.conexao?.id ?? null, n);
+      itens.push([crypto.randomUUID(), id, n.linha ?? 0, null, 'ignorada', null, JSON.stringify([{ tabela: 'inscricoes', id: inscricao }])]);
+    }
     await registrarImportacao(tx, {
       id, grupoId, anoId, tipo, eventoId, arquivo: pedido.arquivo, assinatura: pedido.assinatura, mapeamento: pedido.mapeamento,
-      linhas: pedido.linhas.length, criadas, atualizadas, ignoradas, itens,
+      linhas: pedido.linhas.length + (pedido.esperam?.length ?? 0), criadas, atualizadas, ignoradas, itens,
     });
     for (const h of pedido.conexao?.impressoes ?? []) {
       await tx.query(`insert into planilha_respostas (id, planilha_id, impressao) values ($1, $2, $3) on conflict do nothing`, [crypto.randomUUID(), pedido.conexao!.id, h]);
@@ -640,6 +643,7 @@ export async function registrarImportacao(db: Banco, i: {
 async function listarImportacoes(db: Banco, grupo: SlugGrupo, id?: string): Promise<ResumoImportacao[]> {
   const r = await db.query<ResumoImportacao>(
     `select i.id, g.slug as grupo, a.ano, i.tipo, e.nome as retiro, i.arquivo, to_char(i.created_at, 'YYYY-MM-DD"T"HH24:MI:SS') as "feitaEm", i.linhas, i.criadas, i.atualizadas, i.ignoradas,
+            (select count(*)::int from importacao_itens it where it.importacao_id = i.id and it.criados @> '[{"tabela": "inscricoes"}]') as esperando,
             to_char(i.desfeita_em, 'YYYY-MM-DD"T"HH24:MI:SS') as "desfeitaEm"
      from importacoes i join grupos g on g.id = i.grupo_id join anos a on a.id = i.ano_id left join eventos e on e.id = i.evento_id
      where g.slug = $1 and i.deleted_at is null and ($2::uuid is null or i.id = $2::uuid)
@@ -652,7 +656,7 @@ export const importacaoFeita = async (db: Banco, grupo: SlugGrupo, id: string) =
 const TABELAS_DESFAZIVEIS = new Set([
   'pessoas_documentos', 'responsaveis', 'consentimentos', 'crisma_matriculas', 'grupo_participantes', 'participacoes', 'inscricao_respostas',
   'equipe_membros', 'eventos', 'presencas', 'casas', 'casa_membros', 'salinhas', 'salinha_membros',
-  'celulas', 'celula_membros',
+  'celulas', 'celula_membros', 'inscricoes',
 ]);
 
 export async function desfazerImportacao(db: PGlite, importacaoId: string): Promise<void> {

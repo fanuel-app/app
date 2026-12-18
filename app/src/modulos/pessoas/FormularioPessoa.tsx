@@ -193,7 +193,7 @@ function traduzirErros(e: ErrosPessoa, f: Form): ErrosPessoa {
   return r;
 }
 
-function Campo({ id, rotulo, erro, ajuda, children }: { id: string; rotulo: string; erro?: string; ajuda?: string; children: ReactNode }) {
+export function Campo({ id, rotulo, erro, ajuda, children }: { id: string; rotulo: string; erro?: string; ajuda?: string; children: ReactNode }) {
   return (
     <div className={`fnl-campo${erro ? ' fnl-campo--erro' : ''}`}>
       <label className="fnl-campo__rotulo" htmlFor={id}>{rotulo}</label>

@@ -192,12 +192,22 @@ pessoa × grupo × ano, status (`ativo` | `saiu`), data_saida, motivo_saida. Par
 - `importacao_itens`: o que cada linha fez (`criada` | `atualizada` | `ignorada`), `antes` (como a ficha estava, contém dado pessoal, inclusive CPF; no histórico, `reativar` = linhas apagadas que voltam e `voltar` = situação anterior na turma) e `criados` (inclusive eventos, salinhas e células criados pela importação). É o que permite **desfazer**. Inscrição de servos cria `equipe_membros` com papel `servo` e sem ministério ([ADR-0009](../adr/0009-tipos-de-formulario-e-historico.md)). Na fase B, `importacao_itens` precisa da mesma restrição de acesso de `pessoas_documentos` e de um prazo de guarda.
 
 ### Foto na ficha
-O enquadramento escolhido fica em `pessoas.foto_zoom` (1 a 4), `foto_x` e `foto_y` (0 a 100); nulos = foto centralizada, sem zoom. Um gatilho zera os três quando `foto_drive_id` muda. Migration `20261218000001_foto_ajuste.sql`.
+O enquadramento escolhido fica em `pessoas.foto_zoom` (1 a 4), `foto_x` e `foto_y` (0 a 100); nulos = foto centralizada, sem zoom. Um gatilho zera os três quando `foto_drive_id` muda. Migration `20261218000002_foto_ajuste.sql`.
 
 `pessoas.foto_drive_id` guarda só o código do arquivo no Drive, tirado do link do upload do Form (`open?id=`, `uc?id=`, `/file/d/<id>/`; com vários links, vale o primeiro; link que não é do Drive vira aviso e não grava). Também dá para colar o link no formulário da ficha, ou remover a foto. A ficha e o carômetro mostram a miniatura direto do Drive (`drive.google.com/thumbnail`), com o login do Google de quem abre: o app nunca baixa nem guarda a imagem, e quem não tem acesso à pasta vê a inicial (ADR-0008). Planilha conectada não troca uma foto que já existe (não vira dúvida); importação de arquivo troca.
 
 ### `inscricao_respostas` (migration 20261203000001)
 pessoa_id, grupo_id, ano_id, evento_id (retiro; vazio = turma), campo (`ano_escolar` ou vazio), pergunta (título da coluna), resposta. Respostas do formulário que não são campo da ficha. Desfazíveis pela importação. **Fase B:** pode ter dado sensível (saúde, se o Form perguntar), então precisa do acesso restrito de `pessoas_documentos`.
+
+### `regras_inscricao` e `inscricoes` (migration 20261218000001, ADR-0012)
+- `regras_inscricao`: grupo_id, ano_id, evento_id (vazio = turma do ano), idade_minima, idade_maxima, idade_completa_ate. Uma por grupo, ano e evento. Tudo em branco = a idade não é conferida.
+- `inscricoes`: só o que alguém precisou (ou precisa) conferir. Quem está na turma sem linha aqui é uma inscrição confirmada.
+  - grupo_id, ano_id, evento_id, pessoa_id (vazio enquanto não há ficha), planilha_id, impressao, linha;
+  - `dados` (o que a pessoa respondeu), `atual` (com as correções), `respostas`, `lidos` (o que não deu para aproveitar), `anteriores` (respostas anteriores diferentes), `diferentes_de`;
+  - `entrou_em`, `decisao` (`aceita`, `nao_aceita`, `juntada`, `apagada`), `motivo`, `motivo_texto`, `decidida_em`, `estava_na_turma`, `convite_enviado_em`, `convite_ano`.
+- `planilhas_conectadas.inscricoes_conferidas_em`: vazio = a planilha, conectada antes desta tela, ainda vai ser relida uma vez.
+- **Apagar de vez** é a exceção ao soft delete: os dados são apagados de verdade e a linha fica vazia, só com a `impressao`.
+- Acesso na fase B (RLS, a escrever): secretaria e coordenação geral do grupo, e coordenação geral do Fanuel.
 
 ### `planilhas_conectadas` e `planilha_respostas` (migration 20261129000002)
 - `planilhas_conectadas`: grupo_id, ano_id, destino (`turma` | `retiro` | `servos`, migration 20261203000002), evento_id (retiro; vazio = turma ou servos), tipo_inscricao (`participante` | `servo`), nome, google_id, aba_gid, mapeamento, sincronizada_em. **Nunca guarda a chave do Google.**

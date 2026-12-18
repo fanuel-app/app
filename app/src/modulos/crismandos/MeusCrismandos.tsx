@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAvisoTemporario } from '../../design-system/avisoTemporario';
 import { Aviso, Botao, EstadoVazio } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
@@ -18,7 +19,7 @@ export function MeusCrismandos({ grupo }: { grupo: SlugGrupo }) {
   const [quem, setQuem] = useState<'todos' | 'contatar'>('todos');
   const [busca, setBusca] = useState('');
   const [aberta, setAberta] = useState<string | null>(null);
-  const [feito, setFeito] = useState<{ texto: string; desfazer: () => Promise<void> } | null>(null);
+  const [feito, setFeito] = useAvisoTemporario<{ texto: string; desfazer: () => Promise<void> }>();
   const [erro, setErro] = useState(false);
   const carregar = useCallback(() => Promise.all([dados.faltas(grupo, ano), dados.secretaria(grupo, ano)]).then(([p, s]) => { setPainel(p); setServos(s); setErro(false); }, () => setErro(true)), [dados, grupo, ano]);
   useEffect(() => { void carregar(); }, [carregar, versao]);
@@ -47,7 +48,7 @@ export function MeusCrismandos({ grupo }: { grupo: SlugGrupo }) {
         <h1 className="titulo-1" style={{ margin: 0 }}>Meus {nome}</h1>
         <p className="apoio">Quem você acompanha em {ano}.</p>
       </div>
-      {feito && <div className="aviso-flutuante"><Aviso tipo="sucesso" titulo={feito.texto} acao={<Botao variante="secundario" onClick={async () => { await feito.desfazer(); setFeito(null); await carregar(); }}>Desfazer</Botao>} /></div>}
+      {feito && <div className="aviso-flutuante"><Aviso tipo="sucesso" titulo={feito.texto} acao={<Botao variante="secundario" onClick={async () => { await feito.desfazer(); setFeito(null); await carregar(); }}>Desfazer</Botao>} aoFechar={() => setFeito(null)} /></div>}
       {servos.length === 0 ? (
         <EstadoVazio icone="cracha" titulo={`Ninguém na secretaria em ${ano}`}>Quando a equipe do ano for cadastrada, a secretaria aparece aqui.</EstadoVazio>
       ) : (

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useAvisoTemporario } from '../../design-system/avisoTemporario';
 import { Aviso, Botao, EstadoVazio, EtiquetaGrupo } from '../../design-system/componentes';
 import { useApp } from '../../core/contexto';
 import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
@@ -32,14 +33,13 @@ export function FiltrosProntos() {
   const [resultado, setResultado] = useState<PessoaFiltrada[] | null>(null);
   const [salvos, setSalvos] = useState<FiltroSalvo[]>([]);
   const [nomeNovo, setNomeNovo] = useState('');
-  const [aviso, setAviso] = useState<{ texto: string; desfazer?: () => void } | null>(null);
+  const [aviso, setAviso] = useAvisoTemporario<{ texto: string; desfazer?: () => void }>();
   const [erro, setErro] = useState<string | null>(null);
   const condicoesRef = useRef<HTMLElement>(null);
 
   useEffect(() => { try { sessionStorage.setItem(CHAVE_ATUAL, JSON.stringify(atual)); } catch { /* sem armazenamento */ } }, [atual]);
   useEffect(() => { Promise.all([dados.retiros(), dados.anos()]).then(([r, a]) => { setRetiros(r); setAnos(a); }); }, [dados, versao]);
   useEffect(() => { carregarFiltrosSalvos(dados).then(setSalvos, () => setErro('Não consegui abrir os filtros criados. Recarregue a página.')); }, [dados, versao]);
-  useEffect(() => { if (!aviso) return; const t = setTimeout(() => setAviso(null), 10000); return () => clearTimeout(t); }, [aviso]);
 
   const prontos = useMemo(() => filtrosProntos(ano), [ano]);
   // Ao trocar o ano, um filtro pronto escolhido é recalculado para o novo ano (ao abrir a tela, continua como estava).
@@ -121,7 +121,7 @@ export function FiltrosProntos() {
       {erro && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>}
       {aviso && (
         <Aviso tipo="sucesso" titulo={aviso.texto}
-          acao={aviso.desfazer ? <Botao variante="secundario" onClick={aviso.desfazer}>Desfazer</Botao> : undefined} />
+          acao={aviso.desfazer ? <Botao variante="secundario" onClick={aviso.desfazer}>Desfazer</Botao> : undefined} aoFechar={() => setAviso(null)} />
       )}
 
       <section aria-labelledby="titulo-prontos" className="filtros-lista">

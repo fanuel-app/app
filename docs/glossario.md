@@ -17,6 +17,10 @@ Termos usados **igualmente** nas telas, no código de domínio e em toda a docum
 | **Pessoa** | Qualquer pessoa que já passou pelo Fanuel (participante ou servo) | `pessoas` | "registro", "usuário", "cadastro" (como substantivo) |
 | **Ficha da pessoa** | Tela única com tudo sobre uma pessoa | — | "perfil", "detalhe do registro" |
 | **Respostas da inscrição** | O que a pessoa respondeu no formulário e não é campo da ficha (ex.: ano escolar, "já participou do Fanuel?"). Fica na ficha, por grupo e ano | `inscricao_respostas` | "campos extras", "metadados" |
+| **Inscrições** | Tela em que se confere quem se inscreveu antes de entrar na turma (hoje, só na Crisma). Três situações: **Para conferir**, **Confirmada** e **Não aceita** | `inscricoes` | "triagem", "pré-cadastro" (na tela) |
+| **Regra de idade** | Idade mínima, máxima e o dia em que a idade é contada, por grupo e ano | `regras_inscricao` | "critério", "filtro de idade" |
+| **Aceitar como exceção** | Pôr na turma mesmo com o problema | `decisao = 'aceita'` | "forçar", "ignorar erro" |
+| **Apagar de vez** | Apagar os dados sem volta (LGPD). Só em quem não foi aceito | — | "deletar", "excluir permanentemente" |
 | **Servo** | Quem serve na equipe de um grupo num ano | papel `servo` (não é perfil de acesso) | "voluntário", "staff" |
 | **Equipe** | Conjunto de servos de um grupo num ano | `equipe_membros` | "time" |
 | **Ministério** | Divisão interna da equipe: secretaria, braço, mídia, decoração, acolhida, animação, música, coordenação, células. Cada grupo tem a sua lista, que a coordenação geral pode ampliar, renomear e **encerrar** (nunca "apagar") | `ministerios` | "área", "departamento" |

@@ -285,6 +285,30 @@ test('prints do manual', async ({ page }) => {
   await faltam.locator('summary').click();
   await recorte(page, 'ver-o-painel-4', cartaoCom(page, 'Quem fez os retiros'));
 
+  // ---------- Como conferir as inscrições ----------
+  await abrir(page, '/g/crisma/inscricoes');
+  const regra = page.locator('[aria-label="Regra de idade"]');
+  await page.getByRole('button', { name: 'Mudar regra' }).click();
+  await page.getByLabel('Idade mínima').fill('15');
+  await destacar(page.getByRole('button', { name: 'Salvar regra' }));
+  await recortar(page, 'conferir-inscricoes-1', [regra], 700);
+  await page.getByRole('button', { name: 'Cancelar' }).click();
+  await recortar(page, 'conferir-inscricoes-2', [page.locator('.faixas'), page.locator('.lista-servos > li').nth(3)], 700);
+  const comCpf = page.locator('.lista-servos__linha', { hasText: 'O CPF não existe' });
+  await comCpf.click();
+  await destacar(page.getByRole('button', { name: 'Corrigir dados' }), page.getByRole('button', { name: 'Aceitar como exceção' }));
+  await recortar(page, 'conferir-inscricoes-3', [comCpf, page.locator('.lista-servos__detalhe')], 760);
+  await comCpf.click();
+  const repetida = page.locator('.lista-servos__linha', { hasText: 'respondeu mais de uma vez' });
+  await repetida.click();
+  const parecida = page.locator('.lista-servos__linha', { hasText: 'mas com dados diferentes' });
+  await parecida.click();
+  await destacar(page.getByRole('button', { name: 'É a mesma pessoa' }), page.getByRole('button', { name: 'São pessoas diferentes' }));
+  await recortar(page, 'conferir-inscricoes-4', [page.locator('.inscricoes__comparar')], 900);
+  await page.getByRole('button', { name: /^Para convidar/ }).click();
+  await destacar(page.getByRole('button', { name: 'Marcar convite enviado' }));
+  await recortar(page, 'conferir-inscricoes-5', [page.locator('.faixas'), page.locator('.inscricoes__convite').first()], 700);
+
   // ---------- Como levar os dados para outro aparelho ----------
   await abrir(page, '/dados');
   await destacar(page.getByRole('button', { name: 'Exportar tudo' }));
@@ -307,6 +331,8 @@ test('prints do manual', async ({ page }) => {
   await recorte(page, 'montar-o-ano-3', page.locator('.montar__linha').nth(0), page.locator('.montar__linha').nth(1));
   await circulo.click();
   await pronta(page);
+  // o aviso de "Desfazer" cobriria o botão do próximo print
+  await page.locator('.aviso-flutuante').getByRole('button', { name: 'Fechar aviso' }).click();
   const finalizadas = page.getByRole('button', { name: 'Equipes finalizadas' });
   await destacar(finalizadas);
   await recorte(page, 'montar-o-ano-4', finalizadas);

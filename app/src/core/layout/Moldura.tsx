@@ -7,7 +7,7 @@ import { useApp } from '../contexto';
 import { NOME_PARTICIPANTE, nomeDoGrupo, temRetiros, type SlugGrupo } from '../dados/tipos';
 import { ARTIGOS } from '../../modulos/ajuda/artigos';
 import { artigoDaTela } from '../../modulos/ajuda/manual';
-import { ehNucleo, papelNoGrupo, podeFazerChamada, podeFazerOrcamento, podeVerEquipe, podeVerFaltas, podeVerFinanceiro, rotuloPerfil, type Perfil } from '../permissoes/perfis';
+import { ehNucleo, papelNoGrupo, podeFazerChamada, podeFazerOrcamento, podeVerEquipe, podeVerFaltas, podeVerInscricoes, podeVerFinanceiro, rotuloPerfil, type Perfil } from '../permissoes/perfis';
 
 interface ItemMenu { para: string; rotulo: string; icone: NomeIcone }
 
@@ -37,6 +37,7 @@ function itensDoMenu(grupo: SlugGrupo | null, perfil: Perfil | null): ItemMenu[]
   itens.push({ para: `/g/${grupo}/pessoas`, rotulo: 'Pessoas', icone: 'pessoas' });
   if (perfil && podeFazerChamada(perfil, grupo)) itens.push({ para: `/g/${grupo}/chamada`, rotulo: 'Chamada', icone: 'check' });
   if (perfil && podeFazerChamada(perfil, grupo)) itens.push({ para: `/g/${grupo}/crismandos`, rotulo: `Meus ${NOME_PARTICIPANTE[grupo].varios.toLowerCase()}`, icone: 'listaLupa' });
+  if (perfil && podeVerInscricoes(perfil, grupo)) itens.push({ para: `/g/${grupo}/inscricoes`, rotulo: 'Inscrições', icone: 'prancheta' });
   if (perfil && podeVerFaltas(perfil, grupo)) itens.push({ para: `/g/${grupo}/faltas`, rotulo: 'Faltas', icone: 'alerta' });
   if (perfil && podeVerFaltas(perfil, grupo)) itens.push({ para: `/g/${grupo}/painel`, rotulo: 'Painel', icone: 'painel' });
   itens.push({ para: `/g/${grupo}/carometro`, rotulo: 'Carômetro', icone: 'equipe' });

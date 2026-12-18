@@ -3,7 +3,7 @@ titulo: Como conectar uma planilha
 perfis: [coord_geral, coord_ministerio]
 telas: [/g/:grupo/pessoas/planilhas, /g/:grupo/retiros]
 video: "não tem"
-atualizado_em: 2026-12-10
+atualizado_em: 2026-12-18
 ---
 
 # Como conectar uma planilha
@@ -28,6 +28,8 @@ atualizado_em: 2026-12-10
    - **Não importar:** fica de fora.
 
 **Pronto!** O app busca respostas novas ao abrir e a cada 5 minutos, enquanto estiver aberto. Para buscar na hora, toque em **Atualizar agora**.
+
+Na turma da Crisma, quem tem algum problema não entra direto: espera em [Inscrições](conferir-inscricoes.md).
 
 ## Respostas para conferir
 

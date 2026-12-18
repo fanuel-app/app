@@ -47,6 +47,8 @@ export interface ConfigGrupo {
   retiro_com_inscricao?: boolean;
   /** A partir deste ano, falta justificada também conta como falta. */
   justificada_conta_desde?: number;
+  /** A partir deste ano, quem já está na turma também é conferido na tela Inscrições (dado faltando, ficha repetida). */
+  conferir_inscricoes_desde?: number;
 }
 
 export interface ResumoGrupo {
@@ -280,6 +282,8 @@ export interface LinhaImportacao {
   decisao: DecisaoLinha;
   /** Respostas da inscrição (ficam na inscrição do grupo no ano, ou do retiro). */
   respostas?: RespostaInscricao[];
+  /** Fichas parecidas que alguém disse que são de outra pessoa (só em `nova`). */
+  diferentesDe?: string[];
 }
 
 export interface PedidoImportacao {
@@ -297,6 +301,8 @@ export interface PedidoImportacao {
   retiroNovo?: { nome: string; data: string; tipo: 'participante' | 'servo' } | null;
   /** Veio de uma planilha conectada: marca estas respostas como tratadas na mesma operação. */
   conexao?: { id: string; impressoes: string[] };
+  /** Inscrições com problema: ficam em Inscrições até alguém conferir, sem ficha e fora da turma. */
+  esperam?: NovaInscricao[];
 }
 
 /** Planilha do Google que o app acompanha. */
@@ -311,8 +317,10 @@ export interface PlanilhaConectada {
   tipo: TipoFormulario;
   retiro: { eventoId: string; nome: string; tipo: 'participante' | 'servo' } | null;
   sincronizadaEm: string | null;
+  /** As respostas que já tinham entrado foram relidas, para achar dados errados (Inscrições). */
+  inscricoesConferidas: boolean;
 }
-export type NovaConexao = Omit<PlanilhaConectada, 'id' | 'retiro' | 'sincronizadaEm'> & { retiro: PedidoImportacao['retiro'] };
+export type NovaConexao = Omit<PlanilhaConectada, 'id' | 'retiro' | 'sincronizadaEm' | 'inscricoesConferidas'> & { retiro: PedidoImportacao['retiro'] };
 
 export interface PessoaParecida {
   pessoaId: string;
@@ -338,6 +346,8 @@ export interface ResumoImportacao {
   criadas: number;
   atualizadas: number;
   ignoradas: number;
+  /** Foram para Inscrições › Para conferir. */
+  esperando: number;
   desfeitaEm: string | null;
 }
 
@@ -439,6 +449,73 @@ export interface PessoaComparavel {
 }
 export type TipoConferencia = 'pessoas_diferentes' | 'nao_sao_irmaos' | 'irmaos';
 export interface Comparacao { pessoas: PessoaComparavel[]; conferidos: { a: string; b: string; tipo: TipoConferencia }[] }
+
+// ---------- Inscrições ----------
+/** Regra de idade de um grupo num ano. Tudo em branco = não confere a idade. A idade é contada no dia `idadeCompletaAte`. */
+export interface RegraInscricao { idadeMinima: number | null; idadeMaxima: number | null; idadeCompletaAte: string | null }
+export type MotivoRecusa = 'novo_demais' | 'passou_da_idade' | 'repetida' | 'outro';
+export type CampoConferido = 'dataNascimento' | 'telefone' | 'cpf' | 'resp1Telefone' | 'resp2Telefone';
+/** O que a pessoa escreveu e não deu para aproveitar. */
+export interface DadoNaoLido { campo: CampoConferido; valor: string }
+
+export interface NovaInscricao {
+  linha: number | null;
+  impressao: string | null;
+  dados: PessoaEntrada;
+  respostas: RespostaInscricao[];
+  lidos: DadoNaoLido[];
+  /** Respostas anteriores da mesma pessoa, com algo diferente. */
+  anteriores: PessoaEntrada[];
+  /** Ids (ficha ou inscrição) que alguém disse que são outra pessoa. */
+  diferentesDe: string[];
+  /** Ficha já escolhida por quem importou. */
+  pessoaId?: string | null;
+  /** Inscrição que ainda esperava e foi trocada por esta (a pessoa respondeu de novo). */
+  substitui?: string | null;
+}
+/** Uma inscrição do ano: quem está na turma, quem espera e quem não foi aceito. */
+export interface Inscricao extends Omit<NovaInscricao, 'respostas' | 'substitui'> {
+  /** Vazio = está na turma e ninguém precisou mexer. */
+  id: string | null;
+  pessoaId: string | null;
+  naTurma: boolean;
+  /** Está na turma e não saiu nem crismou. */
+  ativa: boolean;
+  /** O que a pessoa respondeu, antes das correções feitas no app (vazio = não guardado). */
+  original: PessoaEntrada | null;
+  decisao: 'aceita' | 'nao_aceita' | null;
+  motivo: MotivoRecusa | null;
+  motivoTexto: string | null;
+  decididaEm: string | null;
+}
+export interface InscricoesDoAno {
+  regra: RegraInscricao | null;
+  /** A regra mais recente de um ano anterior, para sugerir no ano novo. */
+  regraAnterior: { ano: number; regra: RegraInscricao } | null;
+  inscricoes: Inscricao[];
+  /** Impressões digitais de todas as inscrições guardadas no ano, inclusive as apagadas. */
+  impressoes: string[];
+}
+/** Quem mudar: a inscrição guardada ou, para quem está na turma sem nenhuma, a ficha. */
+export interface AlvoInscricao { id: string | null; pessoaId: string | null }
+export type DecisaoInscricao =
+  /** Aceitar mesmo com o problema. */
+  | { tipo: 'aceitar' }
+  | { tipo: 'nao_aceitar'; motivo: MotivoRecusa; texto: string | null }
+  /** Volta atrás no "não aceitar". */
+  | { tipo: 'voltar' }
+  /** Dados completos, já corrigidos (ou escolhidos entre as respostas da mesma pessoa). */
+  | { tipo: 'corrigir'; dados: PessoaEntrada }
+  | { tipo: 'mesma_pessoa'; com: AlvoInscricao; dados: PessoaEntrada }
+  | { tipo: 'outra_pessoa'; com: AlvoInscricao };
+/** Pronta para entrar na turma. `fichaId`: a ficha que a pessoa já tem no Fanuel. */
+export interface InscricaoPronta { id: string; fichaId: string | null }
+/** Como as linhas estavam antes de uma mudança: passe para `desfazerInscricoes`. */
+export interface VoltaInscricoes { pessoas: string[]; inscricoes: string[]; grupo: SlugGrupo; ano: number; tabelas: Record<string, Record<string, unknown>[]> }
+/** Problema achado ao reler a planilha, de quem já está na turma. */
+export interface AnotacaoInscricao { pessoaId: string; linha: number; impressao: string; lidos: DadoNaoLido[]; anteriores: PessoaEntrada[] }
+/** Quem não foi aceito no ano anterior por ser novo demais. */
+export interface NaoAceitaPorIdade { id: string; dados: PessoaEntrada; conviteEnviadoEm: string | null }
 
 // ---------- Equipe e ministérios (Núcleo) ----------
 /** Ministérios que o app usa para outras telas (chamada, células): podem ser renomeados, nunca encerrados. */

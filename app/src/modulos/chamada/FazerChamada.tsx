@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAvisoTemporario } from '../../design-system/avisoTemporario';
 import { Aviso, Botao, EstadoVazio } from '../../design-system/componentes';
 import { Icone, type NomeIcone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
@@ -21,7 +22,7 @@ export function FazerChamada({ grupo, eventoId }: { grupo: SlugGrupo; eventoId: 
   const [busca, setBusca] = useState('');
   const [soMarcados, setSoMarcados] = useState(false);
   const [aberta, setAberta] = useState<string | null>(null);
-  const [feito, setFeito] = useState<{ texto: string; antes: Marca[] } | null>(null);
+  const [feito, setFeito] = useAvisoTemporario<{ texto: string; antes: Marca[] }>();
   const [erro, setErro] = useState(false);
   const [gravando, setGravando] = useState(false);
   const fila = useRef<Marca[]>([]);
@@ -75,7 +76,7 @@ export function FazerChamada({ grupo, eventoId }: { grupo: SlugGrupo; eventoId: 
   }, [gravar]);
 
   const abrir = useCallback((id: string) => setAberta((x) => (x === id ? null : id)), []);
-  const marcarUma = useCallback((m: Marca) => { setFeito(null); marcar([m]); }, [marcar]);
+  const marcarUma = useCallback((m: Marca) => { setFeito(null); marcar([m]); }, [marcar, setFeito]);
 
   const grupos = useMemo(() => (c ? divisoes(c.pessoas) : []), [c]);
   const daDivisao = useMemo(() => (c ? c.pessoas.filter((p) => p.divisao === divisao) : []), [c, divisao]);
@@ -167,7 +168,7 @@ export function FazerChamada({ grupo, eventoId }: { grupo: SlugGrupo; eventoId: 
 
       <div className="chamada__rodape">
         {erro && <Aviso tipo="erro" titulo="Algumas marcas ainda não foram gravadas" acao={<Botao variante="secundario" onClick={() => void gravar()}>Tentar de novo</Botao>}>Não feche esta tela.</Aviso>}
-        {feito && !erro && <Aviso tipo="sucesso" titulo={feito.texto} acao={<Botao variante="secundario" onClick={() => { marcar(feito.antes); setFeito(null); }}>Desfazer</Botao>} />}
+        {feito && !erro && <Aviso tipo="sucesso" titulo={feito.texto} acao={<Botao variante="secundario" onClick={() => { marcar(feito.antes); setFeito(null); }}>Desfazer</Botao>} aoFechar={() => setFeito(null)} />}
         {semMarcar.length > 0 ? (
           <>
             <Botao largo onClick={salvar}>Salvar chamada</Botao>
