@@ -20,7 +20,7 @@ A lista escolhida (`ListaEscolhida`: ids, origem e separação sugerida) vai em 
 3. **Separar por:** só aparecem as divisões que alguém tem. O padrão é a divisão da chamada do grupo. Quem não tem a divisão fica numa seção "Sem casa" (ou salinha, ou célula), no fim.
 4. Seções e nomes em ordem alfabética, com números em ordem numérica (Célula 2 antes de Célula 10).
 5. **Foto:** `<img src="https://drive.google.com/thumbnail?id=<id>&sz=w320" loading="lazy">`, carregada com o login do Google do navegador. Em erro (sem acesso, arquivo apagado, cookies bloqueados), aparece a inicial. O app não baixa nem guarda a imagem.
-6. **Impressão:** `window.print()`. O CSS de impressão esconde o menu e os filtros e começa cada seção numa página nova.
+6. **Impressão:** `window.print()`. O CSS de impressão esconde o menu e os filtros e começa cada seção numa página nova. A imagem é posicionada por cima da moldura 4×5, então o formato do arquivo não muda o tamanho do cartão.
 
 ## A validar
 Fotos no Safari do iPhone, no Chrome do Android e no Edge (só testado no Chrome do Mac).

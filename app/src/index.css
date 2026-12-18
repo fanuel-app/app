@@ -439,7 +439,9 @@ button { font: inherit; }
 .carometro__cartao { display: grid; gap: 2px; text-align: center; color: var(--ink); text-decoration: none; border-radius: var(--radius-md); }
 .carometro__cartao:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .carometro__foto { aspect-ratio: 4 / 5; border-radius: var(--radius-md); overflow: hidden; background: var(--surface-sunken); display: grid; place-items: center; margin-bottom: var(--space-1); }
-.carometro__foto img { width: 100%; height: 100%; object-fit: cover; }
+/* A foto fica solta dentro da moldura 4×5: o formato do arquivo não muda o tamanho do cartão. */
+.carometro__foto { position: relative; }
+.carometro__foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .carometro__inicial { font: 700 40px/1 var(--font-ui); color: var(--ink-subtle); }
 .carometro__nome { font: 600 14px/18px var(--font-ui); }
 .carometro__apelido { font: 400 13px/16px var(--font-ui); color: var(--ink-muted); }
@@ -449,7 +451,7 @@ button { font: inherit; }
 }
 @media print {
   .app-lateral, .app-so-celular, .app-inferior, .app-faixa-aviso, .cab-pagina .fnl-seletor-ano, #ano-pagina, .nao-imprimir { display: none !important; }
-  .carometro__grade { grid-template-columns: repeat(6, 1fr); }
+  .carometro__grade { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .carometro__secao { break-before: page; }
   .carometro__secao:first-of-type { break-before: auto; }
   .carometro__cartao { break-inside: avoid; }
