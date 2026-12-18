@@ -1,0 +1,149 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useAvisoTemporario } from '../../design-system/avisoTemporario';
+import { Aviso, Botao, EstadoVazio } from '../../design-system/componentes';
+import { Icone } from '../../design-system/icones';
+import { useApp } from '../../core/contexto';
+import { doGrupo, ErroAmigavel, type NaoAceitaPorIdade, type SlugGrupo, type VoltaInscricoes } from '../../core/dados/tipos';
+import { buscaCombina, normalizar } from '../../core/importacao/texto';
+import { conferencia, confirmarProntas, type Conferencia } from './carregar';
+import { LinhaInscricao } from './LinhaInscricao';
+import { ParaConvidar } from './ParaConvidar';
+import { RegraIdade } from './RegraIdade';
+import { NOME_GRUPO, grupoDoProblema, quemConvidar, type GrupoMotivo, type Lista } from './regras';
+import './inscricoes.css';
+
+type Aba = Lista | 'convidar';
+const ABAS: { chave: Aba; nome: string }[] = [
+  { chave: 'conferir', nome: 'Para conferir' }, { chave: 'confirmadas', nome: 'Confirmadas' }, { chave: 'nao_aceitas', nome: 'Não aceitas' }, { chave: 'convidar', nome: 'Para convidar' },
+];
+const POR_PAGINA = 30;
+
+/** Faz uma mudança e, em seguida, põe na turma quem ficou sem problema. O "Desfazer" volta as duas. */
+export type Fazer = (texto: string, acao: () => Promise<VoltaInscricoes>) => Promise<void>;
+
+export function Inscricoes({ grupo }: { grupo: SlugGrupo }) {
+  const { dados, ano, versao, atualizarEstado } = useApp();
+  const [c, setC] = useState<(Conferencia & { chave: string; naoAceitasAntes: NaoAceitaPorIdade[] }) | null>(null);
+  const [aba, setAba] = useState<Aba>('conferir');
+  const [busca, setBusca] = useState('');
+  const [motivo, setMotivo] = useState<GrupoMotivo | 'todos'>('todos');
+  const [mostrar, setMostrar] = useState(POR_PAGINA);
+  const [aberta, setAberta] = useState<string | null>(null);
+  const [feito, setFeito] = useAvisoTemporario<{ texto: string; voltas: VoltaInscricoes[] }>();
+  const [erro, setErro] = useState<string | null>(null);
+  const chave = `${grupo}-${ano}`;
+
+  const carregar = useCallback(async () => {
+    const [conf, naoAceitasAntes] = await Promise.all([conferencia(dados, grupo, ano), dados.naoAceitasPorIdade(grupo, ano)]);
+    setC({ ...conf, naoAceitasAntes, chave: `${grupo}-${ano}` });
+  }, [dados, grupo, ano]);
+  useEffect(() => { void carregar(); }, [carregar, versao]);
+  useEffect(() => { setFeito(null); setAberta(null); setErro(null); setMostrar(POR_PAGINA); }, [chave, setFeito]);
+
+  const avisarErro = (e: unknown) => {
+    console.error(e);
+    setErro(e instanceof ErroAmigavel ? e.message : 'Não deu certo e nada mudou. Tente de novo.');
+  };
+  const fazer: Fazer = async (texto, acao) => {
+    setErro(null);
+    try {
+      const volta = await acao();
+      const depois = await confirmarProntas(dados, grupo, ano);
+      const entraram = depois.entraram ? ` ${depois.entraram === 1 ? '1 pessoa entrou' : `${depois.entraram} pessoas entraram`} na turma.` : '';
+      setFeito({ texto: texto + entraram, voltas: [volta, ...(depois.volta ? [depois.volta] : [])] });
+      setAberta(null);
+      await atualizarEstado();
+    } catch (e) { avisarErro(e); }
+  };
+  const desfazer = async () => {
+    if (!feito) return;
+    try {
+      for (const v of [...feito.voltas].reverse()) await dados.desfazerInscricoes(v);
+      setFeito(null);
+      await atualizarEstado();
+    } catch (e) { avisarErro(e); }
+  };
+
+  if (!c || c.chave !== chave) return <p className="carregando">Carregando…</p>;
+
+  const convites = quemConvidar(c.naoAceitasAntes, c.regra, c.inscricoes);
+  const conta = (a: Aba) => (a === 'convidar' ? convites?.filter((x) => !x.enviadoEm).length ?? 0 : c.itens.filter((x) => x.lista === a).length);
+  const daAba = aba === 'convidar' ? [] : c.itens.filter((x) => x.lista === aba);
+  const visiveis = daAba
+    .filter((x) => buscaCombina(busca, normalizar(x.inscricao.dados.nome)))
+    .filter((x) => aba !== 'conferir' || motivo === 'todos' || x.problemas.some((p) => grupoDoProblema(p) === motivo))
+    .sort((a, b) => a.inscricao.dados.nome.localeCompare(b.inscricao.dados.nome, 'pt-BR'));
+  const trocarAba = (a: Aba) => { setAba(a); setAberta(null); setMostrar(POR_PAGINA); };
+
+  return (
+    <div className="tela inscricoes">
+      <div>
+        <h1 className="titulo-1" style={{ margin: 0 }}>Inscrições</h1>
+        <p className="apoio">Quem se inscreveu para a turma {doGrupo(grupo)} {ano}. Sem problema, entra direto na turma. Com problema, espera alguém conferir aqui.</p>
+        <Link to={`/g/${grupo}/pessoas/planilhas`} className="voltar"><Icone nome="trocar" />Planilha das inscrições</Link>
+      </div>
+
+      {feito && (
+        <div className="aviso-flutuante">
+          <Aviso tipo="sucesso" titulo={feito.texto} acao={<Botao variante="secundario" onClick={desfazer}>Desfazer</Botao>} aoFechar={() => setFeito(null)} />
+        </div>
+      )}
+      {erro && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>}
+
+      <RegraIdade key={chave} grupo={grupo} conferencia={c} fazer={fazer} />
+
+      <div className="faixas" role="group" aria-label="Listas de inscrições">
+        {ABAS.map((a) => (
+          <button key={a.chave} type="button" className={`faixas__item${aba === a.chave ? ' faixas__item--ativa' : ''}${a.chave === 'conferir' && conta(a.chave) ? ' faixas__item--atencao' : ''}`} aria-pressed={aba === a.chave} onClick={() => trocarAba(a.chave)}>
+            <span className="faixas__nome">{a.nome}</span><span className="faixas__valor">{conta(a.chave)}</span>
+          </button>
+        ))}
+      </div>
+
+      {aba === 'convidar' ? (
+        <ParaConvidar grupo={grupo} convites={convites} temNaoAceitas={c.naoAceitasAntes.length > 0} aoMarcar={async (id, dia) => { await dados.marcarConvite(id, ano, dia); await atualizarEstado(); }} />
+      ) : (
+        <>
+          {daAba.length > 8 && (
+            <section className="cartao filtros" aria-label="Busca e filtros">
+              <label className="fnl-campo filtros__busca" htmlFor="busca-inscricoes"><span className="fnl-campo__rotulo">Buscar pelo nome</span>
+                <input id="busca-inscricoes" type="search" className="fnl-campo__entrada" value={busca} onChange={(e) => { setBusca(e.target.value); setMostrar(POR_PAGINA); }} placeholder="Ex.: Ana Souza" autoComplete="off" /></label>
+              {aba === 'conferir' && (
+                <label className="fnl-campo" htmlFor="motivo-inscricoes"><span className="fnl-campo__rotulo">Motivo</span>
+                  <select id="motivo-inscricoes" className="fnl-campo__entrada" value={motivo} onChange={(e) => { setMotivo(e.target.value as GrupoMotivo | 'todos'); setMostrar(POR_PAGINA); }}>
+                    <option value="todos">Todos</option>
+                    {Object.entries(NOME_GRUPO).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+                  </select></label>
+              )}
+            </section>
+          )}
+          {visiveis.length === 0 ? (
+            daAba.length > 0
+              ? <EstadoVazio icone="busca" titulo="Ninguém com esses filtros" acao={<Botao variante="secundario" onClick={() => { setBusca(''); setMotivo('todos'); }}>Ver todos</Botao>} />
+              : aba === 'conferir' ? <EstadoVazio icone="check" titulo="Nada para conferir">Quando uma inscrição tiver algum problema, ela aparece aqui.</EstadoVazio>
+                : aba === 'confirmadas' ? <EstadoVazio icone="pessoas" titulo="Ninguém confirmado ainda" acao={<Link to={`/g/${grupo}/pessoas/planilhas`} className="fnl-btn fnl-btn--secundario">Conectar a planilha</Link>}>As inscrições chegam pela planilha.</EstadoVazio>
+                  : <EstadoVazio icone="check" titulo="Ninguém ficou de fora">Quem não for aceito aparece aqui, com o motivo.</EstadoVazio>
+          ) : (
+            <ul className="lista-servos lista-pessoas">
+              {visiveis.slice(0, mostrar).map((x) => (
+                <LinhaInscricao key={x.chave} item={x} grupo={grupo} conferencia={c} aberta={aberta === x.chave} aoAbrir={() => setAberta(aberta === x.chave ? null : x.chave)} fazer={fazer}
+                  aoApagar={async (id) => {
+                    setErro(null);
+                    try {
+                      const ficou = await dados.apagarInscricaoDeVez(id);
+                      setFeito(null);
+                      setAberta(null);
+                      if (ficou) setErro('Os dados desta inscrição foram apagados. A ficha continua, porque a pessoa tem outra história no Fanuel.');
+                      await atualizarEstado();
+                    } catch (e) { avisarErro(e); }
+                  }} />
+              ))}
+            </ul>
+          )}
+          {visiveis.length > mostrar && <Botao variante="secundario" onClick={() => setMostrar((m) => m + POR_PAGINA)}>Mostrar mais ({visiveis.length - mostrar})</Botao>}
+        </>
+      )}
+    </div>
+  );
+}

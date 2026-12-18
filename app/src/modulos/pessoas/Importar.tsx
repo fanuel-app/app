@@ -5,9 +5,12 @@ import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { baixarArquivo } from '../../core/arquivos';
 import { lerArquivo, type Planilha } from '../../core/importacao/planilha';
+import { temInscricoes } from '../../core/dados/base';
 import { doGrupo, type DecisaoLinha, type ResumoImportacao, type SlugGrupo } from '../../core/dados/tipos';
 import { assinatura, mapearColunas, TEXTO_COLUNAS, type CampoFicha } from './campos';
-import { analisarLinhas, decisoesIniciais, type Analise } from './analise';
+import { confirmarProntas } from '../inscricoes/carregar';
+import { triar, type Triagem } from '../inscricoes/triagem';
+import { analisarLinhas, decisoesIniciais, impressaoDe, type Analise } from './analise';
 import { ColunasPlanilha } from './ColunasPlanilha';
 import { PassoRepetidas, Resumo } from './PassoRepetidas';
 import { EscolhaFormulario } from './EscolhaFormulario';
@@ -30,6 +33,8 @@ export function Importar({ grupo }: { grupo: SlugGrupo }) {
   const retiros = useRetiros(grupo, destino.ano);
   const [analise, setAnalise] = useState<Analise | null>(null);
   const [decisoes, setDecisoes] = useState<DecisaoLinha[]>([]);
+  /** Só nos grupos com a tela Inscrições: quem entra direto e quem espera lá. */
+  const [triagem, setTriagem] = useState<Triagem | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [resultado, setResultado] = useState<ResumoImportacao | null>(null);
@@ -76,6 +81,18 @@ export function Importar({ grupo }: { grupo: SlugGrupo }) {
     setPasso('repetidas');
   };
 
+  // ---------- Passo 3 → 4: separa o que entra e o que espera em Inscrições ----------
+  const separar = async () => {
+    if (!planilha || !analise) return;
+    if (destino.tipo === 'turma' && temInscricoes(grupo)) {
+      setOcupado('Conferindo as inscrições…');
+      const impressoes = await Promise.all(planilha.linhas.map((l) => impressaoDe(l, planilha.cabecalhos, mapa)));
+      setTriagem(await triar(dados, grupo, destino.ano, analise, impressoes, () => false, decisoes));
+      setOcupado(null);
+    } else setTriagem(null);
+    setPasso('confirmar');
+  };
+
   // ---------- Passo 4: importar ----------
   const importar = async () => {
     if (!planilha || !analise) return;
@@ -84,8 +101,10 @@ export function Importar({ grupo }: { grupo: SlugGrupo }) {
       const r = await dados.importar({
         grupo, ...pedidoDoDestino(destino), arquivo, assinatura: assinatura(planilha.cabecalhos),
         mapeamento: Object.fromEntries(Object.entries(mapa).filter(([, c]) => c !== 'ignorar')),
-        linhas: analise.linhas.map((l, i) => ({ linha: l.linha, dados: l.dados, decisao: decisoes[i], respostas: l.respostas })),
+        linhas: triagem?.entram ?? analise.linhas.map((l, i) => ({ linha: l.linha, dados: l.dados, decisao: decisoes[i], respostas: l.respostas })),
+        esperam: triagem?.esperam,
       });
+      if (triagem?.esperam.some((n) => n.substitui)) await confirmarProntas(dados, grupo, destino.ano);
       await atualizarEstado();
       setResultado(r);
       setPasso('pronto');
@@ -180,19 +199,25 @@ export function Importar({ grupo }: { grupo: SlugGrupo }) {
       )}
 
       {passo === 'repetidas' && analise && !ocupado && (
-        <PassoRepetidas analise={analise} decisoes={decisoes} setDecisoes={setDecisoes} aoVoltar={() => setPasso('colunas')} aoContinuar={() => setPasso('confirmar')} />
+        <PassoRepetidas analise={analise} decisoes={decisoes} setDecisoes={setDecisoes} aoVoltar={() => setPasso('colunas')} aoContinuar={separar} />
       )}
 
       {passo === 'confirmar' && analise && !ocupado && (
         <>
           <section className="cartao">
             <h2 className="titulo-3" style={{ margin: 0 }}>Pronto para importar</h2>
-            <Resumo decisoes={decisoes} />
+            {triagem ? (
+              <ul className="resumo-importacao">
+                <li><strong>{triagem.entram.length}</strong> {triagem.entram.length === 1 ? 'entra' : 'entram'} na turma, sem nenhum problema.</li>
+                <li><strong>{triagem.esperam.length}</strong> {triagem.esperam.length === 1 ? 'espera' : 'esperam'} alguém conferir, em Inscrições. {triagem.esperam.length === 1 ? 'Ainda não entra' : 'Ainda não entram'} na turma.</li>
+                {analise.linhas.length > triagem.usadas.length && <li><strong>{analise.linhas.length - triagem.usadas.length}</strong> {analise.linhas.length - triagem.usadas.length === 1 ? 'resposta fica' : 'respostas ficam'} de fora: sem nome, repetida ou já conferida antes.</li>}
+              </ul>
+            ) : <Resumo decisoes={decisoes} />}
             <p className="apoio">{textoDestino(destino, grupo, retiros)} Fichas atualizadas recebem o que veio preenchido na planilha; o que veio em branco não apaga nada.</p>
             <p className="apoio">Se algo sair errado, dá para desfazer a importação inteira depois.</p>
           </section>
           <div className="formulario__acoes">
-            <Botao largo onClick={importar} disabled={!decisoes.some((d) => d.tipo !== 'ignorar')}>Importar agora</Botao>
+            <Botao largo onClick={importar} disabled={triagem ? triagem.usadas.length === 0 : !decisoes.some((d) => d.tipo !== 'ignorar')}>Importar agora</Botao>
             <Botao variante="discreto" onClick={() => setPasso('repetidas')}>Voltar</Botao>
           </div>
         </>
@@ -206,6 +231,7 @@ export function Importar({ grupo }: { grupo: SlugGrupo }) {
             <Aviso tipo="sucesso" titulo="Importação concluída">
               {resultado.criadas} {resultado.criadas === 1 ? 'ficha nova' : 'fichas novas'}, {resultado.atualizadas} {resultado.atualizadas === 1 ? 'atualizada' : 'atualizadas'}
               {resultado.ignoradas ? ` e ${resultado.ignoradas} ${resultado.ignoradas === 1 ? 'linha ficou' : 'linhas ficaram'} de fora` : ''}.
+              {resultado.esperando > 0 && <> {resultado.esperando === 1 ? 'Uma espera' : `${resultado.esperando} esperam`} você em <Link to={`/g/${grupo}/inscricoes`}>Inscrições</Link>.</>}
             </Aviso>
           )}
           <div className="formulario__acoes">
@@ -231,7 +257,7 @@ export function ImportacoesFeitas({ feitas, aoDesfazer }: { feitas: ResumoImport
             <div>
               <span className="importacoes__arquivo">{i.arquivo}</span>
               <span className="apoio">
-                {new Date(i.feitaEm + 'Z').toLocaleDateString('pt-BR')} · {descreverImportacao(i)} · {i.criadas} {i.criadas === 1 ? 'nova' : 'novas'}, {i.atualizadas} {i.atualizadas === 1 ? 'atualizada' : 'atualizadas'}
+                {new Date(i.feitaEm + 'Z').toLocaleDateString('pt-BR')} · {descreverImportacao(i)} · {i.criadas} {i.criadas === 1 ? 'nova' : 'novas'}, {i.atualizadas} {i.atualizadas === 1 ? 'atualizada' : 'atualizadas'}{i.esperando ? `, ${i.esperando} para conferir` : ''}
                 {i.desfeitaEm ? ' · desfeita' : ''}
               </span>
             </div>

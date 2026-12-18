@@ -1,0 +1,10 @@
+/* Tela Inscrições. Só tokens do design system. */
+.inscricoes__problemas { margin: 0; padding-left: var(--space-4); display: grid; gap: var(--space-1); font: 500 15px/22px var(--font-ui); color: var(--ink); }
+.inscricoes__dado { display: contents; }
+.inscricoes__comparar { display: grid; gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface-sunken); min-width: 0; }
+.inscricoes__tabela { width: 100%; table-layout: fixed; border-collapse: collapse; font: 400 14px/20px var(--font-ui); color: var(--ink); }
+.inscricoes__tabela th, .inscricoes__tabela td { padding: var(--space-1) var(--space-2) var(--space-1) 0; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.inscricoes__tabela th { color: var(--ink-muted); font-weight: 600; }
+.inscricoes__diferente td { font-weight: 700; }
+.inscricoes__regra { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.inscricoes__convite { padding-top: var(--space-3); }
