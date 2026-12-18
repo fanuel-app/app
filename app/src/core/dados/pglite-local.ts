@@ -3,7 +3,7 @@
 import { PGlite } from '@electric-sql/pglite';
 import type { Copia, RepositorioDados } from './repositorio';
 import type {
-  Atribuicao, Carometro, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, NovoEncontro, ConfigGrupo, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, FiltroSalvo, ModoFiltro, PessoaParecida,
+  Atribuicao, Carometro, FotoAjuste, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, NovoEncontro, ConfigGrupo, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, FiltroSalvo, ModoFiltro, PessoaParecida,
   ResumoGrupo, ResumoImportacao, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo,
   CandidatoEquipe, EquipeDoGrupo, LinhaEquipe, NovoMembro, PapelEquipe, PessoaMontagem, PessoaParaEquipe, ResumoEquipe,
 } from './tipos';
@@ -310,6 +310,7 @@ export class RepositorioPGliteLocal implements RepositorioDados {
   ficha(pessoaId: string, ano: number, grupo: SlugGrupo): Promise<Ficha | null> { return pessoas.ficha(this.pg, pessoaId, ano, grupo); }
   criarPessoa(dados: PessoaEntrada, grupo: SlugGrupo, ano: number): Promise<string> { return pessoas.criarPessoa(this.pg, dados, grupo, ano); }
   atualizarPessoa(pessoaId: string, dados: PessoaEntrada): Promise<void> { return pessoas.atualizarPessoa(this.pg, pessoaId, dados); }
+  ajustarFoto(pessoaId: string, ajuste: FotoAjuste | null): Promise<void> { return pessoas.ajustarFoto(this.pg, pessoaId, ajuste); }
   apagarPessoa(pessoaId: string): Promise<void> { return pessoas.apagarPessoa(this.pg, pessoaId, true); }
   restaurarPessoa(pessoaId: string): Promise<void> { return pessoas.apagarPessoa(this.pg, pessoaId, false); }
   mapeamentoLembrado(assinatura: string): Promise<Record<string, string> | null> { return pessoas.mapeamentoLembrado(this.pg, assinatura); }

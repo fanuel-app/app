@@ -9,6 +9,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 ## [Não lançado]
 
 ### Para quem usa
+- **Ajustar as fotos:** no **Carômetro**, em **Ajustar fotos**, ou na ficha, em **Ajustar foto**, quem edita fichas pode aproximar e arrastar a foto até o rosto ficar no meio. O arquivo no Drive não muda.
 - **Carômetro mais limpo:** a busca e os filtros viraram o botão **Buscar e filtrar**.
 - **Impressão do carômetro:** correção para as fotos saírem todas do mesmo tamanho, mesmo quando são em pé ou deitadas.
 - **Filtros novos e mais fáceis:** os filtros prontos foram revistos para planejar o ano escolhido olhando o ano anterior (com 2027 escolhido, olham 2026): **Podem servir na Persê** (crismou e foi aos dois retiros do Goff), **Podem dar célula de Crisma**, **Serviram nos dois retiros da Persê**, **Foram aos dois retiros da Crisma** e os novos **Líderes de célula sem equipe** e **Crismaram e não voltaram**. Saiu o "Crismaram no ano anterior". Os retiros agora contam pela quantidade, com **caixinhas** (**Nos dois**, **Só em um**, **Em nenhum**) que mudam o resultado na hora, porque os nomes dos retiros mudam todo ano. Condições novas: **Crismou** em **Qualquer ano**, **Frequentou célula** e **Não está em nenhuma equipe**. Com duas condições ou mais, dá para escolher **Pelo menos uma** em vez de todas.
@@ -73,6 +74,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 - Abas "Financeiro" (coordenação geral) e "Orçamento" (coordenação de ministério) como "em breve".
 
 ### Técnico
+- Enquadramento da foto em `pessoas.foto_zoom/x/y` (migration `20261218000001_foto_ajuste.sql`), `Repositorio.ajustarFoto` e `AjustarFoto.tsx`. A moldura do carômetro posiciona a imagem por cima, para o formato do arquivo não mudar o tamanho do cartão.
 - Filtros: condições `participou_retiros`/`serviu_retiros` (com `quantos`), `na_celula`, `sem_equipe` e `crismou` com `ano: null`; `buscarPorCondicoes(condicoes, modo)` com `modo` `todas` | `alguma`. Tabela `filtros_salvos` (migration `20261210000003`) e `filtrosSalvos`/`salvarFiltro`/`apagarFiltro`/`restaurarFiltro` no repositório; os filtros do `localStorage` passam para o banco ao abrir a tela. `PessoaFiltrada` ganhou `telefone` e `grupo`. Dados fictícios: 8 células do Goff em 2026. README do módulo em `app/src/modulos/filtros/README.md`; artigo novo [Como usar os filtros](manual/usar-os-filtros.md).
 - Ficha: `FichaPessoa.tsx` sem abas (CSS `.abas` removido), `modulos/pessoas/caminhada.ts` (`resumoCaminhada`, `papelNoAno`, `porAno`) com teste, `HISTORICO_DESDE` em `core/dados/base.ts`, partes em `<details>` com `localStorage` (`fanuel.ficha.abertas`). Roteiro dos prints abre a parte Crisma antes de Marcar que saiu.
 - Permissões: `podeEditarPessoas` = `ehNucleo` ou secretaria do grupo; novo `podeMarcarSaida` (secretaria, turma `matricula_crisma`); `podeVerFaltas` mantém a regra anterior explicitamente. `SaidaTurma` decide sozinho o que mostrar.

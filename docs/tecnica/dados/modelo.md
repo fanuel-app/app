@@ -192,6 +192,8 @@ pessoa × grupo × ano, status (`ativo` | `saiu`), data_saida, motivo_saida. Par
 - `importacao_itens`: o que cada linha fez (`criada` | `atualizada` | `ignorada`), `antes` (como a ficha estava, contém dado pessoal, inclusive CPF; no histórico, `reativar` = linhas apagadas que voltam e `voltar` = situação anterior na turma) e `criados` (inclusive eventos, salinhas e células criados pela importação). É o que permite **desfazer**. Inscrição de servos cria `equipe_membros` com papel `servo` e sem ministério ([ADR-0009](../adr/0009-tipos-de-formulario-e-historico.md)). Na fase B, `importacao_itens` precisa da mesma restrição de acesso de `pessoas_documentos` e de um prazo de guarda.
 
 ### Foto na ficha
+O enquadramento escolhido fica em `pessoas.foto_zoom` (1 a 4), `foto_x` e `foto_y` (0 a 100); nulos = foto centralizada, sem zoom. Um gatilho zera os três quando `foto_drive_id` muda. Migration `20261218000001_foto_ajuste.sql`.
+
 `pessoas.foto_drive_id` guarda só o código do arquivo no Drive, tirado do link do upload do Form (`open?id=`, `uc?id=`, `/file/d/<id>/`; com vários links, vale o primeiro; link que não é do Drive vira aviso e não grava). Também dá para colar o link no formulário da ficha, ou remover a foto. A ficha e o carômetro mostram a miniatura direto do Drive (`drive.google.com/thumbnail`), com o login do Google de quem abre: o app nunca baixa nem guarda a imagem, e quem não tem acesso à pasta vê a inicial (ADR-0008). Planilha conectada não troca uma foto que já existe (não vira dúvida); importação de arquivo troca.
 
 ### `inscricao_respostas` (migration 20261203000001)

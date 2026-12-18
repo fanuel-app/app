@@ -1,6 +1,6 @@
 import type {
   Comparacao, TipoConferencia,
-  Atribuicao, Carometro, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, NovoEncontro, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, FiltroSalvo, ModoFiltro, PessoaParecida,
+  Atribuicao, Carometro, FotoAjuste, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, NovoEncontro, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, FiltroSalvo, ModoFiltro, PessoaParecida,
   ResumoGrupo, ResumoImportacao, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo,
   CandidatoEquipe, EquipeDoGrupo, LinhaEquipe, NovoMembro, PapelEquipe, PessoaMontagem, PessoaParaEquipe, ResumoEquipe,
 } from './tipos';
@@ -55,6 +55,8 @@ export interface RepositorioDados {
   criarPessoa(dados: PessoaEntrada, grupo: SlugGrupo, ano: number): Promise<string>;
   atualizarPessoa(pessoaId: string, dados: PessoaEntrada): Promise<void>;
   /** Apaga a ficha (soft delete). `restaurarPessoa` desfaz. */
+  /** Enquadramento da foto (zoom e posição). `null` volta à foto como veio. */
+  ajustarFoto(pessoaId: string, ajuste: FotoAjuste | null): Promise<void>;
   apagarPessoa(pessoaId: string): Promise<void>;
   restaurarPessoa(pessoaId: string): Promise<void>;
 

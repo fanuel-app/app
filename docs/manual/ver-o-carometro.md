@@ -32,6 +32,23 @@ atualizado_em: 2026-12-18
 
 **Para imprimir:** toque em **Imprimir carômetro**. Cada casa (ou salinha, ou célula) começa numa página nova. Para ter um PDF, escolha **Salvar como PDF** na janela de impressão.
 
+## Ajustar uma foto
+
+Se o rosto ficou cortado ou pequeno, quem pode editar fichas ajusta a foto:
+
+1. No **Carômetro**, toque em **Ajustar fotos**.
+2. Toque na pessoa.
+3. Arraste a foto até o rosto ficar no meio. Para aproximar, use **+** e **−**, a barra **Zoom** ou dois dedos.
+4. Toque em **Salvar foto**. Quando acabar, toque em **Terminar ajustes**.
+
+![A janela de ajustar foto, com a foto, o zoom e o botão Salvar foto](img/ver-o-carometro-3.jpg)
+
+**Pronto!** A foto aparece assim no carômetro, na impressão e na ficha. O arquivo no Drive não muda.
+
+- Na ficha da pessoa, o botão **Ajustar foto** faz a mesma coisa.
+- **Voltar ao original** desfaz o ajuste (toque em **Salvar foto** depois).
+- Se trocar a foto da pessoa, a nova começa sem ajuste.
+
 ## Carômetro de uma lista escolhida
 
 Para ver só algumas pessoas (uma casa, os servos, quem saiu...):

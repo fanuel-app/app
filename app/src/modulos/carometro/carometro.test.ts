@@ -2,14 +2,24 @@ import { describe, expect, it } from 'vitest';
 import { RepositorioPGliteLocal } from '../../core/dados/pglite-local';
 import { gerarDatasetFicticio } from '../../core/dados/seed-ficticio';
 import type { PessoaCarometro } from '../../core/dados/tipos';
-import { enderecoFoto, quemAparece, secoes, separacoesPossiveis } from './regras';
+import { arrastar, comZoom, enderecoFoto, larguraMiniatura, quemAparece, SEM_AJUSTE, secoes, separacoesPossiveis } from './regras';
 
 const pessoa = (nome: string, extra: Partial<PessoaCarometro> = {}): PessoaCarometro => ({
-  id: nome, nome, nomeBusca: nome.toLowerCase(), apelido: null, fotoDriveId: null, vinculos: ['turma'], situacao: 'ativo',
+  id: nome, nome, nomeBusca: nome.toLowerCase(), apelido: null, fotoDriveId: null, fotoAjuste: null, vinculos: ['turma'], situacao: 'ativo',
   casa: null, salinha: null, celula: null, ministerios: [], ...extra,
 });
 
 describe('regras do carômetro', () => {
+  it('enquadramento: zoom entre 1 e 4, e arrastar não passa das bordas da foto', () => {
+    expect([comZoom(SEM_AJUSTE, 0.2).zoom, comZoom(SEM_AJUSTE, 9).zoom]).toEqual([1, 4]);
+    const moldura = { l: 200, a: 250 };
+    const deitada = { l: 800, a: 500 }; // sobra para os lados, não em cima e embaixo
+    expect(arrastar(SEM_AJUSTE, 50, 50, moldura, deitada)).toEqual({ zoom: 1, x: 25, y: 50 });
+    expect(arrastar(SEM_AJUSTE, -999, 0, moldura, deitada).x).toBe(100);
+    expect(arrastar(comZoom(SEM_AJUSTE, 2), 0, -25, moldura, deitada).y).toBe(60);
+    expect([1, 1.5, 3].map(larguraMiniatura)).toEqual([320, 640, 1280]);
+  });
+
   it('turma sem quem saiu, equipe, ou os dois; quem só foi ao retiro não entra', () => {
     const ps = [pessoa('Ana'), pessoa('Bia', { situacao: 'saiu' }), pessoa('Caio', { vinculos: ['equipe'], situacao: null }), pessoa('Duda', { vinculos: ['retiro'], situacao: null })];
     expect(quemAparece(ps, 'turma').map((p) => p.nome)).toEqual(['Ana']);
@@ -64,6 +74,15 @@ describe('carômetro no repositório local', () => {
     const depois = (await repo.carometro('crisma', 2026)).pessoas.find((p) => p.id === ativo.id)!;
     expect(depois.apelido).toBe('Apelido Fictício');
     expect(depois.fotoDriveId).toBe('codigoFicticioDoDrive123');
+
+    // Enquadramento: fica salvo, continua se a ficha mudar e some se a foto for trocada
+    const ajuste = { zoom: 1.5, x: 40, y: 20 };
+    await repo.ajustarFoto(ativo.id, ajuste);
+    await repo.atualizarPessoa(ativo.id, { nome: ativo.nome, apelido: 'Outro', fotoDriveId: 'codigoFicticioDoDrive123' });
+    expect((await repo.ficha(ativo.id, 2026, 'crisma'))!.fotoAjuste).toEqual(ajuste);
+    expect((await repo.carometroDePessoas([ativo.id], 2026))[0].fotoAjuste).toEqual(ajuste);
+    await repo.atualizarPessoa(ativo.id, { nome: ativo.nome, fotoDriveId: 'outroCodigoFicticio456' });
+    expect((await repo.ficha(ativo.id, 2026, 'crisma'))!.fotoAjuste).toBeNull();
 
     expect(await repo.carometro('goff', 2031)).toEqual({ por: 'turma', pessoas: [] });
 

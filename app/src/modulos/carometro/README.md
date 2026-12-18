@@ -10,6 +10,8 @@ Todos os perfis que veem o grupo. As fotos só carregam para quem tem acesso à 
 - `/nucleo/carometro`: o resultado de **Filtros** do Núcleo, com pessoas de qualquer grupo. Sem lista, mostra como chegar. Manual: [Como ver o carômetro](../../../../docs/manual/ver-o-carometro.md).
 
 ## Dados
+O enquadramento de cada foto (`FotoAjuste`: zoom 1 a 4, posição 0 a 100) fica em `pessoas.foto_zoom`, `foto_x`, `foto_y`, gravado por `Repositorio.ajustarFoto(id, ajuste | null)`. Trocar ou remover a foto zera o ajuste (gatilho `pessoas_foto_ajuste`).
+
 `Repositorio.carometro(grupo, ano)` → `{ por, pessoas: PessoaCarometro[] }`. As pessoas são as mesmas de `pessoasDoGrupo`, com apelido, `fotoDriveId`, casa, salinha e célula do ano. `por` vem de `grupos.config.chamada_por`. `Repositorio.carometroDePessoas(ids, ano)`: casa, salinha, célula e ministérios em qualquer grupo no ano (o primeiro, em ordem alfabética, se houver mais de um).
 
 A lista escolhida (`ListaEscolhida`: ids, origem e separação sugerida) vai em `location.state`, nunca no endereço.
@@ -20,8 +22,11 @@ A lista escolhida (`ListaEscolhida`: ids, origem e separação sugerida) vai em 
 3. **Separar por:** só aparecem as divisões que alguém tem. O padrão é a divisão da chamada do grupo. Quem não tem a divisão fica numa seção "Sem casa" (ou salinha, ou célula), no fim.
 4. Seções e nomes em ordem alfabética, com números em ordem numérica (Célula 2 antes de Célula 10).
 5. **Foto:** `<img src="https://drive.google.com/thumbnail?id=<id>&sz=w320" loading="lazy">`, carregada com o login do Google do navegador. Em erro (sem acesso, arquivo apagado, cookies bloqueados), aparece a inicial. O app não baixa nem guarda a imagem.
-6. **Busca e filtros** começam recolhidos; ficam abertos quando não há ninguém na lista.
-7. **Impressão:** `window.print()`. O CSS de impressão esconde o menu e os filtros e começa cada seção numa página nova. A imagem é posicionada por cima da moldura 4×5, então o formato do arquivo não muda o tamanho do cartão.
+6. **Ajuste da foto** (`AjustarFoto.tsx`): só quem edita fichas, pelo botão **Ajustar fotos** ou na ficha. É aplicado por CSS (`object-position` e `scale`); o arquivo no Drive não muda. O enquadramento é manual: não há detecção de rosto.
+7. **Molduras iguais:** a imagem é posicionada por cima da moldura 4×5, então o formato do arquivo não muda o tamanho do cartão (na tela e na impressão).
+8. **Busca e filtros** começam recolhidos; ficam abertos quando não há ninguém na lista.
+9. **Impressão:** `window.print()`. O CSS de impressão esconde o menu e os filtros e começa cada seção numa página nova.
 
 ## A validar
+Arrastar e aproximar com os dedos em celular de verdade. Impressão com fotos reais do Drive.
 Fotos no Safari do iPhone, no Chrome do Android e no Edge (só testado no Chrome do Mac).

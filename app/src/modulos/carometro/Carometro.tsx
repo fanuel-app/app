@@ -5,8 +5,9 @@ import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import { buscaCombina, normalizar } from '../../core/importacao/texto';
-import { podeEditarPessoas } from '../../core/permissoes/perfis';
+import { ehNucleo, podeEditarPessoas } from '../../core/permissoes/perfis';
 import { doGrupo, NOME_PARTICIPANTE, type Carometro as DadosCarometro, type PessoaCarometro, type SlugGrupo } from '../../core/dados/tipos';
+import { AjustarFoto } from './AjustarFoto';
 import { FotoDrive } from './FotoDrive';
 import { quemAparece, secoes, separacoesPossiveis, type ListaEscolhida, type QuemAparece, type Separacao } from './regras';
 
@@ -15,7 +16,7 @@ const NOME_SEPARACAO: Record<Separacao, string> = { casa: 'Casa', salinha: 'Sali
 const Conteudo = ({ p }: { p: PessoaCarometro }) => (
   <>
     <div className="carometro__foto">
-      <FotoDrive driveId={p.fotoDriveId} reserva={<span className="carometro__inicial" aria-hidden="true">{p.nome.trim()[0]?.toUpperCase()}</span>} />
+      <FotoDrive key={p.fotoDriveId} driveId={p.fotoDriveId} ajuste={p.fotoAjuste} reserva={<span className="carometro__inicial" aria-hidden="true">{p.nome.trim()[0]?.toUpperCase()}</span>} />
     </div>
     <span className="carometro__nome">{p.nome}</span>
     {p.apelido && <span className="carometro__apelido">{p.apelido}</span>}
@@ -36,6 +37,8 @@ export function Carometro({ grupo }: { grupo: SlugGrupo | null }) {
   const [escolhida, setEscolhida] = useState<Separacao | null>(null);
   const [busca, setBusca] = useState('');
   const [filtrosAbertos, setFiltrosAbertos] = useState(false);
+  const [ajustando, setAjustando] = useState(false);
+  const [ajustar, setAjustar] = useState<PessoaCarometro | null>(null);
   const idsEscolhidos = escolhidos?.ids;
 
   useEffect(() => {
@@ -73,6 +76,9 @@ export function Carometro({ grupo }: { grupo: SlugGrupo | null }) {
   if (!carometro) return <p className="carregando">Carregando…</p>;
 
   const comFoto = pessoas.filter((p) => p.fotoDriveId).length;
+  // No carômetro do Núcleo (sem grupo) quem chega é do Núcleo, que edita todos os grupos.
+  const podeAjustar = comFoto > 0 && !!perfil && (grupo ? podeEditarPessoas(perfil, grupo) : ehNucleo(perfil));
+  const modoAjuste = ajustando && podeAjustar;
   // Lista vazia: os filtros ficam abertos, porque é neles que se resolve.
   const verFiltros = filtrosAbertos || pessoas.length === 0;
   const mostraQuem = !!grupo && !escolhidos;
@@ -137,15 +143,25 @@ export function Carometro({ grupo }: { grupo: SlugGrupo | null }) {
                     {s.titulo} <span>{s.pessoas.length}</span>
                   </a>
                 ))}
-                <Botao variante="secundario" className="carometro__imprimir" onClick={() => window.print()}>Imprimir carômetro</Botao>
+                <span className="carometro__acoes">
+                  {podeAjustar && (
+                    <Botao variante="secundario" aria-pressed={modoAjuste} onClick={() => setAjustando(!modoAjuste)}>
+                      {modoAjuste ? 'Terminar ajustes' : 'Ajustar fotos'}
+                    </Botao>
+                  )}
+                  <Botao variante="secundario" onClick={() => window.print()}>Imprimir carômetro</Botao>
+                </span>
               </nav>
+              {modoAjuste && <p className="apoio nao-imprimir" role="status">Toque em quem tem foto para ajustar.</p>}
               {lista.map((s) => (
                 <section key={s.chave} id={s.chave} className="carometro__secao" style={s.cor ? { ['--cor-secao' as string]: `var(--${s.cor})` } : undefined}>
                   <h2 className="carometro__titulo">{s.titulo} <span>{s.pessoas.length}</span></h2>
                   <ul className="carometro__grade">
                     {s.pessoas.map((p) => (
                       <li key={p.id}>
-                        {grupo ? (
+                        {modoAjuste && p.fotoDriveId ? (
+                          <button type="button" className="carometro__cartao carometro__cartao--ajustar" aria-label={`Ajustar foto de ${p.nome}`} onClick={() => setAjustar(p)}><Conteudo p={p} /></button>
+                        ) : grupo ? (
                           <Link to={`/g/${grupo}/pessoas/${p.id}`} className="carometro__cartao"><Conteudo p={p} /></Link>
                         ) : (
                           <div className="carometro__cartao"><Conteudo p={p} /></div>
@@ -159,6 +175,7 @@ export function Carometro({ grupo }: { grupo: SlugGrupo | null }) {
           )}
         </>
       )}
+      {ajustar?.fotoDriveId && <AjustarFoto pessoa={{ ...ajustar, fotoDriveId: ajustar.fotoDriveId }} aoFechar={() => setAjustar(null)} />}
     </div>
   );
 }

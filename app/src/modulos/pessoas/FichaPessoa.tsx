@@ -9,6 +9,7 @@ import { formatarData, formatarIdade, formatarTelefone, linkWhatsapp, mascararCp
 import { SaidaTurma } from './SaidaTurma';
 import { semelhantes } from './semelhantes';
 import { AdicionarIrmao } from './AdicionarIrmao';
+import { AjustarFoto } from '../carometro/AjustarFoto';
 import { FotoDrive } from '../carometro/FotoDrive';
 import { HISTORICO_DESDE } from '../../core/dados/base';
 import { papelNoAno, porAno, resumoCaminhada } from './caminhada';
@@ -21,6 +22,7 @@ export function FichaPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoaId: s
   const voltar = (useLocation().state as { voltar?: { para: string; rotulo: string } } | null)?.voltar;
   const [ficha, setFicha] = useState<Ficha | null | undefined>(undefined);
   const [verCpf, setVerCpf] = useState(false);
+  const [ajustando, setAjustando] = useState(false);
   const [irmaos, setIrmaos] = useState<{ pessoas: PessoaComparavel[]; confirmados: boolean; todas: PessoaComparavel[] }>({ pessoas: [], confirmados: false, todas: [] });
   useEffect(() => {
     let vivo = true;
@@ -69,7 +71,7 @@ export function FichaPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoaId: s
         : <Link to=".." relative="path" className="voltar"><Icone nome="voltar" />Pessoas</Link>}
 
       <section className="fnl-ficha ficha-topo" style={{ ['--grupo' as string]: `var(--grupo-${grupo})` }}>
-        <FotoDrive key={ficha.fotoDriveId} driveId={ficha.fotoDriveId} className="ficha-foto" reserva={<div className="fnl-ficha__inicial" aria-hidden="true">{iniciais}</div>} />
+        <FotoDrive key={ficha.fotoDriveId} driveId={ficha.fotoDriveId} ajuste={ficha.fotoAjuste} className="ficha-foto" reserva={<div className="fnl-ficha__inicial" aria-hidden="true">{iniciais}</div>} />
         <div className="fnl-ficha__corpo">
           <h1 className="fnl-ficha__nome">{ficha.nome}</h1>
           <p className="ficha-topo__idade">
@@ -83,10 +85,12 @@ export function FichaPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoaId: s
           <div className="ficha-topo__acoes">
             {telefone && telefone.length === 11 && <a href={linkWhatsapp(telefone)} target="_blank" rel="noreferrer" className="fnl-btn fnl-btn--secundario">WhatsApp</a>}
             {telefone && <a href={`tel:${telefone}`} className="fnl-btn fnl-btn--secundario">Ligar</a>}
+            {editar && ficha.fotoDriveId && <Botao variante="secundario" onClick={() => setAjustando(true)}>Ajustar foto</Botao>}
             {editar && <Link to="editar" className="fnl-btn fnl-btn--secundario"><Icone nome="editar" />Editar ficha</Link>}
           </div>
         )}
       </section>
+      {ajustando && ficha.fotoDriveId && <AjustarFoto pessoa={{ ...ficha, fotoDriveId: ficha.fotoDriveId }} aoFechar={() => setAjustando(false)} />}
 
       <div className="ficha-colunas">
         <section className="cartao ficha-caminhada" aria-labelledby="titulo-caminhada">

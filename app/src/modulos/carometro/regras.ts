@@ -1,5 +1,5 @@
 // Regras do carômetro, sem tela: quem aparece, como separar em seções e o endereço da miniatura no Drive.
-import type { PessoaCarometro } from '../../core/dados/tipos';
+import type { FotoAjuste, PessoaCarometro } from '../../core/dados/tipos';
 
 export type Separacao = 'casa' | 'salinha' | 'celula' | 'ministerio' | 'alfabetica';
 export type QuemAparece = 'turma' | 'equipe' | 'todos';
@@ -58,3 +58,25 @@ export function secoes(pessoas: PessoaCarometro[], por: Separacao): Secao[] {
  */
 export const enderecoFoto = (driveId: string, largura = 320) =>
   `https://drive.google.com/thumbnail?id=${encodeURIComponent(driveId)}&sz=w${largura}`;
+
+export const ZOOM_MAXIMO = 4;
+export const SEM_AJUSTE: FotoAjuste = { zoom: 1, x: 50, y: 50 };
+const limitar = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+
+export const comZoom = (a: FotoAjuste, zoom: number): FotoAjuste => ({ ...a, zoom: limitar(zoom, 1, ZOOM_MAXIMO) });
+
+/**
+ * Novo enquadramento depois de arrastar a foto `dx`, `dy` pixels dentro da moldura.
+ * A foto cobre a moldura (`object-fit: cover`) e depois recebe o zoom; `natural` é o tamanho do arquivo.
+ */
+export function arrastar(a: FotoAjuste, dx: number, dy: number, moldura: { l: number; a: number }, natural: { l: number; a: number }): FotoAjuste {
+  const escala = Math.max(moldura.l / natural.l, moldura.a / natural.a);
+  const eixo = (pos: number, d: number, lado: number, imagem: number) => {
+    const folga = imagem * escala * a.zoom - lado;
+    return folga < 0.5 ? pos : limitar(pos - (d / folga) * 100, 0, 100);
+  };
+  return { zoom: a.zoom, x: eixo(a.x, dx, moldura.l, natural.l), y: eixo(a.y, dy, moldura.a, natural.a) };
+}
+
+/** Largura pedida ao Drive: com zoom, uma miniatura maior para não ficar borrada. */
+export const larguraMiniatura = (zoom: number) => (zoom > 2 ? 1280 : zoom > 1 ? 640 : 320);
