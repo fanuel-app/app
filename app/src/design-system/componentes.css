@@ -110,6 +110,9 @@ select.fnl-campo__entrada { appearance: none; -webkit-appearance: none; padding-
 .fnl-aviso__texto { flex: 1 1 140px; min-width: 0; } /* sem espaço (texto com menos de 140px), o botão do aviso desce para baixo do texto */
 .fnl-aviso__titulo { font: 600 16px/24px var(--font-ui); }
 .fnl-aviso__corpo { font: 400 14px/20px var(--font-ui); color: var(--ink); }
+.fnl-aviso--fechavel { position: relative; padding-right: 56px; }
+.fnl-aviso__fechar { position: absolute; top: var(--space-1); right: var(--space-1); width: var(--toque-minimo); height: var(--toque-minimo); display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: inherit; cursor: pointer; }
+.fnl-aviso__fechar svg { margin: 0; }
 .fnl-aviso--info { background: var(--info-tint); color: var(--info); }
 .fnl-aviso--sucesso { background: var(--success-tint); color: var(--success); }
 .fnl-aviso--atencao { background: var(--warning-tint); color: var(--warning); }

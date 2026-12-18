@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useAvisoTemporario } from '../../design-system/avisoTemporario';
 import { Aviso, Botao, EstadoVazio, Seletor } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
@@ -48,7 +49,7 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
   const [verFiltros, setVerFiltros] = useState(false);
   const [visoes, setVisoes] = useState<Visao[]>(() => lerVisoes(grupo));
   const [nomeVisao, setNomeVisao] = useState<string | null>(null);
-  const apagada = (local.state as { apagada?: { id: string; nome: string } } | null)?.apagada;
+  const [apagada, setApagada] = useAvisoTemporario((local.state as { apagada?: { id: string; nome: string } } | null)?.apagada);
 
   useEffect(() => { setPessoas(null); dados.pessoasDoGrupo(grupo, ano).then(setPessoas); }, [dados, versao, grupo, ano]);
   useEffect(() => { setMostrar(POR_PAGINA); }, [f]);
@@ -77,10 +78,12 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
   const ativos = (['vinculo', 'situacao', 'casa', 'anoEscolar'] as const).filter((k) => f[k] !== INICIAL[k]).length;
   const mudou = JSON.stringify(f) !== JSON.stringify(INICIAL);
 
+  const fecharApagada = () => { setApagada(null); navegar('.', { replace: true, state: null }); };
+
   const desfazerApagar = async () => {
     if (!apagada) return;
     await dados.restaurarPessoa(apagada.id);
-    navegar('.', { replace: true, state: null });
+    fecharApagada();
     setPessoas(null);
     setPessoas(await dados.pessoasDoGrupo(grupo, ano));
   };
@@ -117,7 +120,7 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
       {apagada && (
         <div className="aviso-flutuante">
           <Aviso tipo="sucesso" titulo={`A ficha de ${apagada.nome} foi apagada`}
-            acao={<Botao variante="secundario" onClick={desfazerApagar}>Desfazer</Botao>}>
+            acao={<Botao variante="secundario" onClick={desfazerApagar}>Desfazer</Botao>} aoFechar={fecharApagada}>
             Se foi sem querer, toque em Desfazer.
           </Aviso>
         </div>

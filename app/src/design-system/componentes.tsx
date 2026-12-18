@@ -20,15 +20,16 @@ export function Botao({ variante = 'principal', largo, icone, children, classNam
 
 type TipoAviso = 'info' | 'sucesso' | 'atencao' | 'erro';
 const ICONE_AVISO: Record<TipoAviso, NomeIcone> = { info: 'info', sucesso: 'check', atencao: 'alerta', erro: 'alerta' };
-export function Aviso({ tipo, titulo, children, acao }: { tipo: TipoAviso; titulo: string; children?: ReactNode; acao?: ReactNode }) {
+export function Aviso({ tipo, titulo, children, acao, aoFechar }: { tipo: TipoAviso; titulo: string; children?: ReactNode; acao?: ReactNode; aoFechar?: () => void }) {
   return (
-    <div className={`fnl-aviso fnl-aviso--${tipo}`} role={tipo === 'erro' ? 'alert' : 'status'}>
+    <div className={`fnl-aviso fnl-aviso--${tipo}${aoFechar ? ' fnl-aviso--fechavel' : ''}`} role={tipo === 'erro' ? 'alert' : 'status'}>
       <Icone nome={ICONE_AVISO[tipo]} />
       <div className="fnl-aviso__texto">
         <div className="fnl-aviso__titulo">{titulo}</div>
         {children && <div className="fnl-aviso__corpo">{children}</div>}
       </div>
       {acao}
+      {aoFechar && <button type="button" className="fnl-aviso__fechar" aria-label="Fechar aviso" onClick={aoFechar}><Icone nome="x" /></button>}
     </div>
   );
 }
