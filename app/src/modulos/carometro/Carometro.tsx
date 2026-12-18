@@ -6,7 +6,7 @@ import { useApp } from '../../core/contexto';
 import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import { buscaCombina, normalizar } from '../../core/importacao/texto';
 import { ehNucleo, podeEditarPessoas } from '../../core/permissoes/perfis';
-import { doGrupo, NOME_PARTICIPANTE, type Carometro as DadosCarometro, type PessoaCarometro, type SlugGrupo } from '../../core/dados/tipos';
+import { doGrupo, NOME_PARTICIPANTE, type PessoaCarometro, type SlugGrupo } from '../../core/dados/tipos';
 import { AjustarFoto } from './AjustarFoto';
 import { FotoDrive } from './FotoDrive';
 import { quemAparece, secoes, separacoesPossiveis, type ListaEscolhida, type QuemAparece, type Separacao } from './regras';
@@ -31,7 +31,7 @@ const Conteudo = ({ p }: { p: PessoaCarometro }) => (
 export function Carometro({ grupo }: { grupo: SlugGrupo | null }) {
   const { dados, versao, ano, perfil } = useApp();
   const escolhidos = (useLocation().state as ListaEscolhida | null) ?? null;
-  const [carometro, setCarometro] = useState<DadosCarometro | null>(null);
+  const [carometro, setCarometro] = useState<PessoaCarometro[] | null>(null);
   const [erro, setErro] = useState(false);
   const [quem, setQuem] = useState<QuemAparece>('turma');
   const [escolhida, setEscolhida] = useState<Separacao | null>(null);
@@ -43,21 +43,19 @@ export function Carometro({ grupo }: { grupo: SlugGrupo | null }) {
 
   useEffect(() => {
     let vivo = true;
-    const pedido: Promise<DadosCarometro> = grupo
-      ? dados.carometro(grupo, ano)
-      : dados.carometroDePessoas(idsEscolhidos ?? [], ano).then((pessoas) => ({ por: 'turma', pessoas }));
+    const pedido = grupo ? dados.carometro(grupo, ano) : dados.carometroDePessoas(idsEscolhidos ?? [], ano);
     pedido.then((c) => { if (vivo) { setCarometro(c); setErro(false); } }, () => { if (vivo) setErro(true); });
     return () => { vivo = false; };
   }, [dados, grupo, ano, versao, idsEscolhidos]);
 
   const pessoas = useMemo(() => {
     if (!carometro) return [];
-    if (!idsEscolhidos) return quemAparece(carometro.pessoas, quem);
+    if (!idsEscolhidos) return quemAparece(carometro, quem);
     const ids = new Set(idsEscolhidos);
-    return carometro.pessoas.filter((p) => ids.has(p.id));
+    return carometro.filter((p) => ids.has(p.id));
   }, [carometro, quem, idsEscolhidos]);
   const possiveis = useMemo(() => separacoesPossiveis(pessoas), [pessoas]);
-  const preferida = escolhidos?.por ?? (carometro?.por as Separacao | undefined);
+  const preferida = escolhidos?.por;
   const padrao = preferida && possiveis.includes(preferida) ? preferida : possiveis[0];
   const por = escolhida && possiveis.includes(escolhida) ? escolhida : padrao;
   const lista = useMemo(() => secoes(pessoas.filter((p) => buscaCombina(busca, `${p.nomeBusca} ${normalizar(p.apelido ?? '')}`.trim())), por), [pessoas, busca, por]);
@@ -98,7 +96,7 @@ export function Carometro({ grupo }: { grupo: SlugGrupo | null }) {
             : <Link to="/nucleo/filtros" className="fnl-btn fnl-btn--discreto">Voltar aos filtros</Link>} />
       )}
 
-      {grupo && !escolhidos && carometro.pessoas.length === 0 ? (
+      {grupo && !escolhidos && carometro.length === 0 ? (
         <EstadoVazio icone="pessoas" titulo={`Ninguém ${doGrupo(grupo)} em ${ano} ainda`}
           acao={perfil && podeEditarPessoas(perfil, grupo) ? <Link to={`/g/${grupo}/pessoas/importar`} className="fnl-btn fnl-btn--principal">Importar inscrições</Link> : undefined}>
           O carômetro mostra as pessoas da lista de Pessoas.

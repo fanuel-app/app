@@ -36,7 +36,7 @@ describe('regras do carômetro', () => {
     expect(s.map((x) => x.titulo)).toEqual(['Casa Amarela', 'Casa Verde', 'Sem casa']);
     expect(s[1].pessoas.map((p) => p.nome)).toEqual(['Ana', 'Zeca']);
     expect(s[1].cor).toBe('casa-verde');
-    expect(separacoesPossiveis(ps)).toEqual(['casa', 'alfabetica']);
+    expect(separacoesPossiveis(ps)).toEqual(['alfabetica', 'casa']);
     expect(secoes(ps, 'alfabetica').map((x) => x.titulo)).toEqual(['A', 'L', 'R', 'Z']);
   });
 
@@ -63,15 +63,15 @@ describe('carômetro no repositório local', () => {
     await repo.iniciar();
     await repo.carregarDataset(gerarDatasetFicticio({ hoje: new Date('2026-11-28T12:00:00') }));
     const c = await repo.carometro('crisma', 2026);
-    expect(c.por).toBe('casa');
-    expect(c.pessoas).toHaveLength((await repo.pessoasDoGrupo('crisma', 2026)).length);
-    const ativo = c.pessoas.find((p) => p.situacao === 'ativo')!;
+    expect(separacoesPossiveis(c)[0]).toBe('salinha');
+    expect(c).toHaveLength((await repo.pessoasDoGrupo('crisma', 2026)).length);
+    const ativo = c.find((p) => p.situacao === 'ativo')!;
     expect(ativo.casa?.cor).toMatch(/^casa-/);
     expect(ativo.salinha).not.toBeNull();
     expect(ativo.celula).toMatch(/^Célula \d+/);
 
     await repo.atualizarPessoa(ativo.id, { nome: ativo.nome, apelido: 'Apelido Fictício', fotoDriveId: 'codigoFicticioDoDrive123' });
-    const depois = (await repo.carometro('crisma', 2026)).pessoas.find((p) => p.id === ativo.id)!;
+    const depois = (await repo.carometro('crisma', 2026)).find((p) => p.id === ativo.id)!;
     expect(depois.apelido).toBe('Apelido Fictício');
     expect(depois.fotoDriveId).toBe('codigoFicticioDoDrive123');
 
@@ -84,10 +84,10 @@ describe('carômetro no repositório local', () => {
     await repo.atualizarPessoa(ativo.id, { nome: ativo.nome, fotoDriveId: 'outroCodigoFicticio456' });
     expect((await repo.ficha(ativo.id, 2026, 'crisma'))!.fotoAjuste).toBeNull();
 
-    expect(await repo.carometro('goff', 2031)).toEqual({ por: 'turma', pessoas: [] });
+    expect(await repo.carometro('goff', 2031)).toEqual([]);
 
     // Servos com ministério; e carômetro de uma lista escolhida, em qualquer grupo
-    const servo = c.pessoas.find((p) => p.vinculos.includes('equipe') && p.ministerios.length)!;
+    const servo = c.find((p) => p.vinculos.includes('equipe') && p.ministerios.length)!;
     expect(servo).toBeDefined();
     const lista = await repo.carometroDePessoas([servo.id, ativo.id], 2026);
     expect(lista.map((p) => p.id).sort()).toEqual([servo.id, ativo.id].sort());

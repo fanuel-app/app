@@ -1,6 +1,6 @@
 import type {
   Comparacao, TipoConferencia,
-  Atribuicao, Carometro, FotoAjuste, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, NovoEncontro, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, FiltroSalvo, ModoFiltro, PessoaParecida,
+  Atribuicao, FotoAjuste, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, NovoEncontro, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, FiltroSalvo, ModoFiltro, PessoaParecida,
   ResumoGrupo, ResumoImportacao, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo,
   CandidatoEquipe, EquipeDoGrupo, LinhaEquipe, NovoMembro, PapelEquipe, PessoaMontagem, PessoaParaEquipe, ResumoEquipe,
 } from './tipos';
@@ -46,7 +46,7 @@ export interface RepositorioDados {
   /** Pessoas ligadas ao grupo no ano: turma (crismandos/participantes), equipe e quem foi aos retiros. */
   pessoasDoGrupo(grupo: SlugGrupo, ano: number): Promise<PessoaLista[]>;
   /** Carômetro do grupo no ano: as mesmas pessoas da lista, com foto, apelido, casa, salinha e célula. */
-  carometro(grupo: SlugGrupo, ano: number): Promise<Carometro>;
+  carometro(grupo: SlugGrupo, ano: number): Promise<PessoaCarometro[]>;
   /** Carômetro de pessoas escolhidas (ex.: Filtros do Núcleo), com casa, salinha, célula e ministérios de qualquer grupo no ano. */
   carometroDePessoas(ids: string[], ano: number): Promise<PessoaCarometro[]>;
   /** A ficha completa. `ano` escolhe casa, salinha, célula e presença. Null se não existe ou foi apagada. */

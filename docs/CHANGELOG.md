@@ -10,6 +10,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 
 ### Para quem usa
 - **Ajustar as fotos:** no **Carômetro**, em **Ajustar fotos**, ou na ficha, em **Ajustar foto**, quem edita fichas pode aproximar e arrastar a foto até o rosto ficar no meio. O arquivo no Drive não muda.
+- **Casa por último:** o **Carômetro** agora abre separado por **Salinha**, e **Casa** é a última opção em **Separar por** e nos filtros de **Pessoas**.
 - **Carômetro mais limpo:** a busca e os filtros viraram o botão **Buscar e filtrar**.
 - **Impressão do carômetro:** correção para as fotos saírem todas do mesmo tamanho, mesmo quando são em pé ou deitadas.
 - **Filtros novos e mais fáceis:** os filtros prontos foram revistos para planejar o ano escolhido olhando o ano anterior (com 2027 escolhido, olham 2026): **Podem servir na Persê** (crismou e foi aos dois retiros do Goff), **Podem dar célula de Crisma**, **Serviram nos dois retiros da Persê**, **Foram aos dois retiros da Crisma** e os novos **Líderes de célula sem equipe** e **Crismaram e não voltaram**. Saiu o "Crismaram no ano anterior". Os retiros agora contam pela quantidade, com **caixinhas** (**Nos dois**, **Só em um**, **Em nenhum**) que mudam o resultado na hora, porque os nomes dos retiros mudam todo ano. Condições novas: **Crismou** em **Qualquer ano**, **Frequentou célula** e **Não está em nenhuma equipe**. Com duas condições ou mais, dá para escolher **Pelo menos uma** em vez de todas.

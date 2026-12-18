@@ -211,12 +211,6 @@ export interface PessoaCarometro {
   /** Ministérios em que serve no ano (inclusive a coordenação). */
   ministerios: string[];
 }
-export interface Carometro {
-  /** Divisão padrão do grupo (a mesma da chamada). */
-  por: 'casa' | 'salinha' | 'celula' | 'turma';
-  pessoas: PessoaCarometro[];
-}
-
 export interface ItemHistorico {
   ano: number;
   grupo: SlugGrupo;

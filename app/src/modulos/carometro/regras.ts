@@ -16,14 +16,15 @@ export function quemAparece(pessoas: PessoaCarometro[], quem: QuemAparece): Pess
   return pessoas.filter((p) => (quem === 'turma' ? daTurma(p) : quem === 'equipe' ? daEquipe(p) : daTurma(p) || daEquipe(p)));
 }
 
-/** Separações que fazem sentido para estas pessoas (pelo menos uma tem casa, salinha ou célula). */
+/** Separações que fazem sentido para estas pessoas. A primeira é a escolha inicial; a casa importa pouco e fica por último. */
 export function separacoesPossiveis(pessoas: PessoaCarometro[]): Separacao[] {
   const s: Separacao[] = [];
-  if (pessoas.some((p) => p.casa)) s.push('casa');
   if (pessoas.some((p) => p.salinha)) s.push('salinha');
   if (pessoas.some((p) => p.celula)) s.push('celula');
   if (pessoas.some((p) => p.ministerios.length)) s.push('ministerio');
-  return [...s, 'alfabetica'];
+  s.push('alfabetica');
+  if (pessoas.some((p) => p.casa)) s.push('casa');
+  return s;
 }
 
 const SEM: Record<Exclude<Separacao, 'alfabetica'>, string> = { casa: 'Sem casa', salinha: 'Sem salinha', celula: 'Sem célula', ministerio: 'Sem ministério' };

@@ -8,7 +8,7 @@ import { statusDeFalta } from './base';
 import { normalizar, semelhancaNomes } from '../importacao/texto';
 import {
   TURMA_DO_GRUPO, temChamada,
-  type Carometro, type FotoAjuste, type PessoaCarometro, type Comparacao, type PessoaComparavel, type TipoConferencia, type Ficha, type ItemHistorico, type PedidoImportacao, type PessoaEntrada, type PessoaLista, type PessoaParecida,
+  type FotoAjuste, type PessoaCarometro, type Comparacao, type PessoaComparavel, type TipoConferencia, type Ficha, type ItemHistorico, type PedidoImportacao, type PessoaEntrada, type PessoaLista, type PessoaParecida,
   type ResponsavelEntrada, type RespostaInscricao, type ResumoImportacao, type SlugGrupo, type TipoImportacao, type ConfigGrupo,
 } from './tipos';
 
@@ -138,14 +138,10 @@ const cartao = (d: Detalhe, vinculos: PessoaCarometro['vinculos'], situacao: Pes
   casa: d.casa, salinha: d.salinha, celula: d.celula, ministerios: d.ministerios,
 });
 
-export async function carometro(db: Banco, grupo: SlugGrupo, ano: number): Promise<Carometro> {
+export async function carometro(db: Banco, grupo: SlugGrupo, ano: number): Promise<PessoaCarometro[]> {
   const lista = await pessoasDoGrupo(db, grupo, ano);
-  const cfg = await db.query<{ por: Carometro['por'] | null }>(`select config->>'chamada_por' as por from grupos where slug = $1`, [grupo]);
   const det = await detalhesCarometro(db, lista.map((x) => x.id), ano, grupo);
-  return {
-    por: cfg.rows[0]?.por ?? 'turma',
-    pessoas: lista.flatMap((x) => { const d = det.get(x.id); return d ? [cartao(d, x.vinculos, x.situacao)] : []; }),
-  };
+  return lista.flatMap((x) => { const d = det.get(x.id); return d ? [cartao(d, x.vinculos, x.situacao)] : []; });
 }
 
 /** Carômetro de uma lista escolhida (ex.: Filtros do Núcleo), em qualquer grupo, no ano. */
