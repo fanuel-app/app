@@ -8,7 +8,7 @@
 | **Coordenação geral do grupo** (faz parte do **Núcleo**) | 2 ou 3 pessoas por grupo, no ano | Tudo do seu grupo (incluindo convidar, remover e mudar o papel dos servos) **e** as páginas do Núcleo: todos os grupos, Servos (com avaliações) e Filtros prontos. Entra direto no próprio grupo; o Núcleo fica no menu |
 | **Coordenação geral do Fanuel** (faz parte do **Núcleo**) | Quem coordena o Fanuel inteiro, sem um grupo específico | As páginas do Núcleo e todos os grupos. Entra direto no Núcleo |
 | **Coordenação de outros ministérios** (ex.: células): **a confirmar** se vai ter acesso | Quem coordena um ministério | No desenho atual: ver o grupo, sem contatos, e fazer o orçamento do ministério. Não aparece na escolha de perfil do protótipo |
-| **Secretaria** | Servos da secretaria do grupo (todos ou só a coordenação dela: a confirmar) | Pessoas, contatos, importação e retiros do próprio grupo. **Não vê a aba Equipe.** Na Crisma, também chamada, faltas, meus crismandos e painel |
+| **Secretaria** | Servos da secretaria do grupo (todos ou só a coordenação dela: a confirmar) | Pessoas, contatos, importação e retiros do próprio grupo. **Não vê a aba Equipe.** Na Crisma, também chamada, faltas, meus crismandos, painel e inscrições |
 | **Manutenção técnica** | Quem mantém o sistema | Ver a saúde técnica (tamanho do banco, backups, erros). Não é um cargo do grupo |
 
 **Equipe e ministérios (aba Equipe):** o Núcleo vê a equipe de todos os grupos. Montar a equipe (trazer o ano anterior, adicionar, distribuir, mudar papel, tirar) e cuidar dos ministérios (criar, renomear, encerrar): coordenação geral do próprio grupo e coordenação geral do Fanuel. A secretaria e as outras coordenações não veem a aba. Em **Núcleo › Montar a equipe** (todos os grupos), o Núcleo vê tudo e cada um põe pessoas só nas equipes em que pode mexer; **Começar o ano** abre o ano para todos os grupos.
@@ -34,6 +34,8 @@
 **Faltas, contatos com a família e motivo da saída:** secretaria e coordenação geral do grupo, e coordenação geral do Fanuel. Na lista de Pessoas, o motivo da saída aparece para quem vê contatos.
 
 **Painel da turma:** secretaria e coordenação geral do grupo, e coordenação geral do Fanuel.
+
+**Inscrições** (hoje só na Crisma): a secretaria e a coordenação geral do grupo, e a coordenação geral do Fanuel. Essas três veem, decidem, mudam a regra de idade, convidam e apagam de vez. Os demais não veem a tela.
 
 **Planilhas conectadas e histórico pelo link:** quem edita as pessoas do grupo, no aparelho que tem a chave do Google. A chave lê todas as planilhas compartilhadas com ela, então fica só em aparelhos de confiança.
 
