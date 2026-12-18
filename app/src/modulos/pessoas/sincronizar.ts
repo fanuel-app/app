@@ -1,56 +1,26 @@
 // Sincronização das planilhas conectadas. Só lê a planilha; nunca escreve nela.
 // Entra sozinho: resposta de gente nova, ou de quem já existe e não contradiz a ficha.
 // Espera alguém conferir: "parece ser a mesma pessoa?" e resposta diferente do que está na ficha.
+// Nos grupos com a tela Inscrições, as respostas da turma passam pela triagem e esperam lá (inscricoes/triagem.ts).
+import { temInscricoes } from '../../core/dados/base';
 import type { RepositorioDados } from '../../core/dados/repositorio';
-import type { LinhaImportacao, PessoaEntrada, PessoaParecida, PlanilhaConectada, RespostaInscricao } from '../../core/dados/tipos';
+import type { LinhaImportacao, NovaInscricao, PessoaEntrada, PessoaParecida, PlanilhaConectada, RespostaInscricao } from '../../core/dados/tipos';
 import type { Planilha } from '../../core/importacao/planilha';
-import { normalizar } from '../../core/importacao/texto';
-import { analisarLinhas, chaveResposta, ehDuvida } from './analise';
+import { confirmarProntas, type RepoInscricoes } from '../inscricoes/carregar';
+import { reler, triar } from '../inscricoes/triagem';
+import { analisarLinhas, chaveResposta, ehDuvida, impressaoDe } from './analise';
 import { assinatura, converterLinha, type CampoFicha } from './campos';
+import { diferencas, soVazios, type Diferenca } from './comparar';
 
 type Repo = Pick<RepositorioDados, 'pessoasParecidas' | 'respostasTratadas' | 'registrarSincronizacao' | 'entradaDaPessoa' | 'importar'>;
+type RepoSync = Repo & RepoInscricoes & Pick<RepositorioDados, 'anotarInscricoes'>;
 export type Leitor = (googleId: string, gid: number | null) => Promise<{ nome: string; planilha: Planilha }>;
-export interface Diferenca { campo: keyof PessoaEntrada; noApp: string; naPlanilha: string }
 export interface Pendente { linha: number; impressao: string; dados: PessoaEntrada; respostas: RespostaInscricao[]; parecidas: PessoaParecida[]; diferencas: Diferenca[]; avisos: string[] }
-export interface ResultadoSync { novas: number; atualizadas: number; pendentes: Pendente[]; semNome: number; avisos: number; repetidas: string[] }
+export interface ResultadoSync { novas: number; atualizadas: number; pendentes: Pendente[]; semNome: number; avisos: number; repetidas: string[]; /** Foram para Inscrições › Para conferir. */ esperando: number }
 
-const vazio = (v: unknown) => v == null || v === '';
-
-/** Impressão digital da resposta (só dos campos usados). Mudou a resposta, muda a impressão. */
-async function impressaoDe(valores: string[], cabecalhos: string[], mapa: Record<string, string>): Promise<string> {
-  const usados = cabecalhos.map((c, i) => [mapa[c], valores[i] ?? '']).filter(([c]) => c && c !== 'ignorar').sort(([a], [b]) => a.localeCompare(b));
-  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(usados)));
-  return Array.from(new Uint8Array(h), (b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-/** O que a planilha diz de diferente da ficha (os dois preenchidos). Responsáveis: vale o que está no app. */
-export function diferencas(atual: PessoaEntrada, nova: PessoaEntrada): Diferenca[] {
-  const r: Diferenca[] = [];
-  for (const campo of Object.keys(nova) as (keyof PessoaEntrada)[]) {
-    // Foto diferente não vira dúvida: fica a do app, e a da planilha só entra se a ficha não tiver.
-    if (campo === 'nome' || campo === 'responsaveis' || campo === 'fotoDriveId') continue;
-    const a = atual[campo];
-    const n = nova[campo];
-    if (vazio(a) || vazio(n) || normalizar(String(a)) === normalizar(String(n))) continue;
-    r.push({ campo, noApp: String(a), naPlanilha: String(n) });
-  }
-  return r;
-}
-
-/** Só o que falta na ficha. Nada do que já está no app muda. */
-function soVazios(atual: PessoaEntrada, nova: PessoaEntrada): PessoaEntrada {
-  const r: PessoaEntrada = { nome: atual.nome };
-  for (const [k, v] of Object.entries(nova) as [keyof PessoaEntrada, unknown][]) {
-    if (k === 'nome' || k === 'responsaveis' || vazio(v) || !vazio(atual[k])) continue;
-    (r as unknown as Record<string, unknown>)[k] = v;
-  }
-  if (!atual.responsaveis?.length && nova.responsaveis?.length) r.responsaveis = nova.responsaveis;
-  return r;
-}
-
-const pedido = (c: PlanilhaConectada, linhas: LinhaImportacao[], impressoes: string[]) => ({
+const pedido = (c: PlanilhaConectada, linhas: LinhaImportacao[], impressoes: string[], esperam?: NovaInscricao[]) => ({
   grupo: c.grupo, ano: c.ano, arquivo: c.nome, assinatura: assinatura(Object.keys(c.mapeamento)), mapeamento: c.mapeamento, linhas,
-  tipo: c.tipo, retiro: c.retiro, conexao: { id: c.id, impressoes },
+  tipo: c.tipo, retiro: c.retiro, conexao: { id: c.id, impressoes }, esperam,
 });
 
 /** Nomes de quem aparece em mais de uma resposta da planilha (mesmo CPF, ou mesmo nome e nascimento). */
@@ -65,15 +35,35 @@ export function respondeuMaisDeUmaVez(planilha: Planilha, mapa: Record<string, C
   return [...vezes.values()].filter((v) => v.n > 1).map((v) => `${v.nome} (${v.n} vezes)`);
 }
 
-export async function sincronizar(dados: Repo, c: PlanilhaConectada, ler: Leitor): Promise<ResultadoSync> {
+/** Turma de um grupo com a tela Inscrições: o que tem problema espera lá, sem entrar na turma. */
+async function sincronizarInscricoes(dados: RepoSync, c: PlanilhaConectada, planilha: Planilha, impressoes: string[], tratadas: Set<string>, r: ResultadoSync) {
+  if (c.inscricoesConferidas && impressoes.every((h) => tratadas.has(h))) return;
+  const a = await analisarLinhas(dados, planilha, c.mapeamento as Record<string, CampoFicha>);
+  const anotacoes = c.inscricoesConferidas ? [] : await reler(dados, c.grupo, c.ano, a, impressoes, tratadas);
+  const t = await triar(dados, c.grupo, c.ano, a, impressoes, (i) => tratadas.has(impressoes[i]));
+  a.linhas.forEach((l, i) => { if (!tratadas.has(impressoes[i]) && a.repetidaNaPlanilha[i] == null && l.erro) r.semNome++; });
+  if (t.usadas.length) {
+    const imp = await dados.importar(pedido(c, t.entram, t.usadas.map((i) => impressoes[i]), t.esperam));
+    r.novas = imp.criadas;
+    r.atualizadas = imp.atualizadas;
+    r.esperando = imp.esperando;
+    const { entraram } = t.esperam.some((n) => n.substitui) ? await confirmarProntas(dados, c.grupo, c.ano) : { entraram: 0 };
+    r.novas += entraram;
+    r.esperando -= entraram;
+  }
+  if (!c.inscricoesConferidas || t.jaDecididas.length) await dados.anotarInscricoes(c.id, anotacoes, t.jaDecididas.map((i) => impressoes[i]));
+}
+
+export async function sincronizar(dados: RepoSync, c: PlanilhaConectada, ler: Leitor): Promise<ResultadoSync> {
   const { planilha } = await ler(c.googleId, c.gid);
   const faltando = Object.entries(c.mapeamento).filter(([k, v]) => v !== 'ignorar' && !planilha.cabecalhos.includes(k)).map(([k]) => k);
   if (faltando.length) throw new Error(`As colunas da planilha mudaram. Não achei: ${faltando.join(', ')}. Desconecte e conecte de novo para conferir as colunas.`);
 
   const tratadas = await dados.respostasTratadas(c.id);
   const impressoes = await Promise.all(planilha.linhas.map((l) => impressaoDe(l, planilha.cabecalhos, c.mapeamento)));
-  const r: ResultadoSync = { novas: 0, atualizadas: 0, pendentes: [], semNome: 0, avisos: 0, repetidas: respondeuMaisDeUmaVez(planilha, c.mapeamento as Record<string, CampoFicha>) };
-  if (impressoes.some((h) => !tratadas.has(h))) {
+  const r: ResultadoSync = { novas: 0, atualizadas: 0, pendentes: [], semNome: 0, avisos: 0, esperando: 0, repetidas: respondeuMaisDeUmaVez(planilha, c.mapeamento as Record<string, CampoFicha>) };
+  if (c.tipo === 'turma' && temInscricoes(c.grupo)) await sincronizarInscricoes(dados, c, planilha, impressoes, tratadas, r);
+  else if (impressoes.some((h) => !tratadas.has(h))) {
     // Analisa a planilha inteira para saber qual é a última resposta de cada pessoa.
     const a = await analisarLinhas(dados, planilha, c.mapeamento as Record<string, CampoFicha>);
     const entram: LinhaImportacao[] = [];

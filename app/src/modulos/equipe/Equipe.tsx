@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAvisoTemporario } from '../../design-system/avisoTemporario';
 import { Aviso, Botao, CartaoNumero, EstadoVazio } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
@@ -20,11 +21,10 @@ export function Equipe({ grupo }: { grupo: SlugGrupo }) {
   const [eq, setEq] = useState<EquipeDoGrupo | null>(null);
   const [modo, setModo] = useState<Modo>('lista');
   const [marcados, setMarcados] = useState<string[]>([]);
-  const [feito, setFeito] = useState<{ texto: string; antes: LinhaEquipe[] } | null>(null);
+  const [feito, setFeito] = useAvisoTemporario<{ texto: string; antes: LinhaEquipe[] }>();
   const [erro, setErro] = useState<string | null>(null);
   useEffect(() => { dados.equipeDoGrupo(grupo, ano).then((e) => { setEq(e); setErro(null); }, () => setErro('Não consegui abrir a equipe. Recarregue a página.')); }, [dados, grupo, ano, versao]);
   useEffect(() => { setMarcados([]); setModo('lista'); }, [grupo, ano]);
-  useEffect(() => { if (!feito) return; const t = setTimeout(() => setFeito(null), 12000); return () => clearTimeout(t); }, [feito]);
 
   const executar: Executar = useCallback(async (acao, texto) => {
     setErro(null);
@@ -34,7 +34,7 @@ export function Equipe({ grupo }: { grupo: SlugGrupo }) {
       await atualizarEstado();
       return true;
     } catch (e) { setErro(textoDoErro(e)); return false; }
-  }, [atualizarEstado]);
+  }, [atualizarEstado, setFeito]);
 
   const lista = useMemo(() => (eq ? secoes(eq) : []), [eq]);
   if (erro && !eq) return <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>;
@@ -70,7 +70,7 @@ export function Equipe({ grupo }: { grupo: SlugGrupo }) {
 
   const toast = feito && (
     <div className="aviso-flutuante">
-      <Aviso tipo="sucesso" titulo={feito.texto} acao={<Botao variante="secundario" onClick={desfazer}>Desfazer</Botao>} />
+      <Aviso tipo="sucesso" titulo={feito.texto} acao={<Botao variante="secundario" onClick={desfazer}>Desfazer</Botao>} aoFechar={() => setFeito(null)} />
     </div>
   );
   const aviso = erro && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>;

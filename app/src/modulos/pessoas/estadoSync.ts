@@ -30,7 +30,7 @@ export function sincronizarAgora(dados: RepositorioDados, c: PlanilhaConectada):
       if (!chave) throw new Error('A chave do Google não está neste aparelho.');
       const resultado = await sincronizar(dados, c, (id, gid) => lerPlanilhaGoogle(chave, id, gid));
       mudar(c.id, { resultado });
-      return resultado.novas + resultado.atualizadas > 0;
+      return resultado.novas + resultado.atualizadas + resultado.esperando > 0 || !c.inscricoesConferidas;
     } catch (e) {
       mudar(c.id, { erro: e instanceof Error ? e.message : 'Não deu certo.' });
       return false;

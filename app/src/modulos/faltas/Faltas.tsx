@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAvisoTemporario } from '../../design-system/avisoTemporario';
 import { Aviso, Botao, EstadoVazio } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
@@ -21,7 +22,7 @@ export function Faltas({ grupo }: { grupo: SlugGrupo }) {
   const [busca, setBusca] = useState('');
   const [aberta, setAberta] = useState<string | null>(null);
   const [mostrar, setMostrar] = useState(POR_PAGINA);
-  const [feito, setFeito] = useState<{ texto: string; desfazer: () => Promise<void> } | null>(null);
+  const [feito, setFeito] = useAvisoTemporario<{ texto: string; desfazer: () => Promise<void> }>();
   const [servos, setServos] = useState<ServoSecretaria[]>([]);
   const [servo, setServo] = useState('todos');
   const carregar = useCallback(() => Promise.all([dados.faltas(grupo, ano), dados.secretaria(grupo, ano)]).then(([p, sv]) => { setPainel(p); setServos(sv); setErro(false); }, () => setErro(true)), [dados, grupo, ano]);
@@ -47,7 +48,7 @@ export function Faltas({ grupo }: { grupo: SlugGrupo }) {
       </div>
       {feito && (
         <div className="aviso-flutuante">
-          <Aviso tipo="sucesso" titulo={feito.texto} acao={<Botao variante="secundario" onClick={async () => { await feito.desfazer(); setFeito(null); await carregar(); }}>Desfazer</Botao>} />
+          <Aviso tipo="sucesso" titulo={feito.texto} acao={<Botao variante="secundario" onClick={async () => { await feito.desfazer(); setFeito(null); await carregar(); }}>Desfazer</Botao>} aoFechar={() => setFeito(null)} />
         </div>
       )}
       <div className="faixas" role="group" aria-label="Faixas de faltas">

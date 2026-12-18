@@ -3,7 +3,7 @@ titulo: Como importar uma planilha
 perfis: [coord_geral, coord_ministerio]
 telas: [/g/:grupo/pessoas/importar, /g/:grupo/pessoas/historico]
 video: "não tem"
-atualizado_em: 2026-12-10
+atualizado_em: 2026-12-18
 ---
 
 # Como importar uma planilha
@@ -46,7 +46,7 @@ Para usar só o link, sem baixar, veja [Como conectar uma planilha](conectar-pla
 
 O app guarda o endereço, o batismo, a Primeira Comunhão e as respostas da inscrição. E-mails não entram, nem o de quem preencheu nem o dos responsáveis.
 
-**Pronto!** Aparece quantas fichas são novas e quantas foram atualizadas. Apague o arquivo da pasta Downloads, porque ele tem dados pessoais.
+**Pronto!** Aparece quantas fichas são novas e quantas foram atualizadas. Na turma da Crisma, quem tem algum problema espera em [Inscrições](conferir-inscricoes.md). Apague o arquivo da pasta Downloads, porque ele tem dados pessoais.
 
 ## Como desfazer
 

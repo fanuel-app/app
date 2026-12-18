@@ -2,6 +2,7 @@ import type {
   Comparacao, TipoConferencia,
   Atribuicao, Carometro, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, NovoEncontro, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, FiltroSalvo, ModoFiltro, PessoaParecida,
   ResumoGrupo, ResumoImportacao, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo,
+  AlvoInscricao, AnotacaoInscricao, DecisaoInscricao, InscricaoPronta, InscricoesDoAno, NaoAceitaPorIdade, RegraInscricao, VoltaInscricoes,
   CandidatoEquipe, EquipeDoGrupo, LinhaEquipe, NovoMembro, PapelEquipe, PessoaMontagem, PessoaParaEquipe, ResumoEquipe,
 } from './tipos';
 
@@ -106,6 +107,24 @@ export interface RepositorioDados {
 
   /** Números da turma no ano (painel). */
   painel(grupo: SlugGrupo, ano: number): Promise<DadosPainel>;
+
+  // ---------- Inscrições ----------
+  /** Todas as inscrições do grupo no ano (na turma, esperando e não aceitas) e a regra de idade. */
+  inscricoes(grupo: SlugGrupo, ano: number): Promise<InscricoesDoAno>;
+  /** As mudanças devolvem como tudo estava: passe para `desfazerInscricoes` para voltar. */
+  salvarRegraInscricao(grupo: SlugGrupo, ano: number, r: RegraInscricao): Promise<VoltaInscricoes>;
+  decidirInscricao(grupo: SlugGrupo, ano: number, alvo: AlvoInscricao, d: DecisaoInscricao): Promise<VoltaInscricoes>;
+  /** Põe na turma quem esperava e não tem mais nenhum problema. */
+  entrarNaTurma(grupo: SlugGrupo, ano: number, prontas: InscricaoPronta[]): Promise<VoltaInscricoes>;
+  desfazerInscricoes(v: VoltaInscricoes): Promise<void>;
+  /** Apaga de verdade, sem volta (LGPD). Só quem não foi aceito. Devolve true se a pessoa tem outra história no Fanuel e a ficha ficou. */
+  apagarInscricaoDeVez(id: string): Promise<boolean>;
+  /** Quem não foi aceito no ano anterior por ser novo demais. */
+  naoAceitasPorIdade(grupo: SlugGrupo, ano: number): Promise<NaoAceitaPorIdade[]>;
+  /** Marca (ou desmarca, com `null`) o dia em que o convite para `ano` foi enviado. */
+  marcarConvite(id: string, ano: number, dia: string | null): Promise<void>;
+  /** Anota o que a releitura da planilha achou de quem já está na turma e marca respostas como tratadas. */
+  anotarInscricoes(planilhaId: string, pessoas: AnotacaoInscricao[], tratadas: string[]): Promise<void>;
 
   // ---------- Equipe e ministérios (Núcleo) ----------
   equipeDoGrupo(grupo: SlugGrupo, ano: number): Promise<EquipeDoGrupo>;

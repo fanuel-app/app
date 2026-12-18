@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAvisoTemporario } from '../../design-system/avisoTemporario';
 import { Aviso, Botao, EstadoVazio } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
@@ -11,7 +12,7 @@ export function Distribuir({ grupo }: { grupo: SlugGrupo }) {
   const { dados, versao, ano } = useApp();
   const [painel, setPainel] = useState<PainelFaltas | null>(null);
   const [servos, setServos] = useState<ServoSecretaria[]>([]);
-  const [feito, setFeito] = useState<{ texto: string; antes: Atribuicao[] } | null>(null);
+  const [feito, setFeito] = useAvisoTemporario<{ texto: string; antes: Atribuicao[] }>();
   const [erro, setErro] = useState<string | null>(null);
   const carregar = useCallback(() => Promise.all([dados.faltas(grupo, ano), dados.secretaria(grupo, ano)]).then(([p, s]) => { setPainel(p); setServos(s); }, () => setErro('Não consegui abrir esta tela. Recarregue a página.')), [dados, grupo, ano]);
   useEffect(() => { void carregar(); }, [carregar, versao]);
@@ -38,7 +39,7 @@ export function Distribuir({ grupo }: { grupo: SlugGrupo }) {
         <p className="apoio">{sem ? `${sem} de ${painel.pessoas.length} ainda sem ninguém acompanhando.` : `Todos os ${painel.pessoas.length} têm alguém acompanhando.`} Escolha os servos de cada lista e o app divide por igual.</p>
       </div>
       {erro && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>}
-      {feito && <div className="aviso-flutuante"><Aviso tipo="sucesso" titulo={feito.texto} acao={<Botao variante="secundario" onClick={async () => { await dados.atribuir(grupo, ano, feito.antes); setFeito(null); await carregar(); }}>Desfazer</Botao>} /></div>}
+      {feito && <div className="aviso-flutuante"><Aviso tipo="sucesso" titulo={feito.texto} acao={<Botao variante="secundario" onClick={async () => { await dados.atribuir(grupo, ano, feito.antes); setFeito(null); await carregar(); }}>Desfazer</Botao>} aoFechar={() => setFeito(null)} /></div>}
       {listas.map((l) => (
         <Lista key={l} nome={`${l.startsWith('Sem ') ? '' : nomePor}${l}`} pessoas={painel.pessoas.filter((p) => p.divisao === l)} todos={painel.pessoas} servos={servos} aoAplicar={aplicar} />
       ))}

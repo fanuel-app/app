@@ -1,6 +1,7 @@
 // Perfis de acesso (docs/acessos/perfis-de-acesso.md).
 // Fase A: o perfil é só simulado pelo "Ver como". Esconder um botão NÃO é segurança:
 // na fase B a regra real fica no banco (RLS). Aqui decidimos apenas o que a tela mostra.
+import { temInscricoes } from '../dados/base';
 import { GRUPOS, TURMA_DO_GRUPO, nomeDoGrupo, temChamada, type SlugGrupo } from '../dados/tipos';
 
 // O Núcleo = todas as coordenações gerais dos grupos + o coordenador geral do Fanuel.
@@ -92,6 +93,11 @@ export function podeMarcarSaida(p: Perfil, grupo: SlugGrupo): boolean {
 /** Faixas de faltas e contatos com a família: secretaria e coordenação geral do grupo, e coordenação geral do Fanuel. */
 export function podeVerFaltas(p: Perfil, grupo: SlugGrupo): boolean {
   return temChamada(grupo) && (p.tipo === 'coord_geral_fanuel' || (p.tipo === 'coord_geral' && p.grupo === grupo) || ehSecretariaDo(p, grupo));
+}
+
+/** Inscrições (ver, decidir e mudar a regra de idade): secretaria e coordenação geral do grupo, e coordenação geral do Fanuel. */
+export function podeVerInscricoes(p: Perfil, grupo: SlugGrupo): boolean {
+  return temInscricoes(grupo) && (p.tipo === 'coord_geral_fanuel' || (p.tipo === 'coord_geral' && p.grupo === grupo) || ehSecretariaDo(p, grupo));
 }
 
 /** Ver a aba Equipe (a lista dos servos): só o Núcleo. A secretaria e as outras coordenações não veem. */

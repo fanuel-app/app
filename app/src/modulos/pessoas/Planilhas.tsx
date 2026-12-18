@@ -4,6 +4,7 @@ import { Aviso, Botao, EstadoVazio } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { anosDeDestino } from '../../core/anos';
+import { temInscricoes } from '../../core/dados/base';
 import { NOME_PARTICIPANTE, doGrupo, type PlanilhaConectada, type RetiroInfo, type SlugGrupo, type TipoFormulario } from '../../core/dados/tipos';
 import { esquecerChave, guardarChave, lerChave, prepararChave, type ChaveGoogle } from '../../core/google/chave';
 import { esquecerToken, lerPlanilhaGoogle } from '../../core/google/planilhas';
@@ -15,7 +16,8 @@ import { ColunasPlanilha } from './ColunasPlanilha';
 import { CampoLinkPlanilha, CopiarEmail } from './LinkPlanilha';
 import { sincronizarAgora, useEstadosSync } from './estadoSync';
 import { formatarData, formatarTelefone } from './formato';
-import { resolverPendentes, type Diferenca, type Escolha, type Pendente } from './sincronizar';
+import type { Diferenca } from './comparar';
+import { resolverPendentes, type Escolha, type Pendente } from './sincronizar';
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : 'Não deu certo. Tente de novo.');
 
@@ -58,7 +60,7 @@ export function Planilhas({ grupo }: { grupo: SlugGrupo }) {
               <h2 className="titulo-3 planilha__nome">{c.nome}</h2>
               <p className="apoio" role="status">
                 {e?.rodando ? 'Atualizando…' : c.sincronizadaEm ? `Atualizada em ${new Date(c.sincronizadaEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}` : 'Ainda não atualizada'}
-                {!e?.rodando && r ? ` · ${r.novas} novas, ${r.atualizadas} completadas` : ''}
+                {!e?.rodando && r ? ` · ${r.novas} novas, ${r.atualizadas} completadas${r.esperando ? `, ${r.esperando} para conferir` : ''}` : ''}
               </p>
             </div>
             {e?.erro && <Aviso tipo="erro" titulo="Não consegui atualizar">{e.erro}</Aviso>}
@@ -69,6 +71,7 @@ export function Planilhas({ grupo }: { grupo: SlugGrupo }) {
                 {r.repetidas.slice(0, 15).join(', ')}{r.repetidas.length > 15 ? ` e mais ${r.repetidas.length - 15}` : ''}. No app fica uma ficha só. Confira o pagamento e as vagas na planilha.
               </Aviso>
             )}
+            {c.tipo === 'turma' && temInscricoes(grupo) && <Link to={`/g/${grupo}/inscricoes`} className="voltar"><Icone nome="seta" />Ver quem espera em Inscrições</Link>}
             {r && r.pendentes.length > 0 && <Conferir key={r.pendentes.map((p) => p.impressao).join()} conexao={c} pendentes={r.pendentes} aoSalvar={async () => { await atualizarEstado(); await atualizar(c); }} />}
             <div className="linha-botoes">
               <Botao variante="secundario" icone="trocar" disabled={!chave || e?.rodando} onClick={() => atualizar(c)}>Atualizar agora</Botao>

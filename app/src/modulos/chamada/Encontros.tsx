@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAvisoTemporario } from '../../design-system/avisoTemporario';
 import { Aviso, Botao, EstadoVazio } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
@@ -14,10 +15,10 @@ export function Encontros({ grupo }: { grupo: SlugGrupo }) {
   const [lista, setLista] = useState<Encontro[] | null>(null);
   const [novo, setNovo] = useState(false);
   const [verProximos, setVerProximos] = useState(false);
-  const [apagado, setApagado] = useState<Encontro | null>(null);
+  const [apagado, setApagado] = useAvisoTemporario<Encontro>();
   const [erro, setErro] = useState<string | null>(null);
   const carregar = useCallback(() => dados.encontros(grupo, ano).then(setLista, () => setErro('Não consegui abrir os encontros. Recarregue a página.')), [dados, grupo, ano]);
-  useEffect(() => { setLista(null); setApagado(null); void carregar(); }, [carregar, versao]);
+  useEffect(() => { setLista(null); setApagado(null); void carregar(); }, [carregar, versao, setApagado]);
 
   const apagar = async (e: Encontro) => {
     setErro(null);
@@ -39,7 +40,7 @@ export function Encontros({ grupo }: { grupo: SlugGrupo }) {
       {apagado && (
         <div className="aviso-flutuante">
           <Aviso tipo="sucesso" titulo={`Encontro de ${dataEscrita(apagado.data, 'curto')} apagado`}
-            acao={<Botao variante="secundario" onClick={async () => { await dados.restaurarEncontro(apagado.id); setApagado(null); await carregar(); }}>Desfazer</Botao>} />
+            acao={<Botao variante="secundario" onClick={async () => { await dados.restaurarEncontro(apagado.id); setApagado(null); await carregar(); }}>Desfazer</Botao>} aoFechar={() => setApagado(null)} />
         </div>
       )}
       {!lista ? !erro && <p className="carregando">Carregando…</p> : (

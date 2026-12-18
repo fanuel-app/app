@@ -3,7 +3,7 @@
 // Nunca use dados reais aqui: o repositório é público.
 import { fakerPT_BR as faker } from '@faker-js/faker';
 import { CONFIG, MINISTERIOS_BASE, NOME_MINISTERIO, statusDeFalta, tiposDeMinisterio } from './base';
-import type { SlugGrupo } from './tipos';
+import type { PessoaEntrada, SlugGrupo } from './tipos';
 import { GRUPOS } from './tipos';
 
 export type Linha = Record<string, unknown>;
@@ -225,7 +225,43 @@ export function gerarDatasetFicticio(op: OpcoesSeed = {}): Dataset {
       if (faker.datatype.boolean(0.4)) d.celula_membros.push({ id: uuid(), celula_id: goffIds[i % goffIds.length], pessoa_id: pessoaId, funcao: 'participante' });
     });
   }
+  inscricoesFicticias(d, ano, grupoId.crisma, anoId);
   return d;
+}
+
+/** Exemplos inventados da tela Inscrições: um de cada motivo, gente não aceita e gente para convidar. Sem sorteio, para não mudar o resto. */
+function inscricoesFicticias(d: Dataset, ano: number, grupoId: string, anoId: string) {
+  const anoPassado = d.anos.find((a) => a.ano === ano - 1)!.id;
+  d.regras_inscricao = [ano - 1, ano].map((a) => ({
+    id: uuid(), grupo_id: grupoId, ano_id: a === ano ? anoId : anoPassado, idade_minima: 14, idade_maxima: 18, idade_completa_ate: `${a}-12-31`,
+  }));
+  d.inscricoes = [];
+  const resp = (nome: string, telefone: string | null) => [{ nome, parentesco: 'Mãe', telefone }];
+  const inscrever = (dados: PessoaEntrada, extra: Linha = {}) => {
+    d.inscricoes.push({
+      id: uuid(), grupo_id: grupoId, ano_id: anoId, pessoa_id: null, linha: d.inscricoes.length + 2, dados, atual: dados, respostas: [{ campo: 'ano_escolar', pergunta: 'Ano escolar', resposta: '9º ano' }],
+      lidos: [], anteriores: [], diferentes_de: [], entrou_em: null, decisao: null, motivo: null, motivo_texto: null, decidida_em: null, estava_na_turma: false, ...extra,
+    });
+  };
+  inscrever({ nome: 'Lorena Exemplo Prates', dataNascimento: `${ano - 13}-04-18`, telefone: '31900010001', responsaveis: resp('Cíntia Exemplo Prates', '31900010002') });
+  inscrever({ nome: 'Otávio Exemplo Nunes', dataNascimento: `${ano - 19}-02-09`, telefone: '31900010003' });
+  inscrever({ nome: 'Bianca Exemplo Torres', dataNascimento: `${ano - 15}-08-21`, telefone: '31900010004', responsaveis: resp('Paula Exemplo Torres', '31900010005') }, { lidos: [{ campo: 'cpf', valor: '123.456.789-00' }] });
+  inscrever({ nome: 'Caio Exemplo Barros', dataNascimento: `${ano - 16}-01-30`, responsaveis: resp('Sônia Exemplo Barros', null) }, { lidos: [{ campo: 'telefone', valor: '9999-12' }] });
+  inscrever({ nome: 'Yasmin Exemplo Duarte', telefone: '31900010006', responsaveis: resp('Rosa Exemplo Duarte', '31900010007') }, { lidos: [{ campo: 'dataNascimento', valor: `31/02/${ano - 15}` }] });
+  const yago = { nome: 'Yago Exemplo Moreira', dataNascimento: `${ano - 15}-11-03`, telefone: '31900010008', escola: 'Escola Modelo', responsaveis: resp('Marta Exemplo Moreira', '31900010009') };
+  inscrever(yago, { anteriores: [{ ...yago, telefone: '31900010010', escola: 'Colégio Modelo' }] });
+  // Parecida com alguém que já está na turma: mesmo nome e nascimento, outro celular.
+  const daTurma = new Set(d.crisma_matriculas.filter((m) => m.ano_id === anoId && m.status === 'ativo').map((m) => m.pessoa_id));
+  const p = d.pessoas.find((x) => daTurma.has(x.id) && x.telefone)!;
+  inscrever({ nome: String(p.nome), dataNascimento: String(p.data_nascimento), telefone: '31900010011', responsaveis: resp('Vera Exemplo Lima', '31900010012') });
+
+  const naoAceita = (motivo: string, texto: string | null, decididaEm: string) => ({ decisao: 'nao_aceita', motivo, motivo_texto: texto, decidida_em: decididaEm });
+  inscrever({ nome: 'Ícaro Exemplo Vidal', dataNascimento: `${ano - 12}-06-12`, responsaveis: resp('Lúcia Exemplo Vidal', '31900010013') }, naoAceita('novo_demais', null, `${ano}-02-10`));
+  inscrever({ nome: 'Dalila Exemplo Reis', dataNascimento: `${ano - 15}-03-25`, telefone: '31900010014' }, naoAceita('outro', 'Vai fazer a Crisma em outra paróquia', `${ano}-02-12`));
+  // Não aceitos no ano passado por serem novos demais: já cabem na regra deste ano.
+  const anoAntes = { ano_id: anoPassado, ...naoAceita('novo_demais', null, `${ano - 1}-02-08`) };
+  inscrever({ nome: 'Quésia Exemplo Farias', dataNascimento: `${ano - 14}-05-14`, responsaveis: resp('Neide Exemplo Farias', '31900010015') }, anoAntes);
+  inscrever({ nome: 'Ravi Exemplo Siqueira', dataNascimento: `${ano - 14}-09-02`, telefone: '31900010016', responsaveis: resp('Ivone Exemplo Siqueira', '31900010017') }, anoAntes);
 }
 
 /** Quem está na equipe de cada grupo no ano ativo. */

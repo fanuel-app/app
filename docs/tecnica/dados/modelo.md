@@ -197,6 +197,16 @@ pessoa × grupo × ano, status (`ativo` | `saiu`), data_saida, motivo_saida. Par
 ### `inscricao_respostas` (migration 20261203000001)
 pessoa_id, grupo_id, ano_id, evento_id (retiro; vazio = turma), campo (`ano_escolar` ou vazio), pergunta (título da coluna), resposta. Respostas do formulário que não são campo da ficha. Desfazíveis pela importação. **Fase B:** pode ter dado sensível (saúde, se o Form perguntar), então precisa do acesso restrito de `pessoas_documentos`.
 
+### `regras_inscricao` e `inscricoes` (migration 20261218000001, ADR-0012)
+- `regras_inscricao`: grupo_id, ano_id, evento_id (vazio = turma do ano), idade_minima, idade_maxima, idade_completa_ate. Uma por grupo, ano e evento. Tudo em branco = a idade não é conferida.
+- `inscricoes`: só o que alguém precisou (ou precisa) conferir. Quem está na turma sem linha aqui é uma inscrição confirmada.
+  - grupo_id, ano_id, evento_id, pessoa_id (vazio enquanto não há ficha), planilha_id, impressao, linha;
+  - `dados` (o que a pessoa respondeu), `atual` (com as correções), `respostas`, `lidos` (o que não deu para aproveitar), `anteriores` (respostas anteriores diferentes), `diferentes_de`;
+  - `entrou_em`, `decisao` (`aceita`, `nao_aceita`, `juntada`, `apagada`), `motivo`, `motivo_texto`, `decidida_em`, `estava_na_turma`, `convite_enviado_em`, `convite_ano`.
+- `planilhas_conectadas.inscricoes_conferidas_em`: vazio = a planilha, conectada antes desta tela, ainda vai ser relida uma vez.
+- **Apagar de vez** é a exceção ao soft delete: os dados são apagados de verdade e a linha fica vazia, só com a `impressao`.
+- Acesso na fase B (RLS, a escrever): secretaria e coordenação geral do grupo, e coordenação geral do Fanuel.
+
 ### `planilhas_conectadas` e `planilha_respostas` (migration 20261129000002)
 - `planilhas_conectadas`: grupo_id, ano_id, destino (`turma` | `retiro` | `servos`, migration 20261203000002), evento_id (retiro; vazio = turma ou servos), tipo_inscricao (`participante` | `servo`), nome, google_id, aba_gid, mapeamento, sincronizada_em. **Nunca guarda a chave do Google.**
 - `planilha_respostas`: planilha_id, impressao (SHA-256 da resposta já tratada).

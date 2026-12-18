@@ -19,7 +19,14 @@ export const MOTIVO: Record<PessoaParecida['motivo'], string> = {
 export const ehDuvida = (p: PessoaParecida) => p.motivo === 'nome' || p.motivo === 'cpf_outro_nome';
 
 /** Duas respostas com a mesma chave são da mesma pessoa. */
-export const chaveResposta = (l: LinhaConvertida) => (l.dados.cpf ? `cpf:${l.dados.cpf}|${normalizar(l.dados.nome).split(' ')[0]}` : `nome:${normalizar(l.dados.nome)}|${l.dados.dataNascimento ?? ''}`);
+export const chaveResposta = (l: Pick<LinhaConvertida, 'dados'>) => (l.dados.cpf ? `cpf:${l.dados.cpf}|${normalizar(l.dados.nome).split(' ')[0]}` : `nome:${normalizar(l.dados.nome)}|${l.dados.dataNascimento ?? ''}`);
+
+/** Impressão digital da resposta (só dos campos usados). Mudou a resposta, muda a impressão. */
+export async function impressaoDe(valores: string[], cabecalhos: string[], mapa: Record<string, string>): Promise<string> {
+  const usados = cabecalhos.map((c, i) => [mapa[c], valores[i] ?? '']).filter(([c]) => c && c !== 'ignorar').sort(([a], [b]) => a.localeCompare(b));
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(usados)));
+  return Array.from(new Uint8Array(h), (b) => b.toString(16).padStart(2, '0')).join('');
+}
 
 /** `indices`: só estas linhas da planilha (posição em `planilha.linhas`); sem isso, todas. */
 export async function analisarLinhas(dados: Pick<RepositorioDados, 'pessoasParecidas'>, planilha: Planilha, mapa: Record<string, CampoFicha>, indices?: number[]): Promise<Analise> {

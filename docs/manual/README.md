@@ -26,6 +26,7 @@ A página **Ajuda** do app mostra estes artigos, nesta ordem e com estes título
 - [Como importar o histórico (anos anteriores)](importar-historico.md)
 
 ### Crisma
+- [Como conferir as inscrições](conferir-inscricoes.md)
 - [Como fazer a chamada](fazer-a-chamada.md)
 - [Como acompanhar as faltas](acompanhar-faltas.md)
 - [Como marcar que alguém saiu](marcar-que-saiu.md)

@@ -1,7 +1,7 @@
 // Como as colunas de uma planilha (respostas de Google Form) viram campos da ficha.
 // O app reconhece sozinho os nomes mais comuns; a pessoa confere no passo 2 da importação.
 import { digitos, normalizar } from '../../core/importacao/texto';
-import type { PessoaEntrada, RespostaInscricao, ResponsavelEntrada, TipoFormulario } from '../../core/dados/tipos';
+import type { CampoConferido, DadoNaoLido, PessoaEntrada, RespostaInscricao, ResponsavelEntrada, TipoFormulario } from '../../core/dados/tipos';
 import { cpfValido, validarPessoa } from './schemas';
 
 export type CampoFicha =
@@ -215,6 +215,8 @@ export interface LinhaConvertida {
   dados: PessoaEntrada;
   /** Avisos em linguagem simples. A linha ainda pode ser importada sem o campo com problema. */
   avisos: string[];
+  /** Data, celular ou CPF que a pessoa escreveu e não deu para aproveitar. */
+  lidos: DadoNaoLido[];
   /** Erro que impede importar a linha (ex.: sem nome). */
   erro: string | null;
   /** O que fica na inscrição, fora da ficha (ano escolar e as outras perguntas). */
@@ -234,22 +236,24 @@ export function converterLinha(valores: string[], cabecalhos: string[], mapa: Re
     else v[campo] = valor;
   });
   const avisos: string[] = [];
+  const lidos: DadoNaoLido[] = [];
+  const naoLeu = (campo: CampoConferido) => { if (v[campo] && !lidos.some((x) => x.campo === campo)) lidos.push({ campo, valor: v[campo] }); };
   const d: PessoaEntrada = { nome: v.nome ? arrumarNome(v.nome) : '' };
   if (v.apelido) d.apelido = v.apelido;
   if (v.dataNascimento) {
     d.dataNascimento = lerData(v.dataNascimento);
-    if (!d.dataNascimento) avisos.push(`Não entendi a data de nascimento "${v.dataNascimento}".`);
+    if (!d.dataNascimento) { avisos.push(`Não entendi a data de nascimento "${v.dataNascimento}".`); naoLeu('dataNascimento'); }
   }
-  const fone = (campo: CampoFicha, quem: string) => {
+  const fone = (campo: 'telefone' | 'resp1Telefone' | 'resp2Telefone', quem: string) => {
     const t = v[campo] ? lerTelefone(v[campo]!) : null;
-    if (t && !/^\d{10,11}$/.test(t)) { avisos.push(`O celular ${quem}"${v[campo]}" não tem DDD + número.`); return null; }
+    if (t && !/^\d{10,11}$/.test(t)) { avisos.push(`O celular ${quem}"${v[campo]}" não tem DDD + número.`); naoLeu(campo); return null; }
     return t;
   };
   d.telefone = fone('telefone', '');
   if (v.cpf) {
     const c = lerCpf(v.cpf);
     if (c && cpfValido(c)) d.cpf = c;
-    else avisos.push(`O CPF "${v.cpf}" não existe. A ficha entra sem CPF.`);
+    else { avisos.push(`O CPF "${v.cpf}" não existe. A ficha entra sem CPF.`); naoLeu('cpf'); }
   }
   if (v.genero) d.genero = lerGenero(v.genero);
   if (v.foto) {
@@ -288,9 +292,10 @@ export function converterLinha(valores: string[], cabecalhos: string[], mapa: Re
       if (campo === 'nome') { erro = v.nome ? `Nome incompleto: "${v.nome}".` : 'Linha sem nome.'; continue; }
       avisos.push(msg!);
       const [raiz, i, sub] = campo.split('.');
+      if (raiz === 'dataNascimento') naoLeu('dataNascimento');
       if (raiz === 'responsaveis' && d.responsaveis) (d.responsaveis[+i] as unknown as Record<string, unknown>)[sub] = null;
       else (d as unknown as Record<string, unknown>)[raiz] = null;
     }
   }
-  return { linha, dados: d, avisos, erro, respostas };
+  return { linha, dados: d, avisos, lidos, erro, respostas };
 }

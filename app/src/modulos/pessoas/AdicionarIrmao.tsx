@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useAvisoTemporario } from '../../design-system/avisoTemporario';
 import { Aviso, Botao } from '../../design-system/componentes';
 import { useApp } from '../../core/contexto';
 import type { PessoaComparavel } from '../../core/dados/tipos';
@@ -12,7 +13,7 @@ export function AdicionarIrmao({ pessoaId, nome, pessoas, irmaos }: { pessoaId: 
   const { dados, atualizarEstado } = useApp();
   const [aberto, setAberto] = useState(false);
   const [busca, setBusca] = useState('');
-  const [feito, setFeito] = useState<PessoaComparavel | null>(null);
+  const [feito, setFeito] = useAvisoTemporario<PessoaComparavel>();
 
   const achadas = busca.trim().length < 2 ? [] : pessoas
     .filter((p) => p.id !== pessoaId && !irmaos.includes(p.id) && buscaCombina(busca, normalizar(p.nome))).slice(0, MAXIMO);
@@ -31,7 +32,7 @@ export function AdicionarIrmao({ pessoaId, nome, pessoas, irmaos }: { pessoaId: 
 
   return (
     <div className="tela">
-      {feito && <Aviso tipo="sucesso" titulo={`${feito.nome} é irmão(ã) de ${nome}`} acao={<Botao variante="secundario" onClick={desfazer}>Desfazer</Botao>} />}
+      {feito && <Aviso tipo="sucesso" titulo={`${feito.nome} é irmão(ã) de ${nome}`} acao={<Botao variante="secundario" onClick={desfazer}>Desfazer</Botao>} aoFechar={() => setFeito(null)} />}
       {!aberto ? (
         <Botao variante="discreto" icone="mais" onClick={() => setAberto(true)}>Adicionar irmão</Botao>
       ) : (

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAvisoTemporario } from '../../design-system/avisoTemporario';
 import { Aviso, Botao, EstadoVazio, EtiquetaGrupo, Seletor } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
@@ -36,7 +37,7 @@ export function MontarAno() {
   const [nomeNovo, setNomeNovo] = useState('');
   const [retiros, setRetiros] = useState<RetiroInfo[]>([]);
   const [anosDados, setAnosDados] = useState<number[]>([]);
-  const [feito, setFeito] = useState<{ texto: string; antes: LinhaEquipe[] } | null>(null);
+  const [feito, setFeito] = useAvisoTemporario<{ texto: string; antes: LinhaEquipe[] }>();
   const [erro, setErro] = useState<string | null>(null);
   const [concluida, setConcluida] = useState(false);
 
@@ -63,7 +64,6 @@ export function MontarAno() {
     })();
     return () => { vivo = false; };
   }, [dados, salvos, salvosMarcados, montando, condicoes, ano, versao]);
-  useEffect(() => { if (!feito) return; const t = setTimeout(() => setFeito(null), 12000); return () => clearTimeout(t); }, [feito]);
 
   const visiveis = useMemo(
     () => {
@@ -260,7 +260,7 @@ export function MontarAno() {
       )}
       {feito && (
         <div className="aviso-flutuante">
-          <Aviso tipo="sucesso" titulo={feito.texto} acao={<Botao variante="secundario" onClick={desfazer}>Desfazer</Botao>} />
+          <Aviso tipo="sucesso" titulo={feito.texto} acao={<Botao variante="secundario" onClick={desfazer}>Desfazer</Botao>} aoFechar={() => setFeito(null)} />
         </div>
       )}
     </div>
