@@ -443,6 +443,7 @@ button { font: inherit; }
 .carometro__foto { position: relative; }
 .carometro__foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .carometro__inicial { font: 700 40px/1 var(--font-ui); color: var(--ink-subtle); }
+.carometro__filtros { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .carometro__nome { font: 600 14px/18px var(--font-ui); }
 .carometro__apelido { font: 400 13px/16px var(--font-ui); color: var(--ink-muted); }
 @media (min-width: 768px) {

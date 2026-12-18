@@ -156,7 +156,8 @@ test('prints do manual', async ({ page }) => {
 
   // ---------- Como ver o carômetro ----------
   await abrir(page, '/g/crisma/carometro');
-  await recorte(page, 'ver-o-carometro-1', cartaoCom(page, 'Quem aparece'));
+  await page.getByRole('button', { name: 'Buscar e filtrar' }).click();
+  await recorte(page, 'ver-o-carometro-1', page.locator('.carometro__filtros'), cartaoCom(page, 'Quem aparece'));
   await recorte(page, 'ver-o-carometro-2', page.locator('.carometro__indice'), page.locator('.carometro__cartao').nth(5));
 
   // ---------- Como importar uma planilha ----------

@@ -3,7 +3,7 @@ titulo: Como ver o carômetro
 perfis: [coord_ministerio, coord_geral, nucleo]
 telas: [/g/:grupo/carometro, /nucleo/carometro, /g/:grupo/pessoas, /nucleo/filtros]
 video: "não tem"
-atualizado_em: 2026-12-10
+atualizado_em: 2026-12-18
 ---
 
 # Como ver o carômetro
@@ -15,17 +15,18 @@ atualizado_em: 2026-12-10
 ## Passo a passo
 
 1. Abra **Carômetro** no menu. No celular, ele fica em **Mais**.
-2. Em **Quem aparece**, escolha os crismandos (ou participantes), os servos, ou os dois.
-3. Em **Separar por**, escolha **Casa**, **Salinha**, **Célula**, **Ministério** ou **Ordem alfabética**. **Ministério** aparece quando há servos na tela; quem serve em mais de um ministério aparece em cada um.
+2. Toque em **Buscar e filtrar**. Ao lado do botão, aparece o que está escolhido agora.
+3. Em **Quem aparece**, escolha os crismandos (ou participantes), os servos, ou os dois.
+4. Em **Separar por**, escolha **Casa**, **Salinha**, **Célula**, **Ministério** ou **Ordem alfabética**. **Ministério** aparece quando há servos na tela; quem serve em mais de um ministério aparece em cada um.
 
-![Os campos Buscar, Quem aparece e Separar por](img/ver-o-carometro-1.jpg)
+![O botão de buscar e filtrar aberto, com os campos Buscar, Quem aparece e Separar por](img/ver-o-carometro-1.jpg)
 
-4. Toque no nome de uma casa (ou salinha, ou célula) para ir direto até ela.
+5. Toque no nome de uma casa (ou salinha, ou célula) para ir direto até ela.
 
 ![Os nomes das casas no alto e as fotos da casa Cruz](img/ver-o-carometro-2.jpg)
 
-5. Para achar alguém, digite o nome ou o apelido em **Buscar pelo nome ou apelido**.
-6. Toque na foto para abrir a ficha da pessoa.
+6. Para achar alguém, abra **Buscar e filtrar** e digite o nome ou o apelido em **Buscar pelo nome ou apelido**.
+7. Toque na foto para abrir a ficha da pessoa.
 
 **Pronto!** As fotos aparecem em grade, com o nome e o apelido embaixo.
 
