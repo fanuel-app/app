@@ -5,6 +5,7 @@ import type { Copia, RepositorioDados } from './repositorio';
 import type {
   Atribuicao, Carometro, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, NovoEncontro, ConfigGrupo, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, FiltroSalvo, ModoFiltro, PessoaParecida,
   ResumoGrupo, ResumoImportacao, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo,
+  AlvoInscricao, AnotacaoInscricao, DecisaoInscricao, InscricaoPronta, InscricoesDoAno, NaoAceitaPorIdade, RegraInscricao, VoltaInscricoes,
   CandidatoEquipe, EquipeDoGrupo, LinhaEquipe, NovoMembro, PapelEquipe, PessoaMontagem, PessoaParaEquipe, ResumoEquipe,
 } from './tipos';
 import { TURMA_DO_GRUPO } from './tipos';
@@ -14,6 +15,7 @@ import * as pessoas from './pglite-pessoas';
 import { importarHistorico } from './pglite-historico';
 import { dadosPainel } from './pglite-painel';
 import * as faltas from './pglite-faltas';
+import * as inscricoes from './pglite-inscricoes';
 import * as equipe from './pglite-equipe';
 import * as chamadas from './pglite-chamada';
 import { hojeIso } from '../datas';
@@ -29,7 +31,7 @@ const ORDEM_TABELAS = [
   'crisma_matriculas', 'grupo_participantes', 'casas', 'casa_membros', 'salinhas', 'salinha_membros', 'celulas', 'celula_membros',
   'eventos', 'presencas', 'avaliacoes_servo', 'participacoes', 'importacoes', 'importacao_itens',
   'planilhas_conectadas', 'planilha_respostas', 'contatos_familia', 'carteira_acompanhamento', 'pares_conferidos', 'inscricao_respostas',
-  'filtros_salvos',
+  'filtros_salvos', 'regras_inscricao', 'inscricoes',
 ] as const;
 
 export class RepositorioPGliteLocal implements RepositorioDados {
@@ -149,7 +151,7 @@ export class RepositorioPGliteLocal implements RepositorioDados {
          (select count(*) from turma where status in ('desistente','intercambio','saiu'))::int as sairam,
          (select count(distinct em.pessoa_id) from equipe_membros em join pessoas p on p.id = em.pessoa_id where em.grupo_id = $1 and em.ano_id = $2 and em.deleted_at is null and p.deleted_at is null)::int as servos,
          (select count(*) from turma t join faltas f using (pessoa_id) where t.status = 'ativo' and f.f > $4)::int as risco,
-         (select avg(case when status in ('presente','atraso') then 1.0 else 0 end) from presencas x join pessoas p on p.id = x.pessoa_id where p.deleted_at is null and x.deleted_at is null and x.evento_id in (select id from recentes))::float as media`,
+         (select avg(case when status in ('presente','atraso') then 1.0 else 0 end) from presencas x join pessoas p on p.id = x.pessoa_id where p.deleted_at is null and x.deleted_at is null and x.evento_id in (select id from recentes) and not ${inscricoes.NAO_ACEITA('x.pessoa_id', '$1', '$2')})::float as media`,
       [grupoId, ano.id, TURMA_DO_GRUPO[grupo], limite, hojeIso(), statusDeFalta(grupo, ano.ano, g.rows[0].config)],
     );
     const p = await this.pg.query<{ id: string; data: string; nome: string; conteudo: string | null }>(
@@ -210,6 +212,7 @@ export class RepositorioPGliteLocal implements RepositorioDados {
       `select a.ano from anos a where a.deleted_at is null and (a.equipe_aberta or exists (select 1 from equipe_membros e where e.ano_id = a.id)
          or exists (select 1 from crisma_matriculas c where c.ano_id = a.id and c.deleted_at is null)
          or exists (select 1 from grupo_participantes gp where gp.ano_id = a.id and gp.deleted_at is null)
+         or exists (select 1 from inscricoes i where i.ano_id = a.id and i.deleted_at is null and i.decisao is distinct from 'apagada')
          or exists (select 1 from eventos v where v.ano_id = a.id))
        order by a.ano desc`);
     return r.rows.map((x) => x.ano);
@@ -346,6 +349,17 @@ export class RepositorioPGliteLocal implements RepositorioDados {
   atribuir(grupo: SlugGrupo, ano: number, itens: Atribuicao[]): Promise<void> { return faltas.atribuir(this.pg, grupo, ano, itens); }
 
   painel(grupo: SlugGrupo, ano: number): Promise<DadosPainel> { return dadosPainel(this.pg, grupo, ano, hojeIso()); }
+
+  // ---------- Inscrições ----------
+  inscricoes(grupo: SlugGrupo, ano: number): Promise<InscricoesDoAno> { return inscricoes.inscricoes(this.pg, grupo, ano); }
+  salvarRegraInscricao(grupo: SlugGrupo, ano: number, r: RegraInscricao): Promise<VoltaInscricoes> { return inscricoes.salvarRegra(this.pg, grupo, ano, r); }
+  decidirInscricao(grupo: SlugGrupo, ano: number, alvo: AlvoInscricao, d: DecisaoInscricao): Promise<VoltaInscricoes> { return inscricoes.decidirInscricao(this.pg, grupo, ano, alvo, d); }
+  entrarNaTurma(grupo: SlugGrupo, ano: number, prontas: InscricaoPronta[]): Promise<VoltaInscricoes> { return inscricoes.entrarNaTurma(this.pg, grupo, ano, prontas); }
+  desfazerInscricoes(v: VoltaInscricoes): Promise<void> { return inscricoes.desfazerInscricoes(this.pg, v); }
+  apagarInscricaoDeVez(id: string): Promise<boolean> { return inscricoes.apagarInscricaoDeVez(this.pg, id); }
+  naoAceitasPorIdade(grupo: SlugGrupo, ano: number): Promise<NaoAceitaPorIdade[]> { return inscricoes.naoAceitasPorIdade(this.pg, grupo, ano); }
+  marcarConvite(id: string, ano: number, dia: string | null): Promise<void> { return inscricoes.marcarConvite(this.pg, id, ano, dia); }
+  anotarInscricoes(planilhaId: string, pessoas: AnotacaoInscricao[], tratadas: string[]): Promise<void> { return inscricoes.anotarInscricoes(this.pg, planilhaId, pessoas, tratadas); }
 
   // ---------- Equipe e ministérios ----------
   equipeDoGrupo(grupo: SlugGrupo, ano: number): Promise<EquipeDoGrupo> { return equipe.equipeDoGrupo(this.pg, grupo, ano); }

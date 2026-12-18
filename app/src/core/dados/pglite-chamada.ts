@@ -1,6 +1,7 @@
 // Encontros e chamada no adaptador local. Nada é apagado de verdade (deleted_at).
 import type { PGlite } from '@electric-sql/pglite';
 import { idDoAno, idDoGrupo, type Banco } from './pglite-pessoas';
+import { NAO_ACEITA } from './pglite-inscricoes';
 import { statusDeFalta } from './base';
 import { TURMA_DO_GRUPO, type Chamada, type ConfigGrupo, type Encontro, type Marca, type NovoEncontro, type PessoaChamada, type SlugGrupo } from './tipos';
 
@@ -46,7 +47,8 @@ export async function encontros(db: Banco, grupo: SlugGrupo, ano: number): Promi
      contagem as (
        select pr.evento_id, count(*) filter (where pr.status in ('presente','atraso'))::int as presentes, count(*)::int as marcados,
               count(*) filter (where exists (select 1 from ativos x where x.id = pr.pessoa_id))::int as ativos_marcados
-       from presencas pr join pessoas p on p.id = pr.pessoa_id and p.deleted_at is null where pr.deleted_at is null group by pr.evento_id
+       from presencas pr join pessoas p on p.id = pr.pessoa_id and p.deleted_at is null join eventos ev on ev.id = pr.evento_id
+       where pr.deleted_at is null and not ${NAO_ACEITA('pr.pessoa_id', 'ev.grupo_id', 'ev.ano_id')} group by pr.evento_id
      )
      select e.id, to_char(e.data_inicio, 'YYYY-MM-DD') as data, e.tipo, e.formato, e.nome, e.conteudo,
             coalesce(c.presentes, 0) as presentes, coalesce(c.marcados, 0) as marcados,
@@ -59,15 +61,15 @@ export async function encontros(db: Banco, grupo: SlugGrupo, ano: number): Promi
 }
 
 export async function chamada(db: Banco, eventoId: string): Promise<Chamada | null> {
-  const ev = await db.query<{ id: string; grupo: SlugGrupo; ano: number; data: string; nome: string; conteudo: string | null; config: ConfigGrupo | null }>(
-    `select e.id, g.slug as grupo, a.ano, to_char(e.data_inicio, 'YYYY-MM-DD') as data, e.nome, e.conteudo, g.config
+  const ev = await db.query<{ id: string; grupoId: string; anoId: string; grupo: SlugGrupo; ano: number; data: string; nome: string; conteudo: string | null; config: ConfigGrupo | null }>(
+    `select e.id, g.id as "grupoId", a.id as "anoId", g.slug as grupo, a.ano, to_char(e.data_inicio, 'YYYY-MM-DD') as data, e.nome, e.conteudo, g.config
      from eventos e join grupos g on g.id = e.grupo_id join anos a on a.id = e.ano_id where e.id = $1 and e.deleted_at is null`, [eventoId]);
   const e = ev.rows[0];
   if (!e) return null;
   const por = e.config?.chamada_por ?? 'turma';
   const r = await db.query<PessoaChamada>(
     `with ${TURMA},
-     pr as (select pessoa_id, status, motivo_justificativa from presencas where evento_id = $4 and deleted_at is null),
+     pr as (select pessoa_id, status, motivo_justificativa from presencas x where evento_id = $4 and deleted_at is null and not ${NAO_ACEITA('x.pessoa_id', '$8', '$9')}),
      ids as (select pessoa_id from turma where not saiu union select pessoa_id from pr),
      ${AGRUPAMENTOS},
      antes as (
@@ -87,7 +89,7 @@ export async function chamada(db: Banco, eventoId: string): Promise<Chamada | nu
      left join turma t on t.pessoa_id = p.id left join pr on pr.pessoa_id = p.id left join casa ca on ca.pessoa_id = p.id
      left join salinha s on s.pessoa_id = p.id left join celula ce on ce.pessoa_id = p.id left join faltas f on f.pessoa_id = p.id
      where p.deleted_at is null order by p.nome_busca`,
-    [e.grupo, e.ano, TURMA_DO_GRUPO[e.grupo], eventoId, e.data, por, statusDeFalta(e.grupo, e.ano, e.config)]);
+    [e.grupo, e.ano, TURMA_DO_GRUPO[e.grupo], eventoId, e.data, por, statusDeFalta(e.grupo, e.ano, e.config), e.grupoId, e.anoId]);
   return {
     id: e.id, grupo: e.grupo, ano: e.ano, data: e.data, nome: e.nome, conteudo: e.conteudo, por,
     limiteFaltas: e.config?.limite_faltas ?? null, alertaSeguidas: e.config?.alertas_faltas?.seguidas ?? null, pessoas: r.rows,
