@@ -137,7 +137,7 @@ describe('inscrições: leitura da planilha', () => {
         }
       });
       const tabelas = ['pessoas', 'crisma_matriculas', 'pessoas_documentos', 'responsaveis'];
-      const ler2 = (db: PGlite) => Promise.all(tabelas.map(async (t) => (await db.query(`select to_jsonb(x) - 'updated_at' as x from ${t} x order by id`)).rows));
+      const ler2 = (db: PGlite) => Promise.all(tabelas.map(async (t) => (await db.query(`select jsonb_strip_nulls(to_jsonb(x)) - 'updated_at' as x from ${t} x order by id`)).rows));
       const antes = await ler2(antigo);
 
       // O app abre este mesmo banco e aplica o que falta.
@@ -215,7 +215,7 @@ describe('inscrições: decisões', () => {
     const medir = async () => ({
       turma: (await turma(repo, 2026)).length, ativos: (await repo.resumoGrupo('crisma', 2026)).participantesAtivos, chamada: (await repo.chamada(encontro.id))!.pessoas.length,
       contagem: (await repo.encontros('crisma', 2026)).find((e) => e.id === encontro.id)!.presentes, faltas: (await repo.faltas('crisma', 2026)).pessoas.length,
-      nasFaltas: (await repo.faltas('crisma', 2026)).pessoas.some((x) => x.id === p.id), carometro: (await repo.carometro('crisma', 2026)).pessoas.some((x) => x.id === p.id),
+      nasFaltas: (await repo.faltas('crisma', 2026)).pessoas.some((x) => x.id === p.id), carometro: (await repo.carometro('crisma', 2026)).some((x) => x.id === p.id),
     });
     const antes = await medir();
     const volta = await repo.decidirInscricao('crisma', 2026, { id: null, pessoaId: p.id }, { tipo: 'nao_aceitar', motivo: 'outro', texto: 'Motivo inventado' });

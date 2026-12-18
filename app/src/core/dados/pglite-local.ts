@@ -3,7 +3,7 @@
 import { PGlite } from '@electric-sql/pglite';
 import type { Copia, RepositorioDados } from './repositorio';
 import type {
-  Atribuicao, Carometro, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, NovoEncontro, ConfigGrupo, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, FiltroSalvo, ModoFiltro, PessoaParecida,
+  Atribuicao, FotoAjuste, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, NovoEncontro, ConfigGrupo, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, FiltroSalvo, ModoFiltro, PessoaParecida,
   ResumoGrupo, ResumoImportacao, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo,
   AlvoInscricao, AnotacaoInscricao, DecisaoInscricao, InscricaoPronta, InscricoesDoAno, NaoAceitaPorIdade, RegraInscricao, VoltaInscricoes,
   CandidatoEquipe, EquipeDoGrupo, LinhaEquipe, NovoMembro, PapelEquipe, PessoaMontagem, PessoaParaEquipe, ResumoEquipe,
@@ -308,11 +308,12 @@ export class RepositorioPGliteLocal implements RepositorioDados {
 
   // ---------- Pessoas e importação (P1): implementação em pglite-pessoas.ts ----------
   pessoasDoGrupo(grupo: SlugGrupo, ano: number): Promise<PessoaLista[]> { return pessoas.pessoasDoGrupo(this.pg, grupo, ano); }
-  carometro(grupo: SlugGrupo, ano: number): Promise<Carometro> { return pessoas.carometro(this.pg, grupo, ano); }
+  carometro(grupo: SlugGrupo, ano: number): Promise<PessoaCarometro[]> { return pessoas.carometro(this.pg, grupo, ano); }
   carometroDePessoas(ids: string[], ano: number): Promise<PessoaCarometro[]> { return pessoas.carometroDePessoas(this.pg, ids, ano); }
   ficha(pessoaId: string, ano: number, grupo: SlugGrupo): Promise<Ficha | null> { return pessoas.ficha(this.pg, pessoaId, ano, grupo); }
   criarPessoa(dados: PessoaEntrada, grupo: SlugGrupo, ano: number): Promise<string> { return pessoas.criarPessoa(this.pg, dados, grupo, ano); }
   atualizarPessoa(pessoaId: string, dados: PessoaEntrada): Promise<void> { return pessoas.atualizarPessoa(this.pg, pessoaId, dados); }
+  ajustarFoto(pessoaId: string, ajuste: FotoAjuste | null): Promise<void> { return pessoas.ajustarFoto(this.pg, pessoaId, ajuste); }
   apagarPessoa(pessoaId: string): Promise<void> { return pessoas.apagarPessoa(this.pg, pessoaId, true); }
   restaurarPessoa(pessoaId: string): Promise<void> { return pessoas.apagarPessoa(this.pg, pessoaId, false); }
   mapeamentoLembrado(assinatura: string): Promise<Record<string, string> | null> { return pessoas.mapeamentoLembrado(this.pg, assinatura); }

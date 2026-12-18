@@ -194,6 +194,9 @@ export interface PessoaLista {
   anoEscolar: string | null;
 }
 
+/** Como a foto é enquadrada: `zoom` de 1 a 4; `x` e `y` de 0 a 100 (50 = centro). */
+export interface FotoAjuste { zoom: number; x: number; y: number }
+
 /** Um cartão do carômetro: foto (código do arquivo no Drive), nome, apelido e onde a pessoa está no ano. */
 export interface PessoaCarometro {
   id: string;
@@ -201,6 +204,7 @@ export interface PessoaCarometro {
   nomeBusca: string;
   apelido: string | null;
   fotoDriveId: string | null;
+  fotoAjuste: FotoAjuste | null;
   vinculos: Vinculo[];
   situacao: PessoaLista['situacao'];
   casa: { nome: string; cor: string } | null;
@@ -209,12 +213,6 @@ export interface PessoaCarometro {
   /** Ministérios em que serve no ano (inclusive a coordenação). */
   ministerios: string[];
 }
-export interface Carometro {
-  /** Divisão padrão do grupo (a mesma da chamada). */
-  por: 'casa' | 'salinha' | 'celula' | 'turma';
-  pessoas: PessoaCarometro[];
-}
-
 export interface ItemHistorico {
   ano: number;
   grupo: SlugGrupo;
@@ -243,6 +241,7 @@ export interface Ficha {
   observacoes: string | null;
   /** Código do arquivo da foto no Drive (a imagem fica lá). */
   fotoDriveId: string | null;
+  fotoAjuste: FotoAjuste | null;
   cpf: string | null;
   responsaveis: (ResponsavelEntrada & { ordem: number })[];
   consentimentos: { tipo: 'dados' | 'imagem'; concedido: boolean; data: string | null }[];

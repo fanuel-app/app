@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Aviso, Botao, EstadoVazio, Seletor } from '../../design-system/componentes';
+import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import { buscaCombina, normalizar } from '../../core/importacao/texto';
-import { podeEditarPessoas } from '../../core/permissoes/perfis';
-import { doGrupo, NOME_PARTICIPANTE, type Carometro as DadosCarometro, type PessoaCarometro, type SlugGrupo } from '../../core/dados/tipos';
+import { ehNucleo, podeEditarPessoas } from '../../core/permissoes/perfis';
+import { doGrupo, NOME_PARTICIPANTE, type PessoaCarometro, type SlugGrupo } from '../../core/dados/tipos';
+import { AjustarFoto } from './AjustarFoto';
 import { FotoDrive } from './FotoDrive';
 import { quemAparece, secoes, separacoesPossiveis, type ListaEscolhida, type QuemAparece, type Separacao } from './regras';
 
@@ -14,7 +16,7 @@ const NOME_SEPARACAO: Record<Separacao, string> = { casa: 'Casa', salinha: 'Sali
 const Conteudo = ({ p }: { p: PessoaCarometro }) => (
   <>
     <div className="carometro__foto">
-      <FotoDrive driveId={p.fotoDriveId} reserva={<span className="carometro__inicial" aria-hidden="true">{p.nome.trim()[0]?.toUpperCase()}</span>} />
+      <FotoDrive key={p.fotoDriveId} driveId={p.fotoDriveId} ajuste={p.fotoAjuste} reserva={<span className="carometro__inicial" aria-hidden="true">{p.nome.trim()[0]?.toUpperCase()}</span>} />
     </div>
     <span className="carometro__nome">{p.nome}</span>
     {p.apelido && <span className="carometro__apelido">{p.apelido}</span>}
@@ -29,30 +31,31 @@ const Conteudo = ({ p }: { p: PessoaCarometro }) => (
 export function Carometro({ grupo }: { grupo: SlugGrupo | null }) {
   const { dados, versao, ano, perfil } = useApp();
   const escolhidos = (useLocation().state as ListaEscolhida | null) ?? null;
-  const [carometro, setCarometro] = useState<DadosCarometro | null>(null);
+  const [carometro, setCarometro] = useState<PessoaCarometro[] | null>(null);
   const [erro, setErro] = useState(false);
   const [quem, setQuem] = useState<QuemAparece>('turma');
   const [escolhida, setEscolhida] = useState<Separacao | null>(null);
   const [busca, setBusca] = useState('');
+  const [filtrosAbertos, setFiltrosAbertos] = useState(false);
+  const [ajustando, setAjustando] = useState(false);
+  const [ajustar, setAjustar] = useState<PessoaCarometro | null>(null);
   const idsEscolhidos = escolhidos?.ids;
 
   useEffect(() => {
     let vivo = true;
-    const pedido: Promise<DadosCarometro> = grupo
-      ? dados.carometro(grupo, ano)
-      : dados.carometroDePessoas(idsEscolhidos ?? [], ano).then((pessoas) => ({ por: 'turma', pessoas }));
+    const pedido = grupo ? dados.carometro(grupo, ano) : dados.carometroDePessoas(idsEscolhidos ?? [], ano);
     pedido.then((c) => { if (vivo) { setCarometro(c); setErro(false); } }, () => { if (vivo) setErro(true); });
     return () => { vivo = false; };
   }, [dados, grupo, ano, versao, idsEscolhidos]);
 
   const pessoas = useMemo(() => {
     if (!carometro) return [];
-    if (!idsEscolhidos) return quemAparece(carometro.pessoas, quem);
+    if (!idsEscolhidos) return quemAparece(carometro, quem);
     const ids = new Set(idsEscolhidos);
-    return carometro.pessoas.filter((p) => ids.has(p.id));
+    return carometro.filter((p) => ids.has(p.id));
   }, [carometro, quem, idsEscolhidos]);
   const possiveis = useMemo(() => separacoesPossiveis(pessoas), [pessoas]);
-  const preferida = escolhidos?.por ?? (carometro?.por as Separacao | undefined);
+  const preferida = escolhidos?.por;
   const padrao = preferida && possiveis.includes(preferida) ? preferida : possiveis[0];
   const por = escolhida && possiveis.includes(escolhida) ? escolhida : padrao;
   const lista = useMemo(() => secoes(pessoas.filter((p) => buscaCombina(busca, `${p.nomeBusca} ${normalizar(p.apelido ?? '')}`.trim())), por), [pessoas, busca, por]);
@@ -71,6 +74,15 @@ export function Carometro({ grupo }: { grupo: SlugGrupo | null }) {
   if (!carometro) return <p className="carregando">Carregando…</p>;
 
   const comFoto = pessoas.filter((p) => p.fotoDriveId).length;
+  // No carômetro do Núcleo (sem grupo) quem chega é do Núcleo, que edita todos os grupos.
+  const podeAjustar = comFoto > 0 && !!perfil && (grupo ? podeEditarPessoas(perfil, grupo) : ehNucleo(perfil));
+  const modoAjuste = ajustando && podeAjustar;
+  // Lista vazia: os filtros ficam abertos, porque é neles que se resolve.
+  const verFiltros = filtrosAbertos || pessoas.length === 0;
+  const mostraQuem = !!grupo && !escolhidos;
+  const participantes = grupo ? NOME_PARTICIPANTE[grupo].varios : '';
+  const nomeQuem: Record<QuemAparece, string> = { turma: participantes, equipe: 'Servos', todos: `${participantes} e servos` };
+  const resumo = [mostraQuem && nomeQuem[quem], NOME_SEPARACAO[por], busca.trim() && `busca “${busca.trim()}”`].filter(Boolean).join(' · ');
   const descricao = grupo ? `Foto, nome e apelido de quem é ${doGrupo(grupo)} em ${ano}.` : `Foto, nome e apelido. Casa, salinha, célula e ministério de ${ano}.`;
 
   return (
@@ -84,23 +96,31 @@ export function Carometro({ grupo }: { grupo: SlugGrupo | null }) {
             : <Link to="/nucleo/filtros" className="fnl-btn fnl-btn--discreto">Voltar aos filtros</Link>} />
       )}
 
-      {grupo && !escolhidos && carometro.pessoas.length === 0 ? (
+      {grupo && !escolhidos && carometro.length === 0 ? (
         <EstadoVazio icone="pessoas" titulo={`Ninguém ${doGrupo(grupo)} em ${ano} ainda`}
           acao={perfil && podeEditarPessoas(perfil, grupo) ? <Link to={`/g/${grupo}/pessoas/importar`} className="fnl-btn fnl-btn--principal">Importar inscrições</Link> : undefined}>
           O carômetro mostra as pessoas da lista de Pessoas.
         </EstadoVazio>
       ) : (
         <>
-          <section className="cartao filtros nao-imprimir" aria-label="Busca e filtros">
-            <label className="fnl-campo filtros__busca" htmlFor="busca-carometro"><span className="fnl-campo__rotulo">Buscar pelo nome ou apelido</span>
-              <input id="busca-carometro" type="search" className="fnl-campo__entrada" value={busca} onChange={(e) => setBusca(e.target.value)} autoComplete="off" /></label>
-            {grupo && !escolhidos && (
-              <Seletor id="quem-carometro" rotulo="Quem aparece" valor={quem} aoMudar={(v) => setQuem(v as QuemAparece)}
-                opcoes={[['turma', NOME_PARTICIPANTE[grupo].varios], ['equipe', 'Servos'], ['todos', `${NOME_PARTICIPANTE[grupo].varios} e servos`]]} />
-            )}
-            <Seletor id="separar-carometro" rotulo="Separar por" valor={por} aoMudar={(v) => setEscolhida(v as Separacao)}
-              opcoes={possiveis.map((s) => [s, NOME_SEPARACAO[s]])} />
-          </section>
+          <div className="carometro__filtros nao-imprimir">
+            <button type="button" className="fnl-btn fnl-btn--secundario" aria-expanded={verFiltros} onClick={() => setFiltrosAbertos(!verFiltros)}>
+              <Icone nome="busca" />{verFiltros ? 'Esconder busca e filtros' : 'Buscar e filtrar'}
+            </button>
+            {!verFiltros && <span className="apoio">{resumo}</span>}
+          </div>
+          {verFiltros && (
+            <section className="cartao filtros nao-imprimir" aria-label="Busca e filtros">
+              <label className="fnl-campo filtros__busca" htmlFor="busca-carometro"><span className="fnl-campo__rotulo">Buscar pelo nome ou apelido</span>
+                <input id="busca-carometro" type="search" className="fnl-campo__entrada" value={busca} onChange={(e) => setBusca(e.target.value)} autoComplete="off" /></label>
+              {mostraQuem && (
+                <Seletor id="quem-carometro" rotulo="Quem aparece" valor={quem} aoMudar={(v) => setQuem(v as QuemAparece)}
+                  opcoes={(['turma', 'equipe', 'todos'] as const).map((q) => [q, nomeQuem[q]])} />
+              )}
+              <Seletor id="separar-carometro" rotulo="Separar por" valor={por} aoMudar={(v) => setEscolhida(v as Separacao)}
+                opcoes={possiveis.map((s) => [s, NOME_SEPARACAO[s]])} />
+            </section>
+          )}
 
           <p className="apoio nao-imprimir">
             {pessoas.length} {pessoas.length === 1 ? 'pessoa' : 'pessoas'} · {comFoto} com foto. As fotos vêm do Drive e só aparecem para quem tem acesso à pasta de fotos. Para os outros, aparece a inicial do nome.
@@ -121,15 +141,25 @@ export function Carometro({ grupo }: { grupo: SlugGrupo | null }) {
                     {s.titulo} <span>{s.pessoas.length}</span>
                   </a>
                 ))}
-                <Botao variante="secundario" className="carometro__imprimir" onClick={() => window.print()}>Imprimir carômetro</Botao>
+                <span className="carometro__acoes">
+                  {podeAjustar && (
+                    <Botao variante="secundario" aria-pressed={modoAjuste} onClick={() => setAjustando(!modoAjuste)}>
+                      {modoAjuste ? 'Terminar ajustes' : 'Ajustar fotos'}
+                    </Botao>
+                  )}
+                  <Botao variante="secundario" onClick={() => window.print()}>Imprimir carômetro</Botao>
+                </span>
               </nav>
+              {modoAjuste && <p className="apoio nao-imprimir" role="status">Toque em quem tem foto para ajustar.</p>}
               {lista.map((s) => (
                 <section key={s.chave} id={s.chave} className="carometro__secao" style={s.cor ? { ['--cor-secao' as string]: `var(--${s.cor})` } : undefined}>
                   <h2 className="carometro__titulo">{s.titulo} <span>{s.pessoas.length}</span></h2>
                   <ul className="carometro__grade">
                     {s.pessoas.map((p) => (
                       <li key={p.id}>
-                        {grupo ? (
+                        {modoAjuste && p.fotoDriveId ? (
+                          <button type="button" className="carometro__cartao carometro__cartao--ajustar" aria-label={`Ajustar foto de ${p.nome}`} onClick={() => setAjustar(p)}><Conteudo p={p} /></button>
+                        ) : grupo ? (
                           <Link to={`/g/${grupo}/pessoas/${p.id}`} className="carometro__cartao"><Conteudo p={p} /></Link>
                         ) : (
                           <div className="carometro__cartao"><Conteudo p={p} /></div>
@@ -143,6 +173,7 @@ export function Carometro({ grupo }: { grupo: SlugGrupo | null }) {
           )}
         </>
       )}
+      {ajustar?.fotoDriveId && <AjustarFoto pessoa={{ ...ajustar, fotoDriveId: ajustar.fotoDriveId }} aoFechar={() => setAjustar(null)} />}
     </div>
   );
 }

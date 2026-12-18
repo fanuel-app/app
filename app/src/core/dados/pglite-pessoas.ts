@@ -11,7 +11,7 @@ import { statusDeFalta } from './base';
 import { normalizar, semelhancaNomes } from '../importacao/texto';
 import {
   TURMA_DO_GRUPO, temChamada,
-  type Carometro, type PessoaCarometro, type Comparacao, type PessoaComparavel, type TipoConferencia, type Ficha, type ItemHistorico, type PedidoImportacao, type PessoaEntrada, type PessoaLista, type PessoaParecida,
+  type FotoAjuste, type PessoaCarometro, type Comparacao, type PessoaComparavel, type TipoConferencia, type Ficha, type ItemHistorico, type PedidoImportacao, type PessoaEntrada, type PessoaLista, type PessoaParecida,
   type ResponsavelEntrada, type RespostaInscricao, type ResumoImportacao, type SlugGrupo, type TipoImportacao, type ConfigGrupo,
 } from './tipos';
 
@@ -108,7 +108,7 @@ export async function pessoasDoGrupo(db: Banco, grupo: SlugGrupo, ano: number): 
 
 // ---------------- Carômetro ----------------
 
-type Detalhe = { id: string; nome: string; nomeBusca: string; apelido: string | null; foto: string | null; casa: { nome: string; cor: string } | null; salinha: string | null; celula: string | null; ministerios: string[] };
+type Detalhe = { id: string; nome: string; nomeBusca: string; apelido: string | null; foto: string | null; ajuste: FotoAjuste | null; casa: { nome: string; cor: string } | null; salinha: string | null; celula: string | null; ministerios: string[] };
 
 /** Apelido, foto, casa, salinha, célula e ministérios no ano. `grupo` null = em qualquer grupo (carômetro do Núcleo). */
 async function detalhesCarometro(db: Banco, ids: string[], ano: number, grupo: SlugGrupo | null): Promise<Map<string, Detalhe>> {
@@ -116,6 +116,7 @@ async function detalhesCarometro(db: Banco, ids: string[], ano: number, grupo: S
   const r = await db.query<Detalhe>(
     `with a as (select id from anos where ano = $2), g as (select id from grupos where slug = $3)
      select p.id, p.nome, p.nome_busca as "nomeBusca", p.apelido, p.foto_drive_id as foto,
+       case when p.foto_zoom is null then null else json_build_object('zoom', p.foto_zoom, 'x', p.foto_x, 'y', p.foto_y) end as ajuste,
        (select json_build_object('nome', c.nome, 'cor', c.cor) from casa_membros m join casas c on c.id = m.casa_id
          where m.pessoa_id = p.id and ($3::text is null or c.grupo_id = (select id from g)) and c.ano_id = (select id from a) and m.deleted_at is null and c.deleted_at is null
          order by c.nome limit 1) as casa,
@@ -135,18 +136,14 @@ async function detalhesCarometro(db: Banco, ids: string[], ano: number, grupo: S
 }
 
 const cartao = (d: Detalhe, vinculos: PessoaCarometro['vinculos'], situacao: PessoaCarometro['situacao']): PessoaCarometro => ({
-  id: d.id, nome: d.nome, nomeBusca: d.nomeBusca, apelido: d.apelido, fotoDriveId: d.foto, vinculos, situacao,
+  id: d.id, nome: d.nome, nomeBusca: d.nomeBusca, apelido: d.apelido, fotoDriveId: d.foto, fotoAjuste: d.ajuste, vinculos, situacao,
   casa: d.casa, salinha: d.salinha, celula: d.celula, ministerios: d.ministerios,
 });
 
-export async function carometro(db: Banco, grupo: SlugGrupo, ano: number): Promise<Carometro> {
+export async function carometro(db: Banco, grupo: SlugGrupo, ano: number): Promise<PessoaCarometro[]> {
   const lista = await pessoasDoGrupo(db, grupo, ano);
-  const cfg = await db.query<{ por: Carometro['por'] | null }>(`select config->>'chamada_por' as por from grupos where slug = $1`, [grupo]);
   const det = await detalhesCarometro(db, lista.map((x) => x.id), ano, grupo);
-  return {
-    por: cfg.rows[0]?.por ?? 'turma',
-    pessoas: lista.flatMap((x) => { const d = det.get(x.id); return d ? [cartao(d, x.vinculos, x.situacao)] : []; }),
-  };
+  return lista.flatMap((x) => { const d = det.get(x.id); return d ? [cartao(d, x.vinculos, x.situacao)] : []; });
 }
 
 /** Carômetro de uma lista escolhida (ex.: Filtros do Núcleo), em qualquer grupo, no ano. */
@@ -252,6 +249,7 @@ export async function ficha(db: Banco, pessoaId: string, ano: number, grupo: Slu
     batizado: logico(x.batizado), batismoParoquia: x.batismo_paroquia,
     primeiraComunhao: logico(x.primeira_comunhao), comunhaoParoquia: x.primeira_comunhao_paroquia,
     observacoes: x.observacoes, fotoDriveId: x.foto_drive_id,
+    fotoAjuste: x.foto_zoom == null ? null : { zoom: Number(x.foto_zoom), x: Number(x.foto_x), y: Number(x.foto_y) },
     cpf: x.cpf, responsaveis: resp.rows, consentimentos: cons.rows,
     inscricoes: insc.rows,
     casa: ag.rows[0]?.casa ?? null, salinha: ag.rows[0]?.salinha ?? null, celula: ag.rows[0]?.celula ?? null,
@@ -478,6 +476,12 @@ export async function atualizarPessoa(db: PGlite, pessoaId: string, d: PessoaEnt
     const foto = d.fotoDriveId === undefined ? (await entradaAtual(tx, pessoaId)).fotoDriveId : d.fotoDriveId;
     await aplicarAtualizacao(tx, pessoaId, { ...d, fotoDriveId: foto }, 'manual', d.responsaveis !== undefined);
   });
+}
+
+/** Só o enquadramento: não passa pela ficha nem pela importação. `null` volta à foto como veio. */
+export async function ajustarFoto(db: Banco, pessoaId: string, a: FotoAjuste | null): Promise<void> {
+  await db.query(`update pessoas set foto_zoom = $2, foto_x = $3, foto_y = $4 where id = $1`,
+    [pessoaId, a?.zoom ?? null, a?.x ?? null, a?.y ?? null]);
 }
 
 export async function apagarPessoa(db: Banco, pessoaId: string, apagar: boolean): Promise<void> {

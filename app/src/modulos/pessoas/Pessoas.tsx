@@ -173,12 +173,12 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
             opcoes={[['todos', 'Todo mundo'], ['turma', turma.varios], ['equipe', 'Equipe (servos)'], ['retiro', 'Em retiros do ano']]} />
           <Seletor id="f-situacao" rotulo="Situação" valor={f.situacao} aoMudar={(v) => set('situacao', v as Filtros['situacao'])}
             opcoes={[['atuais', 'Sem quem saiu'], ['sairam', 'Só quem saiu'], ['todas', 'Todas']]} />
-          {casas.length > 0 && (
-            <Seletor id="f-casa" rotulo="Casa" valor={f.casa} aoMudar={(v) => set('casa', v)} opcoes={[['todas', 'Todas as casas'], ...casas.map((c) => [c, c] as [string, string])]} />
-          )}
           {anosEscolares.length > 0 && (
             <Seletor id="f-ano-escolar" rotulo="Ano escolar" valor={f.anoEscolar} aoMudar={(v) => set('anoEscolar', v)}
               opcoes={[['todos', 'Todos os anos escolares'], ...anosEscolares.map((a) => [a, a] as [string, string])]} />
+          )}
+          {casas.length > 0 && (
+            <Seletor id="f-casa" rotulo="Casa" valor={f.casa} aoMudar={(v) => set('casa', v)} opcoes={[['todas', 'Todas as casas'], ...casas.map((c) => [c, c] as [string, string])]} />
           )}
         </div>
         <div className="linha-botoes">
@@ -212,7 +212,7 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
           <div className="pessoas-contagem">
             <p className="apoio" role="status"><strong>{filtradas.length}</strong> {filtradas.length === 1 ? 'pessoa' : 'pessoas'}{f.busca.trim() ? ` de ${semBusca}` : ''}</p>
             {filtradas.length > 0 && <Botao variante="discreto" icone="equipe" className="pessoas-baixar"
-              onClick={() => navegar(`/g/${grupo}/carometro`, { state: { ids: filtradas.map((p) => p.id), origem: 'Pessoas', por: f.vinculo === 'equipe' ? 'ministerio' : f.casa !== 'todas' ? 'casa' : undefined } satisfies ListaEscolhida })}>Ver no carômetro</Botao>}
+              onClick={() => navegar(`/g/${grupo}/carometro`, { state: { ids: filtradas.map((p) => p.id), origem: 'Pessoas', por: f.vinculo === 'equipe' ? 'ministerio' : undefined } satisfies ListaEscolhida })}>Ver no carômetro</Botao>}
             {filtradas.length > 0 && <Botao variante="discreto" icone="baixar" onClick={baixar}>Baixar planilha</Botao>}
           </div>
           {filtradas.length === 0 ? (

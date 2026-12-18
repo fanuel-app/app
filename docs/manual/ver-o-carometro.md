@@ -3,33 +3,51 @@ titulo: Como ver o carômetro
 perfis: [coord_ministerio, coord_geral, nucleo]
 telas: [/g/:grupo/carometro, /nucleo/carometro, /g/:grupo/pessoas, /nucleo/filtros]
 video: "não tem"
-atualizado_em: 2026-12-10
+atualizado_em: 2026-12-18
 ---
 
 # Como ver o carômetro
 
-**Para que serve:** ver a foto, o nome e o apelido de quem é do grupo, separados por casa, salinha ou célula. Serve para aprender os rostos e para imprimir.
+**Para que serve:** ver a foto, o nome e o apelido de quem é do grupo, separados por salinha, célula ou ministério. Serve para aprender os rostos e para imprimir.
 
 **Quem pode fazer:** todos do grupo. As fotos só aparecem para quem tem acesso à pasta de fotos no Drive.
 
 ## Passo a passo
 
 1. Abra **Carômetro** no menu. No celular, ele fica em **Mais**.
-2. Em **Quem aparece**, escolha os crismandos (ou participantes), os servos, ou os dois.
-3. Em **Separar por**, escolha **Casa**, **Salinha**, **Célula**, **Ministério** ou **Ordem alfabética**. **Ministério** aparece quando há servos na tela; quem serve em mais de um ministério aparece em cada um.
+2. Toque em **Buscar e filtrar**. Ao lado do botão, aparece o que está escolhido agora.
+3. Em **Quem aparece**, escolha os crismandos (ou participantes), os servos, ou os dois.
+4. Em **Separar por**, escolha **Salinha**, **Célula**, **Ministério**, **Ordem alfabética** ou **Casa**. **Ministério** aparece quando há servos na tela; quem serve em mais de um ministério aparece em cada um.
 
-![Os campos Buscar, Quem aparece e Separar por](img/ver-o-carometro-1.jpg)
+![O botão de buscar e filtrar aberto, com os campos Buscar, Quem aparece e Separar por](img/ver-o-carometro-1.jpg)
 
-4. Toque no nome de uma casa (ou salinha, ou célula) para ir direto até ela.
+5. Toque no nome de uma salinha (ou célula, ou ministério) para ir direto até ela.
 
-![Os nomes das casas no alto e as fotos da casa Cruz](img/ver-o-carometro-2.jpg)
+![Os nomes das salinhas no alto e as fotos da primeira](img/ver-o-carometro-2.jpg)
 
-5. Para achar alguém, digite o nome ou o apelido em **Buscar pelo nome ou apelido**.
-6. Toque na foto para abrir a ficha da pessoa.
+6. Para achar alguém, abra **Buscar e filtrar** e digite o nome ou o apelido em **Buscar pelo nome ou apelido**.
+7. Toque na foto para abrir a ficha da pessoa.
 
 **Pronto!** As fotos aparecem em grade, com o nome e o apelido embaixo.
 
-**Para imprimir:** toque em **Imprimir carômetro**. Cada casa (ou salinha, ou célula) começa numa página nova. Para ter um PDF, escolha **Salvar como PDF** na janela de impressão.
+**Para imprimir:** toque em **Imprimir carômetro**. Cada salinha (ou célula, ou ministério) começa numa página nova. Para ter um PDF, escolha **Salvar como PDF** na janela de impressão.
+
+## Ajustar uma foto
+
+Se o rosto ficou cortado ou pequeno, quem pode editar fichas ajusta a foto:
+
+1. No **Carômetro**, toque em **Ajustar fotos**.
+2. Toque na pessoa.
+3. Arraste a foto até o rosto ficar no meio. Para aproximar, use **+** e **−**, a barra **Zoom** ou dois dedos.
+4. Toque em **Salvar foto**. Quando acabar, toque em **Terminar ajustes**.
+
+![A janela de ajustar foto, com a foto, o zoom e o botão Salvar foto](img/ver-o-carometro-3.jpg)
+
+**Pronto!** A foto aparece assim no carômetro, na impressão e na ficha. O arquivo no Drive não muda.
+
+- Na ficha da pessoa, o botão **Ajustar foto** faz a mesma coisa.
+- **Voltar ao original** desfaz o ajuste (toque em **Salvar foto** depois).
+- Se trocar a foto da pessoa, a nova começa sem ajuste.
 
 ## Carômetro de uma lista escolhida
 

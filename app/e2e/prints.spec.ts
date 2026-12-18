@@ -123,6 +123,11 @@ test('prints do manual', async ({ page }) => {
   await page.getByRole('button', { name: 'Cadastrar pessoa' }).click();
   await page.locator('.ficha-topo img').waitFor();
   await recorte(page, 'cadastrar-ou-editar-ficha-3', page.locator('.ficha-topo'));
+  await page.getByRole('button', { name: 'Ajustar foto' }).click();
+  await page.locator('.ajuste-foto img').waitFor();
+  await pronta(page);
+  await page.locator('.ajuste-foto').screenshot({ path: `${PASTA}ver-o-carometro-3.jpg`, type: 'jpeg', quality: 82 });
+  await page.getByRole('button', { name: 'Cancelar' }).click();
 
   // ---------- Como conferir repetidas e irmãos ----------
   await abrir(page, '/g/crisma/pessoas');
@@ -156,7 +161,8 @@ test('prints do manual', async ({ page }) => {
 
   // ---------- Como ver o carômetro ----------
   await abrir(page, '/g/crisma/carometro');
-  await recorte(page, 'ver-o-carometro-1', cartaoCom(page, 'Quem aparece'));
+  await page.getByRole('button', { name: 'Buscar e filtrar' }).click();
+  await recorte(page, 'ver-o-carometro-1', page.locator('.carometro__filtros'), cartaoCom(page, 'Quem aparece'));
   await recorte(page, 'ver-o-carometro-2', page.locator('.carometro__indice'), page.locator('.carometro__cartao').nth(5));
 
   // ---------- Como importar uma planilha ----------

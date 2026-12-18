@@ -217,7 +217,7 @@ button { font: inherit; }
 .lista-pessoas__casa .fnl-casa__cor { display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: 0; }
 
 .ficha-topo { max-width: none; }
-.ficha-foto { width: 80px; height: 100px; object-fit: cover; border-radius: var(--radius-md); background: var(--surface-sunken); }
+.ficha-foto { width: 80px; height: 100px; border-radius: var(--radius-md); }
 .ficha-topo { grid-template-columns: auto minmax(0, 1fr); }
 .ficha-topo__idade { margin: calc(-1 * var(--space-1)) 0 0; font: 500 18px/24px var(--font-ui); color: var(--ink-muted); }
 .ficha-topo__acoes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-2); }
@@ -432,14 +432,28 @@ button { font: inherit; }
 .carometro__indice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-2) 0; background: var(--page); }
 .carometro__atalho { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--toque-minimo); padding: 0 var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--ink); font: 600 14px/20px var(--font-ui); text-decoration: none; }
 .carometro__atalho span, .carometro__titulo span { color: var(--ink-muted); font-weight: 400; }
-.carometro__imprimir { margin-left: auto; }
+.carometro__acoes { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-left: auto; }
 .carometro__secao { display: grid; gap: var(--space-3); scroll-margin-top: 72px; }
 .carometro__titulo { margin: 0; display: flex; gap: var(--space-2); align-items: baseline; padding-bottom: var(--space-2); border-bottom: 4px solid var(--cor-secao, var(--border-strong)); font: 700 20px/28px var(--font-ui); }
 .carometro__grade { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
 .carometro__cartao { display: grid; gap: 2px; text-align: center; color: var(--ink); text-decoration: none; border-radius: var(--radius-md); }
 .carometro__cartao:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .carometro__foto { aspect-ratio: 4 / 5; border-radius: var(--radius-md); overflow: hidden; background: var(--surface-sunken); display: grid; place-items: center; margin-bottom: var(--space-1); }
-.carometro__foto img { width: 100%; height: 100%; object-fit: cover; }
+/* A foto fica solta dentro da moldura 4×5: o formato do arquivo não muda o tamanho do cartão. */
+.carometro__foto { position: relative; }
+.carometro__foto .foto { position: absolute; inset: 0; }
+.foto { display: block; overflow: hidden; background: var(--surface-sunken); }
+.foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.carometro__filtros { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.carometro__cartao--ajustar { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.carometro__cartao--ajustar .carometro__foto { outline: 2px dashed var(--fanuel-azul); outline-offset: -2px; }
+.ajuste-foto { width: min(360px, calc(100vw - var(--space-6))); padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-raised); }
+.ajuste-foto[open] { display: grid; gap: var(--space-3); }
+.ajuste-foto::backdrop { background: rgb(0 0 0 / 60%); }
+.ajuste-foto h2, .ajuste-foto p { margin: 0; }
+.ajuste-foto__moldura { justify-self: center; width: min(240px, 100%); aspect-ratio: 4 / 5; border-radius: var(--radius-md); touch-action: none; cursor: grab; }
+.ajuste-foto__zoom { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-2); align-items: end; }
+.ajuste-foto__zoom input { width: 100%; min-height: var(--toque-minimo); accent-color: var(--fanuel-azul); }
 .carometro__inicial { font: 700 40px/1 var(--font-ui); color: var(--ink-subtle); }
 .carometro__nome { font: 600 14px/18px var(--font-ui); }
 .carometro__apelido { font: 400 13px/16px var(--font-ui); color: var(--ink-muted); }
@@ -449,7 +463,7 @@ button { font: inherit; }
 }
 @media print {
   .app-lateral, .app-so-celular, .app-inferior, .app-faixa-aviso, .cab-pagina .fnl-seletor-ano, #ano-pagina, .nao-imprimir { display: none !important; }
-  .carometro__grade { grid-template-columns: repeat(6, 1fr); }
+  .carometro__grade { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .carometro__secao { break-before: page; }
   .carometro__secao:first-of-type { break-before: auto; }
   .carometro__cartao { break-inside: avoid; }
