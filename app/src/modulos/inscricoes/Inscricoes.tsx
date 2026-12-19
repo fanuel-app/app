@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAvisoTemporario } from '../../design-system/avisoTemporario';
-import { Aviso, Botao, EstadoVazio } from '../../design-system/componentes';
+import { Aviso, Botao, EstadoVazio, Filtros } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { doGrupo, ErroAmigavel, type NaoAceitaPorIdade, type SlugGrupo, type VoltaInscricoes } from '../../core/dados/tipos';
@@ -74,6 +74,8 @@ export function Inscricoes({ grupo }: { grupo: SlugGrupo }) {
     .filter((x) => buscaCombina(busca, normalizar(x.inscricao.dados.nome)))
     .filter((x) => aba !== 'conferir' || motivo === 'todos' || x.problemas.some((p) => grupoDoProblema(p) === motivo))
     .sort((a, b) => a.inscricao.dados.nome.localeCompare(b.inscricao.dados.nome, 'pt-BR'));
+  // Com um filtro ligado, o botão fica à vista mesmo em lista curta, para dar para tirar ou trocar.
+  const mostrarFiltros = daAba.length > 8 || busca !== '' || (aba === 'conferir' && motivo !== 'todos');
   const trocarAba = (a: Aba) => { setAba(a); setAberta(null); setMostrar(POR_PAGINA); };
 
   return (
@@ -105,8 +107,9 @@ export function Inscricoes({ grupo }: { grupo: SlugGrupo }) {
         <ParaConvidar grupo={grupo} convites={convites} temNaoAceitas={c.naoAceitasAntes.length > 0} aoMarcar={async (id, dia) => { await dados.marcarConvite(id, ano, dia); await atualizarEstado(); }} />
       ) : (
         <>
-          {daAba.length > 8 && (
-            <section className="cartao filtros" aria-label="Busca e filtros">
+          {mostrarFiltros && (
+            <Filtros resumo={[busca.trim() && `busca “${busca.trim()}”`, aba === 'conferir' && motivo !== 'todos' && NOME_GRUPO[motivo]]}
+              aoLimpar={busca || (aba === 'conferir' && motivo !== 'todos') ? () => { setBusca(''); setMotivo('todos'); setMostrar(POR_PAGINA); } : undefined}>
               <label className="fnl-campo filtros__busca" htmlFor="busca-inscricoes"><span className="fnl-campo__rotulo">Buscar pelo nome</span>
                 <input id="busca-inscricoes" type="search" className="fnl-campo__entrada" value={busca} onChange={(e) => { setBusca(e.target.value); setMostrar(POR_PAGINA); }} placeholder="Ex.: Ana Souza" autoComplete="off" /></label>
               {aba === 'conferir' && (
@@ -116,7 +119,7 @@ export function Inscricoes({ grupo }: { grupo: SlugGrupo }) {
                     {Object.entries(NOME_GRUPO).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
                   </select></label>
               )}
-            </section>
+</Filtros>
           )}
           {visiveis.length === 0 ? (
             daAba.length > 0

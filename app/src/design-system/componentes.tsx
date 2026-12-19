@@ -1,6 +1,6 @@
 // Componentes do design system em React. Cada um segue a prévia e as diretrizes
 // do artefato Design System Fanuel (https://claude.ai/artifact/2QjymJ5ofYseu7t82Nb68Z).
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { SlugGrupo } from '../core/dados/tipos';
 import { Icone, type NomeIcone } from './icones';
@@ -121,5 +121,27 @@ export function Seletor({ id, rotulo, valor, aoMudar, opcoes }: { id: string; ro
         {opcoes.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
       </select>
     </label>
+  );
+}
+
+/**
+ * Busca e filtros de uma lista, fechados atrás de um botão. Fechado, o `resumo` diz o que está ligado;
+ * passe `aoLimpar` quando houver o que limpar.
+ */
+export function Filtros({ resumo, aoLimpar, abertoSempre, children }: { resumo: (string | false | null | undefined)[]; aoLimpar?: () => void; abertoSempre?: boolean; children: ReactNode }) {
+  const [aberto, setAberto] = useState(false);
+  const ver = aberto || !!abertoSempre;
+  const ligados = resumo.filter(Boolean).join(' · ');
+  return (
+    <div className="filtros-caixa nao-imprimir">
+      <div className="filtros-caixa__barra">
+        <button type="button" className="fnl-btn fnl-btn--secundario" aria-expanded={ver} onClick={() => setAberto(!ver)}>
+          <Icone nome="busca" />{ver ? 'Esconder busca e filtros' : 'Buscar e filtrar'}
+        </button>
+        {!ver && ligados && <span className="apoio">{ligados}</span>}
+        {aoLimpar && <button type="button" className="fnl-btn fnl-btn--discreto" onClick={aoLimpar}>Limpar filtros</button>}
+      </div>
+      {ver && <section className="cartao filtros" aria-label="Busca e filtros">{children}</section>}
+    </div>
   );
 }
