@@ -30,6 +30,9 @@ export function doGrupo(slug: SlugGrupo): string {
   return `${feminino.includes(slug) ? 'da' : 'do'} ${nomeDoGrupo(slug)}`;
 }
 
+/** Como o nome do grupo se escreve na fonte própria dele (faixa do grupo e capa do carômetro). */
+export const NOME_EXIBIDO: Record<SlugGrupo, string> = { perse: 'persê', crisma: 'crisma', goff: 'GOFF', master: 'MASTER', inter: 'inter', acorda: 'ACORDA' };
+
 export function nomeDoGrupo(slug: SlugGrupo): string {
   return GRUPOS.find((g) => g.slug === slug)?.nome ?? slug;
 }

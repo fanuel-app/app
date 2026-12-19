@@ -9,6 +9,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 ## [Não lançado]
 
 ### Para quem usa
+- **Capa no carômetro impresso:** a primeira folha vem na cor do grupo, com o nome, o ano e o que está escolhido.
 - **Imprimir sem descer a tela:** o botão **Imprimir carômetro** carrega todas as fotos antes.
 - **Busca e filtros iguais em todas as telas:** ficam atrás do botão **Buscar e filtrar**; fechado, ele mostra o que está ligado, com **Limpar filtros**. Em **Inscrições**, a busca agora pode ser mudada em qualquer lista.
 - **Ajustar as fotos:** no **Carômetro**, em **Ajustar fotos**, ou na ficha, em **Ajustar foto**, quem edita fichas pode aproximar e arrastar a foto até o rosto ficar no meio. O arquivo no Drive não muda.
