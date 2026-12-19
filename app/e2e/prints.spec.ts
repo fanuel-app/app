@@ -95,11 +95,11 @@ test('prints do manual', async ({ page }) => {
   // ---------- Como encontrar uma pessoa ----------
   await abrir(page, '/g/crisma/pessoas');
   const busca = page.getByLabel('Buscar pelo nome');
+  await page.getByRole('button', { name: 'Buscar e filtrar' }).click();
   await busca.fill('rebeca');
   await destacar(busca);
   await recorte(page, 'encontrar-uma-pessoa-1', cartaoCom(page, 'Buscar pelo nome'), page.locator('.lista-pessoas li').nth(2));
   await busca.fill('');
-  await page.getByRole('button', { name: /^Filtros/ }).click();
   await recorte(page, 'encontrar-uma-pessoa-2', cartaoCom(page, 'Buscar pelo nome'));
   await page.locator('.lista-pessoas a').first().click();
   await recorte(page, 'encontrar-uma-pessoa-3', page.locator('.ficha-topo'), page.locator('.ficha-caminhada h2'));
@@ -162,7 +162,7 @@ test('prints do manual', async ({ page }) => {
   // ---------- Como ver o carômetro ----------
   await abrir(page, '/g/crisma/carometro');
   await page.getByRole('button', { name: 'Buscar e filtrar' }).click();
-  await recorte(page, 'ver-o-carometro-1', page.locator('.carometro__filtros'), cartaoCom(page, 'Quem aparece'));
+  await recorte(page, 'ver-o-carometro-1', page.locator('.filtros-caixa__barra'), cartaoCom(page, 'Quem aparece'));
   await recorte(page, 'ver-o-carometro-2', page.locator('.carometro__indice'), page.locator('.carometro__cartao').nth(5));
 
   // ---------- Como importar uma planilha ----------

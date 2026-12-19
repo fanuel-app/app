@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CartaoNumero, EstadoVazio, EtiquetaGrupo, Seletor } from '../../design-system/componentes';
+import { CartaoNumero, EstadoVazio, EtiquetaGrupo, Filtros, Seletor } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
@@ -31,7 +31,6 @@ export function ServosNucleo() {
   const [servos, setServos] = useState<ServoResumo[] | null>(null);
   const [f, setF] = useState<Filtros>(INICIAL);
   const [aberto, setAberto] = useState<string | null>(null);
-  const [verFiltros, setVerFiltros] = useState(false);
   useEffect(() => { setServos(null); dados.servosDoAno(ano).then(setServos); }, [dados, versao, ano]);
 
   const ministerios = useMemo(
@@ -58,7 +57,6 @@ export function ServosNucleo() {
   const coordenacoes = filtrados.filter((s) => s.servicos.some((x) => x.papel !== 'servo')).length;
   const varios = filtrados.filter((s) => s.servicos.length > 1).length;
   const mudou = JSON.stringify(f) !== JSON.stringify(INICIAL);
-  const ativos = (['grupo', 'ministerio', 'papel'] as const).filter((k) => f[k] !== INICIAL[k]).length + (f.variosGrupos ? 1 : 0);
   const set = <K extends keyof Filtros>(k: K, v: Filtros[K]) => setF((x) => ({ ...x, [k]: v }));
 
   return (
@@ -76,15 +74,12 @@ export function ServosNucleo() {
         </div>
       </section>
 
-      <section className="cartao filtros" aria-label="Filtros">
+      <Filtros resumo={[f.busca.trim() && `busca “${f.busca.trim()}”`, f.grupo !== 'todos' && GRUPOS.find((g) => g.slug === f.grupo)?.nome, f.ministerio !== 'todos' && f.ministerio, f.papel !== 'todos' && NOME_PAPEL[f.papel], f.variosGrupos && 'mais de um grupo']}
+        aoLimpar={mudou ? () => setF(INICIAL) : undefined}>
         <label className="fnl-campo filtros__busca" htmlFor="busca-servo">
           <span className="fnl-campo__rotulo">Buscar pelo nome</span>
           <input id="busca-servo" className="fnl-campo__entrada" type="search" value={f.busca} onChange={(e) => set('busca', e.target.value)} placeholder="Ex.: Ana" />
         </label>
-        <button type="button" className="fnl-btn fnl-btn--secundario filtros__alternar" aria-expanded={verFiltros} onClick={() => setVerFiltros((v) => !v)}>
-          {verFiltros ? 'Esconder filtros' : `Filtros${ativos ? ` (${ativos})` : ''}`}
-        </button>
-        <div className={`filtros__mais${verFiltros ? ' filtros__mais--aberto' : ''}`}>
         <Seletor id="f-grupo" rotulo="Grupo" valor={f.grupo} aoMudar={(v) => set('grupo', v as Filtros['grupo'])}
           opcoes={[['todos', 'Todos os grupos'], ...GRUPOS.map((g) => [g.slug, g.nome] as [string, string])]} />
         <Seletor id="f-ministerio" rotulo="Ministério" valor={f.ministerio} aoMudar={(v) => set('ministerio', v)}
@@ -95,9 +90,7 @@ export function ServosNucleo() {
           <input id="f-varios" type="checkbox" checked={f.variosGrupos} onChange={(e) => set('variosGrupos', e.target.checked)} />
           Só quem serve em mais de um grupo
         </label>
-        </div>
-        {mudou && <button type="button" className="fnl-btn fnl-btn--discreto filtros__limpar" onClick={() => setF(INICIAL)}>Limpar filtros</button>}
-      </section>
+</Filtros>
 
       <section className="grade-numeros" aria-label="Resumo">
         <CartaoNumero rotulo="Servos" valor={String(filtrados.length)} contexto={mudou ? `de ${servos.length} em ${ano}` : `pessoas diferentes em ${ano}`} />

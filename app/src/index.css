@@ -91,21 +91,15 @@ button { font: inherit; }
 .fnl-topo__inicio { display: inline-flex; align-items: center; min-height: var(--toque-minimo); padding: 0 var(--space-1); margin-left: calc(-1 * var(--space-1)); border-radius: var(--radius-md); }
 
 /* Servos (Núcleo): filtros, segmentações e lista expansível */
+.filtros-caixa { display: grid; gap: var(--space-3); }
+.filtros-caixa__barra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .filtros { grid-template-columns: 1fr; align-items: end; }
 .filtros .fnl-campo { max-width: none; }
 .filtros__marcar { display: flex; align-items: center; gap: var(--space-2); min-height: var(--toque-minimo); font: 500 15px/20px var(--font-ui); color: var(--ink); cursor: pointer; }
 .filtros__marcar input { width: 20px; height: 20px; accent-color: var(--fanuel-azul); }
-.filtros__limpar { justify-self: start; }
-/* Celular: busca sempre visível; demais filtros atrás do botão "Filtros". PC: tudo aberto. */
-.filtros__mais { display: none; gap: var(--space-3); }
-.filtros__mais--aberto { display: grid; }
-@media (min-width: 560px) { .filtros__mais--aberto { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.filtros__alternar { justify-self: start; }
 @media (min-width: 900px) {
   .filtros { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .filtros__busca { grid-column: 1 / -1; }
-  .filtros__alternar { display: none; }
-  .filtros__mais { display: contents; }
   .filtros__marcar { grid-column: 1 / -1; }
 }
 
@@ -444,7 +438,6 @@ button { font: inherit; }
 .carometro__foto .foto { position: absolute; inset: 0; }
 .foto { display: block; overflow: hidden; background: var(--surface-sunken); }
 .foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.carometro__filtros { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .carometro__cartao--ajustar { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
 .carometro__cartao--ajustar .carometro__foto { outline: 2px dashed var(--fanuel-azul); outline-offset: -2px; }
 .ajuste-foto { width: min(360px, calc(100vw - var(--space-6))); padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-raised); }

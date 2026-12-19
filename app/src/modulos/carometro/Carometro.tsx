@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Aviso, Botao, EstadoVazio, Seletor } from '../../design-system/componentes';
-import { Icone } from '../../design-system/icones';
+import { Aviso, Botao, EstadoVazio, Filtros, Seletor } from '../../design-system/componentes';
 import { useApp } from '../../core/contexto';
 import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import { buscaCombina, normalizar } from '../../core/importacao/texto';
@@ -36,7 +35,6 @@ export function Carometro({ grupo }: { grupo: SlugGrupo | null }) {
   const [quem, setQuem] = useState<QuemAparece>('turma');
   const [escolhida, setEscolhida] = useState<Separacao | null>(null);
   const [busca, setBusca] = useState('');
-  const [filtrosAbertos, setFiltrosAbertos] = useState(false);
   const [ajustando, setAjustando] = useState(false);
   const [ajustar, setAjustar] = useState<PessoaCarometro | null>(null);
   const idsEscolhidos = escolhidos?.ids;
@@ -77,12 +75,9 @@ export function Carometro({ grupo }: { grupo: SlugGrupo | null }) {
   // No carômetro do Núcleo (sem grupo) quem chega é do Núcleo, que edita todos os grupos.
   const podeAjustar = comFoto > 0 && !!perfil && (grupo ? podeEditarPessoas(perfil, grupo) : ehNucleo(perfil));
   const modoAjuste = ajustando && podeAjustar;
-  // Lista vazia: os filtros ficam abertos, porque é neles que se resolve.
-  const verFiltros = filtrosAbertos || pessoas.length === 0;
   const mostraQuem = !!grupo && !escolhidos;
   const participantes = grupo ? NOME_PARTICIPANTE[grupo].varios : '';
   const nomeQuem: Record<QuemAparece, string> = { turma: participantes, equipe: 'Servos', todos: `${participantes} e servos` };
-  const resumo = [mostraQuem && nomeQuem[quem], NOME_SEPARACAO[por], busca.trim() && `busca “${busca.trim()}”`].filter(Boolean).join(' · ');
   const descricao = grupo ? `Foto, nome e apelido de quem é ${doGrupo(grupo)} em ${ano}.` : `Foto, nome e apelido. Casa, salinha, célula e ministério de ${ano}.`;
 
   return (
@@ -103,14 +98,8 @@ export function Carometro({ grupo }: { grupo: SlugGrupo | null }) {
         </EstadoVazio>
       ) : (
         <>
-          <div className="carometro__filtros nao-imprimir">
-            <button type="button" className="fnl-btn fnl-btn--secundario" aria-expanded={verFiltros} onClick={() => setFiltrosAbertos(!verFiltros)}>
-              <Icone nome="busca" />{verFiltros ? 'Esconder busca e filtros' : 'Buscar e filtrar'}
-            </button>
-            {!verFiltros && <span className="apoio">{resumo}</span>}
-          </div>
-          {verFiltros && (
-            <section className="cartao filtros nao-imprimir" aria-label="Busca e filtros">
+          <Filtros resumo={[mostraQuem && nomeQuem[quem], NOME_SEPARACAO[por], busca.trim() && `busca “${busca.trim()}”`]}
+            aoLimpar={busca ? () => setBusca('') : undefined} abertoSempre={pessoas.length === 0}>
               <label className="fnl-campo filtros__busca" htmlFor="busca-carometro"><span className="fnl-campo__rotulo">Buscar pelo nome ou apelido</span>
                 <input id="busca-carometro" type="search" className="fnl-campo__entrada" value={busca} onChange={(e) => setBusca(e.target.value)} autoComplete="off" /></label>
               {mostraQuem && (
@@ -119,8 +108,7 @@ export function Carometro({ grupo }: { grupo: SlugGrupo | null }) {
               )}
               <Seletor id="separar-carometro" rotulo="Separar por" valor={por} aoMudar={(v) => setEscolhida(v as Separacao)}
                 opcoes={possiveis.map((s) => [s, NOME_SEPARACAO[s]])} />
-            </section>
-          )}
+          </Filtros>
 
           <p className="apoio nao-imprimir">
             {pessoas.length} {pessoas.length === 1 ? 'pessoa' : 'pessoas'} · {comFoto} com foto. As fotos vêm do Drive e só aparecem para quem tem acesso à pasta de fotos. Para os outros, aparece a inicial do nome.
