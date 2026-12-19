@@ -7,6 +7,7 @@ import { buscaCombina, normalizar } from '../../core/importacao/texto';
 import { ehNucleo, podeEditarPessoas } from '../../core/permissoes/perfis';
 import { doGrupo, NOME_PARTICIPANTE, type PessoaCarometro, type SlugGrupo } from '../../core/dados/tipos';
 import { AjustarFoto } from './AjustarFoto';
+import { CapaImpressao } from './CapaImpressao';
 import { FotoDrive } from './FotoDrive';
 import { quemAparece, secoes, separacoesPossiveis, type ListaEscolhida, type QuemAparece, type Separacao } from './regras';
 
@@ -37,6 +38,7 @@ export function Carometro({ grupo }: { grupo: SlugGrupo | null }) {
   const [busca, setBusca] = useState('');
   const [ajustando, setAjustando] = useState(false);
   const [ajustar, setAjustar] = useState<PessoaCarometro | null>(null);
+  const [preparando, setPreparando] = useState(false);
   const idsEscolhidos = escolhidos?.ids;
 
   useEffect(() => {
@@ -79,6 +81,17 @@ export function Carometro({ grupo }: { grupo: SlugGrupo | null }) {
   const participantes = grupo ? NOME_PARTICIPANTE[grupo].varios : '';
   const nomeQuem: Record<QuemAparece, string> = { turma: participantes, equipe: 'Servos', todos: `${participantes} e servos` };
   const descricao = grupo ? `Foto, nome e apelido de quem é ${doGrupo(grupo)} em ${ano}.` : `Foto, nome e apelido. Casa, salinha, célula e ministério de ${ano}.`;
+
+  const recorte = [escolhidos ? escolhidos.origem : mostraQuem && nomeQuem[quem], por === 'alfabetica' ? 'em ordem alfabética' : por && `por ${NOME_SEPARACAO[por].toLowerCase()}`];
+  // As fotos só carregam quando aparecem na tela: antes de imprimir, busca todas (e não espera para sempre).
+  const imprimir = async () => {
+    setPreparando(true);
+    const fotos = [...document.querySelectorAll<HTMLImageElement>('.carometro__secao img')];
+    const carregadas = Promise.allSettled(fotos.map((f) => { f.loading = 'eager'; return f.decode(); }));
+    await Promise.race([carregadas, new Promise((pronto) => setTimeout(pronto, 30_000))]);
+    setPreparando(false);
+    window.print();
+  };
 
   return (
     <div className="tela carometro">
@@ -135,10 +148,11 @@ export function Carometro({ grupo }: { grupo: SlugGrupo | null }) {
                       {modoAjuste ? 'Terminar ajustes' : 'Ajustar fotos'}
                     </Botao>
                   )}
-                  <Botao variante="secundario" onClick={() => window.print()}>Imprimir carômetro</Botao>
+                  <Botao variante="secundario" disabled={preparando} onClick={imprimir}>{preparando ? 'Preparando as fotos…' : 'Imprimir carômetro'}</Botao>
                 </span>
               </nav>
               {modoAjuste && <p className="apoio nao-imprimir" role="status">Toque em quem tem foto para ajustar.</p>}
+              <CapaImpressao grupo={grupo} ano={ano} recorte={recorte.filter(Boolean).join(' · ')} />
               {lista.map((s) => (
                 <section key={s.chave} id={s.chave} className="carometro__secao" style={s.cor ? { ['--cor-secao' as string]: `var(--${s.cor})` } : undefined}>
                   <h2 className="carometro__titulo">{s.titulo} <span>{s.pessoas.length}</span></h2>

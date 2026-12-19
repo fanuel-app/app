@@ -2,7 +2,7 @@
 // do artefato Design System Fanuel (https://claude.ai/artifact/2QjymJ5ofYseu7t82Nb68Z).
 import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import type { SlugGrupo } from '../core/dados/tipos';
+import { NOME_EXIBIDO, type SlugGrupo } from '../core/dados/tipos';
 import { Icone, type NomeIcone } from './icones';
 
 const marca = (arquivo: string) => `${import.meta.env.BASE_URL}marca/${arquivo}`;
@@ -77,7 +77,6 @@ export function TopoApp({ aoAbrirMenu, aoAjuda, contexto, paraInicio }: { aoAbri
   );
 }
 
-const NOME_EXIBIDO: Record<SlugGrupo, string> = { perse: 'persê', crisma: 'crisma', goff: 'GOFF', master: 'MASTER', inter: 'inter', acorda: 'ACORDA' };
 
 /** Faixa do grupo, logo abaixo do topo: cor do ano + fonte do nome do grupo. */
 export function CabecalhoGrupo({ grupo, ano, papel, aoTrocar, seletorAno }: { grupo: SlugGrupo; ano: number; papel: string; aoTrocar?: () => void; seletorAno?: ReactNode }) {

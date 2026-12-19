@@ -427,6 +427,7 @@ button { font: inherit; }
 .carometro__atalho { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--toque-minimo); padding: 0 var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--ink); font: 600 14px/20px var(--font-ui); text-decoration: none; }
 .carometro__atalho span, .carometro__titulo span { color: var(--ink-muted); font-weight: 400; }
 .carometro__acoes { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-left: auto; }
+.carometro__capa { display: none; }
 .carometro__secao { display: grid; gap: var(--space-3); scroll-margin-top: 72px; }
 .carometro__titulo { margin: 0; display: flex; gap: var(--space-2); align-items: baseline; padding-bottom: var(--space-2); border-bottom: 4px solid var(--cor-secao, var(--border-strong)); font: 700 20px/28px var(--font-ui); }
 .carometro__grade { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
@@ -456,10 +457,24 @@ button { font: inherit; }
 }
 @media print {
   .app-lateral, .app-so-celular, .app-inferior, .app-faixa-aviso, .cab-pagina .fnl-seletor-ano, #ano-pagina, .nao-imprimir { display: none !important; }
+  body:has(.carometro__capa) .fnl-cab, .carometro > :not(.carometro__capa, .carometro__secao) { display: none !important; }
+  /* A capa ocupa a primeira folha inteira. */
+  .carometro__capa { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-4); height: 96vh; break-after: page; text-align: center; border-radius: var(--radius-lg); background: var(--grupo, var(--fanuel-marinho)); color: var(--on-color); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .carometro__capa p { margin: 0; }
+  .carometro__capa-logo { width: 96px; height: auto; margin-bottom: var(--space-6); }
+  .carometro__capa-titulo { font: 700 28px/1 var(--font-ui); letter-spacing: .3em; text-transform: uppercase; }
+  .carometro__capa .carometro__capa-grupo { font-size: 112px; line-height: 1.1; }
+  .carometro__capa-ano { font: 700 40px/1 var(--font-ui); padding-top: var(--space-4); border-top: 2px solid currentColor; }
+  .carometro__capa-recorte { font: 400 20px/28px var(--font-ui); }
   .carometro__grade { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .carometro__secao { break-before: page; }
   .carometro__secao:first-of-type { break-before: auto; }
   .carometro__cartao { break-inside: avoid; }
+}
+/* Em pé, 3 × 3 por folha. A altura da foto é fixa para caberem 3 fileiras, nunca 4, em A4 e em Carta. */
+@media print and (orientation: portrait) {
+  .carometro__grade { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .carometro__foto { width: 52.8mm; justify-self: center; }
 }
 .lista-servos__ficha { justify-self: start; }
 

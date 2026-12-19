@@ -25,7 +25,7 @@ A lista escolhida (`ListaEscolhida`: ids, origem e separação sugerida) vai em 
 6. **Ajuste da foto** (`AjustarFoto.tsx`): só quem edita fichas, pelo botão **Ajustar fotos** ou na ficha. É aplicado por CSS (`object-position` e `scale`); o arquivo no Drive não muda. O enquadramento é manual: não há detecção de rosto.
 7. **Molduras iguais:** a imagem é posicionada por cima da moldura 4×5, então o formato do arquivo não muda o tamanho do cartão (na tela e na impressão).
 8. **Busca e filtros** começam recolhidos; ficam abertos quando não há ninguém na lista.
-9. **Impressão:** `window.print()`. O CSS de impressão esconde o menu e os filtros e começa cada seção numa página nova.
+9. **Impressão:** o botão carrega antes as fotos ainda não vistas (são `loading="lazy"`), esperando no máximo 30 s, e chama `window.print()`; pelo menu do navegador essa espera não acontece. O CSS de impressão mostra só a capa (`CapaImpressao.tsx`, na cor do grupo) e as seções, cada uma numa página nova. Em retrato, 3 colunas com foto de 52,8 mm de largura, o que dá 3 fileiras em A4 e Carta.
 
 ## A validar
 Arrastar e aproximar com os dedos em celular de verdade. Impressão com fotos reais do Drive.
