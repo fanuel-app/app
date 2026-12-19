@@ -25,6 +25,11 @@ import type { Dataset, Linha } from './seed-ficticio';
 // As mesmas migrations SQL que irão para o Supabase na fase B.
 const MIGRATIONS = import.meta.glob('../../../../db/migrations/*.sql', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
+/** Migrations renomeadas depois de já terem rodado em algum aparelho: nome atual → nome antigo, que vale como aplicada. */
+const NOMES_ANTIGOS: Record<string, string> = {
+  '20261218000002_foto_ajuste.sql': '20261218000001_foto_ajuste.sql',
+};
+
 /** Ordem de carga respeitando as chaves estrangeiras. */
 const ORDEM_TABELAS = [
   'grupos', 'anos', 'ministerios', 'pessoas', 'pessoas_documentos', 'responsaveis', 'consentimentos', 'equipe_membros',
@@ -62,7 +67,7 @@ export class RepositorioPGliteLocal implements RepositorioDados {
     const feitas = new Set((await this.pg.query<{ nome: string }>(`select nome from _migrations`)).rows.map((r) => r.nome));
     for (const caminho of Object.keys(MIGRATIONS).sort()) {
       const nome = caminho.split('/').pop()!;
-      if (feitas.has(nome)) continue;
+      if (feitas.has(nome) || feitas.has(NOMES_ANTIGOS[nome])) continue;
       await this.pg.transaction(async (tx) => {
         await tx.exec(MIGRATIONS[caminho]);
         await tx.query(`insert into _migrations (nome) values ($1)`, [nome]);
