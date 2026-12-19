@@ -17,7 +17,7 @@ Para usar só o link, sem baixar, veja [Como conectar uma planilha](conectar-pla
 ## Passo a passo
 
 1. Na planilha, vá em **Arquivo › Fazer download › Microsoft Excel (.xlsx)**.
-2. No app, abra **Pessoas** e toque em **Importar planilha**.
+2. No app, abra **Dados** no menu (no celular, fica em **Mais**) e toque em **Importar planilha**. Se você cuida de mais de um grupo, escolha antes o **Grupo**.
 3. Em **Que formulário é este?**, escolha:
    - **Inscrição no grupo** (ex.: **Inscrição da Crisma**): cada resposta entra na turma do **Ano** escolhido. Nas inscrições, é o ano da turma nova.
    - **Inscrição num retiro:** escolha **Qual retiro** e **Quem respondeu** (quem vai fazer ou quem vai servir). Se o retiro ainda não está no app, escolha **Outro retiro** e escreva o nome e o primeiro dia. O modelo de perguntas está em **Ver o modelo de formulário para retiros** e em [Modelo de formulário de retiro](modelo-formulario-retiro.md).
@@ -50,7 +50,7 @@ O app guarda o endereço, o batismo, a Primeira Comunhão e as respostas da insc
 
 ## Como desfazer
 
-Toque em **Desfazer importação**. Depois, também dá em **Importar planilha › Importações feitas › Desfazer**. Se o retiro foi criado na importação, ele também some. As fichas voltam a como eram antes: o que foi editado nelas depois da importação também se perde.
+Toque em **Desfazer importação**. Depois, também dá em **Dados › Importar planilha › Importações feitas › Desfazer**. Se o retiro foi criado na importação, ele também some. As fichas voltam a como eram antes: o que foi editado nelas depois da importação também se perde.
 
 ## Deu algo errado?
 

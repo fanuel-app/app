@@ -107,7 +107,7 @@ test('prints do manual', async ({ page }) => {
   // ---------- Como cadastrar ou editar uma ficha ----------
   await abrir(page, '/g/crisma/pessoas');
   await destacar(page.getByRole('link', { name: 'Nova pessoa' }));
-  await recorte(page, 'cadastrar-ou-editar-ficha-1', page.getByRole('heading', { name: 'Pessoas', level: 1 }), page.getByRole('link', { name: 'Repetidas e irmãos' }));
+  await recorte(page, 'cadastrar-ou-editar-ficha-1', page.getByRole('heading', { name: 'Pessoas', level: 1 }), page.getByRole('link', { name: 'Nova pessoa' }));
   await abrir(page, '/g/crisma/pessoas/nova');
   await page.getByLabel('Nome completo').first().fill('Lívia Andrade Rocha');
   await page.getByLabel('Como gosta de ser chamado').fill('Lili');
@@ -132,7 +132,7 @@ test('prints do manual', async ({ page }) => {
   // ---------- Como conferir repetidas e irmãos ----------
   await abrir(page, '/g/crisma/pessoas');
   await destacar(page.getByRole('link', { name: 'Repetidas e irmãos' }));
-  await recorte(page, 'repetidas-e-irmaos-1', page.getByRole('link', { name: 'Nova pessoa' }), page.getByRole('link', { name: 'Repetidas e irmãos' }));
+  await recorte(page, 'repetidas-e-irmaos-1', page.getByRole('heading', { name: 'Pessoas', level: 1 }), page.getByRole('link', { name: 'Repetidas e irmãos' }));
   await abrir(page, '/g/crisma/pessoas/conferir');
   const familia = page.getByRole('button', { name: 'Confirmar irmãos' }).first();
   await destacar(familia);

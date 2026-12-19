@@ -1,10 +1,13 @@
 import { useState } from 'react';
-import { Aviso, Botao, CartaoNumero } from '../../design-system/componentes';
+import { Link } from 'react-router-dom';
+import { Aviso, Botao, CartaoNumero, Seletor } from '../../design-system/componentes';
 import { useApp } from '../../core/contexto';
 import { baixarArquivo } from '../../core/arquivos';
 import { hojeIso } from '../../core/datas';
 import { esquecerChave } from '../../core/google/chave';
 import { esquecerToken } from '../../core/google/planilhas';
+import { podeEditarPessoas } from '../../core/permissoes/perfis';
+import { GRUPOS, doGrupo, type SlugGrupo } from '../../core/dados/tipos';
 import type { Copia } from '../../core/dados/repositorio';
 
 type Retorno = { tipo: 'sucesso' | 'erro'; titulo: string } | null;
@@ -58,6 +61,7 @@ export function DadosAparelho() {
         <p className="apoio">No protótipo, tudo fica guardado só neste navegador. Outra pessoa, em outro computador, não vê o que você mudou aqui.</p>
       </div>
       {retorno && <Aviso tipo={retorno.tipo} titulo={retorno.titulo} />}
+      <ImportarPlanilha />
       <section className="grade-numeros">
         <CartaoNumero rotulo="Pessoas" valor={(estado?.pessoas ?? 0).toLocaleString('pt-BR')} contexto="neste aparelho" />
         <CartaoNumero rotulo="Presenças" valor={(estado?.presencas ?? 0).toLocaleString('pt-BR')} contexto="registradas" />
@@ -110,5 +114,26 @@ export function DadosAparelho() {
         )}
       </section>
     </div>
+  );
+}
+
+/** Atalho para importar planilha, para quem edita as fichas. Quem edita mais de um grupo escolhe qual. */
+function ImportarPlanilha() {
+  const { perfil } = useApp();
+  const grupos = perfil ? GRUPOS.filter((g) => podeEditarPessoas(perfil, g.slug)) : [];
+  const proprio = perfil && perfil.tipo !== 'coord_geral_fanuel' ? perfil.grupo : null;
+  const [escolhido, setEscolhido] = useState<SlugGrupo | null>(proprio);
+  const grupo = grupos.find((g) => g.slug === escolhido) ?? grupos[0];
+  if (!grupo) return null;
+  return (
+    <section className="cartao">
+      <h2 className="titulo-3" style={{ margin: 0 }}>Importar planilha</h2>
+      <p className="apoio">Traga para a lista de Pessoas {doGrupo(grupo.slug)} as respostas de um formulário.</p>
+      {grupos.length > 1 && (
+        <Seletor id="grupo-importar" rotulo="Grupo" valor={grupo.slug} aoMudar={(v) => setEscolhido(v as SlugGrupo)}
+          opcoes={grupos.map((g) => [g.slug, g.nome])} />
+      )}
+      <Link to={`/g/${grupo.slug}/pessoas/importar`} className="fnl-btn fnl-btn--principal">Importar planilha</Link>
+    </section>
   );
 }

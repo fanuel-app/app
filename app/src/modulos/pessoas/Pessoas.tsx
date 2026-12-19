@@ -116,6 +116,13 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
         <p className="apoio">{turma.varios}, equipe e quem foi aos retiros {doGrupo(grupo)} em {ano}. Toque num nome para ver a ficha.</p>
       </div>
 
+      {editar && (
+        <div className="linha-botoes">
+          <Link to="planilhas" className="voltar"><Icone nome="trocar" />Planilhas conectadas</Link>
+          <Link to="conferir" className="voltar"><Icone nome="pessoas" />Repetidas e irmãos</Link>
+        </div>
+      )}
+
       {apagada && (
         <div className="aviso-flutuante">
           <Aviso tipo="sucesso" titulo={`A ficha de ${apagada.nome} foi apagada`}
@@ -125,14 +132,6 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
         </div>
       )}
 
-      {editar && (
-        <div className="linha-botoes">
-          <Link to="nova" className="fnl-btn fnl-btn--principal"><Icone nome="mais" />Nova pessoa</Link>
-          <Link to="importar" className="fnl-btn fnl-btn--secundario"><Icone nome="upload" />Importar planilha</Link>
-          <Link to="planilhas" className="fnl-btn fnl-btn--secundario"><Icone nome="trocar" />Planilhas conectadas</Link>
-          <Link to="conferir" className="fnl-btn fnl-btn--secundario"><Icone nome="pessoas" />Repetidas e irmãos</Link>
-        </div>
-      )}
       {editar && repetidas > 0 && (
         <Aviso tipo="atencao" titulo={repetidas === 1 ? 'Um par de fichas pode ser a mesma pessoa' : `${repetidas} pares de fichas podem ser a mesma pessoa`}
           acao={<Link to="conferir" className="fnl-btn fnl-btn--secundario">Conferir</Link>}>
@@ -157,7 +156,8 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
         </div>
       )}
 
-      <Filtros resumo={[f.busca.trim() && `busca “${f.busca.trim()}”`, f.vinculo !== INICIAL.vinculo && { todos: '', turma: turma.varios, equipe: 'Equipe (servos)', retiro: 'Em retiros do ano' }[f.vinculo], f.situacao !== INICIAL.situacao && (f.situacao === 'sairam' ? 'Só quem saiu' : 'Todas as situações'), f.anoEscolar !== INICIAL.anoEscolar && f.anoEscolar, f.casa !== INICIAL.casa && f.casa]}
+      <Filtros acao={editar && <Link to="nova" className="fnl-btn fnl-btn--principal"><Icone nome="mais" />Nova pessoa</Link>}
+        resumo={[f.busca.trim() && `busca “${f.busca.trim()}”`, f.vinculo !== INICIAL.vinculo && { todos: '', turma: turma.varios, equipe: 'Equipe (servos)', retiro: 'Em retiros do ano' }[f.vinculo], f.situacao !== INICIAL.situacao && (f.situacao === 'sairam' ? 'Só quem saiu' : 'Todas as situações'), f.anoEscolar !== INICIAL.anoEscolar && f.anoEscolar, f.casa !== INICIAL.casa && f.casa]}
         aoLimpar={mudou ? () => setF(INICIAL) : undefined}>
         <label className="fnl-campo filtros__busca" htmlFor="busca-pessoa">
           <span className="fnl-campo__rotulo">Buscar pelo nome</span>
@@ -198,8 +198,8 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
         <p className="carregando">Carregando…</p>
       ) : pessoas.length === 0 ? (
         <EstadoVazio icone="pessoas" titulo={`Ninguém ${doGrupo(grupo)} em ${ano} ainda`}
-          acao={editar ? <Link to="importar" className="fnl-btn fnl-btn--principal">Importar planilha</Link> : undefined}>
-          {editar ? 'Importe as respostas do formulário de inscrição ou cadastre as pessoas uma a uma.' : 'Quando a coordenação cadastrar as pessoas, elas aparecem aqui.'}
+          acao={editar ? <Link to="/dados" className="fnl-btn fnl-btn--principal">Ir para Dados</Link> : undefined}>
+          {editar ? 'Importe as respostas do formulário de inscrição em Dados ou cadastre as pessoas uma a uma.' : 'Quando a coordenação cadastrar as pessoas, elas aparecem aqui.'}
         </EstadoVazio>
       ) : (
         <>

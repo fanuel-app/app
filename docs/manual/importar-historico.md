@@ -3,7 +3,7 @@ titulo: Como importar o histórico (anos anteriores)
 perfis: [coord_geral, coord_ministerio]
 telas: [/g/:grupo/pessoas/historico]
 video: "não tem"
-atualizado_em: 2026-12-10
+atualizado_em: 2026-12-18
 ---
 
 # Como importar o histórico (anos anteriores)
@@ -29,7 +29,7 @@ A **Data de nascimento** não é obrigatória, mas ajuda o app a achar a pessoa 
 
 ## Passo a passo
 
-1. Abra **Pessoas › Importar planilha** e, lá embaixo, toque em **Importar histórico**.
+1. Abra **Dados › Importar planilha** e, lá embaixo, toque em **Importar histórico**.
 2. Escolha o **Ano das planilhas**.
 3. **Primeiro, as pessoas da turma daquele ano.** Se o app ainda não tem a turma, toque em **Importar a turma de 2025** (por exemplo) e importe a lista como numa inscrição: uma linha por pessoa, com nome e o que mais tiver.
 

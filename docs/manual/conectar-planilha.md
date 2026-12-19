@@ -44,7 +44,7 @@ O cartão da planilha avisa os nomes. No app fica uma ficha só. Confira na plan
 - O app nunca muda a planilha.
 - Conectou antes e quer trazer uma coluna que estava como **Não importar**? Desconecte e conecte de novo, escolhendo **Guardar como resposta da inscrição**. Quem já está no app é reconhecido; nos casos de dúvida, o app pergunta.
 - Apagar uma linha da planilha não apaga a pessoa no app.
-- **Desconectar** não apaga ninguém. Para tirar o que entrou, use **Importar planilha › Importações feitas › Desfazer**.
+- **Desconectar** não apaga ninguém. Para tirar o que entrou, use **Dados › Importar planilha › Importações feitas › Desfazer**.
 - No protótipo, cada aparelho tem a sua cópia.
 
 ## Deu algo errado?

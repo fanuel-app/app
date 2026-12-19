@@ -3,7 +3,7 @@ titulo: Como cadastrar ou editar uma ficha
 perfis: [coord_geral, coord_ministerio]
 telas: [/g/:grupo/pessoas/nova, /g/:grupo/pessoas/:pessoa/editar]
 video: "não tem"
-atualizado_em: 2026-12-10
+atualizado_em: 2026-12-18
 ---
 
 # Como cadastrar ou editar uma ficha

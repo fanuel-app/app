@@ -14,7 +14,7 @@ Todos. Onde fica a turma de cada grupo é configuração: `TURMA_DO_GRUPO` em `c
 | `/g/:grupo/pessoas` | `Pessoas.tsx` | todos do grupo e o Núcleo | `encontrar-uma-pessoa.md` |
 | `/g/:grupo/pessoas/:pessoa` | `FichaPessoa.tsx` | todos do grupo e o Núcleo | `encontrar-uma-pessoa.md` |
 | `/g/:grupo/pessoas/nova`, `/:pessoa/editar` | `FormularioPessoa.tsx` | quem edita | `cadastrar-ou-editar-ficha.md` |
-| `/g/:grupo/pessoas/importar` | `Importar.tsx` (+ `EscolhaFormulario.tsx`) | quem edita | `importar-planilha.md`, `modelo-formulario-retiro.md` |
+| `/g/:grupo/pessoas/importar` | `Importar.tsx` (+ `EscolhaFormulario.tsx`), aberta pelo cartão **Importar planilha** de Dados (`modulos/dados-aparelho/`) | quem edita | `importar-planilha.md`, `modelo-formulario-retiro.md` |
 | `/g/:grupo/pessoas/planilhas` | `Planilhas.tsx` | quem edita | `conectar-planilha.md` |
 
 ## Dados
