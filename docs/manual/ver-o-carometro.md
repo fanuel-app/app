@@ -30,7 +30,14 @@ atualizado_em: 2026-12-18
 
 **Pronto!** As fotos aparecem em grade, com o nome e o apelido embaixo.
 
-**Para imprimir:** toque em **Imprimir carômetro**. Cada salinha (ou célula, ou ministério) começa numa página nova. Para ter um PDF, escolha **Salvar como PDF** na janela de impressão.
+## Imprimir
+
+1. Toque em **Imprimir carômetro**. O botão mostra **Preparando as fotos…** enquanto carrega todas. Não precisa descer a tela antes.
+2. Para ter um PDF, escolha **Salvar como PDF**.
+
+**Pronto!** Cada salinha (ou célula, ou ministério) começa numa folha nova.
+
+Use o botão do app: imprimindo pelo menu do navegador, algumas fotos podem sair em branco.
 
 ## Ajustar uma foto
 

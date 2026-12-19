@@ -37,6 +37,7 @@ export function Carometro({ grupo }: { grupo: SlugGrupo | null }) {
   const [busca, setBusca] = useState('');
   const [ajustando, setAjustando] = useState(false);
   const [ajustar, setAjustar] = useState<PessoaCarometro | null>(null);
+  const [preparando, setPreparando] = useState(false);
   const idsEscolhidos = escolhidos?.ids;
 
   useEffect(() => {
@@ -79,6 +80,16 @@ export function Carometro({ grupo }: { grupo: SlugGrupo | null }) {
   const participantes = grupo ? NOME_PARTICIPANTE[grupo].varios : '';
   const nomeQuem: Record<QuemAparece, string> = { turma: participantes, equipe: 'Servos', todos: `${participantes} e servos` };
   const descricao = grupo ? `Foto, nome e apelido de quem é ${doGrupo(grupo)} em ${ano}.` : `Foto, nome e apelido. Casa, salinha, célula e ministério de ${ano}.`;
+
+  // As fotos só carregam quando aparecem na tela: antes de imprimir, busca todas (e não espera para sempre).
+  const imprimir = async () => {
+    setPreparando(true);
+    const fotos = [...document.querySelectorAll<HTMLImageElement>('.carometro__secao img')];
+    const carregadas = Promise.allSettled(fotos.map((f) => { f.loading = 'eager'; return f.decode(); }));
+    await Promise.race([carregadas, new Promise((pronto) => setTimeout(pronto, 30_000))]);
+    setPreparando(false);
+    window.print();
+  };
 
   return (
     <div className="tela carometro">
@@ -135,7 +146,7 @@ export function Carometro({ grupo }: { grupo: SlugGrupo | null }) {
                       {modoAjuste ? 'Terminar ajustes' : 'Ajustar fotos'}
                     </Botao>
                   )}
-                  <Botao variante="secundario" onClick={() => window.print()}>Imprimir carômetro</Botao>
+                  <Botao variante="secundario" disabled={preparando} onClick={imprimir}>{preparando ? 'Preparando as fotos…' : 'Imprimir carômetro'}</Botao>
                 </span>
               </nav>
               {modoAjuste && <p className="apoio nao-imprimir" role="status">Toque em quem tem foto para ajustar.</p>}
