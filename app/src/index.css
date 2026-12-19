@@ -471,6 +471,11 @@ button { font: inherit; }
   .carometro__secao:first-of-type { break-before: auto; }
   .carometro__cartao { break-inside: avoid; }
 }
+/* Em pé, 3 × 3 por folha. A altura da foto é fixa para caberem 3 fileiras, nunca 4, em A4 e em Carta. */
+@media print and (orientation: portrait) {
+  .carometro__grade { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .carometro__foto { width: 52.8mm; justify-self: center; }
+}
 .lista-servos__ficha { justify-self: start; }
 
 /* ---------- Ajuda: artigos do manual ---------- */

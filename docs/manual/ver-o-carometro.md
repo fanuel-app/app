@@ -33,7 +33,8 @@ atualizado_em: 2026-12-18
 ## Imprimir
 
 1. Toque em **Imprimir carômetro**. O botão mostra **Preparando as fotos…** enquanto carrega todas. Não precisa descer a tela antes.
-2. Para ter um PDF, escolha **Salvar como PDF**.
+2. Na janela de impressão, deixe em **Retrato** (em pé): saem 3 fileiras de 3 fotos por folha. Deitado, saem 6 fotos por linha.
+3. Para ter um PDF, escolha **Salvar como PDF**.
 
 **Pronto!** A primeira folha é a capa, na cor do grupo, com o nome do grupo, o ano e o que está escolhido (por exemplo, **Crismandos · por salinha**). Depois, cada salinha (ou célula, ou ministério) começa numa folha nova.
 
