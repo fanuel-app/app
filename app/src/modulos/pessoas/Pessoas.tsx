@@ -118,7 +118,6 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
 
       {editar && (
         <div className="linha-botoes">
-          <Link to="importar" className="voltar"><Icone nome="upload" />Importar planilha</Link>
           <Link to="planilhas" className="voltar"><Icone nome="trocar" />Planilhas conectadas</Link>
           <Link to="conferir" className="voltar"><Icone nome="pessoas" />Repetidas e irmãos</Link>
         </div>
@@ -199,8 +198,8 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
         <p className="carregando">Carregando…</p>
       ) : pessoas.length === 0 ? (
         <EstadoVazio icone="pessoas" titulo={`Ninguém ${doGrupo(grupo)} em ${ano} ainda`}
-          acao={editar ? <Link to="importar" className="fnl-btn fnl-btn--principal">Importar planilha</Link> : undefined}>
-          {editar ? 'Importe as respostas do formulário de inscrição ou cadastre as pessoas uma a uma.' : 'Quando a coordenação cadastrar as pessoas, elas aparecem aqui.'}
+          acao={editar ? <Link to="/dados" className="fnl-btn fnl-btn--principal">Ir para Dados</Link> : undefined}>
+          {editar ? 'Importe as respostas do formulário de inscrição em Dados ou cadastre as pessoas uma a uma.' : 'Quando a coordenação cadastrar as pessoas, elas aparecem aqui.'}
         </EstadoVazio>
       ) : (
         <>

@@ -91,7 +91,8 @@ export function Moldura({ grupo, children }: { grupo: SlugGrupo | null; children
         <AvisoDemonstracao />
         <AvisoAtualizacao />
         <main className="app-conteudo" id="conteudo">{children}</main>
-        <BarraInferior itens={itens} />
+        {/* Nos grupos, o menu lateral põe Dados à parte; no celular ele entra em Mais. */}
+        <BarraInferior itens={grupo ? [...itens, { para: '/dados', rotulo: 'Dados', icone: 'dados' }] : itens} />
       </div>
     </div>
   );
