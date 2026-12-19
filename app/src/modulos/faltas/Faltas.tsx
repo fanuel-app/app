@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAvisoTemporario } from '../../design-system/avisoTemporario';
-import { Aviso, Botao, EstadoVazio } from '../../design-system/componentes';
+import { Aviso, Botao, EstadoVazio, Filtros } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { buscaCombina } from '../../core/importacao/texto';
@@ -63,7 +63,8 @@ export function Faltas({ grupo }: { grupo: SlugGrupo }) {
           );
         })}
       </div>
-      <section className="cartao filtros" aria-label="Busca e filtros">
+      <Filtros resumo={[quem === 'contatar' ? 'Quem falta contatar' : 'Todos', divisao !== 'todas' && divisao, servo !== 'todos' && (servo === 'nenhum' ? 'sem acompanhante' : servos.find((x) => x.id === servo)?.nome), busca.trim() && `busca “${busca.trim()}”`]}
+        aoLimpar={busca || divisao !== 'todas' || servo !== 'todos' || quem !== 'contatar' ? () => { setBusca(''); setDivisao('todas'); setServo('todos'); setQuem('contatar'); } : undefined}>
         <label className="fnl-campo filtros__busca" htmlFor="busca-faltas"><span className="fnl-campo__rotulo">Buscar pelo nome</span>
           <input id="busca-faltas" type="search" className="fnl-campo__entrada" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Ex.: Ana Souza" autoComplete="off" /></label>
         <label className="fnl-campo" htmlFor="quem-faltas"><span className="fnl-campo__rotulo">Mostrar</span>
@@ -82,7 +83,7 @@ export function Faltas({ grupo }: { grupo: SlugGrupo }) {
               <option value="todos">Todos</option><option value="nenhum">Ninguém</option>{servos.map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}
             </select></label>
         )}
-      </section>
+</Filtros>
 
       <p className="apoio" role="status"><strong>{visiveis.length}</strong> {visiveis.length === 1 ? 'pessoa' : 'pessoas'}{faixa ? ` em “${faixas.find((f) => f.chave === faixa)?.nome}”` : ''}</p>
       {visiveis.length === 0 ? (

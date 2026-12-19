@@ -3,7 +3,7 @@ titulo: Como encontrar uma pessoa
 perfis: [coord_ministerio, coord_geral, nucleo]
 telas: [/g/:grupo/pessoas, /g/:grupo/pessoas/:pessoa]
 video: "não tem"
-atualizado_em: 2026-12-10
+atualizado_em: 2026-12-18
 ---
 
 # Como encontrar uma pessoa
@@ -15,11 +15,11 @@ atualizado_em: 2026-12-10
 ## Passo a passo
 
 1. Abra **Pessoas** no menu.
-2. Digite o nome em **Buscar pelo nome**. Vale só o começo, sem acento ou com uma letra errada.
+2. Toque em **Buscar e filtrar** e digite o nome em **Buscar pelo nome**. Vale só o começo, sem acento ou com uma letra errada.
 
 ![A busca com um nome digitado e as pessoas encontradas](img/encontrar-uma-pessoa-1.jpg)
 
-3. Para ver um grupo de pessoas, use **Quem**, **Situação**, **Casa** e **Ano escolar**. No celular, toque antes em **Filtros**.
+3. Para ver um grupo de pessoas, use **Quem**, **Situação**, **Casa** e **Ano escolar**, no mesmo quadro. Fechado, o quadro mostra ao lado do botão o que está ligado; **Limpar filtros** volta a mostrar todos.
 
 ![Os filtros abertos: Quem, Situação e Casa](img/encontrar-uma-pessoa-2.jpg)
 

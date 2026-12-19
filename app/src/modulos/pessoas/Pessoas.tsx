@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAvisoTemporario } from '../../design-system/avisoTemporario';
-import { Aviso, Botao, EstadoVazio, Seletor } from '../../design-system/componentes';
+import { Aviso, Botao, EstadoVazio, Filtros, Seletor } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { baixarArquivo } from '../../core/arquivos';
@@ -46,7 +46,6 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
   const [pessoas, setPessoas] = useState<PessoaLista[] | null>(null);
   const [f, setF] = useState<Filtros>(INICIAL);
   const [mostrar, setMostrar] = useState(POR_PAGINA);
-  const [verFiltros, setVerFiltros] = useState(false);
   const [visoes, setVisoes] = useState<Visao[]>(() => lerVisoes(grupo));
   const [nomeVisao, setNomeVisao] = useState<string | null>(null);
   const [apagada, setApagada] = useAvisoTemporario((local.state as { apagada?: { id: string; nome: string } } | null)?.apagada);
@@ -158,17 +157,14 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
         </div>
       )}
 
-      <section className="cartao filtros" aria-label="Busca e filtros">
+      <Filtros resumo={[f.busca.trim() && `busca “${f.busca.trim()}”`, f.vinculo !== INICIAL.vinculo && { todos: '', turma: turma.varios, equipe: 'Equipe (servos)', retiro: 'Em retiros do ano' }[f.vinculo], f.situacao !== INICIAL.situacao && (f.situacao === 'sairam' ? 'Só quem saiu' : 'Todas as situações'), f.anoEscolar !== INICIAL.anoEscolar && f.anoEscolar, f.casa !== INICIAL.casa && f.casa]}
+        aoLimpar={mudou ? () => setF(INICIAL) : undefined}>
         <label className="fnl-campo filtros__busca" htmlFor="busca-pessoa">
           <span className="fnl-campo__rotulo">Buscar pelo nome</span>
           <input id="busca-pessoa" className="fnl-campo__entrada" type="search" value={f.busca} onChange={(e) => set('busca', e.target.value)}
             placeholder="Ex.: Ana Souza" autoComplete="off" />
           <span className="fnl-campo__ajuda">Pode digitar só o começo ou com erro: “gabriella” acha “Gabriela”.</span>
         </label>
-        <button type="button" className="fnl-btn fnl-btn--secundario filtros__alternar" aria-expanded={verFiltros} onClick={() => setVerFiltros((v) => !v)}>
-          {verFiltros ? 'Esconder filtros' : `Filtros${ativos ? ` (${ativos})` : ''}`}
-        </button>
-        <div className={`filtros__mais${verFiltros ? ' filtros__mais--aberto' : ''}`}>
           <Seletor id="f-vinculo" rotulo="Quem" valor={f.vinculo} aoMudar={(v) => set('vinculo', v as Filtros['vinculo'])}
             opcoes={[['todos', 'Todo mundo'], ['turma', turma.varios], ['equipe', 'Equipe (servos)'], ['retiro', 'Em retiros do ano']]} />
           <Seletor id="f-situacao" rotulo="Situação" valor={f.situacao} aoMudar={(v) => set('situacao', v as Filtros['situacao'])}
@@ -180,9 +176,7 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
           {casas.length > 0 && (
             <Seletor id="f-casa" rotulo="Casa" valor={f.casa} aoMudar={(v) => set('casa', v)} opcoes={[['todas', 'Todas as casas'], ...casas.map((c) => [c, c] as [string, string])]} />
           )}
-        </div>
         <div className="linha-botoes">
-          {mudou && <button type="button" className="fnl-btn fnl-btn--discreto" onClick={() => setF(INICIAL)}>Limpar filtros</button>}
           {ativos > 0 && nomeVisao === null && <button type="button" className="fnl-btn fnl-btn--discreto" onClick={() => setNomeVisao('')}>Salvar esta visão</button>}
         </div>
         {nomeVisao !== null && (
@@ -198,7 +192,7 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
             </div>
           </form>
         )}
-      </section>
+</Filtros>
 
       {!pessoas ? (
         <p className="carregando">Carregando…</p>

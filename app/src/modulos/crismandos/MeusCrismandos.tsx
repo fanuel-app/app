@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAvisoTemporario } from '../../design-system/avisoTemporario';
-import { Aviso, Botao, EstadoVazio } from '../../design-system/componentes';
+import { Aviso, Botao, EstadoVazio, Filtros } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { buscaCombina } from '../../core/importacao/texto';
@@ -68,12 +68,13 @@ export function MeusCrismandos({ grupo }: { grupo: SlugGrupo }) {
             <div className="fnl-kpi"><div className="fnl-kpi__rotulo">Na sua lista</div><div className="fnl-kpi__valor">{meus.length}</div></div>
             <div className="fnl-kpi"><div className="fnl-kpi__rotulo">A contatar</div><div className="fnl-kpi__valor">{aContatar}</div><div className={`fnl-kpi__contexto${aContatar ? ' fnl-kpi__contexto--alerta' : ''}`}>por causa de faltas</div></div>
           </section>
-          <section className="cartao filtros" aria-label="Busca e filtros">
+          <Filtros resumo={[quem === 'contatar' ? 'Quem falta contatar' : 'Todos', busca.trim() && `busca “${busca.trim()}”`]}
+            aoLimpar={busca || quem !== 'todos' ? () => { setBusca(''); setQuem('todos'); } : undefined}>
             <label className="fnl-campo filtros__busca" htmlFor="busca-meus"><span className="fnl-campo__rotulo">Buscar pelo nome</span>
               <input id="busca-meus" type="search" className="fnl-campo__entrada" value={busca} onChange={(e) => setBusca(e.target.value)} autoComplete="off" /></label>
             <label className="fnl-campo" htmlFor="quem-meus"><span className="fnl-campo__rotulo">Mostrar</span>
               <select id="quem-meus" className="fnl-campo__entrada" value={quem} onChange={(e) => setQuem(e.target.value as 'todos')}><option value="todos">Todos</option><option value="contatar">Quem falta contatar</option></select></label>
-          </section>
+</Filtros>
           {visiveis.length === 0 ? <EstadoVazio icone="check" titulo={busca.trim() ? 'Ninguém com esse nome na sua lista' : 'Ninguém a contatar'}>{busca.trim() ? 'Confira o nome.' : 'Tudo em dia por aqui.'}</EstadoVazio> : (
             <ul className="lista-servos lista-pessoas">
               {visiveis.map((x) => (
