@@ -93,6 +93,8 @@ button { font: inherit; }
 /* Servos (Núcleo): filtros, segmentações e lista expansível */
 .filtros-caixa { display: grid; gap: var(--space-3); }
 .filtros-caixa__barra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+/* Com outro botão ao lado, os dois precisam caber na largura do celular. */
+.filtros-caixa__barra--com-acao > .fnl-btn { padding-inline: var(--space-3); }
 .filtros { grid-template-columns: 1fr; align-items: end; }
 .filtros .fnl-campo { max-width: none; }
 .filtros__marcar { display: flex; align-items: center; gap: var(--space-2); min-height: var(--toque-minimo); font: 500 15px/20px var(--font-ui); color: var(--ink); cursor: pointer; }

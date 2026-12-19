@@ -3,7 +3,7 @@ titulo: Como conferir repetidas e irmãos
 perfis: [coord_geral, coord_ministerio]
 telas: [/g/:grupo/pessoas/conferir, /g/:grupo/pessoas/:pessoa]
 video: "não tem"
-atualizado_em: 2026-12-10
+atualizado_em: 2026-12-18
 ---
 
 # Como conferir repetidas e irmãos

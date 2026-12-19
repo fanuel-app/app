@@ -9,6 +9,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 ## [Não lançado]
 
 ### Para quem usa
+- **Tela Pessoas mais limpa:** **Nova pessoa** fica ao lado de **Buscar e filtrar**, e **Planilhas conectadas** e **Repetidas e irmãos** viraram links pequenos logo abaixo do título.
 - **Capa no carômetro impresso:** a primeira folha vem na cor do grupo, com o nome, o ano e o que está escolhido.
 - **Fotos maiores na impressão:** em pé, são 3 fileiras de 3 fotos por folha.
 - **Imprimir sem descer a tela:** o botão **Imprimir carômetro** carrega todas as fotos antes.

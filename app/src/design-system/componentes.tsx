@@ -127,13 +127,14 @@ export function Seletor({ id, rotulo, valor, aoMudar, opcoes }: { id: string; ro
  * Busca e filtros de uma lista, fechados atrás de um botão. Fechado, o `resumo` diz o que está ligado;
  * passe `aoLimpar` quando houver o que limpar.
  */
-export function Filtros({ resumo, aoLimpar, abertoSempre, children }: { resumo: (string | false | null | undefined)[]; aoLimpar?: () => void; abertoSempre?: boolean; children: ReactNode }) {
+export function Filtros({ acao, resumo, aoLimpar, abertoSempre, children }: { acao?: ReactNode; resumo: (string | false | null | undefined)[]; aoLimpar?: () => void; abertoSempre?: boolean; children: ReactNode }) {
   const [aberto, setAberto] = useState(false);
   const ver = aberto || !!abertoSempre;
   const ligados = resumo.filter(Boolean).join(' · ');
   return (
     <div className="filtros-caixa nao-imprimir">
-      <div className="filtros-caixa__barra">
+      <div className={acao ? 'filtros-caixa__barra filtros-caixa__barra--com-acao' : 'filtros-caixa__barra'}>
+        {acao}
         <button type="button" className="fnl-btn fnl-btn--secundario" aria-expanded={ver} onClick={() => setAberto(!ver)}>
           <Icone nome="busca" />{ver ? 'Esconder busca e filtros' : 'Buscar e filtrar'}
         </button>
