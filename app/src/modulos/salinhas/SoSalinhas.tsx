@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Carregando } from '../../design-system/componentes';
 import { useApp } from '../../core/contexto';
-import { doGrupo, type SalinhasDoAno, type SlugGrupo } from '../../core/dados/tipos';
+import type { SalinhasDoAno, SlugGrupo } from '../../core/dados/tipos';
 import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import { useBusca } from '../../core/useBusca';
 import { Salinhas } from './Salinhas';
@@ -16,7 +16,7 @@ export function SoSalinhas({ grupo }: { grupo: SlugGrupo }) {
   if (!info || info.chave !== chave) return <Carregando falhou={falhou} oQue="as salinhas" />;
   return (
     <div className="tela inscricoes">
-      <CabecalhoPagina titulo="Salinhas">Os subgrupos da catequese {doGrupo(grupo)} em {ano}: nomes, catequistas e crismandos.</CabecalhoPagina>
+      <CabecalhoPagina titulo="Salinhas" />
       <Salinhas grupo={grupo} info={info} />
     </div>
   );

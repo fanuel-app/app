@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAvisoTemporario } from '../../design-system/avisoTemporario';
-import { Aviso, AvisoDesfazer, Botao, CampoBusca, EstadoVazio, Filtros, Seletor } from '../../design-system/componentes';
+import { Aviso, AvisoDesfazer, Botao, CampoBusca, EstadoVazio, Filtros, MaisOpcoes, Seletor } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { textoDoErro } from '../../core/erros';
@@ -48,6 +48,7 @@ export function Salinhas({ grupo, info }: { grupo: SlugGrupo; info: SalinhasDoAn
   const [equilibrar, setEquilibrar] = useState<Equilibrio>({ genero: true, idade: true, escola: true, irmaos: true });
   const [novoNome, setNovoNome] = useState('');
   const [criando, setCriando] = useState(false);
+  const [ajustar, setAjustar] = useState<boolean | null>(null);
   const [feito, setFeito] = useAvisoTemporario<{ texto: string; desfazer: () => Promise<unknown> }>();
   const [erro, setErro] = useState<string | null>(null);
   // Irmãos confirmados e os que o app suspeita (mesmo contato ou responsável): separar à toa não custa nada.
@@ -56,7 +57,7 @@ export function Salinhas({ grupo, info }: { grupo: SlugGrupo; info: SalinhasDoAn
     dados.comparacao(grupo, ano).then((c) => { if (vivo) setFamilias(semelhantes(c).familias.map((f) => f.pessoas.map((p) => p.id))); });
     return () => { vivo = false; };
   }, [dados, grupo, ano]);
-  useEffect(() => { setErro(null); setFeito(null); setCriando(false); }, [grupo, ano, setFeito]);
+  useEffect(() => { setErro(null); setFeito(null); setCriando(false); setAjustar(null); }, [grupo, ano, setFeito]);
 
   const executar: Executar = async (texto, acao) => {
     setErro(null);
@@ -157,58 +158,70 @@ export function Salinhas({ grupo, info }: { grupo: SlugGrupo; info: SalinhasDoAn
   }
 
   const trocar = (k: keyof Equilibrio) => setEquilibrar((x) => ({ ...x, [k]: !x[k] }));
+  // Enquanto falta dividir alguém, a divisão fica aberta; depois, recolhida.
+  const ajustando = ajustar ?? sem.length > 0;
   return (
     <div className="tela salinhas">
       {avisos}
-      {info.crismandos.length === 0 ? (
+      <div className="pessoas-topo">
+        <p className="apoio" style={{ margin: 0 }}>
+          {!total ? quantasSalinhas : nenhum ? `${pessoas(total)} para dividir em ${quantasSalinhas}` : sem.length ? `${sem.length === 1 ? 'Falta' : 'Faltam'} ${sem.length} de ${pessoas(total)}` : `${pessoas(total)} em ${quantasSalinhas}`}
+        </p>
+        <MaisOpcoes>
+          <button type="button" onClick={() => setCriando(true)}><Icone nome="mais" />Nova salinha</button>
+          <button type="button" onClick={() => window.print()}><Icone nome="baixar" />Imprimir listas</button>
+          <Link to={`/g/${grupo}/pessoas?ver=fotos`}><Icone nome="equipe" />Ver no carômetro</Link>
+        </MaisOpcoes>
+      </div>
+      {criando && <section className="cartao">{formNova}</section>}
+
+      {total === 0 ? (
         <Aviso tipo="info" titulo={`Ainda não há crismandos em ${ano}`}>Quando as inscrições entrarem na turma, divida-os aqui.</Aviso>
       ) : (
-        <section className="cartao" aria-label="Divisão">
-          <h2 className="titulo-3" style={{ margin: 0 }}>Divisão dos crismandos</h2>
-          <p className="apoio">
-            {nenhum ? `Ainda não divididos: ${pessoas(total)} para ${quantasSalinhas}.`
-              : sem.length ? `Faltam ${sem.length} de ${total}: ainda estão sem salinha.`
-                : `Divididos: ${pessoas(total)} em ${quantasSalinhas}.`}
-          </p>
-          <div className="salinhas__passo">
-            <span className="sobretitulo">Tamanho das salinhas</span>
-            <Tamanhos info={info} executar={executar} />
-          </div>
-          <Grupinhos grupo={grupo} info={info} executar={executar} />
-          <div className="salinhas__passo">
-            <span className="sobretitulo">Equilibrar na divisão</span>
-            <div className="opcoes" role="group" aria-label="O que equilibrar">
-              {EQUILIBRIOS.map(([k, t]) => (
-                <button key={k} type="button" className={`opcoes__item${equilibrar[k] ? ' opcoes__item--marcado' : ''}`} aria-pressed={equilibrar[k]} onClick={() => trocar(k)}>
-                  {equilibrar[k] && <Icone nome="check" />}{t}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="salinhas__passo">
-            <div className="linha-botoes">
-              {nenhum && <Botao onClick={() => dividir(false)}>Dividir salinhas</Botao>}
-              {!nenhum && sem.length > 0 && <Botao onClick={() => dividir(false)}>Colocar {sem.length === 1 ? 'quem falta' : `os ${sem.length} que faltam`}</Botao>}
-              {!nenhum && sem.length > 0 && <Botao variante="secundario" onClick={() => setAberta(SEM)}>Ver quem falta</Botao>}
-              {!nenhum && <Botao variante="secundario" icone="trocar" onClick={() => dividir(true)}>Dividir salinhas de novo</Botao>}
-            </div>
-            <p className="apoio">
-              {nenhum ? 'O app sorteia os crismandos. Ninguém muda de salinha até você tocar no botão.'
-                : 'Dividir de novo sorteia todo mundo outra vez, e as trocas feitas à mão se perdem. Logo depois dá para Desfazer.'}
-            </p>
-          </div>
-          {!nenhum && <Achar info={info} vinculos={vinculos} mover={mover} />}
-        </section>
+        <ul className="cartao salinhas__lista" aria-label="Divisão">
+          <li className="salinhas__item">
+            <button type="button" className="salinhas__cabecalho salinhas__cabecalho--acao" aria-expanded={ajustando} onClick={() => setAjustar(!ajustando)}>
+              {sem.length ? 'Dividir os crismandos' : 'Ajustar a divisão'}<Icone nome="seta" />
+            </button>
+            {ajustando && (
+              <div className="salinhas__dentro">
+                {!nenhum && <Achar info={info} vinculos={vinculos} mover={mover} />}
+                <div className="salinhas__passo">
+                  <span className="sobretitulo">Tamanho das salinhas</span>
+                  <Tamanhos info={info} executar={executar} />
+                </div>
+                <Grupinhos grupo={grupo} info={info} executar={executar} />
+                <div className="salinhas__passo">
+                  <span className="sobretitulo">Equilibrar na divisão</span>
+                  <div className="opcoes" role="group" aria-label="O que equilibrar">
+                    {EQUILIBRIOS.map(([k, t]) => (
+                      <button key={k} type="button" className={`opcoes__item${equilibrar[k] ? ' opcoes__item--marcado' : ''}`} aria-pressed={equilibrar[k]} onClick={() => trocar(k)}>
+                        {equilibrar[k] && <Icone nome="check" />}{t}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="salinhas__passo">
+                  <div className="linha-botoes">
+                    {nenhum && <Botao onClick={() => dividir(false)}>Dividir salinhas</Botao>}
+                    {!nenhum && sem.length > 0 && <Botao onClick={() => dividir(false)}>Colocar {sem.length === 1 ? 'quem falta' : `os ${sem.length} que faltam`}</Botao>}
+                    {!nenhum && sem.length > 0 && <Botao variante="secundario" onClick={() => setAberta(SEM)}>Ver quem falta</Botao>}
+                    {!nenhum && <Botao variante="secundario" icone="trocar" onClick={() => dividir(true)}>Dividir de novo</Botao>}
+                  </div>
+                  <p className="apoio">
+                    {nenhum ? 'O app sorteia os crismandos. Dá para desfazer.' : 'Dividir de novo sorteia todo mundo, e as trocas feitas à mão se perdem.'}
+                  </p>
+                </div>
+              </div>
+            )}
+          </li>
+          {comObservacao.length > 0 && (
+            <li className="salinhas__item">
+              <button type="button" className="salinhas__cabecalho salinhas__cabecalho--acao" onClick={() => setAberta(OBSERVACOES)}>{comObservacao.length} com observação<Icone nome="seta" /></button>
+            </li>
+          )}
+        </ul>
       )}
-
-      {comObservacao.length > 0 && (
-        <section className="cartao" aria-label="Observações">
-          <h2 className="titulo-3" style={{ margin: 0 }}>{pessoas(comObservacao.length)} com observação</h2>
-          <p className="apoio">A salinha mostra a resposta de cada um. Você pode encurtar o texto ou não mostrar.</p>
-          <div className="linha-botoes"><Botao variante="secundario" icone="editar" onClick={() => setAberta(OBSERVACOES)}>Ver e editar observações</Botao></div>
-        </section>
-      )}
-
       <ul className="cartao salinhas__lista" aria-label="Salinhas">
         {info.salinhas.map((s) => (
           <Linha key={s.id} info={info} salinha={s} vinculos={vinculos} mover={mover} editar={() => setAberta(s.id)}
@@ -216,17 +229,11 @@ export function Salinhas({ grupo, info }: { grupo: SlugGrupo; info: SalinhasDoAn
         ))}
       </ul>
 
-      {(criando ? <section className="cartao">{formNova}</section> : <div className="linha-botoes"><Botao variante="secundario" icone="mais" onClick={() => setCriando(true)}>Nova salinha</Botao></div>)}
       {!info.equipe.length && (
         <Aviso tipo="info" titulo={`A equipe de ${ano} ainda está vazia`} acao={perfil && podeEditarEquipe(perfil, grupo) ? <Link to={`/g/${grupo}/equipe`} className="fnl-btn fnl-btn--secundario">Abrir Servos</Link> : undefined}>
           Os catequistas são escolhidos entre quem está na equipe.
         </Aviso>
       )}
-      <div className="linha-botoes">
-        <Botao variante="discreto" icone="baixar" onClick={() => window.print()}>Imprimir listas</Botao>
-        <Link to={`/g/${grupo}/pessoas?ver=fotos`} className="fnl-btn fnl-btn--discreto"><Icone nome="equipe" />Ver no carômetro</Link>
-      </div>
-
       <div className="salinhas__impressao">
         {info.salinhas.map((s) => (
           <section key={s.id}>

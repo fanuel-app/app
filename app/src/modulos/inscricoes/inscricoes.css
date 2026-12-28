@@ -11,3 +11,8 @@
 
 .inscricoes__inscrito { display: flex; align-items: center; gap: var(--space-2); min-height: var(--toque-minimo); margin: 0; color: var(--success); font: 600 16px/22px var(--font-ui); }
 .inscricoes__inscrito svg { width: 20px; height: 20px; }
+
+.inscricoes__idade { display: flex; align-items: center; gap: var(--space-1); margin: 0; }
+.inscricoes__idade .equipe__mais { color: var(--fanuel-azul); }
+/* No celular, os quatro botões cabem em duas linhas. */
+.inscricoes .lista-servos__detalhe .linha-botoes .fnl-btn { padding-inline: var(--space-3); }

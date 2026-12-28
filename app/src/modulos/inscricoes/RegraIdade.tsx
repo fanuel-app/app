@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Aviso, Botao } from '../../design-system/componentes';
+import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import type { RegraInscricao, SlugGrupo } from '../../core/dados/tipos';
 import type { Conferencia } from './carregar';
@@ -20,14 +21,22 @@ export function RegraIdade({ grupo, conferencia, fazer }: { grupo: SlugGrupo; co
     setForm({ min: r?.idadeMinima?.toString() ?? '', max: r?.idadeMaxima?.toString() ?? '', dia: r?.idadeCompletaAte ?? '' });
   };
 
+  if (!form && regra) {
+    return (
+      <p className="apoio inscricoes__idade">
+        {descreverRegra(regra)}
+        <button type="button" className="equipe__mais" aria-label="Mudar a regra de idade" title="Mudar a regra de idade" onClick={abrir}><Icone nome="editar" /></button>
+      </p>
+    );
+  }
   if (!form) {
     return (
       <section className="cartao" aria-label="Regra de idade">
         <h2 className="titulo-3" style={{ margin: 0 }}>Regra de idade de {ano}</h2>
         <p className="apoio">
-          {regra ? descreverRegra(regra) : sugestao ? `Ainda não há regra para ${ano}. Em ${regraAnterior!.ano} era: ${descreverRegra(regraAnterior!.regra)} Confira e salve.` : 'Sem regra: a idade não é conferida.'}
+          {sugestao ? `Ainda não há regra para ${ano}. Em ${regraAnterior!.ano} era: ${descreverRegra(regraAnterior!.regra)} Confira e salve.` : 'Sem regra: a idade não é conferida.'}
         </p>
-        <Botao variante={sugestao ? 'principal' : 'secundario'} icone="editar" onClick={abrir}>{regra ? 'Mudar regra' : sugestao ? `Conferir a regra de ${ano}` : 'Escrever a regra'}</Botao>
+        <div className="linha-botoes"><Botao variante={sugestao ? 'principal' : 'secundario'} icone="editar" onClick={abrir}>{sugestao ? `Conferir a regra de ${ano}` : 'Escrever a regra'}</Botao></div>
       </section>
     );
   }

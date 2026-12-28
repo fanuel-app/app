@@ -25,7 +25,7 @@ Os que têm `'inscricoes'` e `'salinhas'` em `modulos` (`core/dados/base.ts`): h
 - **Trocas casadas:** mudar quem já tem salinha para outra que tem gente sugere quem vem no lugar (`sugestoesDeTroca`; vários de uma vez, `trocasCasadas`), do mais parecido em gênero, idade e escola para o menos. Não sugere quem tem observação na salinha, quem encontraria um irmão nem quem quebraria um grupinho. Sempre dá para só mover.
 - **Grupinhos** (`regrasGrupinhos.ts`): `juntos`, `separar` ou `duplas` (a partir de 4; ímpar tem um trio). Entram antes do sorteio e não são trocados no equilíbrio. Uma pessoa pode estar em mais de um. Um bloco só passa do tamanho da salinha se ela não tiver `vagas`; se não couber, é dividido. A idade manda na salinha dos mais velhos: um bloco só vai para lá se todos tiverem idade para isso. Mudar à mão pode quebrar um grupinho, e a tela avisa.
 - **Irmãos:** os confirmados e os suspeitos de `modulos/pessoas/semelhantes.ts`.
-- Quem já tem salinha não muda, a não ser em **Refazer a divisão toda**.
+- Quem já tem salinha não muda, a não ser em **Dividir de novo**.
 - O que está aberto na tela fica no endereço (`ver`, `aberta`, `pessoa`), para a ficha voltar ao mesmo lugar.
 - Quem saiu da turma não aparece nem conta.
 - Catequistas vêm da equipe do ano; o ministério Catequese aparece primeiro.
