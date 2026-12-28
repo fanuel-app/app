@@ -8,7 +8,8 @@ import type {
   AlvoInscricao, AnotacaoInscricao, DecisaoInscricao, InscricaoPronta, InscricoesDoAno, NaoAceitaPorIdade, RegraInscricao, VoltaInscricoes,
   CandidatoEquipe, EquipeDoGrupo, LinhaEquipe, NovoMembro, PapelEquipe, PessoaMontagem, PessoaParaEquipe, ResumoEquipe,
 } from './tipos';
-import { ErroAmigavel, TURMA_DO_GRUPO } from './tipos';
+import { ErroAmigavel, TURMA_DO_GRUPO, type AnotacaoSalinha, type Grupinho, type LugarNaSalinha, type SalinhasDoAno, type VoltaSalinha,
+} from './tipos';
 import type { Comparacao, TipoConferencia } from './tipos';
 import { garantirBase, statusDeFalta } from './base';
 import { lerCopia } from './copia';
@@ -21,6 +22,7 @@ import * as equipe from './pglite-equipe';
 import * as chamadas from './pglite-chamada';
 import { hojeIso } from '../datas';
 import * as conexoes from './pglite-conexoes';
+import * as salinhas from './pglite-salinhas';
 import type { Dataset, Linha } from './seed-ficticio';
 
 // As mesmas migrations SQL que irão para o Supabase na fase B.
@@ -34,7 +36,7 @@ const NOMES_ANTIGOS: Record<string, string> = {
 /** Ordem de carga respeitando as chaves estrangeiras. */
 const ORDEM_TABELAS = [
   'grupos', 'anos', 'ministerios', 'pessoas', 'pessoas_documentos', 'responsaveis', 'consentimentos', 'equipe_membros',
-  'crisma_matriculas', 'grupo_participantes', 'casas', 'casa_membros', 'salinhas', 'salinha_membros', 'celulas', 'celula_membros',
+  'crisma_matriculas', 'grupo_participantes', 'casas', 'casa_membros', 'salinhas', 'salinha_membros', 'salinha_grupinhos', 'salinha_grupinho_pessoas', 'celulas', 'celula_membros',
   'eventos', 'presencas', 'avaliacoes_servo', 'participacoes', 'importacoes', 'importacao_itens',
   'planilhas_conectadas', 'planilha_respostas', 'contatos_familia', 'carteira_acompanhamento', 'pares_conferidos', 'inscricao_respostas',
   'filtros_salvos', 'regras_inscricao', 'inscricoes',
@@ -375,6 +377,17 @@ export class RepositorioPGliteLocal implements RepositorioDados {
   anotarInscricoes(planilhaId: string, pessoas: AnotacaoInscricao[], tratadas: string[]): Promise<void> { return inscricoes.anotarInscricoes(this.pg, planilhaId, pessoas, tratadas); }
 
   // ---------- Equipe e ministérios ----------
+  salinhas(grupo: SlugGrupo, ano: number): Promise<SalinhasDoAno> { return salinhas.salinhasDoAno(this.pg, grupo, ano); }
+  criarSalinhas(grupo: SlugGrupo, ano: number, nomes: string[]): Promise<string[]> { return salinhas.criarSalinhas(this.pg, grupo, ano, nomes); }
+  renomearSalinha(id: string, nome: string): Promise<void> { return salinhas.renomearSalinha(this.pg, id, nome); }
+  ajustarSalinha(id: string, ajuste: { vagas?: number | null; maisVelhos?: boolean }): Promise<void> { return salinhas.ajustarSalinha(this.pg, id, ajuste); }
+  apagarSalinha(id: string): Promise<VoltaSalinha> { return salinhas.apagarSalinha(this.pg, id); }
+  restaurarSalinha(volta: VoltaSalinha): Promise<void> { return salinhas.restaurarSalinha(this.pg, volta); }
+  salvarGrupinho(grupo: SlugGrupo, ano: number, g: Omit<Grupinho, 'id'> & { id?: string }): Promise<string> { return salinhas.salvarGrupinho(this.pg, grupo, ano, g); }
+  apagarGrupinho(id: string): Promise<void> { return salinhas.apagarGrupinho(this.pg, id); }
+  restaurarGrupinho(id: string): Promise<void> { return salinhas.restaurarGrupinho(this.pg, id); }
+  anotarParaSalinha(pessoaId: string, anotacao: AnotacaoSalinha): Promise<AnotacaoSalinha> { return salinhas.anotarParaSalinha(this.pg, pessoaId, anotacao); }
+  porNaSalinha(grupo: SlugGrupo, ano: number, itens: LugarNaSalinha[]): Promise<LugarNaSalinha[]> { return salinhas.porNaSalinha(this.pg, grupo, ano, itens); }
   equipeDoGrupo(grupo: SlugGrupo, ano: number): Promise<EquipeDoGrupo> { return equipe.equipeDoGrupo(this.pg, grupo, ano); }
   equipeDoAnoAnterior(grupo: SlugGrupo, ano: number): Promise<CandidatoEquipe[]> { return equipe.equipeDoAnoAnterior(this.pg, grupo, ano); }
   buscarParaEquipe(grupo: SlugGrupo, ano: number, texto: string): Promise<PessoaParaEquipe[]> { return equipe.buscarParaEquipe(this.pg, grupo, ano, texto); }

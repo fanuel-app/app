@@ -38,7 +38,7 @@ Termos usados **igualmente** nas telas, no código de domínio e em toda a docum
 | **Chamada** | Marcar quem faltou num encontro; quem fica sem marca está presente. **Só existe na Crisma e só a Secretaria faz** | `presencas` | "check", "registro de frequência" |
 | **Saiu** | Situação de quem deixou o grupo no ano (com data e motivo). Botão: "Marcar que saiu" (só na Crisma) | `status = 'desistente'` | "desistente" (na tela) |
 | **Crismando** | Pessoa matriculada na Crisma no ano | `crisma_matriculas` | "aluno" |
-| **Salinha** | Subgrupo fixo da catequese da Crisma, usado nos encontros de domingo em formato "salinhas". É conduzido por catequistas e é diferente da célula | `salinhas` | — |
+| **Salinha** | Subgrupo fixo da catequese da Crisma, usado nos encontros de domingo em formato "salinhas". É conduzido por catequistas e é diferente da célula. Montado no começo do ano em **Inscrições › Salinhas** | `salinhas` | — |
 | **Casa** | Divisão da turma da Crisma em 4 (Eucaristia, Juventude, Cruz, Virgem Maria), cada uma com Claro e Escuro. Usada no credenciamento, nos crachás (cores) e no controle de faltas | `casas` | "equipe" (já tem outro sentido) |
 | **Secrê** | Ministério da secretaria (forma usada no dia a dia) | ministério `secretaria` | — |
 | **Meus crismandos** (carteira) | Crismandos que um servo da secretaria acompanha | `carteira_acompanhamento` | — |
@@ -47,6 +47,8 @@ Termos usados **igualmente** nas telas, no código de domínio e em toda a docum
 | **Lote** | Faixa de preço da inscrição no retiro (1º lote, 2º lote) | `participacoes.lote` | — |
 | **Pregação** | Encontro de domingo da Crisma com todos juntos e uma pessoa falando | `eventos.formato = 'pregacao'` | — |
 | **Catequista** | Servo da Crisma que conduz uma salinha | `salinha_membros.funcao = 'catequista'` | "professor" |
+| **Grupinho** | Pessoas com uma regra na divisão das salinhas: ficar juntas, separadas ou em duplas | `salinha_grupinhos` | "panelinha" |
+| **Apoio** | Outro servo da equipe que ajuda numa salinha, sem ser catequista | `salinha_membros.funcao = 'apoio'` | "monitor" |
 | **Kerigma / Jovens Sarados** | Os dois retiros da Crisma, com esses nomes todo ano | `eventos.serie` | — |
 | **Pendência (de evento)** | Algo que cada participante precisa entregar ou fazer, como o envelope da família no retiro | `pendencias_evento` | "tarefa" |
 | **Contato com a família** | Ligação ou mensagem para os responsáveis, registrada na ficha | `contatos_familia` | — |

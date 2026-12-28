@@ -1,7 +1,7 @@
 // Perfis de acesso (docs/acessos/perfis-de-acesso.md).
 // Fase A: o perfil é só simulado pelo "Ver como". Esconder um botão NÃO é segurança:
 // na fase B a regra real fica no banco (RLS). Aqui decidimos apenas o que a tela mostra.
-import { temInscricoes } from '../dados/base';
+import { CONFIG, temInscricoes, temSalinhas } from '../dados/base';
 import { GRUPOS, TURMA_DO_GRUPO, nomeDoGrupo, temChamada, type SlugGrupo } from '../dados/tipos';
 
 // O Núcleo = todas as coordenações gerais dos grupos + o coordenador geral do Fanuel.
@@ -16,6 +16,7 @@ export const PERFIS_DEMONSTRACAO: { perfil: Perfil; descricao: string }[] = [
   { perfil: { tipo: 'coord_geral', grupo: 'crisma' }, descricao: 'Tudo da Crisma e as páginas do Núcleo' },
   { perfil: { tipo: 'coord_geral_fanuel' }, descricao: 'Núcleo: todos os grupos, servos e filtros' },
   { perfil: { tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'secretaria' }, descricao: 'Chamada, faltas e meus crismandos' },
+  { perfil: { tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'acolhida' }, descricao: 'Salinhas, pessoas e retiros' },
   { perfil: { tipo: 'coord_ministerio', grupo: 'perse', ministerio: 'secretaria' }, descricao: 'Pessoas, retiros e equipe do grupo' },
 ];
 
@@ -103,6 +104,13 @@ export function podeVerFaltas(p: Perfil, grupo: SlugGrupo): boolean {
 /** Inscrições (ver, decidir e mudar a regra de idade): secretaria e coordenação geral do grupo, e coordenação geral do Fanuel. */
 export function podeVerInscricoes(p: Perfil, grupo: SlugGrupo): boolean {
   return temInscricoes(grupo) && (p.tipo === 'coord_geral_fanuel' || (p.tipo === 'coord_geral' && p.grupo === grupo) || ehSecretariaDo(p, grupo));
+}
+
+/** Montar as salinhas: coordenação geral do grupo, coordenação geral do Fanuel e os ministérios da configuração do grupo (Secretaria e Acolhida). */
+export function podeMontarSalinhas(p: Perfil, grupo: SlugGrupo): boolean {
+  if (!temSalinhas(grupo)) return false;
+  if (p.tipo === 'coord_geral_fanuel') return true;
+  return p.grupo === grupo && (p.tipo === 'coord_geral' || !!CONFIG[grupo].salinhas_montadas_por?.includes(p.ministerio));
 }
 
 /** Ver a aba Equipe (a lista dos servos): só o Núcleo. A secretaria e as outras coordenações não veem. */

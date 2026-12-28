@@ -114,8 +114,10 @@ servo_pessoa_id, pessoa_id, grupo_id, ano_id, contexto (`geral` | `faltas` | `re
 
 ### `salinhas` e `salinha_membros` (Crisma)
 Os encontros de domingo da Crisma têm dois formatos: **pregação** (todos juntos, uma pessoa fala) ou **salinhas** (os crismandos se dividem em subgrupos fixos para a catequese).
-- `salinhas`: grupo_id, ano_id, nome (ex.: títulos de Nossa Senhora e de santos).
-- `salinha_membros`: salinha_id, pessoa_id, funcao (`catequista` | `crismando`).
+- `salinhas`: grupo_id, ano_id, nome (ex.: títulos de Nossa Senhora e de santos), `vagas` (quantos cabem; vazio = divide o resto) e `mais_velhos` (no máximo uma por ano).
+- A salinha mostra a `pessoas.observacoes`. `salinha_obs_lida` guarda a observação sobre a qual houve um ajuste: enquanto for igual, vale `salinha_resumo` (texto editado; nulo = não mostrar). Se a observação mudar, o ajuste deixa de valer. Fase B: a leitura de `observacoes` precisa de política por perfil (dado sensível de menores).
+- `salinha_membros`: salinha_id, pessoa_id, funcao (`catequista` | `apoio` | `crismando`).
+- `salinha_grupinhos`: grupo_id, ano_id, `regra` (`juntos` | `separar` | `duplas`); as pessoas ficam em `salinha_grupinho_pessoas` (grupinho_id, pessoa_id). Fase B: só quem monta as salinhas lê e muda.
 - Os **catequistas** são servos da equipe da Crisma. **A confirmar:** se "catequese" é um ministério próprio ou se os catequistas vêm de vários ministérios.
 - A chamada é feita **pela Secretaria** (por casa, em 2026), mesmo nos encontros em formato `salinhas`.
 

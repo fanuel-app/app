@@ -1,0 +1,58 @@
+/* Aba Salinhas, em Inscrições. Só tokens do design system. */
+.salinhas__lista { list-style: none; margin: 0; padding-block: 0; }
+.salinhas__item + .salinhas__item { border-top: 1px solid var(--border); }
+.salinhas__cabecalho { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; min-height: var(--toque-minimo); padding: var(--space-3) 0; background: none; border: 0; text-align: left; color: var(--ink); cursor: pointer; }
+.salinhas__cabecalho svg { flex: none; width: 24px; height: 24px; color: var(--fanuel-azul); }
+.salinhas__cabecalho[aria-expanded="true"] svg { transform: rotate(90deg); }
+.salinhas__identificacao { display: grid; min-width: 0; }
+.salinhas__dentro { display: grid; gap: var(--space-2); padding-bottom: var(--space-4); }
+.salinhas__dentro > p { margin: 0; }
+.salinhas__catequistas { list-style: none; margin: 0; padding: 0; }
+.salinhas__catequistas li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: var(--toque-minimo); border-top: 1px solid var(--border); }
+.salinhas__alerta { margin: 0; color: var(--warning); font-weight: 600; }
+/* Adicionar é ocasional: parece um link, não mais um campo. */
+.salinhas__adicionar.fnl-campo__entrada { justify-self: start; width: 15rem; max-width: 100%; height: var(--toque-minimo); padding-left: 0; border-color: transparent; background-color: transparent; color: var(--fanuel-azul); font: 600 14px/20px var(--font-ui); cursor: pointer; }
+.salinhas__lugar { width: auto; max-width: 100%; }
+/* O nome ocupa o espaço que sobra, para as caixinhas ficarem uma embaixo da outra. */
+.salinhas .equipe__linha > .equipe__pessoa { flex: 1 1 auto; }
+.salinhas__passo { display: grid; gap: var(--space-2); border-top: 1px solid var(--border); padding-top: var(--space-3); margin-top: var(--space-3); }
+.salinhas__passo > .apoio { margin: 0; }
+.salinhas__ajustes { display: grid; gap: var(--space-3); margin-bottom: var(--space-3); }
+.salinhas__tamanhos { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.salinhas__impressao { display: none; }
+.salinhas__cuidado { display: block; font: 600 15px/20px var(--font-ui); }
+.salinhas__observacoes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.salinhas__observacoes li { display: grid; gap: var(--space-2); }
+.salinhas__resposta { display: flex; align-items: flex-start; gap: var(--space-2); }
+.salinhas__resposta { padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3); border-radius: var(--radius-md); background: var(--surface-sunken); }
+.salinhas__resposta p { flex: 1; min-width: 0; min-height: var(--toque-minimo); display: flex; align-items: center; font: 600 17px/24px var(--font-ui); }
+/* Mostrar ou não é secundário: letra menor e sem moldura, para não disputar com a observação. */
+.salinhas__mostrar { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2); }
+.salinhas__mostrar p { margin: 0; }
+.salinhas__mostrar .fnl-btn { font-size: 14px; padding: 0; text-decoration: underline; }
+.salinhas__onde { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+/* As sugestões ocupam a linha inteira, abaixo do nome (e do link da ficha). */
+.salinhas__troca { flex: 1 0 100%; order: 1; display: grid; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface-sunken); }
+.salinhas__troca p { margin: 0; }
+.salinhas__grupinhos { list-style: none; margin: 0; padding: 0; }
+.salinhas__grupinhos > li { padding: var(--space-2) 0; }
+.salinhas__grupinhos > li + li { border-top: 1px solid var(--border); }
+.salinhas__grupinho { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.salinhas__nomes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+.salinhas__nomes .nome-pessoa { display: block; font-weight: 500; }
+.salinhas__pares { list-style: none; margin: 0; padding: 0; }
+.salinhas__pares li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--border); }
+.equipe__barra .salinhas__pares { max-height: 40vh; overflow-y: auto; }
+.salinhas__curto { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.salinhas__texto { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media print {
+  .inscricoes > :not(.salinhas), .salinhas > :not(.salinhas__impressao) { display: none !important; }
+  .salinhas__impressao { display: block; }
+  /* Uma folha por salinha, para entregar aos catequistas. */
+  body:has(.salinhas__impressao) .fnl-cab { display: none !important; }
+  .salinhas__impressao section + section { break-before: page; }
+  .salinhas__impressao h2, .salinhas__impressao p { margin: 0 0 var(--space-2); }
+  .salinhas__impressao ol { columns: 2; column-gap: var(--space-8); margin: var(--space-4) 0 0; padding-left: var(--space-8); font: 400 14px/20px var(--font-ui); }
+  .salinhas__impressao li { break-inside: avoid; padding-block: 2px; }
+}

@@ -11,6 +11,7 @@
 | `repositorio.ts` | Interface: `iniciar`, `estado`, `carregarFicticios`, `apagarTudo`, `resumoGrupo` |
 | `pglite-local.ts` | Adaptador da fase A: PGlite no navegador (`idb://fanuel`). Aplica as migrations de `db/migrations/` em ordem e registra cada uma em `_migrations` |
 | `copia.ts` | Confere o arquivo do "Importar tudo" (`lerCopia`): recusa o que não é cópia do app e a cópia sem nenhuma pessoa |
+| `pglite-salinhas.ts` | Salinhas da catequese: ler, criar, renomear, apagar e mover pessoas, com o que é preciso para o Desfazer |
 | `seed-ficticio.ts` | Gera dados **fictícios** determinísticos (semente fixa): 653 crismandos (544 ativos), 8 casas, 9 salinhas, 35 células, encontros de domingo, 2 retiros, equipes de todos os grupos. É carregado só quando usado (import dinâmico) |
 | `pglite-pessoas.ts` | Pessoas, ficha e importação (P1), usado por `pglite-local.ts` |
 | `tipos.ts` | Tipos de domínio e a lista de grupos |

@@ -3,7 +3,7 @@
 import { GRUPOS, type ConfigGrupo, type SlugGrupo, type StatusPresenca } from './tipos';
 
 export const CONFIG: Record<SlugGrupo, ConfigGrupo> = {
-  crisma: { paroquia: 'Paróquia Bom Jesus do Vale', retiro_com_inscricao: true, limite_faltas: 5, justificada_conta_desde: 2026, conferir_inscricoes_desde: 2027, chamada_por: 'casa', retiro_conta_como_encontro: true, alertas_faltas: { seguidas: 3, faixas: [5, 10] }, modulos: ['inscricoes', 'presenca', 'casas', 'salinhas', 'celulas', 'retiros'] },
+  crisma: { paroquia: 'Paróquia Bom Jesus do Vale', retiro_com_inscricao: true, limite_faltas: 5, justificada_conta_desde: 2026, conferir_inscricoes_desde: 2027, chamada_por: 'casa', salinhas_montadas_por: ['secretaria', 'acolhida'], retiro_conta_como_encontro: true, alertas_faltas: { seguidas: 3, faixas: [5, 10] }, modulos: ['inscricoes', 'presenca', 'casas', 'salinhas', 'celulas', 'retiros'] },
   perse: { modulos: ['retiros'] },
   goff: { modulos: ['retiros', 'celulas'] },
   master: { modulos: ['retiros', 'celulas'] },
@@ -13,6 +13,8 @@ export const CONFIG: Record<SlugGrupo, ConfigGrupo> = {
 
 /** O grupo tem a tela Inscrições? Vale a configuração do app: aparelho com dados antigos não tem este módulo guardado. */
 export const temInscricoes = (grupo: SlugGrupo): boolean => !!CONFIG[grupo].modulos?.includes('inscricoes');
+/** O grupo monta salinhas? A aba fica dentro de Inscrições. */
+export const temSalinhas = (grupo: SlugGrupo): boolean => temInscricoes(grupo) && !!CONFIG[grupo].modulos?.includes('salinhas');
 /** Neste ano, quem já está na turma também é conferido? (turmas antigas, do histórico, não) */
 export const confereTurma = (grupo: SlugGrupo, ano: number): boolean => ano >= (CONFIG[grupo].conferir_inscricoes_desde ?? Infinity);
 

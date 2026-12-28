@@ -155,9 +155,17 @@ export function gerarDatasetFicticio(op: OpcoesSeed = {}): Dataset {
   const passados = encontros.filter((e) => e.data <= iso(hoje));
 
   const TOTAL_INSCRITOS = 653;
+  // Poucas observações inventadas, para mostrar a leitura nas salinhas (e uma vazia, que o app ignora).
+  const OBSERVACOES: Record<number, string> = {
+    120: 'Tem alergia a amendoim e leva a própria medicação.',
+    131: 'Usa cadeira de rodas e precisa de sala no térreo.',
+    145: 'Tem muita ansiedade em grupos grandes. Prefere ficar perto de um amigo.',
+    150: 'Não',
+  };
   const SAIRAM = 109;
   for (let i = 0; i < TOTAL_INSCRITOS; i++) {
     const p = novaPessoa(14, 17, { escola: faker.helpers.arrayElement(['Colégio Santo Agostinho', 'Colégio Loyola', 'Colégio Magnum', 'Colégio Santa Marcelina', 'Escola Estadual Central', 'Colégio Bernoulli']) });
+    if (OBSERVACOES[i]) Object.assign(p, { observacoes: OBSERVACOES[i] });
     for (const ordem of [1, 2]) d.responsaveis.push({ id: uuid(), pessoa_id: p.id, ordem, nome: faker.person.fullName(), telefone: telefone(), parentesco: ordem === 1 ? 'mãe' : 'pai', no_grupo_de_pais: faker.datatype.boolean(0.8) });
     d.consentimentos.push({ id: uuid(), pessoa_id: p.id, tipo: 'dados', concedido: true, data: `${ano}-02-01`, origem: 'importacao', dado_por_responsavel: true });
     const saiu = i < SAIRAM;

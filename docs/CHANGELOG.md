@@ -10,9 +10,12 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 
 ### Para quem usa
 - Na ficha, a observação só aparece quando diz alguma coisa: respostas como "não", "não tem" ou "." do formulário ficam de fora.
+- **Montar salinhas (Crisma):** em **Inscrições**, a aba **Salinhas** cria as salinhas do ano (dá para trazer os nomes do ano passado), escolhe os catequistas e **sorteia os crismandos**, com um tamanho para cada salinha e uma **dos mais velhos**, equilibrando meninos e meninas, idades e escolas e separando irmãos. Dá para trocar alguém de salinha buscando pelo nome, e o app sugere quem pode vir no lugar. Depois dá para mover à mão, imprimir as listas (uma folha por salinha) e ver se ainda falta alguém (o botão fica vermelho, **Salinhas não divididas**, ou verde, **Salinhas divididas**), sempre com **Desfazer**. Montam a **Secretaria**, a **Acolhida** (que tem **Salinhas** no menu, sem ver as inscrições) e a coordenação geral. Na escolha de perfil há o novo **Acolhida · Crisma**.
+- **Grupinhos nas salinhas:** diga quem precisa **ficar junto**, quem precisa ficar **separado** e quais grupos de amigos vão **em duplas**. A divisão e as sugestões de troca respeitam, e o app avisa quando um fica fora da regra.
 - **O nome abre a ficha:** em **Salinhas**, em **Equipe** e ao montar a equipe do ano, toque no nome da pessoa. O link **Ficha** saiu.
 - **Ficha:** a etiqueta do grupo e do papel ("Crisma 2026 · Crismando") fica sempre numa linha só.
 - **Convites:** quem já se inscreveu continua na lista, marcado como **Já se inscreveu**, mesmo que tenha se inscrito antes do convite.
+- **Observações e apoio nas salinhas:** cada salinha mostra a observação dos seus crismandos como veio do formulário; dá para encurtar o texto ou não mostrar. Os outros servos da equipe podem entrar numa salinha como **apoio**. A **Acolhida** passa a ler as observações na ficha de quem participa ou serve no grupo.
 - **Tela Pessoas mais limpa:** **Nova pessoa** fica ao lado de **Buscar e filtrar**, e **Planilhas conectadas** e **Repetidas e irmãos** viraram links pequenos logo abaixo do título.
 - **Importar planilha agora fica em Dados:** quem edita fichas encontra o botão em **Dados**. No celular, **Dados** passa a aparecer em **Mais** também dentro dos grupos.
 - **Capa no carômetro impresso:** a primeira folha vem na cor do grupo, com o nome, o ano e o que está escolhido.
@@ -96,6 +99,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 - Abas "Financeiro" (coordenação geral) e "Orçamento" (coordenação de ministério) como "em breve".
 
 ### Técnico
+- Salinhas: módulo `modulos/salinhas`, `core/dados/pglite-salinhas.ts` e rota `/g/:grupo/inscricoes/salinhas`. Migration `20261228000001_salinhas_tamanho.sql` (`vagas`, `mais_velhos`) e `20261228000002_salinhas_resumo.sql` (`pessoas.salinha_resumo`, `salinha_obs_lida`) e `20261228000003_salinhas_apoio.sql` (função `apoio`), `20261228000004_salinha_grupinhos.sql` (tabelas `salinha_grupinhos` e `salinha_grupinho_pessoas`). Regra `podeVerObservacoes`.
 - **App abre em aparelho que testou o carômetro antes da versão final:** a migration da foto tinha rodado como `20261218000001_foto_ajuste.sql` e, renomeada para `…000002`, era aplicada de novo e o app mostrava "Algo deu errado". `pglite-local.ts` agora aceita o nome antigo como aplicada (`NOMES_ANTIGOS`), sem editar a migration nem mexer nos dados.
 - Enquadramento da foto em `pessoas.foto_zoom/x/y` (migration `20261218000002_foto_ajuste.sql`), `Repositorio.ajustarFoto` e `AjustarFoto.tsx`. A moldura do carômetro posiciona a imagem por cima, para o formato do arquivo não mudar o tamanho do cartão.
 - **Inscrições:** módulo `inscricoes`, migration `20261218000001_inscricoes.sql` (tabelas `inscricoes` e `regras_inscricao`, só cria), triagem das planilhas conectadas e da importação de arquivo, exceção ao soft delete em "apagar de vez" ([ADR-0012](tecnica/adr/0012-inscricoes-conferidas-antes-da-turma.md)).

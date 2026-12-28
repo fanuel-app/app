@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { ehNucleo, gruposVisiveis, lerPerfilSalvo, PERFIS_DEMONSTRACAO, podeEditarEquipe, podeFazerChamada, podeUsarFiltros, podeVerEquipe, podeVerContatos, podeVerGrupo, podeVerObservacoes, rotuloPerfil } from './perfis';
+import { ehNucleo, gruposVisiveis, lerPerfilSalvo, PERFIS_DEMONSTRACAO, podeEditarEquipe, podeMontarSalinhas, podeFazerChamada, podeUsarFiltros, podeVerEquipe, podeVerContatos, podeVerGrupo, podeVerObservacoes, rotuloPerfil } from './perfis';
 
 describe('perfis', () => {
   it('coordenação geral de qualquer grupo é do Núcleo e vê todos os grupos', () => {
@@ -76,8 +76,17 @@ describe('marcar que saiu', () => {
   });
 });
 
-describe('observações da ficha', () => {
-  const de = (ministerio: 'acolhida' | 'celulas') => ({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio }) as const;
+describe('salinhas', () => {
+  const de = (ministerio: 'secretaria' | 'acolhida' | 'celulas') => ({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio }) as const;
+  it('coordenação geral, Secretaria e Acolhida montam, e só onde há salinhas', () => {
+    expect(podeMontarSalinhas({ tipo: 'coord_geral', grupo: 'crisma' }, 'crisma')).toBe(true);
+    expect(podeMontarSalinhas({ tipo: 'coord_geral_fanuel' }, 'crisma')).toBe(true);
+    expect(podeMontarSalinhas(de('secretaria'), 'crisma')).toBe(true);
+    expect(podeMontarSalinhas(de('acolhida'), 'crisma')).toBe(true);
+    expect(podeMontarSalinhas(de('celulas'), 'crisma')).toBe(false);
+    expect(podeMontarSalinhas({ tipo: 'coord_geral', grupo: 'goff' }, 'crisma')).toBe(false);
+    expect(podeMontarSalinhas({ tipo: 'coord_geral_fanuel' }, 'perse')).toBe(false);
+  });
   it('a Acolhida lê as observações só do próprio grupo, sem ver os contatos', () => {
     expect(podeVerObservacoes(de('acolhida'), 'crisma')).toBe(true);
     expect(podeVerObservacoes(de('acolhida'), 'perse')).toBe(false);

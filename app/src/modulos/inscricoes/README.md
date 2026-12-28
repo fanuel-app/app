@@ -11,7 +11,7 @@ Os que têm `'inscricoes'` em `modulos` (`core/dados/base.ts`): hoje só a Crism
 |---|---|---|---|
 | `/g/:grupo/inscricoes` | `Inscricoes.tsx` | secretaria e coordenação geral do grupo, coordenação geral do Fanuel | [conferir-inscricoes.md](../../../../docs/manual/conferir-inscricoes.md) |
 
-O Início do grupo avisa quantas esperam.
+O Início do grupo avisa quantas esperam. A aba **Salinhas** (`/g/:grupo/inscricoes/salinhas`) é do módulo [salinhas](../salinhas/README.md).
 
 ## Arquivos
 - `regras.ts`: funções puras (problemas, listas, efeito da regra, convites, mensagens).
