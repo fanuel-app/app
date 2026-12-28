@@ -12,6 +12,7 @@ import { DadosAparelho } from './modulos/dados-aparelho/DadosAparelho';
 import { Ajuda, ArtigoAjuda } from './modulos/ajuda/Ajuda';
 import { ServosNucleo } from './modulos/servos/ServosNucleo';
 import { FiltrosProntos } from './modulos/filtros/FiltrosProntos';
+import { PaginaRetiro } from './modulos/retiros/PaginaRetiro';
 import { Retiros } from './modulos/retiros/Retiros';
 import { Distribuir } from './modulos/faltas/Distribuir';
 import { Inscricoes } from './modulos/inscricoes/Inscricoes';
@@ -35,13 +36,13 @@ import { MontarAno } from './modulos/equipe/MontarAno';
 const ehGrupo = (s?: string): s is SlugGrupo => GRUPOS.some((g) => g.slug === s);
 
 /** Rota de grupo: confere o perfil e monta a moldura com a faixa do grupo. */
-type PaginaGrupo = 'inicio' | 'cronograma' | 'carometro' | 'pessoas' | 'conferir' | 'pessoa' | 'pessoa-nova' | 'pessoa-editar' | 'importar' | 'historico' | 'planilhas' | 'chamada' | 'fazer-chamada' | 'faltas' | 'painel' | 'distribuir' | 'equipe' | 'servo-novo' | 'inscricoes' | 'salinhas' | 'financeiro' | 'orcamento' | 'retiros';
+type PaginaGrupo = 'inicio' | 'cronograma' | 'retiro' | 'carometro' | 'pessoas' | 'conferir' | 'pessoa' | 'pessoa-nova' | 'pessoa-editar' | 'importar' | 'historico' | 'planilhas' | 'chamada' | 'fazer-chamada' | 'faltas' | 'painel' | 'distribuir' | 'equipe' | 'servo-novo' | 'inscricoes' | 'salinhas' | 'financeiro' | 'orcamento' | 'retiros';
 /** A aba Chamada: os encontros, a chamada de um deles, as faltas e a divisão entre a secretaria. */
 const ABA_CHAMADA: PaginaGrupo[] = ['chamada', 'fazer-chamada', 'faltas', 'distribuir'];
 const SO_QUEM_EDITA_PESSOAS: PaginaGrupo[] = ['pessoa-nova', 'pessoa-editar', 'importar', 'historico', 'planilhas', 'conferir'];
 
 /** Nos grupos que por enquanto só têm Servos, estas telas levam para lá. As de ficha e importação continuam, porque também são dos servos. */
-const FORA_DOS_SO_SERVOS: PaginaGrupo[] = ['inicio', 'cronograma', 'pessoas', 'carometro', 'retiros', 'financeiro', 'orcamento'];
+const FORA_DOS_SO_SERVOS: PaginaGrupo[] = ['inicio', 'cronograma', 'pessoas', 'carometro', 'retiros', 'retiro', 'financeiro', 'orcamento'];
 
 function RotaGrupo({ pagina }: { pagina: PaginaGrupo }) {
   const { grupo, pessoa, evento } = useParams();
@@ -70,6 +71,7 @@ function RotaGrupo({ pagina }: { pagina: PaginaGrupo }) {
       {pagina === 'inicio' && <InicioGrupo grupo={grupo} />}
       {pagina === 'cronograma' && <Cronograma grupo={grupo} />}
       {pagina === 'retiros' && <Retiros grupo={grupo} />}
+      {pagina === 'retiro' && <PaginaRetiro key={evento} grupo={grupo} eventoId={evento!} />}
       {pagina === 'pessoas' && <Pessoas grupo={grupo} />}
       {pagina === 'pessoa' && <FichaPessoa key={pessoa} grupo={grupo} pessoaId={pessoa!} />}
       {pagina === 'pessoa-nova' && <FormularioPessoa grupo={grupo} />}
@@ -128,6 +130,7 @@ const router = createHashRouter([
   { path: '/g/:grupo', element: <RotaGrupo pagina="inicio" /> },
   { path: '/g/:grupo/cronograma', element: <RotaGrupo pagina="cronograma" /> },
   { path: '/g/:grupo/retiros', element: <RotaGrupo pagina="retiros" /> },
+  { path: '/g/:grupo/retiros/:evento', element: <RotaGrupo pagina="retiro" /> },
   { path: '/g/:grupo/pessoas', element: <RotaGrupo pagina="pessoas" /> },
   { path: '/g/:grupo/carometro', element: <RotaGrupo pagina="carometro" /> },
   { path: '/g/:grupo/pessoas/nova', element: <RotaGrupo pagina="pessoa-nova" /> },

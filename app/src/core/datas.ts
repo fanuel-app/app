@@ -31,5 +31,12 @@ export function dataEscrita(iso: string, formato: keyof typeof FORMATOS): string
   return new Date(`${iso}T12:00:00`).toLocaleDateString('pt-BR', FORMATOS[formato]);
 }
 
+/** "20 de março", "1 a 3 de maio" ou "30 de abril a 2 de maio". */
+export function periodo(inicio: string, fim: string | null): string {
+  if (!fim || fim <= inicio) return dataEscrita(inicio, 'diaMes');
+  const comeco = inicio.slice(0, 7) === fim.slice(0, 7) ? String(Number(inicio.slice(8))) : dataEscrita(inicio, 'diaMes');
+  return `${comeco} a ${dataEscrita(fim, 'diaMes')}`;
+}
+
 /** 0,482 → "48%"; sem valor → "—". */
 export const porcentagem = (x: number | null) => (x == null ? '—' : `${Math.round(x * 100)}%`);
