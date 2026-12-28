@@ -20,6 +20,9 @@ Em **Inscrições › Não aceitas**, abra a pessoa e toque em **Apagar de vez**
 
 Para um pedido de exclusão completa, apague também a linha na planilha e nas cópias exportadas.
 
+## Lista de espera
+O app guarda de quem está na espera o nome, o nascimento, os celulares e o nome do responsável. **Tirar da lista** só esconde: não há **Apagar de vez** (**a validar** se precisa). O formulário da espera também deve pedir autorização para guardar e usar o contato.
+
 ## Frase sugerida para o formulário (responsável)
 > "Autorizo o Fanuel a guardar os dados desta inscrição e a entrar em contato comigo no ano que vem para avisar sobre novas inscrições, mesmo que a participação não aconteça neste ano. Sei que posso pedir a exclusão dos dados a qualquer momento."
 

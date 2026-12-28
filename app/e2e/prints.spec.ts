@@ -307,6 +307,18 @@ test('prints do manual', async ({ page }) => {
   await destacar(page.getByRole('button', { name: /^Marcar convite enviado/ }));
   await recortar(page, 'conferir-inscricoes-5', [page.locator('.faixas'), page.locator('.inscricoes__convite').first()], 700);
 
+  // ---------- Como usar a lista de espera ----------
+  await abrir(page, '/g/crisma/inscricoes');
+  await page.locator('.faixas').getByRole('button', { name: /^Lista de espera/ }).click();
+  await recortar(page, 'lista-de-espera-1', [page.locator('.faixas'), page.locator('.lista-servos > li').nth(3)], 800);
+  const proxima = page.locator('.lista-servos__linha', { hasText: 'Pietro Exemplo Sales' });
+  await proxima.click();
+  await destacar(page.getByRole('link', { name: 'WhatsApp do responsável' }), page.getByRole('link', { name: 'WhatsApp do participante' }), page.getByRole('button', { name: 'Marcar que chamei' }));
+  await recortar(page, 'lista-de-espera-2', [proxima, page.locator('.lista-servos__detalhe')], 700);
+  await page.getByRole('button', { name: 'Ajustes da lista' }).click();
+  await destacar(page.getByRole('button', { name: 'Salvar', exact: true }));
+  await recortar(page, 'lista-de-espera-3', [page.locator('form[aria-label="Ajustes da lista de espera"]')], 900);
+
   // ---------- Como montar as salinhas ----------
   await abrir(page, '/g/crisma/inscricoes/salinhas');
   const salinha = page.getByRole('list', { name: 'Salinhas' }).locator('.salinhas__item').first();

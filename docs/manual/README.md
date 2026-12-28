@@ -30,6 +30,7 @@ A página **Ajuda** do app mostra estes artigos, nesta ordem e com estes título
 
 ### Crisma
 - [Como conferir as inscrições](conferir-inscricoes.md)
+- [Como usar a lista de espera](lista-de-espera.md)
 - [Como montar as salinhas](montar-salinhas.md)
 - [Como fazer a chamada](fazer-a-chamada.md)
 - [Como acompanhar as faltas](acompanhar-faltas.md)

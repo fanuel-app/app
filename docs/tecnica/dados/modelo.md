@@ -206,10 +206,16 @@ pessoa_id, grupo_id, ano_id, evento_id (retiro; vazio = turma), campo (`ano_esco
 - `inscricoes`: só o que alguém precisou (ou precisa) conferir. Quem está na turma sem linha aqui é uma inscrição confirmada.
   - grupo_id, ano_id, evento_id, pessoa_id (vazio enquanto não há ficha), planilha_id, impressao, linha;
   - `dados` (o que a pessoa respondeu), `atual` (com as correções), `respostas`, `lidos` (o que não deu para aproveitar), `anteriores` (respostas anteriores diferentes), `diferentes_de`;
-  - `entrou_em`, `decisao` (`aceita`, `nao_aceita`, `juntada`, `apagada`), `motivo`, `motivo_texto`, `decidida_em`, `estava_na_turma`, `convite_enviado_em`, `convite_ano`.
+  - `entrou_em`, `decisao` (`aceita`, `nao_aceita`, `juntada`, `apagada`), `motivo` (inclui `desistiu`, de quem saiu antes de a turma começar), `motivo_texto`, `decidida_em`, `estava_na_turma`, `convite_enviado_em`, `convite_ano`.
 - `planilhas_conectadas.inscricoes_conferidas_em`: vazio = a planilha, conectada antes desta tela, ainda vai ser relida uma vez.
 - **Apagar de vez** é a exceção ao soft delete: os dados são apagados de verdade e a linha fica vazia, só com a `impressao`.
 - Acesso na fase B (RLS, a escrever): secretaria e coordenação geral do grupo, e coordenação geral do Fanuel.
+
+### `lista_espera_config` e `lista_espera` (migration 20261228000400, ADR-0013)
+- `lista_espera_config`: uma por grupo e ano. vagas, link_formulario (vai na mensagem), google_id e aba_gid (a aba da espera), nome_planilha, lida_em.
+- `lista_espera`: grupo_id, ano_id, chave (nome + nascimento; identifica a mesma pessoa numa nova leitura), linha (ordem da fila), nome, data_nascimento, nascimento_escrito, telefone, responsavel_nome, responsavel_telefone, chamada_em. `deleted_at` = tirada da lista, e a leitura não traz de volta.
+- Quem espera não tem ficha em `pessoas`.
+- Acesso na fase B (RLS, a escrever): o mesmo de `inscricoes`.
 
 ### `planilhas_conectadas` e `planilha_respostas` (migration 20261129000002)
 - `planilhas_conectadas`: grupo_id, ano_id, destino (`turma` | `retiro` | `servos`, migration 20261203000002), evento_id (retiro; vazio = turma ou servos), tipo_inscricao (`participante` | `servo`), nome, google_id, aba_gid, mapeamento, sincronizada_em. **Nunca guarda a chave do Google.**
