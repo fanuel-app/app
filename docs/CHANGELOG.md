@@ -58,6 +58,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 - **Inscrições do ano que vem:** ao conectar uma planilha, agora dá para escolher o **Ano** da turma.
 - **Importar tudo, correção importante:** se o arquivo estiver com defeito ou vazio, o app avisa e **não mexe em nada** do que já estava no aparelho. Antes, podia apagar tudo.
 - **Filtros, correção:** a lista e a planilha voltam a mostrar em que grupos a pessoa serve, no ano escolhido no topo. Com dados importados, aparecia vazio.
+- **Seletor de ano, correção:** um ano que ficou sem nada (importação desfeita, equipe tirada, encontro apagado) some do seletor.
 - **Avisos quando algo falha:** se uma tela não conseguir abrir, ela diz o que fazer em vez de ficar em "Carregando…", e os avisos de erro não mostram mais texto técnico em inglês.
 - **Correção:** depois de **Apagar dados deste aparelho**, o app não deixava importar planilhas. Agora deixa, e o seletor de ano não fica mais em branco.
 - **Não existe mais o perfil Servo.** Entram no app a secretaria e as coordenações. Quem serve continua aparecendo na equipe.
@@ -101,6 +102,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 - `idadeEm` (`core/datas.ts`) substitui o `age()` do banco na ficha e na lista (o PGlite usa a data em UTC). Filtros, Servos e Painel ainda calculam no banco.
 - `carregarDataset` esvazia e insere na mesma transação e termina com `garantirBase` (que agora também completa grupo ou ministérios que faltam). `core/dados/copia.ts` (`lerCopia`, com Zod) confere a cópia antes, na escolha do arquivo e no `importarTudo`. A marca `fanuel.apagouDados` só sai depois que a carga dá certo.
 - `buscarPorCondicoes(condicoes, modo, ano)`: `gruposNoAno` segue o ano escolhido (só os dados fictícios têm `anos.ativo`), e `anoCrisma` ignora matrícula apagada.
+- `anos()` ignora equipe e evento com `deleted_at`. `adicionarNaEquipe` não marca mais `anos.equipe_aberta`: só `comecarAno` marca.
 - `core/useBusca.ts` e `Carregando` (design system) nas telas que ficavam carregando para sempre. `textoDoErro(e, padrao)` saiu de `equipe/regras.ts` para `core/erros.ts`; as mensagens da camada de dados, da leitura de planilhas e do Google são `ErroAmigavel`. Falta a tela Inscrições.
 - Sai `email` de `ResponsavelEntrada`, `PessoaComparavel`, schema, `CampoFicha` e `semelhantes.ts`. A coluna `responsaveis.email` fica no banco, sem uso; **editar uma ficha deixa o e-mail antigo só na linha apagada (soft delete)**.
 - Checagem em todo pull request para a `main` (`.github/workflows/checar-pr.yml`): `npm ci`, `npx tsc -b`, `npx eslint src`, `npm test` e `npm run build` em `app/`, com Node 22. O resultado aparece no próprio PR. Não publica nada e não usa segredos. Como ler: [docs/operacao/publicar.md](operacao/publicar.md#checagem-no-pull-request).

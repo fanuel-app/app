@@ -79,6 +79,19 @@ describe('equipe e ministérios', () => {
     expect((await repo.equipeDoGrupo('inter', 2027)).membros.filter((m) => m.pessoaId === p.id)).toHaveLength(2);
   });
 
+  it('ano desfeito some do seletor: equipe tirada ou encontro apagado não contam', async () => {
+    const [pessoa] = (await repo.equipeDoGrupo('goff', 2026)).membros;
+    await repo.adicionarNaEquipe('goff', 2031, [{ pessoaId: pessoa.pessoaId, ministerioId: null, papel: 'servo' }]);
+    expect(await repo.anos()).toContain(2031);
+    await repo.tirarDaEquipe('goff', 2031, [pessoa.pessoaId]);
+    expect(await repo.anos()).not.toContain(2031);
+
+    const encontro = await repo.criarEncontro({ grupo: 'crisma', ano: 2032, data: '2032-03-07', formato: 'pregacao', nome: 'Encontro de teste', conteudo: null });
+    expect(await repo.anos()).toContain(2032);
+    await repo.apagarEncontro(encontro);
+    expect(await repo.anos()).not.toContain(2032);
+  });
+
   it('ministério encerrado não volta na equipe trazida do ano anterior', async () => {
     const eq = await repo.equipeDoGrupo('master', 2026);
     const min = eq.ministerios.find((m) => m.tipo === 'animacao')!;

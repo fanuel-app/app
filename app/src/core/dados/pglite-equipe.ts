@@ -83,7 +83,6 @@ export async function adicionarNaEquipe(db: PGlite, grupo: SlugGrupo, ano: numbe
   return db.transaction(async (tx) => {
     const grupoId = await idDoGrupo(tx, grupo);
     const anoId = await idDoAno(tx, ano);
-    await tx.query(`update anos set equipe_aberta = true where id = $1`, [anoId]);
     const antes: LinhaEquipe[] = [];
     for (const it of itens) {
       if (!PAPEIS_DO_GRUPO.includes(it.papel)) throw new ErroAmigavel('Papel inválido.');

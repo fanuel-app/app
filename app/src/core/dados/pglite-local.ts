@@ -219,11 +219,11 @@ export class RepositorioPGliteLocal implements RepositorioDados {
   async anos(): Promise<number[]> {
     // Só anos com algum dado (equipe, turma, participantes ou evento) ou abertos pelo Núcleo para montar a equipe.
     const r = await this.pg.query<{ ano: number }>(
-      `select a.ano from anos a where a.deleted_at is null and (a.equipe_aberta or exists (select 1 from equipe_membros e where e.ano_id = a.id)
+      `select a.ano from anos a where a.deleted_at is null and (a.equipe_aberta or exists (select 1 from equipe_membros e where e.ano_id = a.id and e.deleted_at is null)
          or exists (select 1 from crisma_matriculas c where c.ano_id = a.id and c.deleted_at is null)
          or exists (select 1 from grupo_participantes gp where gp.ano_id = a.id and gp.deleted_at is null)
          or exists (select 1 from inscricoes i where i.ano_id = a.id and i.deleted_at is null and i.decisao is distinct from 'apagada')
-         or exists (select 1 from eventos v where v.ano_id = a.id))
+         or exists (select 1 from eventos v where v.ano_id = a.id and v.deleted_at is null))
        order by a.ano desc`);
     return r.rows.map((x) => x.ano);
   }
