@@ -3,7 +3,7 @@ import type { PGlite } from '@electric-sql/pglite';
 import { AGRUPAMENTOS, TURMA, divisaoSql } from './pglite-chamada';
 import { idDoAno, idDoGrupo, type Banco } from './pglite-pessoas';
 import { statusDeFalta } from './base';
-import { TURMA_DO_GRUPO, type Atribuicao, type ConfigGrupo, type Contato, type FaltasPessoa, type NovoContato, type PainelFaltas, type Saida, type ServoSecretaria, type SituacaoTurma, type SlugGrupo } from './tipos';
+import { ErroAmigavel, TURMA_DO_GRUPO, type Atribuicao, type ConfigGrupo, type Contato, type FaltasPessoa, type NovoContato, type PainelFaltas, type Saida, type ServoSecretaria, type SituacaoTurma, type SlugGrupo } from './tipos';
 
 /** `null` = volta para a turma. Quem já crismou não muda. */
 export async function situacaoNaTurma(db: PGlite, pessoaId: string, grupo: SlugGrupo, ano: number, s: Saida | null): Promise<void> {
@@ -18,7 +18,7 @@ export async function situacaoNaTurma(db: PGlite, pessoaId: string, grupo: SlugG
     : await db.query(
       `update grupo_participantes set status = $4, data_saida = $5::date, motivo_saida = $6 where pessoa_id = $1 and ano_id = $2 and grupo_id = $3 and deleted_at is null returning id`,
       [pessoaId, anoId, await idDoGrupo(db, grupo), s ? 'saiu' : 'ativo', data, motivo]);
-  if (!r.rows.length) throw new Error('Esta pessoa não está na turma deste ano.');
+  if (!r.rows.length) throw new ErroAmigavel('Esta pessoa não está na turma deste ano.');
 }
 
 /** Faltas da pessoa até um dia, com a mesma regra da tela Faltas (que marcas contam e se o retiro conta como encontro). */

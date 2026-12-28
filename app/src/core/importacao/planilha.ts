@@ -3,6 +3,7 @@
 // XLSX: o formato do Excel (e do download "Microsoft Excel" do Google Planilhas). Lemos só a primeira aba e os valores.
 // Nada sai do aparelho: o arquivo é lido na memória.
 
+import { ErroAmigavel } from '../dados/tipos';
 import { normalizar } from './texto';
 
 export interface Planilha {
@@ -22,7 +23,7 @@ export async function lerArquivo(arquivo: File): Promise<Planilha> {
   const ehZip = bytes[0] === 0x50 && bytes[1] === 0x4b; // "PK": XLSX é um zip
   if (nome.endsWith('.xlsx') || ehZip) return montar(await lerXlsx(bytes));
   if (nome.endsWith('.xls') || nome.endsWith('.ods')) {
-    throw new Error('Este tipo de arquivo ainda não é aceito. No Google Planilhas ou no Excel, salve como .xlsx ou .csv e tente de novo.');
+    throw new ErroAmigavel('Este tipo de arquivo ainda não é aceito. No Google Planilhas ou no Excel, salve como .xlsx ou .csv e tente de novo.');
   }
   return montar(lerCsv(new TextDecoder('utf-8').decode(bytes)));
 }
@@ -43,7 +44,7 @@ function linhaDosTitulos(tabela: string[][]): number {
 /** Separa cabeçalho e linhas, tira linhas vazias e completa colunas faltando. */
 export function montar(tabela: string[][]): Planilha {
   const inicio = linhaDosTitulos(tabela);
-  if (inicio < 0) throw new Error('A planilha está vazia.');
+  if (inicio < 0) throw new ErroAmigavel('A planilha está vazia.');
   const cab = tabela[inicio];
   const resto = tabela.slice(inicio + 1).filter((l) => preenchidas(l) > 0);
   // Colunas sem nome ganham "Coluna N"; nomes repetidos ganham um número.
@@ -121,7 +122,7 @@ export async function lerXlsx(bytes: Uint8Array): Promise<string[][]> {
   // Primeira aba, na ordem do livro.
   const caminho = primeiraAba(texto('xl/workbook.xml'), texto('xl/_rels/workbook.xml.rels')) ?? 'xl/worksheets/sheet1.xml';
   const aba = texto(caminho);
-  if (!aba) throw new Error('Não achei nenhuma aba nesta planilha.');
+  if (!aba) throw new ErroAmigavel('Não achei nenhuma aba nesta planilha.');
 
   const linhas: string[][] = [];
   for (const row of porNome(xml(aba), 'row')) {
@@ -174,7 +175,7 @@ async function abrirZip(bytes: Uint8Array): Promise<Map<string, Uint8Array>> {
   for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
     if (dv.getUint32(i, true) === 0x06054b50) { fim = i; break; }
   }
-  if (fim < 0) throw new Error('Este arquivo não parece ser uma planilha .xlsx válida.');
+  if (fim < 0) throw new ErroAmigavel('Este arquivo não parece ser uma planilha .xlsx válida.');
   const total = dv.getUint16(fim + 10, true);
   let p = dv.getUint32(fim + 16, true);
   const arquivos = new Map<string, Uint8Array>();

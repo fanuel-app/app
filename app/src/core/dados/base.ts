@@ -42,13 +42,15 @@ export function tiposDeMinisterio(grupo: SlugGrupo): string[] {
 
 interface Consulta { query<T>(sql: string, params?: unknown[]): Promise<{ rows: T[] }> }
 
-/** Cria os grupos e ministérios se o aparelho estiver sem eles (primeiro uso ou depois de "Apagar dados"). */
+/** Cria os grupos que faltam e os ministérios de quem não tem nenhum (primeiro uso, depois de "Apagar dados" ou de importar uma cópia incompleta). */
 export async function garantirBase(db: Consulta): Promise<void> {
-  const ja = await db.query<{ n: number }>(`select count(*)::int as n from grupos`);
-  if (ja.rows[0].n > 0) return;
+  const ja = await db.query<{ id: string; slug: SlugGrupo; comMinisterio: boolean }>(
+    `select id, slug, exists (select 1 from ministerios m where m.grupo_id = g.id) as "comMinisterio" from grupos g`);
   for (const g of GRUPOS) {
-    const id = crypto.randomUUID();
-    await db.query(`insert into grupos (id, slug, nome, dia_semana, config) values ($1, $2, $3, $4, $5)`, [id, g.slug, g.nome, g.dia, JSON.stringify(CONFIG[g.slug])]);
+    const existente = ja.rows.find((x) => x.slug === g.slug);
+    if (existente?.comMinisterio) continue;
+    const id = existente?.id ?? crypto.randomUUID();
+    if (!existente) await db.query(`insert into grupos (id, slug, nome, dia_semana, config) values ($1, $2, $3, $4, $5)`, [id, g.slug, g.nome, g.dia, JSON.stringify(CONFIG[g.slug])]);
     for (const [ordem, tipo] of tiposDeMinisterio(g.slug).entries()) {
       await db.query(`insert into ministerios (id, grupo_id, nome, tipo, ordem) values ($1, $2, $3, $4, $5)`, [crypto.randomUUID(), id, NOME_MINISTERIO[tipo], tipo, ordem]);
     }

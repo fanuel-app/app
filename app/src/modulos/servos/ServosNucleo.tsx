@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CartaoNumero, EstadoVazio, EtiquetaGrupo, Filtros, Seletor } from '../../design-system/componentes';
+import { Carregando, CartaoNumero, EstadoVazio, EtiquetaGrupo, Filtros, Seletor } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
+import { useBusca } from '../../core/useBusca';
 import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import {
   GRUPOS, NOME_PAPEL, NOME_RECOMENDACAO, nomeDoGrupo,
@@ -31,7 +32,8 @@ export function ServosNucleo() {
   const [servos, setServos] = useState<ServoResumo[] | null>(null);
   const [f, setF] = useState<Filtros>(INICIAL);
   const [aberto, setAberto] = useState<string | null>(null);
-  useEffect(() => { setServos(null); dados.servosDoAno(ano).then(setServos); }, [dados, versao, ano]);
+  const { falhou, buscar } = useBusca();
+  useEffect(() => { setServos(null); return buscar(dados.servosDoAno(ano), setServos); }, [buscar, dados, versao, ano]);
 
   const ministerios = useMemo(
     () => [...new Set((servos ?? []).flatMap((s) => s.servicos.flatMap((x) => x.ministerios)))].sort((a, b) => a.localeCompare(b, 'pt-BR')),
@@ -46,7 +48,7 @@ export function ServosNucleo() {
       s.servicos.some((x) => servicoPassa(x, f)));
   }, [servos, f]);
 
-  if (!servos) return <p className="carregando">Carregando…</p>;
+  if (!servos) return <Carregando falhou={falhou} oQue="os servos" />;
 
   // Segmentações sobre o resultado filtrado
   const servicosFiltrados = filtrados.flatMap((s) => s.servicos.filter((x) => servicoPassa(x, f)));

@@ -4,6 +4,7 @@ import { useAvisoTemporario } from '../../design-system/avisoTemporario';
 import { Aviso, Botao, EstadoVazio } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
+import { textoDoErro } from '../../core/erros';
 import { dataEscrita, hojeIso } from '../../core/datas';
 import type { Encontro, SlugGrupo } from '../../core/dados/tipos';
 
@@ -22,7 +23,7 @@ export function Encontros({ grupo }: { grupo: SlugGrupo }) {
 
   const apagar = async (e: Encontro) => {
     setErro(null);
-    try { await dados.apagarEncontro(e.id); setApagado(e); await carregar(); } catch (x) { setErro(x instanceof Error ? x.message : 'Não deu certo.'); }
+    try { await dados.apagarEncontro(e.id); setApagado(e); await carregar(); } catch (x) { setErro(textoDoErro(x, 'Não consegui apagar o encontro. Tente de novo.')); }
   };
 
   const hoje = hojeIso();
@@ -118,7 +119,7 @@ function NovoEncontroForm({ grupo, aoCriar, aoFechar }: { grupo: SlugGrupo; aoCr
       await dados.criarEncontro({ grupo, ano, data, formato, nome: `Encontro de ${d}`, conteudo: formato === 'salinhas' ? (tema ? `Salinha: ${tema}` : 'Salinha') : tema ? `Pregação: ${tema}` : null });
       await atualizarEstado();
       aoCriar();
-    } catch (e) { setErro(e instanceof Error ? e.message : 'Não deu certo.'); }
+    } catch (e) { setErro(textoDoErro(e, 'Não consegui criar o encontro. Tente de novo.')); }
   };
   return (
     <form className="cartao" onSubmit={criar}>

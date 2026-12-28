@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Aviso, Botao, CartaoNumero, Seletor } from '../../design-system/componentes';
 import { useApp } from '../../core/contexto';
@@ -6,9 +6,20 @@ import { baixarArquivo } from '../../core/arquivos';
 import { hojeIso } from '../../core/datas';
 import { esquecerChave } from '../../core/google/chave';
 import { esquecerToken } from '../../core/google/planilhas';
+import { textoDoErro } from '../../core/erros';
+import { esquecerNomes } from '../../core/nomesNoAparelho';
+import { lerCopia } from '../../core/dados/copia';
 import { podeEditarPessoas } from '../../core/permissoes/perfis';
 import { GRUPOS, doGrupo, type SlugGrupo } from '../../core/dados/tipos';
 import type { Copia } from '../../core/dados/repositorio';
+
+/** Marca que a pessoa apagou tudo de propósito, para o app não carregar os dados fictícios sozinho na próxima visita. */
+function lembrarQueApagou(apagou: boolean) {
+  try {
+    if (apagou) localStorage.setItem('fanuel.apagouDados', '1');
+    else localStorage.removeItem('fanuel.apagouDados');
+  } catch { /* sem armazenamento */ }
+}
 
 type Retorno = { tipo: 'sucesso' | 'erro'; titulo: string } | null;
 
@@ -20,6 +31,10 @@ export function DadosAparelho() {
   const [confirmarApagar, setConfirmarApagar] = useState(false);
   const [copia, setCopia] = useState<{ nome: string; conteudo: Copia } | null>(null);
 
+  // Os botões ficam lá embaixo no celular: sobe até o aviso, para a pessoa ver o que aconteceu.
+  const topo = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (retorno) topo.current?.scrollIntoView({ block: 'start' }); }, [retorno]);
+
   const executar = async (acao: () => Promise<void>, sucesso: string) => {
     setOcupado(true);
     setRetorno(null);
@@ -28,8 +43,7 @@ export function DadosAparelho() {
       await atualizarEstado();
       setRetorno({ tipo: 'sucesso', titulo: sucesso });
     } catch (e) {
-      console.error(e);
-      setRetorno({ tipo: 'erro', titulo: 'Não deu certo. Recarregue a página e tente de novo.' });
+      setRetorno({ tipo: 'erro', titulo: textoDoErro(e, 'Não deu certo. Recarregue a página e tente de novo.') });
     } finally {
       setOcupado(false);
       setConfirmarApagar(false);
@@ -46,16 +60,14 @@ export function DadosAparelho() {
     if (!f) return;
     setRetorno(null);
     try {
-      const conteudo = JSON.parse(await f.text()) as Copia;
-      if (conteudo?.app !== 'fanuel') throw new Error();
-      setCopia({ nome: f.name, conteudo });
-    } catch {
-      setRetorno({ tipo: 'erro', titulo: 'Este arquivo não é uma cópia do app do Fanuel.' });
+      setCopia({ nome: f.name, conteudo: lerCopia(JSON.parse(await f.text())) });
+    } catch (e) {
+      setRetorno({ tipo: 'erro', titulo: textoDoErro(e, 'Este arquivo não é uma cópia do app do Fanuel. Nada foi alterado.') });
     }
   };
 
   return (
-    <div className="tela">
+    <div className="tela" ref={topo}>
       <div>
         <h1 className="titulo-1" style={{ margin: 0 }}>Dados deste aparelho</h1>
         <p className="apoio">No protótipo, tudo fica guardado só neste navegador. Outra pessoa, em outro computador, não vê o que você mudou aqui.</p>
@@ -69,7 +81,7 @@ export function DadosAparelho() {
       <section className="cartao">
         <h2 className="titulo-3" style={{ margin: 0 }}>Dados fictícios</h2>
         <p className="apoio">Pessoas inventadas, no tamanho real da Crisma, para testar e demonstrar. Carregar de novo substitui tudo o que está neste aparelho.</p>
-        <Botao variante="secundario" disabled={ocupado} onClick={() => executar(async () => { localStorage.removeItem('fanuel.apagouDados'); await dados.carregarFicticios(); }, 'Dados fictícios carregados')}>
+        <Botao variante="secundario" disabled={ocupado} onClick={() => executar(async () => { await dados.carregarFicticios(); lembrarQueApagou(false); }, 'Dados fictícios carregados')}>
           {ocupado ? 'Carregando…' : 'Carregar dados fictícios'}
         </Botao>
       </section>
@@ -91,11 +103,11 @@ export function DadosAparelho() {
         {copia && (
           <>
             <Aviso tipo="atencao" titulo={`Substituir tudo pelo arquivo ${copia.nome}?`}>
-              Tudo o que está neste aparelho hoje some e entra o que está na cópia ({(copia.conteudo.tabelas.pessoas?.length ?? 0).toLocaleString('pt-BR')} pessoas,
+              Tudo o que está neste aparelho hoje some e entra o que está na cópia ({(copia.conteudo.tabelas.pessoas.length).toLocaleString('pt-BR')} pessoas,
               exportada em {new Date(copia.conteudo.exportadaEm).toLocaleDateString('pt-BR')}).
             </Aviso>
             <div className="linha-botoes">
-              <Botao variante="perigo" disabled={ocupado} onClick={() => executar(async () => { localStorage.removeItem('fanuel.apagouDados'); await dados.importarTudo(copia.conteudo); setCopia(null); }, 'Cópia importada')}>Sim, substituir</Botao>
+              <Botao variante="perigo" disabled={ocupado} onClick={() => executar(async () => { await dados.importarTudo(copia.conteudo); lembrarQueApagou(false); setCopia(null); }, 'Cópia importada')}>Sim, substituir</Botao>
               <Botao variante="discreto" onClick={() => setCopia(null)}>Cancelar</Botao>
             </div>
           </>
@@ -103,12 +115,12 @@ export function DadosAparelho() {
       </section>
       <section className="cartao">
         <h2 className="titulo-3" style={{ margin: 0 }}>Apagar tudo</h2>
-        <p className="apoio">Remove todas as pessoas, presenças, planilhas conectadas e a chave do Google deste aparelho. Não dá para desfazer.</p>
+        <p className="apoio">Remove todas as pessoas, presenças, planilhas conectadas, o seu nome e a chave do Google deste aparelho. Não dá para desfazer.</p>
         {!confirmarApagar ? (
           <Botao variante="perigo" disabled={ocupado} onClick={() => setConfirmarApagar(true)}>Apagar dados deste aparelho</Botao>
         ) : (
           <div className="linha-botoes">
-            <Botao variante="perigo" disabled={ocupado} onClick={() => executar(async () => { localStorage.setItem('fanuel.apagouDados', '1'); await dados.apagarTudo(); await esquecerChave(); esquecerToken(); }, 'Dados apagados deste aparelho')}>Sim, apagar tudo</Botao>
+            <Botao variante="perigo" disabled={ocupado} onClick={() => executar(async () => { lembrarQueApagou(true); await dados.apagarTudo(); esquecerNomes(); await esquecerChave(); esquecerToken(); }, 'Dados apagados deste aparelho')}>Sim, apagar tudo</Botao>
             <Botao variante="discreto" onClick={() => setConfirmarApagar(false)}>Cancelar</Botao>
           </div>
         )}

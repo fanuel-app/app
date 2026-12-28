@@ -3,7 +3,7 @@ titulo: Como usar os filtros
 perfis: [coord_geral, nucleo]
 telas: [/nucleo/filtros]
 video: "não tem"
-atualizado_em: 2026-12-10
+atualizado_em: 2026-12-28
 ---
 
 # Como usar os filtros
@@ -28,7 +28,7 @@ atualizado_em: 2026-12-10
    - toque no **nome** para abrir a ficha. **Voltar** traz de volta para os filtros como estavam;
    - **Buscar no resultado** procura um nome dentro da lista;
    - **Copiar nomes e celulares** copia a lista para colar no WhatsApp ou numa planilha;
-   - **Baixar planilha** baixa a lista com nome, idade, ano do Crisma, celular e onde a pessoa serve;
+   - **Baixar planilha** baixa a lista com nome, idade, ano do Crisma, celular e onde a pessoa serve no ano escolhido no topo;
    - **Ver no carômetro** mostra as fotos.
 
 ![O resultado com os botões Ver no carômetro, Copiar nomes e celulares e Baixar planilha](img/usar-os-filtros-3.jpg)

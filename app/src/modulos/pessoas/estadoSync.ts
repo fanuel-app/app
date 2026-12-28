@@ -1,8 +1,9 @@
 // Estado da sincronização nesta aba: evita rodar duas vezes ao mesmo tempo e guarda o que está esperando conferência.
 import { useEffect, useSyncExternalStore } from 'react';
 import { useApp } from '../../core/contexto';
+import { textoDoErro } from '../../core/erros';
 import type { RepositorioDados } from '../../core/dados/repositorio';
-import type { PlanilhaConectada, SlugGrupo } from '../../core/dados/tipos';
+import { ErroAmigavel, type PlanilhaConectada, type SlugGrupo } from '../../core/dados/tipos';
 import { lerChave } from '../../core/google/chave';
 import { lerPlanilhaGoogle } from '../../core/google/planilhas';
 import { sincronizar, type ResultadoSync } from './sincronizar';
@@ -27,12 +28,12 @@ export function sincronizarAgora(dados: RepositorioDados, c: PlanilhaConectada):
     mudar(c.id, { rodando: true, erro: null });
     try {
       const chave = await lerChave();
-      if (!chave) throw new Error('A chave do Google não está neste aparelho.');
+      if (!chave) throw new ErroAmigavel('A chave do Google não está neste aparelho.');
       const resultado = await sincronizar(dados, c, (id, gid) => lerPlanilhaGoogle(chave, id, gid));
       mudar(c.id, { resultado });
       return resultado.novas + resultado.atualizadas + resultado.esperando > 0 || !c.inscricoesConferidas;
     } catch (e) {
-      mudar(c.id, { erro: e instanceof Error ? e.message : 'Não deu certo.' });
+      mudar(c.id, { erro: textoDoErro(e, 'Tente de novo em alguns minutos.') });
       return false;
     } finally {
       mudar(c.id, { rodando: false });

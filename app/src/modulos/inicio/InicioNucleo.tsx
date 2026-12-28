@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Aviso, Botao, EtiquetaGrupo, LogoChamas } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
+import { useBusca } from '../../core/useBusca';
 import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import { GRUPOS, type ResumoGrupo } from '../../core/dados/tipos';
 import { passoDoAno } from '../equipe/regras';
@@ -13,7 +14,8 @@ export function InicioNucleo() {
   const navegar = useNavigate();
   const ultimoAno = Math.max(ano, ...anos);
   const [concluida, setConcluida] = useState<boolean | null>(null);
-  useEffect(() => { dados.montagemConcluida(ultimoAno).then(setConcluida); }, [dados, versao, ultimoAno]);
+  const { falhou: semPasso, buscar: buscarPasso } = useBusca();
+  useEffect(() => buscarPasso(dados.montagemConcluida(ultimoAno), setConcluida), [buscarPasso, dados, versao, ultimoAno]);
   const passo = concluida == null ? null : passoDoAno(ultimoAno, new Date(), concluida);
   /** Abre o ano seguinte para todos os grupos e vai direto para a montagem. */
   const comecar = async () => {
@@ -24,11 +26,13 @@ export function InicioNucleo() {
     navegar('/nucleo/montar');
   };
   const [resumos, setResumos] = useState<ResumoGrupo[]>([]);
-  useEffect(() => { Promise.all(GRUPOS.map((g) => dados.resumoGrupo(g.slug, ano))).then(setResumos); }, [dados, versao, ano]);
+  const { falhou, buscar } = useBusca();
+  useEffect(() => buscar(Promise.all(GRUPOS.map((g) => dados.resumoGrupo(g.slug, ano))), setResumos), [buscar, dados, versao, ano]);
 
   return (
     <div className="tela">
       <CabecalhoPagina titulo="Núcleo">Todos os grupos do Fanuel em {ano}. O Núcleo são as coordenações gerais dos grupos e o coordenador geral do Fanuel.</CabecalhoPagina>
+      {(falhou || semPasso) && <Aviso tipo="erro" titulo="Não consegui abrir os números do Núcleo">Recarregue a página.</Aviso>}
       {passo?.acao === 'comecar' && (
         <div className="aviso-ano">
           <Aviso tipo="info" titulo={`Planejar ${passo.ano}`} acao={<Botao variante="secundario" onClick={comecar}>Começar</Botao>} />
@@ -60,7 +64,7 @@ export function InicioNucleo() {
               <Link to={`/g/${g.slug}`} className="lista-grupos__item">
                 <EtiquetaGrupo grupo={g.slug}>{g.nome}</EtiquetaGrupo>
                 <span className="lista-grupos__info">
-                  {r ? (r.participantesAtivos > 0 ? `${r.participantesAtivos} participantes · ${r.servos} servos` : `${r.servos} servos`) : '…'}
+                  {falhou ? '' : r ? (r.participantesAtivos > 0 ? `${r.participantesAtivos} participantes · ${r.servos} servos` : `${r.servos} servos`) : '…'}
                 </span>
                 <Icone nome="seta" className="lista-grupos__seta" />
               </Link>

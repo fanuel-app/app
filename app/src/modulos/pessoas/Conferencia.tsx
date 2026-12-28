@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Botao, EstadoVazio } from '../../design-system/componentes';
+import { Botao, Carregando, EstadoVazio } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
+import { useBusca } from '../../core/useBusca';
 import type { PessoaComparavel, SlugGrupo, TipoConferencia } from '../../core/dados/tipos';
 import { formatarData, formatarTelefone } from './formato';
 import { semelhantes, type Semelhantes } from './semelhantes';
@@ -11,7 +12,8 @@ import { semelhantes, type Semelhantes } from './semelhantes';
 export function Conferencia({ grupo }: { grupo: SlugGrupo }) {
   const { dados, versao, ano, atualizarEstado } = useApp();
   const [r, setR] = useState<Semelhantes | null>(null);
-  useEffect(() => { let vivo = true; dados.comparacao(grupo, ano).then((c) => { if (vivo) setR(semelhantes(c)); }); return () => { vivo = false; }; }, [dados, grupo, ano, versao]);
+  const { falhou, buscar } = useBusca();
+  useEffect(() => buscar(dados.comparacao(grupo, ano), (c) => setR(semelhantes(c))), [buscar, dados, grupo, ano, versao]);
 
   const conferir = async (pares: [string, string][], tipo: TipoConferencia) => {
     for (const [a, b] of pares) await dados.conferirPar(a, b, tipo);
@@ -25,7 +27,7 @@ export function Conferencia({ grupo }: { grupo: SlugGrupo }) {
         <h1 className="titulo-1" style={{ margin: 0 }}>Repetidas e irmãos</h1>
         <p className="apoio">O app compara as fichas e aponta o que merece uma olhada em {ano}. Nada muda sozinho.</p>
       </div>
-      {!r ? <p className="carregando">Comparando as fichas…</p> : (
+      {falhou || !r ? <Carregando falhou={falhou} oQue="as fichas" /> : (
         <>
           <section className="tela" aria-label="Podem ser a mesma pessoa">
             <h2 className="titulo-3" style={{ margin: 0 }}>Podem ser a mesma pessoa ({r.repetidas.length})</h2>

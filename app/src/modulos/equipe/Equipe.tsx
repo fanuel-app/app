@@ -4,13 +4,14 @@ import { useAvisoTemporario } from '../../design-system/avisoTemporario';
 import { Aviso, Botao, CartaoNumero, EstadoVazio } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
+import { textoDoErro } from '../../core/erros';
 import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import { podeEditarEquipe } from '../../core/permissoes/perfis';
 import { NOME_PAPEL, nomeDoGrupo, type EquipeDoGrupo, type LinhaEquipe, type PapelEquipe, type SlugGrupo } from '../../core/dados/tipos';
 import { AdicionarPessoas } from './AdicionarPessoas';
 import { MinisteriosDoGrupo } from './MinisteriosDoGrupo';
 import { TrazerEquipe } from './TrazerEquipe';
-import { PAPEIS_ESCOLHA, resumo, secoes, textoDoErro, type Executar } from './regras';
+import { PAPEIS_ESCOLHA, resumo, secoes, type Executar } from './regras';
 import './equipe.css';
 
 type Modo = 'lista' | 'adicionar' | 'trazer' | 'ministerios';

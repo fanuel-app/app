@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Botao, EstadoVazio } from '../../design-system/componentes';
+import { Botao, Carregando, EstadoVazio } from '../../design-system/componentes';
 import { useApp } from '../../core/contexto';
+import { useBusca } from '../../core/useBusca';
 import { NOME_PAPEL, NOME_RECOMENDACAO, type CandidatoEquipe, type EquipeDoGrupo, type SlugGrupo } from '../../core/dados/tipos';
 import { vemMarcado, type Executar } from './regras';
 
@@ -9,10 +10,11 @@ export function TrazerEquipe({ grupo, ano, equipe, executar, aoTerminar }: { gru
   const { dados } = useApp();
   const [lista, setLista] = useState<CandidatoEquipe[] | null>(null);
   const [marcados, setMarcados] = useState<Set<string>>(new Set());
-  useEffect(() => {
-    dados.equipeDoAnoAnterior(grupo, ano).then((c) => { setLista(c); setMarcados(new Set(c.filter(vemMarcado).map((x) => x.pessoaId))); });
-  }, [dados, grupo, ano]);
-  if (!lista) return <p className="carregando">Carregando…</p>;
+  const { falhou, buscar } = useBusca();
+  useEffect(
+    () => buscar(dados.equipeDoAnoAnterior(grupo, ano), (c) => { setLista(c); setMarcados(new Set(c.filter(vemMarcado).map((x) => x.pessoaId))); }),
+    [buscar, dados, grupo, ano]);
+  if (falhou || !lista) return <Carregando falhou={falhou} oQue="a equipe do ano anterior" />;
   const nomeMin = (id: string | null) => equipe.ministerios.find((m) => m.id === id)?.nome ?? 'Sem ministério';
   const alternar = (id: string) => setMarcados((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const trazer = async () => {

@@ -1,8 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Botao, CartaoNumero, EstadoVazio, EtiquetaGrupo } from '../../design-system/componentes';
+import { Botao, Carregando, CartaoNumero, EstadoVazio, EtiquetaGrupo } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
+import { useBusca } from '../../core/useBusca';
 import { NOME_PARTICIPANTE, nomeDoGrupo, type Ficha, type PessoaComparavel, type SlugGrupo } from '../../core/dados/tipos';
 import { podeEditarPessoas, podeVerContatos } from '../../core/permissoes/perfis';
 import { formatarData, formatarIdade, formatarTelefone, linkWhatsapp, mascararCpf } from './formato';
@@ -34,10 +35,11 @@ export function FichaPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoaId: s
     });
     return () => { vivo = false; };
   }, [dados, versao, pessoaId, ano, grupo]);
-  useEffect(() => { let vivo = true; dados.ficha(pessoaId, ano, grupo).then((f) => { if (vivo) setFicha(f); }); return () => { vivo = false; }; }, [dados, versao, pessoaId, ano, grupo]);
+  const { falhou, buscar } = useBusca();
+  useEffect(() => buscar(dados.ficha(pessoaId, ano, grupo), setFicha), [buscar, dados, versao, pessoaId, ano, grupo]);
 
   if (!perfil) return null;
-  if (ficha === undefined) return <p className="carregando">Carregando…</p>;
+  if (falhou || ficha === undefined) return <Carregando falhou={falhou} oQue="a ficha" />;
   if (ficha === null) {
     return (
       <EstadoVazio icone="pessoas" titulo="Ficha não encontrada" acao={<Link to=".." relative="path" className="fnl-btn fnl-btn--secundario">Voltar para Pessoas</Link>}>

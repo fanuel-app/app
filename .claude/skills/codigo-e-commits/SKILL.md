@@ -16,6 +16,8 @@ Antes de escrever um componente, função ou estilo novo, procure se já existe:
 |---|---|
 | Botão, campo, seletor, aviso, cartão de número, estado vazio, logo | `app/src/design-system/componentes.tsx` |
 | Ícone | `app/src/design-system/icones.tsx` |
+| Buscar os dados da tela, com "Carregando…" e aviso de falha | `app/src/core/useBusca.ts` + `Carregando` (`componentes.tsx`) |
+| Texto de erro para a tela | `app/src/core/erros.ts` (`textoDoErro`) |
 | Data por extenso, hoje, porcentagem | `app/src/core/datas.ts` (`dataEscrita`, `hojeIso`, `porcentagem`) |
 | Telefone, nascimento formatados | `app/src/modulos/pessoas/formato.ts` |
 | Busca sem acento | `app/src/core/importacao/texto.ts` (`normalizar`, `buscaCombina`) |

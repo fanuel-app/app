@@ -3,7 +3,7 @@ titulo: Como levar os dados para outro aparelho
 perfis: [coord_geral, coord_ministerio, nucleo]
 telas: [/dados]
 video: "não tem"
-atualizado_em: 2026-11-29
+atualizado_em: 2026-12-28
 ---
 
 # Como levar os dados para outro aparelho
@@ -23,3 +23,11 @@ atualizado_em: 2026-11-29
 4. Toque em **Sim, substituir**. O que estava nesse computador some.
 
 **Pronto!** Aparece "Cópia importada".
+
+## Deu algo errado?
+
+| O que aparece | O que fazer |
+|---|---|
+| "Não consegui carregar estes dados. Nada foi alterado" | O que estava no computador continua lá. Faça **Exportar tudo** de novo no outro aparelho e tente com o arquivo novo. |
+| "Esta cópia não tem nenhuma pessoa" | O arquivo foi feito num aparelho sem ninguém. Confira se você abriu o arquivo certo. |
+| "Este arquivo não é uma cópia do app do Fanuel" | Escolha o arquivo que começa com **fanuel-copia**. |

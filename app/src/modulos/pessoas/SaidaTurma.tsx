@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Aviso, Botao } from '../../design-system/componentes';
 import { useApp } from '../../core/contexto';
+import { textoDoErro } from '../../core/erros';
 import { hojeIso } from '../../core/datas';
 import { TURMA_DO_GRUPO, type Ficha, type SlugGrupo } from '../../core/dados/tipos';
 import { podeMarcarSaida, podeVerFaltas } from '../../core/permissoes/perfis';
@@ -27,7 +28,7 @@ export function SaidaTurma({ ficha, grupo, aoMudar }: { ficha: Ficha; grupo: Slu
 
   const fazer = async (f: () => Promise<void>) => {
     setErro(null); setSalvando(true);
-    try { await f(); setAberto(false); await aoMudar(); } catch (e) { setErro(e instanceof Error ? e.message : 'Não deu certo. Tente de novo.'); } finally { setSalvando(false); }
+    try { await f(); setAberto(false); await aoMudar(); } catch (e) { setErro(textoDoErro(e, 'Não deu certo. Tente de novo.')); } finally { setSalvando(false); }
   };
   const salvar = (e: React.FormEvent) => {
     e.preventDefault();

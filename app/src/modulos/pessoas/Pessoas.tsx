@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAvisoTemporario } from '../../design-system/avisoTemporario';
-import { Aviso, Botao, EstadoVazio, Filtros, Seletor } from '../../design-system/componentes';
+import { Aviso, Botao, Carregando, EstadoVazio, Filtros, Seletor } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
+import { useBusca } from '../../core/useBusca';
 import { baixarArquivo } from '../../core/arquivos';
 import { hojeIso } from '../../core/datas';
 import { gerarCsv } from '../../core/importacao/planilha';
@@ -50,7 +51,8 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
   const [nomeVisao, setNomeVisao] = useState<string | null>(null);
   const [apagada, setApagada] = useAvisoTemporario((local.state as { apagada?: { id: string; nome: string } } | null)?.apagada);
 
-  useEffect(() => { setPessoas(null); dados.pessoasDoGrupo(grupo, ano).then(setPessoas); }, [dados, versao, grupo, ano]);
+  const { falhou, buscar } = useBusca();
+  useEffect(() => { setPessoas(null); return buscar(dados.pessoasDoGrupo(grupo, ano), setPessoas); }, [buscar, dados, versao, grupo, ano]);
   useEffect(() => { setMostrar(POR_PAGINA); }, [f]);
 
   const casas = useMemo(() => [...new Set((pessoas ?? []).flatMap((p) => (p.casa ? [nomeCasa(p.casa)] : [])))].sort(), [pessoas]);
@@ -195,7 +197,7 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
 </Filtros>
 
       {!pessoas ? (
-        <p className="carregando">Carregando…</p>
+        <Carregando falhou={falhou} oQue="as pessoas" />
       ) : pessoas.length === 0 ? (
         <EstadoVazio icone="pessoas" titulo={`Ninguém ${doGrupo(grupo)} em ${ano} ainda`}
           acao={editar ? <Link to="/dados" className="fnl-btn fnl-btn--principal">Ir para Dados</Link> : undefined}>

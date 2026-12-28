@@ -3,7 +3,7 @@ import type { PGlite } from '@electric-sql/pglite';
 import { idDoAno, idDoGrupo, type Banco } from './pglite-pessoas';
 import { NAO_ACEITA } from './pglite-inscricoes';
 import { statusDeFalta } from './base';
-import { TURMA_DO_GRUPO, type Chamada, type ConfigGrupo, type Encontro, type Marca, type NovoEncontro, type PessoaChamada, type SlugGrupo } from './tipos';
+import { ErroAmigavel, TURMA_DO_GRUPO, type Chamada, type ConfigGrupo, type Encontro, type Marca, type NovoEncontro, type PessoaChamada, type SlugGrupo } from './tipos';
 
 
 /** Quem é da turma do grupo no ano. $1 = grupo, $2 = ano, $3 = onde fica a turma. */
@@ -116,7 +116,7 @@ export async function criarEncontro(db: Banco, n: NovoEncontro): Promise<string>
   const grupoId = await idDoGrupo(db, n.grupo);
   const anoId = await idDoAno(db, n.ano);
   const repetido = await db.query(`select 1 from eventos where grupo_id = $1 and ano_id = $2 and tipo = 'encontro' and data_inicio = $3::date and deleted_at is null`, [grupoId, anoId, n.data]);
-  if (repetido.rows.length) throw new Error('Já existe um encontro nesse dia.');
+  if (repetido.rows.length) throw new ErroAmigavel('Já existe um encontro nesse dia.');
   const id = crypto.randomUUID();
   await db.query(
     `insert into eventos (id, grupo_id, ano_id, tipo, formato, nome, conteudo, data_inicio) values ($1, $2, $3, 'encontro', $4, $5, $6, $7)`,
@@ -128,7 +128,7 @@ export async function criarEncontro(db: Banco, n: NovoEncontro): Promise<string>
 export async function apagarEncontro(db: Banco, id: string, apagar: boolean): Promise<void> {
   if (apagar) {
     const c = await db.query(`select 1 from presencas where evento_id = $1 and deleted_at is null limit 1`, [id]);
-    if (c.rows.length) throw new Error('Este encontro já tem chamada.');
+    if (c.rows.length) throw new ErroAmigavel('Este encontro já tem chamada.');
   }
   await db.query(`update eventos set deleted_at = ${apagar ? 'now()' : 'null'} where id = $1 and tipo = 'encontro'`, [id]);
 }

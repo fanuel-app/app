@@ -10,7 +10,7 @@ import { NAO_ACEITA, guardarEsperando, naoFoiAceita } from './pglite-inscricoes'
 import { statusDeFalta } from './base';
 import { normalizar, semelhancaNomes } from '../importacao/texto';
 import {
-  TURMA_DO_GRUPO, temChamada,
+  ErroAmigavel, TURMA_DO_GRUPO, temChamada,
   type FotoAjuste, type PessoaCarometro, type Comparacao, type PessoaComparavel, type TipoConferencia, type Ficha, type ItemHistorico, type PedidoImportacao, type PessoaEntrada, type PessoaLista, type PessoaParecida,
   type ResponsavelEntrada, type RespostaInscricao, type ResumoImportacao, type SlugGrupo, type TipoImportacao, type ConfigGrupo,
 } from './tipos';
@@ -576,7 +576,7 @@ export async function importar(db: PGlite, pedido: PedidoImportacao): Promise<Re
     const retiro = pedido.retiroNovo
       ? { eventoId: await acharOuCriarRetiro(tx, grupoId, anoId, pedido.retiroNovo.nome, pedido.retiroNovo.data, doRetiro), tipo: pedido.retiroNovo.tipo }
       : pedido.retiro ?? null;
-    if (tipo === 'retiro' && !retiro) throw new Error('Escolha o retiro.');
+    if (tipo === 'retiro' && !retiro) throw new ErroAmigavel('Escolha o retiro.');
     const eventoId = tipo === 'retiro' ? retiro!.eventoId : null;
     const vincular = (pessoaId: string) => (tipo === 'retiro' ? porNoRetiro(tx, pessoaId, retiro!.eventoId, retiro!.tipo)
       : tipo === 'servos' ? porNaEquipe(tx, pessoaId, grupoId, anoId) : porNaTurma(tx, pessoaId, pedido.grupo, pedido.ano));
@@ -662,7 +662,7 @@ const TABELAS_DESFAZIVEIS = new Set([
 export async function desfazerImportacao(db: PGlite, importacaoId: string): Promise<void> {
   await db.transaction(async (tx) => {
     const imp = await tx.query<{ desfeita_em: string | null }>(`select desfeita_em from importacoes where id = $1`, [importacaoId]);
-    if (!imp.rows[0]) throw new Error('Importação não encontrada.');
+    if (!imp.rows[0]) throw new ErroAmigavel('Importação não encontrada.');
     if (imp.rows[0].desfeita_em) return;
     // Da última linha para a primeira, para desfazer na ordem inversa.
     const itens = await tx.query<{ pessoa_id: string | null; acao: string; antes: Antes | null; criados: Criado[] }>(

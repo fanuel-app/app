@@ -4,7 +4,7 @@ import { Aviso, Botao } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { nomeDoGrupo, type EquipeDoGrupo, type SlugGrupo } from '../../core/dados/tipos';
-import { textoDoErro } from './regras';
+import { textoDoErro } from '../../core/erros';
 
 /** Por que estes ministérios não podem ser encerrados (o app usa cada um em outra tela). */
 const MOTIVO_FIXO: Record<string, string> = {

@@ -61,6 +61,39 @@ describe('filtros por histórico', () => {
   });
 });
 
+describe('dados reais: nenhum ano marcado como ativo', () => {
+  const semAtivo = new RepositorioPGliteLocal();
+  beforeAll(async () => {
+    const ds = gerarDatasetFicticio({ hoje: new Date('2026-11-28T12:00:00') });
+    await semAtivo.iniciar();
+    await semAtivo.carregarDataset({ ...ds, anos: ds.anos.map((a) => ({ ...a, ativo: false })) });
+  }, 120_000);
+
+  it('"Serve em" usa o ano escolhido no app', async () => {
+    const naEquipe = { tipo: 'na_equipe', grupo: 'perse', ano: 2026 } as const;
+    const em2026 = await semAtivo.buscarPorCondicoes([naEquipe], 'todas', 2026);
+    expect(em2026.length).toBeGreaterThan(0);
+    expect(em2026.every((p) => p.gruposNoAno.includes('perse'))).toBe(true);
+    // Outro ano escolhido, ainda sem equipe: ninguém serve em nada.
+    expect((await semAtivo.buscarPorCondicoes([naEquipe], 'todas', 2027)).every((p) => p.gruposNoAno.length === 0)).toBe(true);
+  });
+
+  it('"crismou em" ignora matrícula apagada', async () => {
+    const pequeno = new RepositorioPGliteLocal();
+    await pequeno.iniciar();
+    const id = await pequeno.criarPessoa({ nome: 'Pessoa Inventada' }, 'crisma', 2024);
+    const { tabelas } = await pequeno.exportarTudo();
+    const [m] = tabelas.crisma_matriculas;
+    m.status = 'crismado';
+    const ano2025 = { ...tabelas.anos[0], id: crypto.randomUUID(), ano: 2025 };
+    tabelas.anos.push(ano2025);
+    tabelas.crisma_matriculas.push({ ...m, id: crypto.randomUUID(), ano_id: ano2025.id, deleted_at: '2026-01-01T00:00:00Z' });
+    await pequeno.carregarDataset(tabelas as never);
+    const eu = (await pequeno.buscarPorCondicoes([{ tipo: 'crismou', ano: 2024 }], 'todas', 2026)).find((p) => p.pessoaId === id);
+    expect(eu?.anoCrisma).toBe(2024);
+  }, 60_000);
+});
+
 describe('filtros salvos', () => {
   it('salva, muda, apaga e desfaz', async () => {
     const id = crypto.randomUUID();

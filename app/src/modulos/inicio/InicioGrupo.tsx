@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Aviso, Botao, CartaoNumero, EstadoVazio } from '../../design-system/componentes';
+import { Aviso, Botao, Carregando, CartaoNumero, EstadoVazio } from '../../design-system/componentes';
 import { dataEscrita, hojeIso, porcentagem } from '../../core/datas';
 import { conferencia } from '../inscricoes/carregar';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
+import { useBusca } from '../../core/useBusca';
 import { nomeDoGrupo, temChamada, type ResumoGrupo, type SlugGrupo } from '../../core/dados/tipos';
 import { podeEditarPessoas, podeFazerChamada, podeVerFaltas, podeVerInscricoes } from '../../core/permissoes/perfis';
 
@@ -13,14 +14,15 @@ export function InicioGrupo({ grupo }: { grupo: SlugGrupo }) {
   const { dados, versao, perfil, ano, anos } = useApp();
   const navegar = useNavigate();
   const [r, setR] = useState<ResumoGrupo | null>(null);
-  useEffect(() => { dados.resumoGrupo(grupo, ano).then(setR); }, [dados, grupo, versao, ano]);
+  const { falhou, buscar } = useBusca();
+  useEffect(() => buscar(dados.resumoGrupo(grupo, ano), setR), [buscar, dados, grupo, versao, ano]);
   const [aConferir, setAConferir] = useState(0);
   const vigia = !!perfil && podeVerInscricoes(perfil, grupo);
   useEffect(() => {
     setAConferir(0);
     if (vigia) conferencia(dados, grupo, ano).then((c) => setAConferir(c.itens.filter((x) => x.lista === 'conferir').length));
   }, [dados, grupo, versao, ano, vigia]);
-  if (!r) return <p className="carregando">Carregando…</p>;
+  if (falhou || !r) return <Carregando falhou={falhou} oQue="o início do grupo" />;
 
   const temTurma = r.participantesAtivos > 0;
   return (

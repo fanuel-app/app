@@ -1,6 +1,6 @@
 // Adaptador LOCAL (fase A): Postgres rodando no navegador (PGlite), guardado no IndexedDB.
 // Nada sai deste aparelho. Ver ADR-0002 e ADR-0003.
-import { PGlite } from '@electric-sql/pglite';
+import { PGlite, type Transaction } from '@electric-sql/pglite';
 import type { Copia, RepositorioDados } from './repositorio';
 import type {
   Atribuicao, FotoAjuste, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, NovoEncontro, ConfigGrupo, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, FiltroSalvo, ModoFiltro, PessoaParecida,
@@ -8,9 +8,10 @@ import type {
   AlvoInscricao, AnotacaoInscricao, DecisaoInscricao, InscricaoPronta, InscricoesDoAno, NaoAceitaPorIdade, RegraInscricao, VoltaInscricoes,
   CandidatoEquipe, EquipeDoGrupo, LinhaEquipe, NovoMembro, PapelEquipe, PessoaMontagem, PessoaParaEquipe, ResumoEquipe,
 } from './tipos';
-import { TURMA_DO_GRUPO } from './tipos';
+import { ErroAmigavel, TURMA_DO_GRUPO } from './tipos';
 import type { Comparacao, TipoConferencia } from './tipos';
 import { garantirBase, statusDeFalta } from './base';
+import { lerCopia } from './copia';
 import * as pessoas from './pglite-pessoas';
 import { importarHistorico } from './pglite-historico';
 import { dadosPainel } from './pglite-painel';
@@ -92,13 +93,10 @@ export class RepositorioPGliteLocal implements RepositorioDados {
 
   /** Apaga pessoas e todo o resto. Os grupos e ministérios voltam, para dar para importar em seguida. */
   async apagarTudo(): Promise<void> {
-    await this.esvaziar();
-    await this.pg.transaction((tx) => garantirBase(tx));
-  }
-
-  private async esvaziar(): Promise<void> {
-    const tabelas = [...ORDEM_TABELAS].reverse().join(', ');
-    await this.pg.exec(`truncate ${tabelas} cascade`);
+    await this.pg.transaction(async (tx) => {
+      await esvaziar(tx);
+      await garantirBase(tx);
+    });
   }
 
   async carregarFicticios(): Promise<void> {
@@ -107,18 +105,25 @@ export class RepositorioPGliteLocal implements RepositorioDados {
     await this.carregarDataset(gerarDatasetFicticio({ hoje: new Date() }));
   }
 
-  /** Carrega um conjunto de linhas, tabela por tabela, numa única transação. */
+  /** Troca tudo o que está no aparelho por estas linhas. Esvaziar e inserir ficam na mesma transação: se algo falhar, volta tudo como estava. */
   async carregarDataset(d: Dataset): Promise<void> {
-    await this.esvaziar();
     await this.pg.transaction(async (tx) => {
-      for (const tabela of ORDEM_TABELAS) {
-        const linhas = d[tabela] ?? [];
-        for (let i = 0; i < linhas.length; i += 2000) {
-          const lote = linhas.slice(i, i + 2000);
-          const colunas = colunasDe(lote);
-          const lista = colunas.map((c) => `"${c}"`).join(', ');
-          await tx.query(`insert into ${tabela} (${lista}) select ${lista} from json_populate_recordset(null::${tabela}, $1)`, [JSON.stringify(lote)]);
+      try {
+        await esvaziar(tx);
+        for (const tabela of ORDEM_TABELAS) {
+          const linhas = d[tabela] ?? [];
+          for (let i = 0; i < linhas.length; i += 2000) {
+            const lote = linhas.slice(i, i + 2000);
+            const colunas = colunasDe(lote);
+            const lista = colunas.map((c) => `"${c}"`).join(', ');
+            await tx.query(`insert into ${tabela} (${lista}) select ${lista} from json_populate_recordset(null::${tabela}, $1)`, [JSON.stringify(lote)]);
+          }
         }
+        await garantirBase(tx);
+      } catch (e) {
+        // Só um erro daqui de dentro garante que nada mudou; depois da transação, a tela mostra o aviso geral.
+        console.error(e);
+        throw new ErroAmigavel('Não consegui carregar estes dados. Nada foi alterado: o que estava neste aparelho continua aqui.');
       }
     });
     await this.atualizarEstatisticas();
@@ -214,16 +219,16 @@ export class RepositorioPGliteLocal implements RepositorioDados {
   async anos(): Promise<number[]> {
     // Só anos com algum dado (equipe, turma, participantes ou evento) ou abertos pelo Núcleo para montar a equipe.
     const r = await this.pg.query<{ ano: number }>(
-      `select a.ano from anos a where a.deleted_at is null and (a.equipe_aberta or exists (select 1 from equipe_membros e where e.ano_id = a.id)
+      `select a.ano from anos a where a.deleted_at is null and (a.equipe_aberta or exists (select 1 from equipe_membros e where e.ano_id = a.id and e.deleted_at is null)
          or exists (select 1 from crisma_matriculas c where c.ano_id = a.id and c.deleted_at is null)
          or exists (select 1 from grupo_participantes gp where gp.ano_id = a.id and gp.deleted_at is null)
          or exists (select 1 from inscricoes i where i.ano_id = a.id and i.deleted_at is null and i.decisao is distinct from 'apagada')
-         or exists (select 1 from eventos v where v.ano_id = a.id))
+         or exists (select 1 from eventos v where v.ano_id = a.id and v.deleted_at is null))
        order by a.ano desc`);
     return r.rows.map((x) => x.ano);
   }
 
-  async buscarPorCondicoes(condicoes: Condicao[], modo: ModoFiltro = 'todas'): Promise<PessoaFiltrada[]> {
+  async buscarPorCondicoes(condicoes: Condicao[], modo: ModoFiltro = 'todas', anoEscolhido?: number): Promise<PessoaFiltrada[]> {
     if (condicoes.length === 0) return [];
     const params: unknown[] = [];
     const p = (v: unknown) => {
@@ -270,12 +275,14 @@ export class RepositorioPGliteLocal implements RepositorioDados {
       }
     };
     const ids = condicoes.map((c) => `(${conjunto(c)})`).join(modo === 'todas' ? ' intersect ' : ' union ');
+    const ano = p(anoEscolhido ?? null);
     const r = await this.pg.query<PessoaFiltrada>(
-      `with ids as (select distinct pessoa_id from (${ids}) x), ativo as (select id from anos where ativo limit 1)
+      `with ids as (select distinct pessoa_id from (${ids}) x),
+            escolhido as (select id from anos where (${ano}::int is null and ativo) or ano = ${ano}::int order by ativo desc limit 1)
        select p.id as "pessoaId", p.nome, extract(year from age(p.data_nascimento))::int as idade, p.telefone,
-              (select max(a.ano) from crisma_matriculas cm join anos a on a.id = cm.ano_id where cm.pessoa_id = p.id and cm.status = 'crismado') as "anoCrisma",
+              (select max(a.ano) from crisma_matriculas cm join anos a on a.id = cm.ano_id where cm.pessoa_id = p.id and cm.status = 'crismado' and cm.deleted_at is null) as "anoCrisma",
               coalesce((select array_agg(distinct g.slug) from equipe_membros em join grupos g on g.id = em.grupo_id
-                        where em.pessoa_id = p.id and em.ano_id = (select id from ativo) and em.deleted_at is null), '{}') as "gruposNoAno",
+                        where em.pessoa_id = p.id and em.ano_id = (select id from escolhido) and em.deleted_at is null), '{}') as "gruposNoAno",
               coalesce(
                 (select g.slug from equipe_membros em join grupos g on g.id = em.grupo_id join anos a on a.id = em.ano_id
                   where em.pessoa_id = p.id and em.deleted_at is null order by a.ano desc limit 1),
@@ -405,11 +412,8 @@ export class RepositorioPGliteLocal implements RepositorioDados {
   }
 
   async importarTudo(copia: Copia): Promise<void> {
-    if (copia?.app !== 'fanuel' || copia.versao !== 1 || typeof copia.tabelas !== 'object') {
-      throw new Error('Este arquivo não é uma cópia do app do Fanuel.');
-    }
     const conhecidas = new Set<string>(ORDEM_TABELAS);
-    const tabelas = Object.fromEntries(Object.entries(copia.tabelas).filter(([t]) => conhecidas.has(t)));
+    const tabelas = Object.fromEntries(Object.entries(lerCopia(copia).tabelas).filter(([t]) => conhecidas.has(t)));
     await this.carregarDataset(tabelas as Dataset);
   }
 }
@@ -425,6 +429,10 @@ function gravarAoFimDaTransacao(db: PGlite): void {
     await db.syncToFs();
     return r;
   }) as typeof db.transaction;
+}
+
+async function esvaziar(tx: Transaction): Promise<void> {
+  await tx.exec(`truncate ${[...ORDEM_TABELAS].reverse().join(', ')} cascade`);
 }
 
 function colunasDe(lote: Linha[]): string[] {
