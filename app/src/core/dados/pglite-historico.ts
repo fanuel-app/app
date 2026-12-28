@@ -101,7 +101,10 @@ async function porNoRetiroPassado(x: Contexto, eventoId: string, pessoaId: strin
     `insert into participacoes as t (id, evento_id, pessoa_id, tipo, funcao, status_inscricao) values ($1, $2, $3, $4, $5, 'confirmado')
      on conflict (evento_id, pessoa_id) do update set deleted_at = null, tipo = excluded.tipo, funcao = excluded.funcao, status_inscricao = 'confirmado'
      where t.deleted_at is not null returning t.id`, [crypto.randomUUID(), eventoId, pessoaId, como, funcao]);
-  if (r.rows[0]) criados.push({ tabela: 'participacoes', id: r.rows[0].id });
+  if (!r.rows[0]) return;
+  criados.push({ tabela: 'participacoes', id: r.rows[0].id });
+  // Participação que voltou: as funções antigas saem, e a da planilha entra no fim da importação.
+  await x.db.query(`update participacao_funcoes set deleted_at = now() where participacao_id = $1 and deleted_at is null`, [r.rows[0].id]);
 }
 
 /** Aplica uma linha do histórico à pessoa. O que criar vai para `criados`; o que apagar ou mudar, para `antes`. */
@@ -165,6 +168,7 @@ export async function importarHistorico(db: PGlite, pedido: PedidoHistorico): Pr
       await aplicar(x, pedido, l, pessoaId!, criados, antes);
       itens.push([crypto.randomUUID(), id, l.linha, pessoaId, acao, JSON.stringify(antes), JSON.stringify(criados)]);
     }
+    if (pedido.modelo === 'retiros') await tx.query(`select separar_funcoes_do_retiro()`);
     await registrarImportacao(tx, {
       id, grupoId: x.grupoId, anoId: x.anoId, tipo: `historico_${pedido.modelo}`, eventoId: null, arquivo: pedido.arquivo,
       assinatura: `historico_${pedido.modelo}`, mapeamento: {}, linhas: pedido.linhas.length + pedido.ignoradas,
