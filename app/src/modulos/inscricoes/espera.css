@@ -1,0 +1,15 @@
+/* Lista de espera (tela Inscrições). Só tokens do design system. */
+.inscricoes__espera-topo { display: grid; gap: var(--space-2); }
+.inscricoes__espera-topo p { margin: 0; }
+.inscricoes__posicao { min-width: 2.5em; font: 700 16px/22px var(--font-ui); font-variant-numeric: tabular-nums; color: var(--ink-muted); }
+/* Ações de quem está na lista: todas baixas e do mesmo tamanho, com a área de toque inteira. */
+.inscricoes__acoes { align-items: center; min-height: var(--toque-minimo); }
+.inscricoes__acoes .fnl-btn { position: relative; min-height: 28px; padding-inline: var(--space-2); border-radius: var(--radius-sm); font: 600 13px/16px var(--font-ui); }
+.inscricoes__acoes .fnl-btn--secundario { border-color: var(--border); }
+.inscricoes__acoes .fnl-btn::after { content: ''; position: absolute; inset: 50% 0 auto; height: var(--toque-minimo); transform: translateY(-50%); }
+.inscricoes__acoes .fnl-btn svg { width: 16px; height: 16px; }
+/* Falar com a pessoa em cima; o que muda a fila embaixo, com "Tirar da lista" longe dos outros. */
+.inscricoes__acoes--fila { border-top: 1px solid var(--border); padding-top: var(--space-2); }
+.inscricoes__tirar { margin-left: auto; }
+/* Texto de várias linhas: o campo padrão tem a altura de uma. */
+.inscricoes__mensagem { height: auto; padding-block: var(--space-2); line-height: 22px; resize: vertical; max-width: 560px; }

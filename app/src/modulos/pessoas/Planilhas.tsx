@@ -13,6 +13,8 @@ import { lerLinkPlanilha } from '../../core/importacao/linkGoogle';
 import type { Planilha } from '../../core/importacao/planilha';
 import { plural } from '../../core/plural';
 import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
+import { pessoasDaAba } from '../inscricoes/atualizarEspera';
+import { PlanilhaEspera, type EsperaConectada } from '../inscricoes/PlanilhaEspera';
 import { MOTIVO } from './analise';
 import { assinatura, mapearColunas, rotuloCampo, TEXTO_COLUNAS, type CampoFicha } from './campos';
 import { ColunasPlanilha } from './ColunasPlanilha';
@@ -26,7 +28,8 @@ const msg = (e: unknown) => textoDoErro(e, 'Não deu certo. Tente de novo.');
 
 /** Planilhas do Google conectadas: liga a chave, conecta pelo link, atualiza e confere as dúvidas. */
 export function Planilhas({ grupo }: { grupo: SlugGrupo }) {
-  const { dados, versao, atualizarEstado } = useApp();
+  const { dados, anos, versao, atualizarEstado } = useApp();
+  const [esperas, setEsperas] = useState<EsperaConectada[]>([]);
   const [chave, setChave] = useState<ChaveGoogle | null | undefined>(undefined);
   const [lista, setLista] = useState<PlanilhaConectada[]>([]);
   const [conectando, setConectando] = useState(false);
@@ -35,6 +38,12 @@ export function Planilhas({ grupo }: { grupo: SlugGrupo }) {
   const recarregar = useCallback(() => dados.planilhasConectadas(grupo).then(setLista).catch((e: unknown) => setErro(textoDoErro(e, 'Não consegui abrir as planilhas. Recarregue a página.'))), [dados, grupo]);
   useEffect(() => { lerChave().then(setChave, () => setChave(null)); }, []);
   useEffect(() => { void recarregar(); }, [recarregar, versao, estados]);
+  const recarregarEspera = useCallback(async () => {
+    if (!temInscricoes(grupo)) return;
+    const listas = await Promise.all(anos.map(async (a) => ({ ...(await dados.listaEspera(grupo, a)).config, ano: a })));
+    setEsperas(listas.filter((x) => x.googleId));
+  }, [dados, grupo, anos]);
+  useEffect(() => { recarregarEspera().catch((e: unknown) => setErro(textoDoErro(e, 'Não consegui abrir as planilhas. Recarregue a página.'))); }, [recarregarEspera, versao]);
 
   const atualizar = async (c: PlanilhaConectada) => { if (await sincronizarAgora(dados, c)) await atualizarEstado(); };
 
@@ -55,11 +64,13 @@ export function Planilhas({ grupo }: { grupo: SlugGrupo }) {
         <>
           <Chave chave={chave} aoEsquecer={() => setChave(null)} />
           {conectando
-            ? <Conectar grupo={grupo} chave={chave} aoCancelar={() => setConectando(false)} aoConectar={async (c) => { setConectando(false); await recarregar(); await atualizar(c); }} />
+            ? <Conectar grupo={grupo} chave={chave} aoCancelar={() => setConectando(false)} aoConectar={async (c) => { setConectando(false); await recarregar(); await atualizar(c); }}
+                aoConectarEspera={async () => { setConectando(false); await recarregarEspera(); await atualizarEstado(); }} />
             : <Botao icone="mais" onClick={() => setConectando(true)} className="importar__baixar">Conectar planilha</Botao>}
         </>
       )}
-      {lista.length === 0 && chave && !conectando && <EstadoVazio icone="dados" titulo="Nenhuma planilha conectada">Conecte a planilha de respostas do formulário.</EstadoVazio>}
+      {lista.length === 0 && esperas.length === 0 && chave && !conectando && <EstadoVazio icone="dados" titulo="Nenhuma planilha conectada">Conecte a planilha de respostas do formulário.</EstadoVazio>}
+      {esperas.map((x) => <PlanilhaEspera key={x.ano} grupo={grupo} espera={x} temChave={!!chave} aoMudar={recarregarEspera} />)}
       {lista.map((c) => {
         const e = estados[c.id];
         const r = e?.resultado;
@@ -143,7 +154,9 @@ function Chave({ chave, aoEsquecer }: { chave: ChaveGoogle; aoEsquecer: () => vo
   );
 }
 
-function Conectar({ grupo, chave, aoConectar, aoCancelar }: { grupo: SlugGrupo; chave: ChaveGoogle; aoConectar: (c: PlanilhaConectada) => void; aoCancelar: () => void }) {
+function Conectar({ grupo, chave, aoConectar, aoConectarEspera, aoCancelar }: {
+  grupo: SlugGrupo; chave: ChaveGoogle; aoConectar: (c: PlanilhaConectada) => void; aoConectarEspera: () => void; aoCancelar: () => void;
+}) {
   const { dados, ano, anos, estado } = useApp();
   const [anoDestino, setAnoDestino] = useState(ano);
   const [link, setLink] = useState('');
@@ -155,13 +168,17 @@ function Conectar({ grupo, chave, aoConectar, aoCancelar }: { grupo: SlugGrupo; 
   const [ocupado, setOcupado] = useState(false);
   useEffect(() => { dados.retiros().then((r) => setRetiros(r.filter((x) => x.grupo === grupo && x.ano === anoDestino))); }, [dados, grupo, anoDestino]);
   const l = link.trim() ? lerLinkPlanilha(link) : null;
+  // A lista de espera não vira ficha nem entra na turma: não há colunas para conferir.
+  const daEspera = destino === 'espera';
+  const [naEspera, setNaEspera] = useState<number | null>(null);
 
   const ler = async () => {
     if (!l?.ok) return;
     setOcupado(true); setErro(null);
     try {
       const p = await lerPlanilhaGoogle(chave, l.googleId, l.gid);
-      setMapa(mapearColunas(p.planilha.cabecalhos, await dados.mapeamentoLembrado(assinatura(p.planilha.cabecalhos)), tipoDestino(destino)));
+      if (daEspera) setNaEspera(pessoasDaAba(p.planilha).length);
+      else setMapa(mapearColunas(p.planilha.cabecalhos, await dados.mapeamentoLembrado(assinatura(p.planilha.cabecalhos)), tipoDestino(destino)));
       setLida(p);
     } catch (e) { setErro(msg(e)); } finally { setOcupado(false); }
   };
@@ -169,6 +186,13 @@ function Conectar({ grupo, chave, aoConectar, aoCancelar }: { grupo: SlugGrupo; 
     if (!l?.ok || !lida) return;
     setOcupado(true);
     try {
+      if (daEspera) {
+        const pessoas = pessoasDaAba(lida.planilha);
+        await dados.salvarEspera(grupo, anoDestino, { googleId: l.googleId, gid: l.gid });
+        await dados.guardarEspera(grupo, anoDestino, pessoas, lida.nome);
+        aoConectarEspera();
+        return;
+      }
       const [eventoId, tipo] = destino.split('|');
       const id = await dados.conectarPlanilha({
         grupo, ano: anoDestino, nome: lida.nome, googleId: l.googleId, gid: l.gid,
@@ -192,20 +216,22 @@ function Conectar({ grupo, chave, aoConectar, aoCancelar }: { grupo: SlugGrupo; 
       <CampoLinkPlanilha valor={link} aoMudar={setLink} desabilitado={!!lida} ajuda="Abra a aba com as respostas e copie o endereço lá do alto." />
       <Seletor id="ano-planilha" rotulo="Ano" valor={String(anoDestino)} aoMudar={(v) => { setAnoDestino(Number(v)); setDestino('turma'); }}
         opcoes={anosDeDestino(anos, ano).map((a) => [String(a), String(a)])} ajuda="Nas inscrições, escolha o ano da turma nova." />
-      <Seletor id="destino-planilha" rotulo="Para onde vão as respostas" valor={destino} aoMudar={setDestino}
+      <Seletor id="destino-planilha" rotulo="Para onde vão as respostas" valor={destino} aoMudar={(v) => { setDestino(v); setLida(null); setErro(null); }}
         opcoes={[
           ['turma', `${NOME_PARTICIPANTE[grupo].varios} de ${anoDestino}`],
+          ...(temInscricoes(grupo) ? [['espera', `Lista de espera de ${anoDestino}`] as [string, string]] : []),
           ['servos', `Servos ${doGrupo(grupo)} em ${anoDestino} (equipe)`],
           ...retiros.flatMap((r): [string, string][] => [[`${r.id}|participante`, `Retiro ${r.nome} ${anoDestino}: participantes`], [`${r.id}|servo`, `Retiro ${r.nome} ${anoDestino}: servos`]]),
         ]} />
-      {lida && (
+      {lida && daEspera && <p className="apoio"><strong>{lida.nome}</strong> · {plural(naEspera ?? 0, 'pessoa', 'pessoas')} na lista de espera. Ninguém entra na turma.</p>}
+      {lida && !daEspera && (
         <>
           <p className="apoio"><strong>{lida.nome}</strong> · {lida.planilha.linhas.length} respostas. Confira para onde vai cada coluna. {TEXTO_COLUNAS}</p>
           <ColunasPlanilha planilha={lida.planilha} mapa={mapa} aoMudar={setMapa} tipo={tipoDestino(destino)} />
         </>
       )}
       <div className="formulario__acoes">
-        {lida ? <Botao disabled={ocupado || !Object.values(mapa).includes('nome')} onClick={conectar}>{ocupado ? 'Conectando…' : 'Conectar e trazer as respostas'}</Botao>
+        {lida ? <Botao disabled={ocupado || (!daEspera && !Object.values(mapa).includes('nome'))} onClick={conectar}>{ocupado ? 'Conectando…' : 'Conectar e trazer as respostas'}</Botao>
           : <Botao disabled={ocupado || !l?.ok} onClick={ler}>{ocupado ? 'Lendo…' : 'Ler planilha'}</Botao>}
         <Botao variante="discreto" onClick={aoCancelar}>Cancelar</Botao>
       </div>
