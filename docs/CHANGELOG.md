@@ -113,6 +113,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 - Abas "Financeiro" (coordenação geral) e "Orçamento" (coordenação de ministério) como "em breve".
 
 ### Técnico
+- `.linha-botoes` (`index.css`): botões lado a lado com menos espaço entre eles e menos margem interna, no app inteiro. A altura de toque não muda.
 - Faltas vai para `/chamada/faltas`, com `CabecalhoChamada`; o módulo `crismandos` saiu e `Distribuir` e `dividir` passaram para `faltas`. `podeFazerChamada` vale para a aba inteira; `podeVerFaltas` virou `podeVerPresenca` (painel e aviso de saída). Nenhuma tabela mudou. Perfil novo `servo_ministerio` (secretaria) e `podeDistribuir`.
 - Salinhas: módulo `modulos/salinhas`, `core/dados/pglite-salinhas.ts` e rota `/g/:grupo/inscricoes/salinhas`. Migration `20261228000001_salinhas_tamanho.sql` (`vagas`, `mais_velhos`) e `20261228000002_salinhas_resumo.sql` (`pessoas.salinha_resumo`, `salinha_obs_lida`) e `20261228000003_salinhas_apoio.sql` (função `apoio`), `20261228000004_salinha_grupinhos.sql` (tabelas `salinha_grupinhos` e `salinha_grupinho_pessoas`). Regra `podeVerObservacoes`.
 - **App abre em aparelho que testou o carômetro antes da versão final:** a migration da foto tinha rodado como `20261218000001_foto_ajuste.sql` e, renomeada para `…000002`, era aplicada de novo e o app mostrava "Algo deu errado". `pglite-local.ts` agora aceita o nome antigo como aplicada (`NOMES_ANTIGOS`), sem editar a migration nem mexer nos dados.
