@@ -517,7 +517,7 @@ export interface Comparacao { pessoas: PessoaComparavel[]; conferidos: { a: stri
 // ---------- Inscrições ----------
 /** Regra de idade de um grupo num ano. Tudo em branco = não confere a idade. A idade é contada no dia `idadeCompletaAte`. */
 export interface RegraInscricao { idadeMinima: number | null; idadeMaxima: number | null; idadeCompletaAte: string | null }
-export type MotivoRecusa = 'novo_demais' | 'passou_da_idade' | 'repetida' | 'outro';
+export type MotivoRecusa = 'novo_demais' | 'passou_da_idade' | 'repetida' | 'desistiu' | 'outro';
 export type CampoConferido = 'dataNascimento' | 'telefone' | 'cpf' | 'resp1Telefone' | 'resp2Telefone';
 /** O que a pessoa escreveu e não deu para aproveitar. */
 export interface DadoNaoLido { campo: CampoConferido; valor: string }

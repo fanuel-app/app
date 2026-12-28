@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAvisoTemporario } from '../../design-system/avisoTemporario';
 import { Aviso, Botao, EstadoVazio, Filtros } from '../../design-system/componentes';
@@ -8,16 +8,19 @@ import { temSalinhas } from '../../core/dados/base';
 import { ErroAmigavel, type NaoAceitaPorIdade, type SalinhasDoAno, type SlugGrupo, type VoltaInscricoes } from '../../core/dados/tipos';
 import { buscaCombina, normalizar } from '../../core/importacao/texto';
 import { Salinhas } from '../salinhas/Salinhas';
+import type { Espera } from '../../core/dados/tipos-espera';
 import { conferencia, confirmarProntas, type Conferencia } from './carregar';
+import { filaDeEspera } from './espera';
+import { ListaEspera } from './ListaEspera';
 import { LinhaInscricao } from './LinhaInscricao';
 import { ParaConvidar } from './ParaConvidar';
 import { RegraIdade } from './RegraIdade';
 import { NOME_GRUPO, grupoDoProblema, quemConvidar, type GrupoMotivo, type Lista } from './regras';
 import './inscricoes.css';
 
-type Aba = Lista | 'convidar' | 'salinhas';
+type Aba = Lista | 'espera' | 'convidar' | 'salinhas';
 const ABAS: { chave: Aba; nome: string }[] = [
-  { chave: 'conferir', nome: 'Para conferir' }, { chave: 'confirmadas', nome: 'Confirmadas' }, { chave: 'nao_aceitas', nome: 'Não aceitas' }, { chave: 'convidar', nome: 'Convidar' }, { chave: 'salinhas', nome: 'Salinhas' },
+  { chave: 'conferir', nome: 'Para conferir' }, { chave: 'confirmadas', nome: 'Confirmadas' }, { chave: 'espera', nome: 'Lista de espera' }, { chave: 'nao_aceitas', nome: 'Não aceitas' }, { chave: 'convidar', nome: 'Convidar' }, { chave: 'salinhas', nome: 'Salinhas' },
 ];
 const POR_PAGINA = 30;
 
@@ -26,7 +29,7 @@ export type Fazer = (texto: string, acao: () => Promise<VoltaInscricoes>) => Pro
 
 export function Inscricoes({ grupo }: { grupo: SlugGrupo }) {
   const { dados, ano, versao, atualizarEstado } = useApp();
-  const [c, setC] = useState<(Conferencia & { chave: string; naoAceitasAntes: NaoAceitaPorIdade[]; salinhas: SalinhasDoAno | null }) | null>(null);
+  const [c, setC] = useState<(Conferencia & { chave: string; naoAceitasAntes: NaoAceitaPorIdade[]; salinhas: SalinhasDoAno | null; espera: Espera }) | null>(null);
   // Salinhas tem endereço próprio: voltar da ficha ou do carômetro cai nela de novo.
   const emSalinhas = useLocation().pathname.endsWith('/salinhas') && temSalinhas(grupo);
   const navegar = useNavigate();
@@ -41,8 +44,8 @@ export function Inscricoes({ grupo }: { grupo: SlugGrupo }) {
   const chave = `${grupo}-${ano}`;
 
   const carregar = useCallback(async () => {
-    const [conf, naoAceitasAntes, salinhas] = await Promise.all([conferencia(dados, grupo, ano), dados.naoAceitasPorIdade(grupo, ano), temSalinhas(grupo) ? dados.salinhas(grupo, ano) : null]);
-    setC({ ...conf, naoAceitasAntes, salinhas, chave: `${grupo}-${ano}` });
+    const [conf, naoAceitasAntes, salinhas, espera] = await Promise.all([conferencia(dados, grupo, ano), dados.naoAceitasPorIdade(grupo, ano), temSalinhas(grupo) ? dados.salinhas(grupo, ano) : null, dados.listaEspera(grupo, ano)]);
+    setC({ ...conf, naoAceitasAntes, salinhas, espera, chave: `${grupo}-${ano}` });
   }, [dados, grupo, ano]);
   useEffect(() => { void carregar(); }, [carregar, versao]);
   useEffect(() => { setFeito(null); setAberta(null); setErro(null); setMostrar(POR_PAGINA); }, [chave, setFeito]);
@@ -71,14 +74,17 @@ export function Inscricoes({ grupo }: { grupo: SlugGrupo }) {
     } catch (e) { avisarErro(e); }
   };
 
+  const naFila = useMemo(() => (c ? filaDeEspera(c.espera.pessoas, c.regra, c.inscricoes).filter((x) => x.posicao != null).length : 0), [c]);
+
   if (!c || c.chave !== chave) return <p className="carregando">Carregando…</p>;
 
   const convites = quemConvidar(c.naoAceitasAntes, c.regra, c.inscricoes);
   const semSalinha = c.salinhas?.crismandos.filter((x) => !x.salinhaId).length ?? 0;
   const divididas = !!c.salinhas?.salinhas.length && c.salinhas.crismandos.length > 0 && semSalinha === 0;
-  const conta = (a: Aba) => (a === 'convidar' ? convites?.filter((x) => !x.enviadoEm && !x.inscrito).length ?? 0 : c.itens.filter((x) => x.lista === a).length);
+  const conta = (a: Aba) => (a === 'convidar' ? convites?.filter((x) => !x.enviadoEm && !x.inscrito).length ?? 0
+    : a === 'espera' ? naFila : c.itens.filter((x) => x.lista === a).length);
   const atencao = (a: Aba) => a === 'conferir' && conta(a) > 0;
-  const daAba = aba === 'convidar' || aba === 'salinhas' ? [] : c.itens.filter((x) => x.lista === aba);
+  const daAba = aba === 'espera' || aba === 'convidar' || aba === 'salinhas' ? [] : c.itens.filter((x) => x.lista === aba);
   const visiveis = daAba
     .filter((x) => buscaCombina(busca, normalizar(x.inscricao.dados.nome)))
     .filter((x) => aba !== 'conferir' || motivo === 'todos' || x.problemas.some((p) => grupoDoProblema(p) === motivo))
@@ -119,6 +125,9 @@ export function Inscricoes({ grupo }: { grupo: SlugGrupo }) {
 
       {aba === 'salinhas' ? (
         c.salinhas && <Salinhas grupo={grupo} info={c.salinhas} />
+      ) : aba === 'espera' ? (
+        <ListaEspera key={`espera-${chave}`} grupo={grupo} conferencia={c} repo={dados} espera={c.espera}
+          aoMudar={async () => { const espera = await dados.listaEspera(grupo, ano); setC((v) => v && { ...v, espera }); }} />
       ) : aba === 'convidar' ? (
         <ParaConvidar grupo={grupo} convites={convites} temNaoAceitas={c.naoAceitasAntes.length > 0} aoMarcar={async (id, dia) => { await dados.marcarConvite(id, ano, dia); await atualizarEstado(); }} />
       ) : (

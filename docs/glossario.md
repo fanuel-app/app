@@ -18,6 +18,8 @@ Termos usados **igualmente** nas telas, no código de domínio e em toda a docum
 | **Ficha da pessoa** | Tela única com tudo sobre uma pessoa | — | "perfil", "detalhe do registro" |
 | **Respostas da inscrição** | O que a pessoa respondeu no formulário e não é campo da ficha (ex.: ano escolar, "já participou do Fanuel?"). Fica na ficha, por grupo e ano | `inscricao_respostas` | "campos extras", "metadados" |
 | **Inscrições** | Tela em que se confere quem se inscreveu antes de entrar na turma (hoje, só na Crisma). Três situações: **Para conferir**, **Confirmada** e **Não aceita** | `inscricoes` | "triagem", "pré-cadastro" (na tela) |
+| **Lista de espera** | Quem aguarda abrir vaga na turma, na ordem em que respondeu o formulário próprio da espera. Na tela, o quadro **Lista de espera** | `lista_espera` | "fila de reserva", "suplentes" |
+| **Vaga aberta** | Lugar que sobra na turma: o número de vagas menos quem está nela | `lista_espera_config.vagas` | — |
 | **Regra de idade** | Idade mínima, máxima e o dia em que a idade é contada, por grupo e ano | `regras_inscricao` | "critério", "filtro de idade" |
 | **Aceitar como exceção** | Pôr na turma mesmo com o problema | `decisao = 'aceita'` | "forçar", "ignorar erro" |
 | **Apagar de vez** | Apagar os dados sem volta (LGPD). Só em quem não foi aceito | — | "deletar", "excluir permanentemente" |

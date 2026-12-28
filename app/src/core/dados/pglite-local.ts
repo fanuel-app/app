@@ -24,7 +24,9 @@ import * as datas from './pglite-cronograma';
 import * as retiros from './pglite-retiros';
 import { hojeIso } from '../datas';
 import * as conexoes from './pglite-conexoes';
+import * as espera from './pglite-espera';
 import * as salinhas from './pglite-salinhas';
+import type { ConfigEspera, Espera, NovaEspera } from './tipos-espera';
 import type { Dataset, Linha } from './seed-ficticio';
 
 // As mesmas migrations SQL que irão para o Supabase na fase B.
@@ -41,7 +43,7 @@ const ORDEM_TABELAS = [
   'crisma_matriculas', 'grupo_participantes', 'casas', 'casa_membros', 'salinhas', 'salinha_membros', 'salinha_grupinhos', 'salinha_grupinho_pessoas', 'celulas', 'celula_membros',
   'eventos', 'presencas', 'avaliacoes_servo', 'participacoes', 'participacao_funcoes', 'importacoes', 'importacao_itens',
   'planilhas_conectadas', 'planilha_respostas', 'contatos_familia', 'carteira_acompanhamento', 'pares_conferidos', 'inscricao_respostas',
-  'filtros_salvos', 'regras_inscricao', 'inscricoes',
+  'filtros_salvos', 'regras_inscricao', 'inscricoes', 'lista_espera_config', 'lista_espera',
 ] as const;
 
 export class RepositorioPGliteLocal implements RepositorioDados {
@@ -370,6 +372,11 @@ export class RepositorioPGliteLocal implements RepositorioDados {
   painel(grupo: SlugGrupo, ano: number): Promise<DadosPainel> { return dadosPainel(this.pg, grupo, ano, hojeIso()); }
 
   // ---------- Inscrições ----------
+  listaEspera(grupo: SlugGrupo, ano: number): Promise<Espera> { return espera.listaEspera(this.pg, grupo, ano); }
+  salvarEspera(grupo: SlugGrupo, ano: number, m: Partial<ConfigEspera>): Promise<void> { return espera.salvarEspera(this.pg, grupo, ano, m); }
+  guardarEspera(grupo: SlugGrupo, ano: number, pessoas: NovaEspera[], nome: string): Promise<number> { return espera.guardarEspera(this.pg, grupo, ano, pessoas, nome); }
+  marcarChamada(id: string, dia: string | null): Promise<void> { return espera.marcarChamada(this.pg, id, dia); }
+  tirarDaEspera(id: string, tirar: boolean): Promise<void> { return espera.tirarDaEspera(this.pg, id, tirar); }
   inscricoes(grupo: SlugGrupo, ano: number): Promise<InscricoesDoAno> { return inscricoes.inscricoes(this.pg, grupo, ano); }
   salvarRegraInscricao(grupo: SlugGrupo, ano: number, r: RegraInscricao): Promise<VoltaInscricoes> { return inscricoes.salvarRegra(this.pg, grupo, ano, r); }
   decidirInscricao(grupo: SlugGrupo, ano: number, alvo: AlvoInscricao, d: DecisaoInscricao): Promise<VoltaInscricoes> { return inscricoes.decidirInscricao(this.pg, grupo, ano, alvo, d); }

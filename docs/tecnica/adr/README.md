@@ -8,6 +8,7 @@ Cada decisão importante vira um arquivo numerado. As ADRs não são apagadas: s
 | [0002](0002-prototipo-local-adaptadores.md) | Protótipo local + camada de dados por adaptadores | aceita |
 | [0003](0003-pglite-no-navegador.md) | PGlite como banco local do protótipo | aceita |
 | [0012](0012-inscricoes-conferidas-antes-da-turma.md) | Inscrições conferidas antes da turma; "apagar de vez" como exceção ao soft delete | aceita |
+| [0013](0013-lista-de-espera-da-turma.md) | Lista de espera da turma, fora das inscrições | aceita |
 | [0011](0011-edicao-simultanea-realtime-e-conflito.md) | Edição simultânea na fase B: Realtime onde importa + aviso de conflito | aceita |
 | [0010](0010-manual-dentro-do-app.md) | Manual de uso dentro do app, lido dos próprios arquivos do repositório | aceita |
 | [0009](0009-tipos-de-formulario-e-historico.md) | Tipo de formulário na importação e histórico em modelos fixos | aceita |

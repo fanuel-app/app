@@ -51,7 +51,7 @@ export const regraConfere = (r: RegraInscricao | null): r is RegraInscricao & { 
 
 export const idadeNaRegra = (nascimento: string | null | undefined, r: RegraInscricao | null) => (r?.idadeCompletaAte ? idadeEm(nascimento, r.idadeCompletaAte) : idadeEm(nascimento));
 
-function problemaDeIdade(nascimento: string | null | undefined, r: RegraInscricao | null): Problema | null {
+export function problemaDeIdade(nascimento: string | null | undefined, r: RegraInscricao | null): Problema | null {
   if (!regraConfere(r)) return null;
   const idade = idadeEm(nascimento, r.idadeCompletaAte);
   if (idade == null) return null;
@@ -108,10 +108,11 @@ function problemasDeDados(i: Inscricao): Problema[] {
 
 // ---------------- Mesma pessoa? ----------------
 
-const comparavel = (i: Inscricao): PessoaComparavel => ({
-  id: chaveDe(i), nome: i.dados.nome, dataNascimento: i.dados.dataNascimento ?? null, telefone: i.dados.telefone ?? null, cpf: i.dados.cpf ?? null,
-  responsaveis: (i.dados.responsaveis ?? []).map((r) => ({ nome: r.nome, telefone: r.telefone ?? null })), naTurma: true,
+export const comoComparavel = (id: string, d: PessoaEntrada): PessoaComparavel => ({
+  id, nome: d.nome, dataNascimento: d.dataNascimento ?? null, telefone: d.telefone ?? null, cpf: d.cpf ?? null,
+  responsaveis: (d.responsaveis ?? []).map((r) => ({ nome: r.nome, telefone: r.telefone ?? null })), naTurma: true,
 });
+const comparavel = (i: Inscricao) => comoComparavel(chaveDe(i), i.dados);
 
 /** Compara todas as fichas com quem espera e com quem não foi aceito. */
 export function acharRepetidas(inscricoes: Inscricao[], c: Comparacao): Repetida[] {
@@ -251,8 +252,10 @@ export const grupoDoProblema = (p: Problema): GrupoMotivo =>
   (p.tipo === 'novo_demais' || p.tipo === 'passou_da_idade' ? 'idade' : p.tipo === 'dado' || p.tipo === 'falta' ? 'dados' : 'repetida');
 
 export const NOME_MOTIVO: Record<MotivoRecusa, string> = {
-  novo_demais: 'Novo demais', passou_da_idade: 'Passou da idade', repetida: 'Inscrição repetida', outro: 'Outro motivo',
+  novo_demais: 'Novo demais', passou_da_idade: 'Passou da idade', repetida: 'Inscrição repetida', desistiu: 'Desistiu', outro: 'Outro motivo',
 };
+/** Quem desistiu antes de a turma começar: sai de Confirmadas e a vaga volta. */
+export const desistencias = (inscricoes: Inscricao[]) => inscricoes.filter((i) => i.decisao === 'nao_aceita' && i.motivo === 'desistiu').length;
 /** O motivo que já vem escolhido ao não aceitar. */
 export function motivoSugerido(problemas: Problema[]): MotivoRecusa {
   const p = problemas[0];
@@ -293,18 +296,18 @@ export function ladoALado(a: PessoaEntrada, b: PessoaEntrada): { campo: keyof Pe
 
 export interface Convite { id: string; dados: PessoaEntrada; idade: number; enviadoEm: string | null; inscrito: boolean }
 
+/** Quais destas pessoas já têm inscrição no ano: parecidas com alguém de qualquer das listas. */
+export function quemJaSeInscreveu(pessoas: { id: string; dados: PessoaEntrada }[], inscricoes: Inscricao[]): Set<string> {
+  const ids = new Set(pessoas.map((p) => p.id));
+  return new Set(semelhantes({ pessoas: [...pessoas.map((p) => comoComparavel(p.id, p.dados)), ...inscricoes.map(comparavel)], conferidos: [] }).repetidas
+    .filter(({ a, b }) => ids.has(a.id) !== ids.has(b.id)).flatMap(({ a, b }) => [a.id, b.id]));
+}
+
 /** Quem não foi aceito no ano anterior por ser novo demais e já cabe na regra deste ano. `inscrito` marca quem já se inscreveu
  * (antes ou depois do convite); esses vão para o fim. Sem regra: null. */
 export function quemConvidar(naoAceitas: NaoAceitaPorIdade[], regra: RegraInscricao | null, inscricoes: Inscricao[]): Convite[] | null {
   if (!regraConfere(regra)) return null;
-  const candidatos = naoAceitas.map((n): Inscricao => ({
-    id: n.id, pessoaId: null, naTurma: false, ativa: false, linha: null, impressao: null, dados: n.dados, lidos: [], anteriores: [], diferentesDe: [], original: null,
-    decisao: null, motivo: null, motivoTexto: null, decididaEm: null,
-  }));
-  // Já se inscreveu: parecido com alguém do ano, em qualquer das listas.
-  const convidados = new Set(candidatos.map(chaveDe));
-  const jaVeio = new Set(semelhantes({ pessoas: [...candidatos, ...inscricoes].map(comparavel), conferidos: [] }).repetidas
-    .filter(({ a, b }) => convidados.has(a.id) !== convidados.has(b.id)).flatMap(({ a, b }) => [a.id, b.id]));
+  const jaVeio = quemJaSeInscreveu(naoAceitas, inscricoes);
   return naoAceitas.flatMap((n) => {
     const idade = idadeEm(n.dados.dataNascimento, regra.idadeCompletaAte);
     if (idade == null || problemaDeIdade(n.dados.dataNascimento, regra)) return [];

@@ -1,11 +1,13 @@
 // Estado da sincronização nesta aba: evita rodar duas vezes ao mesmo tempo e guarda o que está esperando conferência.
 import { useEffect, useSyncExternalStore } from 'react';
 import { useApp } from '../../core/contexto';
+import { temInscricoes } from '../../core/dados/base';
 import { textoDoErro } from '../../core/erros';
 import type { RepositorioDados } from '../../core/dados/repositorio';
 import { ErroAmigavel, type PlanilhaConectada, type SlugGrupo } from '../../core/dados/tipos';
 import { lerChave } from '../../core/google/chave';
 import { lerPlanilhaGoogle } from '../../core/google/planilhas';
+import { atualizarEspera } from '../inscricoes/atualizarEspera';
 import { sincronizar, type ResultadoSync } from './sincronizar';
 
 export interface EstadoSync { rodando: boolean; erro: string | null; resultado: ResultadoSync | null }
@@ -49,7 +51,7 @@ const ultima = new Map<SlugGrupo, number>();
 
 /** Com o app aberto e visível, atualiza ao abrir e a cada 5 minutos. Só para quem pode editar as pessoas do grupo. */
 export function useSincronizacaoAutomatica(grupo: SlugGrupo, pode: boolean) {
-  const { dados, atualizarEstado } = useApp();
+  const { dados, anos, atualizarEstado } = useApp();
   useEffect(() => {
     if (!pode) return;
     const rodar = async () => {
@@ -59,6 +61,10 @@ export function useSincronizacaoAutomatica(grupo: SlugGrupo, pode: boolean) {
         if (!(await lerChave())) return;
         let mudou = false;
         for (const c of await dados.planilhasConectadas(grupo)) mudou = (await sincronizarAgora(dados, c)) || mudou;
+        // A lista de espera: uma planilha à parte, sem nada para conferir.
+        for (const ano of temInscricoes(grupo) ? anos : []) {
+          try { mudou = (await atualizarEspera(dados, grupo, ano)) > 0 || mudou; } catch (e) { console.warn(e); }
+        }
         if (mudou) await atualizarEstado();
       } catch { /* navegador sem armazenamento: fica o botão manual */ }
     };
@@ -66,5 +72,5 @@ export function useSincronizacaoAutomatica(grupo: SlugGrupo, pode: boolean) {
     const t = setInterval(rodar, 60_000);
     document.addEventListener('visibilitychange', rodar);
     return () => { clearInterval(t); document.removeEventListener('visibilitychange', rodar); };
-  }, [dados, atualizarEstado, grupo, pode]);
+  }, [dados, anos, atualizarEstado, grupo, pode]);
 }

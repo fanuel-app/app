@@ -7,6 +7,8 @@ import type {
 } from './tipos';
 
 /** Todas as tabelas, linha por linha ("Exportar tudo" / "Importar tudo"). */
+import type { RepoEspera } from './tipos-espera';
+
 export interface Copia {
   app: 'fanuel';
   versao: 1;
@@ -138,6 +140,13 @@ export interface RepositorioDados {
 
   /** Números da turma no ano (painel). */
   painel(grupo: SlugGrupo, ano: number): Promise<DadosPainel>;
+
+  // ---------- Lista de espera ----------
+  listaEspera: RepoEspera['listaEspera'];
+  salvarEspera: RepoEspera['salvarEspera'];
+  guardarEspera: RepoEspera['guardarEspera'];
+  marcarChamada: RepoEspera['marcarChamada'];
+  tirarDaEspera: RepoEspera['tirarDaEspera'];
 
   // ---------- Inscrições ----------
   /** Todas as inscrições do grupo no ano (na turma, esperando e não aceitas) e a regra de idade. */

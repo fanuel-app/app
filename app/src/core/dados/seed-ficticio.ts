@@ -234,6 +234,7 @@ export function gerarDatasetFicticio(op: OpcoesSeed = {}): Dataset {
     });
   }
   inscricoesFicticias(d, ano, grupoId.crisma, anoId);
+  esperaFicticia(d, ano, grupoId.crisma, anoId);
   saudeNosRetiros(d);
   funcoesNosRetiros(d);
   return d;
@@ -272,6 +273,21 @@ function inscricoesFicticias(d: Dataset, ano: number, grupoId: string, anoId: st
   const anoAntes = { ano_id: anoPassado, ...naoAceita('novo_demais', null, `${ano - 1}-02-08`) };
   inscrever({ nome: 'Quésia Exemplo Farias', dataNascimento: `${ano - 14}-05-14`, responsaveis: resp('Neide Exemplo Farias', '31900010015') }, anoAntes);
   inscrever({ nome: 'Ravi Exemplo Siqueira', dataNascimento: `${ano - 14}-09-02`, telefone: '31900010016', responsaveis: resp('Ivone Exemplo Siqueira', '31900010017') }, anoAntes);
+}
+
+/** Lista de espera inventada, com três vagas abertas: na fila, já chamada e nova demais. */
+function esperaFicticia(d: Dataset, ano: number, grupoId: string, anoId: string) {
+  const naTurma = d.crisma_matriculas.filter((m) => m.ano_id === anoId && m.status === 'ativo').length;
+  d.lista_espera_config = [{ id: uuid(), grupo_id: grupoId, ano_id: anoId, vagas: naTurma + 3 }];
+  d.lista_espera = [
+    { nome: 'Helena Exemplo Matos', data_nascimento: `${ano - 15}-03-08`, chamada_em: `${ano}-03-02` },
+    { nome: 'Pietro Exemplo Sales', data_nascimento: `${ano - 16}-07-19` },
+    { nome: 'Melissa Exemplo Couto', data_nascimento: `${ano - 14}-10-27` },
+    { nome: 'Benício Exemplo Rocha', data_nascimento: `${ano - 11}-01-15` },
+  ].map((p, i) => ({
+    id: uuid(), grupo_id: grupoId, ano_id: anoId, chave: `ficticia-${i}`, linha: i + 2, telefone: `319000200${i}1`,
+    responsavel_nome: `Responsável Exemplo ${p.nome.split(' ')[0]}`, responsavel_telefone: `319000200${i}2`, ...p,
+  }));
 }
 
 /** Quem está na equipe de cada grupo no ano ativo. */

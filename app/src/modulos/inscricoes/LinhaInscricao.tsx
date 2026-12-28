@@ -116,6 +116,7 @@ function Detalhe({ item, grupo, conferencia, fazer, aoApagar }: { item: ItemInsc
               </a>
             )}
             {lista === 'conferir' && <Botao variante="secundario" onClick={() => setPainel('corrigir')}>Corrigir dados</Botao>}
+            {lista === 'confirmadas' && i.ativa && <Botao variante="discreto" onClick={() => fazer(`${nome}: desistiu, a vaga abriu.`, () => dados.decidirInscricao(grupo, ano, alvo, { tipo: 'nao_aceitar', motivo: 'desistiu', texto: null }))}>Desistiu</Botao>}
             {lista !== 'nao_aceitas' && <Botao variante="discreto" onClick={() => setPainel('recusar')}>Não aceitar</Botao>}
             {lista === 'nao_aceitas' && (
               <>
@@ -184,7 +185,7 @@ function NaoAceitar({ sugerido, naTurma, aoConfirmar, aoCancelar }: { sugerido: 
     <form className="faltas__form" onSubmit={(e) => { e.preventDefault(); aoConfirmar(motivo, texto || null); }}>
       <label className="fnl-campo" htmlFor="motivo-recusa"><span className="fnl-campo__rotulo">Por que não aceitar?</span>
         <select id="motivo-recusa" className="fnl-campo__entrada" value={motivo} onChange={(e) => setMotivo(e.target.value as MotivoRecusa)}>
-          {Object.entries(NOME_MOTIVO).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+          {Object.entries(NOME_MOTIVO).filter(([v]) => v !== 'desistiu').map(([v, t]) => <option key={v} value={v}>{t}</option>)}
         </select></label>
       <label className="fnl-campo" htmlFor="texto-recusa"><span className="fnl-campo__rotulo">Anotação (opcional)</span>
         <input id="texto-recusa" className="fnl-campo__entrada" value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={200} autoComplete="off" /></label>
