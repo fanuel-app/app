@@ -10,7 +10,7 @@ import { textoDoErro } from '../../core/erros';
 import { gerarCsv } from '../../core/importacao/planilha';
 import { buscaCombina } from '../../core/importacao/texto';
 import type { PessoaNoRetiro, RetiroComInscritos, SlugGrupo, StatusInscricaoRetiro } from '../../core/dados/tipos';
-import { podeEditarPessoas, podeVerContatos, podeVerObservacoes } from '../../core/permissoes/perfis';
+import { podeEditarPessoas, podeUsarDados, podeVerContatos, podeVerObservacoes } from '../../core/permissoes/perfis';
 import { formatarIdade, formatarTelefone, linkWhatsapp } from '../pessoas/formato';
 import { contatosWhatsapp, jaPassou, mensagemInscricao, saudeDe } from './regras';
 
@@ -73,7 +73,7 @@ export function ParticipantesRetiro({ grupo, retiro }: { grupo: SlugGrupo; retir
       )}
       {todos.length === 0 ? (inscritos
         ? <EstadoVazio icone="pessoas" titulo={passou ? 'Ninguém anotado neste retiro' : 'Ninguém inscrito ainda'}
-          acao={editar ? <Link to={`/g/${grupo}/pessoas/planilhas`} className="fnl-btn fnl-btn--secundario">Conectar a planilha</Link> : undefined}>As inscrições chegam pela planilha.</EstadoVazio>
+          acao={podeUsarDados(perfil, grupo) ? <Link to={`/dados/${grupo}/planilhas`} className="fnl-btn fnl-btn--secundario">Conectar a planilha</Link> : undefined}>As inscrições chegam pela planilha.</EstadoVazio>
         : <EstadoVazio icone="check" titulo="Toda a turma se inscreveu" />
       ) : (
         <>
@@ -85,7 +85,6 @@ export function ParticipantesRetiro({ grupo, retiro }: { grupo: SlugGrupo; retir
             <p className="apoio" role="status"><strong>{visiveis.length}</strong> {visiveis.length === 1 ? 'pessoa' : 'pessoas'}{filtrando && ` de ${todos.length}`}</p>
             <MaisOpcoes>
               <button type="button" onClick={baixar}><Icone nome="baixar" />Baixar planilha</button>
-              {editar && <Link to={`/g/${grupo}/pessoas/planilhas`}><Icone nome="trocar" />Planilhas conectadas</Link>}
             </MaisOpcoes>
           </div>
           {visiveis.length === 0 ? <EstadoVazio icone="busca" titulo="Ninguém encontrado" acao={<Botao variante="secundario" onClick={limpar}>Limpar filtros</Botao>} /> : (

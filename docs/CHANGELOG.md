@@ -9,6 +9,8 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 ## [Não lançado]
 
 ### Para quem usa
+- **Planilhas num lugar só:** tudo de planilha agora fica em **Dados**: **Conectar planilha** e **Trazer histórico** (antes **Importar histórico**). Só as coordenações gerais e a coordenação da secretaria veem **Dados**; os servos da secretaria continuam com chamada e fichas. Os botões de planilha saíram de **Participantes**, **Inscrições** e **Retiros**.
+- **Planilha só pelo link:** o app não lê mais arquivo baixado (.xlsx ou .csv). **Desfazer** e o **retiro novo** ficaram em **Planilhas conectadas**.
 - **Página do retiro:** em **Retiros**, toque num retiro para ver quem se inscreveu. O próximo aparece em destaque, e os que já passaram ficam recolhidos. Tocar no nome mostra celular, responsáveis e saúde (alergia, restrição ou remédio), que a **Acolhida** também vê. Na Crisma, **Sem inscrição** mostra quem da turma falta se inscrever, com a mensagem do WhatsApp pronta para o **responsável** ou para o **participante**.
 - **Salinhas mais enxuta:** **Nova salinha**, **Imprimir listas** e **Ver no carômetro** ficam em **Mais opções**. **Trocar alguém de salinha**, tamanhos, grupinhos e **Dividir de novo** ficam em **Ajustar a divisão**.
 - **Inscrições mais enxuta:** os cartões ficaram baixos, só com o nome e o número. A regra de idade virou uma linha, com um lápis para mudar.
@@ -117,6 +119,8 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 - Abas "Financeiro" (coordenação geral) e "Orçamento" (coordenação de ministério) como "em breve".
 
 ### Técnico
+- Permissão `podeUsarDados`/`podeVerDados`; as telas de planilha mudaram de `/g/:grupo/pessoas/*` para `/dados/:grupo/*` (historico, historico/turma, planilhas).
+- Leitura de CSV e XLSX removida (ADR-0014); o retiro novo passa a ser criado em `conectarPlanilha` (`retiroNovo`), não em `importar`.
 - Retiros: `PaginaRetiro` (`/g/:grupo/retiros/:evento`) e `pglite-retiros.ts`. `retiro()` devolve inscritos e, onde a turma é matrícula, `semInscricao`; `mudarInscricaoNoRetiro` guarda `cancelado` e devolve o estado anterior. A contagem de `retiros()` deixou de incluir canceladas, fichas apagadas e quem não foi aceito. `periodo` em `datas.ts`.
 - `Salinhas.tsx`: `ajustar` guarda se a divisão está aberta; sem escolha, abre enquanto falta alguém.
 - Inscrições: `faixas--compactas` (`index.css`) mostra os cartões, três por linha no celular; aba nova entra só em `ABAS`.

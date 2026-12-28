@@ -7,7 +7,7 @@ import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { useBusca } from '../../core/useBusca';
 import { NOME_PARTICIPANTE, TURMA_DO_GRUPO, nomeDoGrupo, temChamada, type ResumoGrupo, type SlugGrupo } from '../../core/dados/tipos';
-import { podeEditarPessoas, podeFazerChamada, podeVerEquipe, podeVerPresenca, podeVerInscricoes } from '../../core/permissoes/perfis';
+import { podeUsarDados, podeFazerChamada, podeVerEquipe, podeVerPresenca, podeVerInscricoes } from '../../core/permissoes/perfis';
 import { plural } from '../../core/plural';
 import { Painel } from '../painel/Painel';
 import { AvisoFeriado } from '../cronograma/AvisoFeriado';
@@ -89,7 +89,7 @@ export function InicioGrupo({ grupo }: { grupo: SlugGrupo }) {
           <section className="grade-numeros">
             {cartaoEquipe}
           </section>
-          <EstadoVazio icone="upload" titulo="Ainda não há participantes" acao={perfil && podeEditarPessoas(perfil, grupo) ? <Link to={`/g/${grupo}/pessoas/importar`} className="fnl-btn fnl-btn--secundario"><Icone nome="upload" />Importar planilha</Link> : undefined}>
+          <EstadoVazio icone="upload" titulo="Ainda não há participantes" acao={perfil && podeUsarDados(perfil, grupo) ? <Link to={`/dados/${grupo}/planilhas`} className="fnl-btn fnl-btn--secundario"><Icone nome="trocar" />Conectar planilha</Link> : undefined}>
             Eles entram pela planilha das inscrições ou um a um, em Participantes.
           </EstadoVazio>
         </>

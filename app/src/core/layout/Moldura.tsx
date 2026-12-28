@@ -7,7 +7,7 @@ import { useApp } from '../contexto';
 import { nomeDoGrupo, soServos, type SlugGrupo } from '../dados/tipos';
 import { ARTIGOS } from '../../modulos/ajuda/artigos';
 import { artigoDaTela } from '../../modulos/ajuda/manual';
-import { ehNucleo, papelNoGrupo, podeFazerChamada, podeFazerOrcamento, podeMontarSalinhas, podeVerEquipe, podeVerInscricoes, podeVerFinanceiro, rotuloPerfil, type Perfil } from '../permissoes/perfis';
+import { ehNucleo, papelNoGrupo, podeFazerChamada, podeFazerOrcamento, podeMontarSalinhas, podeVerDados, podeVerEquipe, podeVerInscricoes, podeVerFinanceiro, rotuloPerfil, type Perfil } from '../permissoes/perfis';
 
 interface ItemMenu { para: string; rotulo: string; icone: NomeIcone }
 
@@ -25,7 +25,7 @@ function itensDoMenu(grupo: SlugGrupo | null, perfil: Perfil | null): ItemMenu[]
       itens.push({ para: '/nucleo/servos', rotulo: 'Servos', icone: 'cruz' });
       itens.push({ para: '/nucleo/filtros', rotulo: 'Filtros', icone: 'listaLupa' });
     }
-    itens.push({ para: '/dados', rotulo: 'Dados', icone: 'dados' });
+    if (perfil && podeVerDados(perfil)) itens.push({ para: '/dados', rotulo: 'Dados', icone: 'dados' });
     itens.push({ para: '/ajuda', rotulo: 'Ajuda', icone: 'ajuda' });
     return itens;
   }
@@ -57,6 +57,8 @@ export function Moldura({ grupo, children }: { grupo: SlugGrupo | null; children
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]); // cada tela abre no topo
   const itens = itensDoMenu(grupo, perfil);
+  // Dados, visto de um grupo, já abre nele.
+  const dados = grupo && perfil && podeVerDados(perfil) ? `/dados?grupo=${grupo}` : null;
   // O "?" do celular abre o artigo que explica esta tela; sem artigo, a lista da Ajuda.
   const abrirAjuda = (caminho: string) => {
     if (caminho.startsWith('/ajuda')) return navegar('/ajuda');
@@ -77,7 +79,7 @@ export function Moldura({ grupo, children }: { grupo: SlugGrupo | null; children
           {itens.map((i) => (
             <NavLink key={i.para} to={i.para} end={exato(i.para)}><Icone nome={i.icone} />{i.rotulo}</NavLink>
           ))}
-          {grupo && <NavLink to="/dados"><Icone nome="dados" />Dados</NavLink>}
+          {dados && <NavLink to={dados}><Icone nome="dados" />Dados</NavLink>}
           {grupo && <NavLink to="/ajuda" state={{ de: pathname }}><Icone nome="ajuda" />Ajuda</NavLink>}
         </nav>
         {perfil && (
@@ -94,7 +96,7 @@ export function Moldura({ grupo, children }: { grupo: SlugGrupo | null; children
         <AvisoAtualizacao />
         <main className="app-conteudo" id="conteudo">{children}</main>
         {/* Nos grupos, o menu lateral põe Dados à parte; no celular ele entra em Mais. */}
-        <BarraInferior itens={grupo ? [...itens, { para: '/dados', rotulo: 'Dados', icone: 'dados' }] : itens} />
+        <BarraInferior itens={dados ? [...itens, { para: dados, rotulo: 'Dados', icone: 'dados' }] : itens} />
       </div>
     </div>
   );

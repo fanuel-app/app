@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Carregando, EstadoVazio, EtiquetaGrupo } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
-import { podeEditarPessoas } from '../../core/permissoes/perfis';
 import { hojeIso, periodo } from '../../core/datas';
 import { plural } from '../../core/plural';
 import { useApp } from '../../core/contexto';
@@ -16,14 +15,13 @@ import './retiros.css';
  * Para a Inter, os retiros de todos os grupos (ela intercede em todos), só com o número de intercessores.
  */
 export function Retiros({ grupo }: { grupo: SlugGrupo }) {
-  const { dados, versao, ano, perfil } = useApp();
+  const { dados, versao, ano } = useApp();
   const [retiros, setRetiros] = useState<RetiroInfo[] | null>(null);
   const { falhou, buscar } = useBusca();
   useEffect(() => buscar(dados.retiros(), setRetiros), [buscar, dados, versao]);
   if (falhou || !retiros) return <Carregando falhou={falhou} oQue="os retiros" />;
 
   const ehInter = grupo === 'inter';
-  const editar = !!perfil && podeEditarPessoas(perfil, grupo) && !ehInter;
   const doAno = retiros.filter((r) => r.ano === ano && (ehInter ? GRUPOS_COM_RETIRO.includes(r.grupo) : r.grupo === grupo));
   const { proximo, depois, passados } = separarRetiros(doAno, hojeIso());
   const numeros = (r: RetiroInfo, participante: [string, string]) => (ehInter
@@ -53,9 +51,8 @@ export function Retiros({ grupo }: { grupo: SlugGrupo }) {
     <div className="tela">
       <div className="pessoas-topo">
         <h1 className="titulo-1" style={{ margin: 0 }}>Retiros</h1>
-        {editar && doAno.length > 0 && <Link to={`/g/${grupo}/pessoas/planilhas`} className="voltar" aria-label="Planilhas de inscrição"><Icone nome="trocar" />Planilha</Link>}
       </div>
-      {doAno.length === 0 && <EstadoVazio icone="chama" titulo={`Nenhum retiro em ${ano}`}>Os retiros entram pelo Cronograma ou ao trazer uma planilha de inscrição.</EstadoVazio>}
+      {doAno.length === 0 && <EstadoVazio icone="chama" titulo={`Nenhum retiro em ${ano}`}>Os retiros entram pelo Cronograma ou ao conectar uma planilha de inscrição.</EstadoVazio>}
       {proximo && (ehInter ? lista([proximo], ['inscrito', 'inscritos']) : (
         <Link to={proximo.id} className="cartao retiros__proximo">
           <span className="sobretitulo">Próximo · {periodo(proximo.data, proximo.dataFim)}</span>

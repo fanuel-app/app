@@ -3,12 +3,12 @@
 > Camada 1 (técnica). Decisão: [ADR-0009](../../../../docs/tecnica/adr/0009-tipos-de-formulario-e-historico.md).
 
 ## Para que serve
-Importar planilhas de anos anteriores, já organizadas (não de formulário), em modelos fixos. A planilha vem de um arquivo (.xlsx ou .csv) ou do link do Google, lido uma vez só com a mesma chave das [planilhas conectadas](../../../../docs/tecnica/adr/0007-planilhas-conectadas-com-conta-de-servico.md), sem ficar acompanhando. Usado uma vez por grupo e ano; daqui para frente, os dados entram pelos formulários (`modulos/pessoas/Importar.tsx`).
+Trazer planilhas de anos anteriores, já organizadas (não de formulário), em modelos fixos. A planilha vem do link do Google, lido uma vez só com a mesma chave das [planilhas conectadas](../../../../docs/tecnica/adr/0007-planilhas-conectadas-com-conta-de-servico.md), sem ficar acompanhando. Usado uma vez por grupo e ano; daqui para frente, os dados entram pelos formulários (`modulos/pessoas/Planilhas.tsx`).
 
 ## Telas
 | Rota | Tela | Perfis que acessam | Artigo do manual |
 |---|---|---|---|
-| `/g/:grupo/pessoas/historico` | `Historico.tsx` | quem edita pessoas | `importar-historico.md` |
+| `/dados/:grupo/historico` | `Historico.tsx` | `podeUsarDados` | `importar-historico.md` |
 
 ## Modelos (`regras.ts`, `modelosDoGrupo`)
 | Modelo | Colunas | Grupos | Procura a pessoa em |

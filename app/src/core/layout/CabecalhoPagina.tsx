@@ -6,7 +6,7 @@ import { useApp } from '../contexto';
 /** Título da página + seletor de ano (o ano vale para o app inteiro). Nas telas de um grupo, o seletor fica só no cabeçalho do grupo. */
 export function CabecalhoPagina({ titulo, children }: { titulo: string; children?: ReactNode }) {
   const { anos, ano, escolherAno } = useApp();
-  const noGrupo = useLocation().pathname.startsWith('/g/');
+  const noGrupo = /^\/(g|dados)\//.test(useLocation().pathname);
   return (
     <div className="cab-pagina">
       <div className="cab-pagina__texto">

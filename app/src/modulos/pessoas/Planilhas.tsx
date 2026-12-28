@@ -1,23 +1,25 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Aviso, Botao, EstadoVazio, Seletor } from '../../design-system/componentes';
+import { Aviso, Botao, EstadoVazio } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { textoDoErro } from '../../core/erros';
-import { anosDeDestino } from '../../core/anos';
 import { temInscricoes } from '../../core/dados/base';
-import { NOME_PARTICIPANTE, doGrupo, type PlanilhaConectada, type RetiroInfo, type SlugGrupo, type TipoFormulario } from '../../core/dados/tipos';
+import { type PlanilhaConectada, type ResumoImportacao, type SlugGrupo } from '../../core/dados/tipos';
 import { esquecerChave, guardarChave, lerChave, prepararChave, type ChaveGoogle } from '../../core/google/chave';
 import { esquecerToken, lerPlanilhaGoogle } from '../../core/google/planilhas';
 import { lerLinkPlanilha } from '../../core/importacao/linkGoogle';
 import type { Planilha } from '../../core/importacao/planilha';
 import { plural } from '../../core/plural';
 import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
-import { pessoasDaAba } from '../inscricoes/atualizarEspera';
-import { PlanilhaEspera, type EsperaConectada } from '../inscricoes/PlanilhaEspera';
+import { esperasConectadas, pessoasDaAba, type EsperaConectada } from '../inscricoes/atualizarEspera';
+import { PlanilhaEspera } from '../inscricoes/PlanilhaEspera';
 import { MOTIVO } from './analise';
 import { assinatura, mapearColunas, rotuloCampo, TEXTO_COLUNAS, type CampoFicha } from './campos';
 import { ColunasPlanilha } from './ColunasPlanilha';
+import { destinoInicial, destinoPronto, useRetiros, type Destino } from './destino';
+import { EscolhaFormulario } from './EscolhaFormulario';
+import { ImportacoesFeitas } from './ImportacoesFeitas';
 import { CampoLinkPlanilha, CopiarEmail } from './LinkPlanilha';
 import { sincronizarAgora, useEstadosSync } from './estadoSync';
 import { formatarData, formatarTelefone } from './formato';
@@ -35,13 +37,20 @@ export function Planilhas({ grupo }: { grupo: SlugGrupo }) {
   const [conectando, setConectando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const estados = useEstadosSync();
+  const [feitas, setFeitas] = useState<ResumoImportacao[]>([]);
+  // O histórico tem a sua própria lista, em Trazer histórico.
+  const recarregarFeitas = useCallback(() => dados.importacoes(grupo).then((f) => setFeitas(f.filter((i) => !i.tipo.startsWith('historico_')))).catch(console.error), [dados, grupo]);
+  useEffect(() => { void recarregarFeitas(); }, [recarregarFeitas, versao, estados]);
+  const desfazer = async (id: string) => {
+    setErro(null);
+    try { await dados.desfazerImportacao(id); await atualizarEstado(); } catch (e) { setErro(textoDoErro(e, 'Não consegui desfazer. Nada mudou; tente de novo.')); }
+    await recarregarFeitas();
+  };
   const recarregar = useCallback(() => dados.planilhasConectadas(grupo).then(setLista).catch((e: unknown) => setErro(textoDoErro(e, 'Não consegui abrir as planilhas. Recarregue a página.'))), [dados, grupo]);
   useEffect(() => { lerChave().then(setChave, () => setChave(null)); }, []);
   useEffect(() => { void recarregar(); }, [recarregar, versao, estados]);
   const recarregarEspera = useCallback(async () => {
-    if (!temInscricoes(grupo)) return;
-    const listas = await Promise.all(anos.map(async (a) => ({ ...(await dados.listaEspera(grupo, a)).config, ano: a })));
-    setEsperas(listas.filter((x) => x.googleId));
+    setEsperas(await esperasConectadas(dados, grupo, anos));
   }, [dados, grupo, anos]);
   useEffect(() => { recarregarEspera().catch((e: unknown) => setErro(textoDoErro(e, 'Não consegui abrir as planilhas. Recarregue a página.'))); }, [recarregarEspera, versao]);
 
@@ -55,7 +64,7 @@ export function Planilhas({ grupo }: { grupo: SlugGrupo }) {
 
   return (
     <div className="tela">
-      <Link to=".." relative="path" className="voltar"><Icone nome="voltar" />Participantes</Link>
+      <Link to={`/dados?grupo=${grupo}`} className="voltar"><Icone nome="voltar" />Dados</Link>
       <CabecalhoPagina titulo="Planilhas conectadas">
         O app lê as respostas novas ao abrir e a cada 5 minutos, enquanto estiver aberto. Ele nunca muda a planilha.
       </CabecalhoPagina>
@@ -102,6 +111,7 @@ export function Planilhas({ grupo }: { grupo: SlugGrupo }) {
           </section>
         );
       })}
+      <ImportacoesFeitas feitas={feitas} aoDesfazer={desfazer} />
     </div>
   );
 }
@@ -157,28 +167,31 @@ function Chave({ chave, aoEsquecer }: { chave: ChaveGoogle; aoEsquecer: () => vo
 function Conectar({ grupo, chave, aoConectar, aoConectarEspera, aoCancelar }: {
   grupo: SlugGrupo; chave: ChaveGoogle; aoConectar: (c: PlanilhaConectada) => void; aoConectarEspera: () => void; aoCancelar: () => void;
 }) {
-  const { dados, ano, anos, estado } = useApp();
-  const [anoDestino, setAnoDestino] = useState(ano);
+  const { dados, ano, estado } = useApp();
+  const [destino, setDestino] = useState(() => destinoInicial(ano));
+  const retiros = useRetiros(grupo, destino.ano);
   const [link, setLink] = useState('');
-  const [destino, setDestino] = useState('turma');
-  const [retiros, setRetiros] = useState<RetiroInfo[]>([]);
   const [lida, setLida] = useState<{ nome: string; planilha: Planilha } | null>(null);
   const [mapa, setMapa] = useState<Record<string, CampoFicha>>({});
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
-  useEffect(() => { dados.retiros().then((r) => setRetiros(r.filter((x) => x.grupo === grupo && x.ano === anoDestino))); }, [dados, grupo, anoDestino]);
   const l = link.trim() ? lerLinkPlanilha(link) : null;
   // A lista de espera não vira ficha nem entra na turma: não há colunas para conferir.
-  const daEspera = destino === 'espera';
+  const daEspera = destino.tipo === 'espera';
   const [naEspera, setNaEspera] = useState<number | null>(null);
+  // Outro formulário ou outro ano: a planilha é lida de novo, porque as colunas mudam de sentido.
+  const escolher = (d: Destino) => {
+    if (d.tipo !== destino.tipo || d.ano !== destino.ano) { setLida(null); setErro(null); }
+    setDestino(d);
+  };
 
   const ler = async () => {
     if (!l?.ok) return;
     setOcupado(true); setErro(null);
     try {
       const p = await lerPlanilhaGoogle(chave, l.googleId, l.gid);
-      if (daEspera) setNaEspera(pessoasDaAba(p.planilha).length);
-      else setMapa(mapearColunas(p.planilha.cabecalhos, await dados.mapeamentoLembrado(assinatura(p.planilha.cabecalhos)), tipoDestino(destino)));
+      if (destino.tipo === 'espera') setNaEspera(pessoasDaAba(p.planilha).length);
+      else setMapa(mapearColunas(p.planilha.cabecalhos, await dados.mapeamentoLembrado(assinatura(p.planilha.cabecalhos)), destino.tipo));
       setLida(p);
     } catch (e) { setErro(msg(e)); } finally { setOcupado(false); }
   };
@@ -186,61 +199,54 @@ function Conectar({ grupo, chave, aoConectar, aoConectarEspera, aoCancelar }: {
     if (!l?.ok || !lida) return;
     setOcupado(true);
     try {
-      if (daEspera) {
+      if (destino.tipo === 'espera') {
         const pessoas = pessoasDaAba(lida.planilha);
-        await dados.salvarEspera(grupo, anoDestino, { googleId: l.googleId, gid: l.gid });
-        await dados.guardarEspera(grupo, anoDestino, pessoas, lida.nome);
+        await dados.salvarEspera(grupo, destino.ano, { googleId: l.googleId, gid: l.gid });
+        await dados.guardarEspera(grupo, destino.ano, pessoas, lida.nome);
         aoConectarEspera();
         return;
       }
-      const [eventoId, tipo] = destino.split('|');
+      const noRetiro = destino.tipo === 'retiro';
+      const novo = noRetiro && destino.retiroId === 'novo';
       const id = await dados.conectarPlanilha({
-        grupo, ano: anoDestino, nome: lida.nome, googleId: l.googleId, gid: l.gid,
+        grupo, ano: destino.ano, nome: lida.nome, googleId: l.googleId, gid: l.gid,
         mapeamento: Object.fromEntries(Object.entries(mapa).filter(([, c]) => c !== 'ignorar')),
-        tipo: tipoDestino(destino),
-        retiro: tipoDestino(destino) === 'retiro' ? { eventoId, tipo: tipo as 'participante' | 'servo' } : null,
+        tipo: destino.tipo,
+        retiro: noRetiro && !novo ? { eventoId: destino.retiroId, tipo: destino.como } : null,
+        retiroNovo: novo ? { nome: destino.retiroNome.trim(), data: destino.retiroData, tipo: destino.como } : null,
       });
       aoConectar((await dados.planilhasConectadas(grupo)).find((c) => c.id === id)!);
     } catch (e) { setErro(msg(e)); setOcupado(false); }
   };
 
   return (
-    <section className="cartao">
-      <h2 className="titulo-3" style={{ margin: 0 }}>Conectar planilha</h2>
+    <>
       {estado && !estado.vazio && (
         <Aviso tipo="atencao" titulo="Confira se este aparelho tem dados fictícios">
           Se tiver, apague antes em <Link to="/dados">Dados</Link>, para pessoas de verdade não se misturarem com as inventadas.
         </Aviso>
       )}
-      {erro && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>}
-      <CampoLinkPlanilha valor={link} aoMudar={setLink} desabilitado={!!lida} ajuda="Abra a aba com as respostas e copie o endereço lá do alto." />
-      <Seletor id="ano-planilha" rotulo="Ano" valor={String(anoDestino)} aoMudar={(v) => { setAnoDestino(Number(v)); setDestino('turma'); }}
-        opcoes={anosDeDestino(anos, ano).map((a) => [String(a), String(a)])} ajuda="Nas inscrições, escolha o ano da turma nova." />
-      <Seletor id="destino-planilha" rotulo="Para onde vão as respostas" valor={destino} aoMudar={(v) => { setDestino(v); setLida(null); setErro(null); }}
-        opcoes={[
-          ['turma', `${NOME_PARTICIPANTE[grupo].varios} de ${anoDestino}`],
-          ...(temInscricoes(grupo) ? [['espera', `Lista de espera de ${anoDestino}`] as [string, string]] : []),
-          ['servos', `Servos ${doGrupo(grupo)} em ${anoDestino} (equipe)`],
-          ...retiros.flatMap((r): [string, string][] => [[`${r.id}|participante`, `Retiro ${r.nome} ${anoDestino}: participantes`], [`${r.id}|servo`, `Retiro ${r.nome} ${anoDestino}: servos`]]),
-        ]} />
-      {lida && daEspera && <p className="apoio"><strong>{lida.nome}</strong> · {plural(naEspera ?? 0, 'pessoa', 'pessoas')} na lista de espera. Ninguém entra na turma.</p>}
-      {lida && !daEspera && (
-        <>
-          <p className="apoio"><strong>{lida.nome}</strong> · {lida.planilha.linhas.length} respostas. Confira para onde vai cada coluna. {TEXTO_COLUNAS}</p>
-          <ColunasPlanilha planilha={lida.planilha} mapa={mapa} aoMudar={setMapa} tipo={tipoDestino(destino)} />
-        </>
-      )}
-      <div className="formulario__acoes">
-        {lida ? <Botao disabled={ocupado || (!daEspera && !Object.values(mapa).includes('nome'))} onClick={conectar}>{ocupado ? 'Conectando…' : 'Conectar e trazer as respostas'}</Botao>
-          : <Botao disabled={ocupado || !l?.ok} onClick={ler}>{ocupado ? 'Lendo…' : 'Ler planilha'}</Botao>}
-        <Botao variante="discreto" onClick={aoCancelar}>Cancelar</Botao>
-      </div>
-    </section>
+      <EscolhaFormulario grupo={grupo} destino={destino} aoMudar={escolher} retiros={retiros} />
+      <section className="cartao">
+        <h2 className="titulo-3" style={{ margin: 0 }}>Conectar planilha</h2>
+        {erro && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>}
+        <CampoLinkPlanilha valor={link} aoMudar={setLink} desabilitado={!!lida} ajuda="Abra a aba com as respostas e copie o endereço lá do alto." />
+        {lida && destino.tipo === 'espera' && <p className="apoio"><strong>{lida.nome}</strong> · {plural(naEspera ?? 0, 'pessoa', 'pessoas')} na lista de espera. Ninguém entra na turma.</p>}
+        {lida && destino.tipo !== 'espera' && (
+          <>
+            <p className="apoio"><strong>{lida.nome}</strong> · {lida.planilha.linhas.length} respostas. Confira para onde vai cada coluna. {TEXTO_COLUNAS}</p>
+            <ColunasPlanilha planilha={lida.planilha} mapa={mapa} aoMudar={setMapa} tipo={destino.tipo} />
+          </>
+        )}
+        <div className="formulario__acoes">
+          {lida ? <Botao disabled={ocupado || !destinoPronto(destino) || (!daEspera && !Object.values(mapa).includes('nome'))} onClick={conectar}>{ocupado ? 'Conectando…' : 'Conectar e trazer as respostas'}</Botao>
+            : <Botao disabled={ocupado || !l?.ok} onClick={ler}>{ocupado ? 'Lendo…' : 'Ler planilha'}</Botao>}
+          <Botao variante="discreto" onClick={aoCancelar}>Cancelar</Botao>
+        </div>
+      </section>
+    </>
   );
 }
-
-/** Valor do seletor "Para onde vão as respostas" → que formulário é. */
-const tipoDestino = (destino: string): TipoFormulario => (destino === 'turma' || destino === 'servos' ? destino : 'retiro');
 
 const valorLegivel = (d: Diferenca, v: string) => (d.campo === 'dataNascimento' ? formatarData(v) : d.campo === 'telefone' ? formatarTelefone(v) : v === 'true' ? 'Sim' : v === 'false' ? 'Não' : v);
 

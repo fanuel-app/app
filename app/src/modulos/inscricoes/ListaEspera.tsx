@@ -4,6 +4,7 @@ import { useAvisoTemporario } from '../../design-system/avisoTemporario';
 import { Aviso, AvisoDesfazer, Botao, EstadoVazio, Filtros } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
+import { podeUsarDados } from '../../core/permissoes/perfis';
 import { hojeIso } from '../../core/datas';
 import { ErroAmigavel, nomeDoGrupo, type SlugGrupo } from '../../core/dados/tipos';
 import type { ConfigEspera, Espera, PessoaEspera, RepoEspera } from '../../core/dados/tipos-espera';
@@ -23,7 +24,8 @@ export function ListaEspera({ grupo, conferencia, repo, espera, aoMudar }: {
   /** Busca a lista de novo: a espera não muda nada nas outras telas, então não precisa reler o resto. */
   aoMudar: () => Promise<void>;
 }) {
-  const { ano } = useApp();
+  const { ano, perfil } = useApp();
+  const usaDados = !!perfil && podeUsarDados(perfil, grupo);
   const { config } = espera;
   const [ajustando, setAjustando] = useState(false);
   const [aberta, setAberta] = useState<string | null>(null);
@@ -87,7 +89,7 @@ export function ListaEspera({ grupo, conferencia, repo, espera, aoMudar }: {
       {visiveis.length === 0 ? (
         espera.pessoas.length
           ? <EstadoVazio icone="busca" titulo="Ninguém com essa busca" acao={<Botao variante="secundario" onClick={() => setBusca('')}>Ver todos</Botao>} />
-          : <EstadoVazio icone="pessoas" titulo="Ninguém na lista de espera" acao={<Link to={`/g/${grupo}/pessoas/planilhas`} className="fnl-btn fnl-btn--secundario">Conectar a planilha</Link>}>A lista chega pela aba do formulário da lista de espera.</EstadoVazio>
+          : <EstadoVazio icone="pessoas" titulo="Ninguém na lista de espera" acao={usaDados ? <Link to={`/dados/${grupo}/planilhas`} className="fnl-btn fnl-btn--secundario">Conectar a planilha</Link> : undefined}>A lista chega pela aba do formulário da lista de espera.</EstadoVazio>
       ) : (
         <ul className="lista-servos lista-pessoas">
           {visiveis.slice(0, mostrar).map((x) => (
@@ -179,6 +181,8 @@ function Ajustes({ grupo, espera, contar, ocupado, aoSalvar, aoCancelar }: {
   aoSalvar: (mudancas: Partial<Espera['config']>) => void;
 }) {
   const { config } = espera;
+  const { perfil } = useApp();
+  const usaDados = !!perfil && podeUsarDados(perfil, grupo);
   const [vagas, setVagas] = useState(config.vagas?.toString() ?? '');
   const [formulario, setFormulario] = useState(config.linkFormulario ?? '');
   // `null`: a pessoa não mexeu no texto, e o padrão acompanha o link.
@@ -216,7 +220,7 @@ function Ajustes({ grupo, espera, contar, ocupado, aoSalvar, aoCancelar }: {
         );
       })}
       <p className="apoio">O app troca <strong>{'{nome}'}</strong>, <strong>{'{responsável}'}</strong>, <strong>{'{ano}'}</strong> e <strong>{'{link}'}</strong> pelos dados de cada pessoa. Para voltar ao texto do app, apague tudo e salve.</p>
-      <p className="apoio">A planilha da lista é conectada em <Link to={`/g/${grupo}/pessoas/planilhas`}>Planilhas conectadas</Link>.</p>
+      {usaDados && <p className="apoio">A planilha da lista é conectada em <Link to={`/dados/${grupo}/planilhas`}>Planilhas conectadas</Link>.</p>}
       {erro && <Aviso tipo="erro" titulo={erro} />}
       <div className="linha-botoes">
         <Botao type="submit" disabled={ocupado || !!erro}>Salvar</Botao>

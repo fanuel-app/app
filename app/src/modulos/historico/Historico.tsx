@@ -5,24 +5,22 @@ import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { textoDoErro } from '../../core/erros';
 import { baixarArquivo } from '../../core/arquivos';
-import { gerarCsv, lerArquivo, type Planilha } from '../../core/importacao/planilha';
-import { lerLinkPlanilha } from '../../core/importacao/linkGoogle';
-import { lerChave, type ChaveGoogle } from '../../core/google/chave';
+import { gerarCsv, type Planilha } from '../../core/importacao/planilha';
 import { lerPlanilhaGoogle } from '../../core/google/planilhas';
 import { CONFIG } from '../../core/dados/base';
 import { doGrupo, NOME_PARTICIPANTE, type Comparacao, type LinhaHistorico, type ModeloHistorico, type ResumoImportacao, type SlugGrupo } from '../../core/dados/tipos';
 import { plural } from '../../core/plural';
 import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
-import { ImportacoesFeitas } from '../pessoas/Importar';
-import { CampoLinkPlanilha, CopiarEmail } from '../pessoas/LinkPlanilha';
+import { ImportacoesFeitas } from '../pessoas/ImportacoesFeitas';
+import { LerPeloLink } from '../pessoas/LinkPlanilha';
 import { acharPessoas, cabecalhoModelo, candidatos, chaveParecido, lerHistorico, modelosDoGrupo, montarLinhas, podeCriarFicha, type Achado, type Leitura, type LinhaLida, type Modelo } from './regras';
 
 interface Lida { arquivo: string; leitura: Leitura; achados: Achado[] }
 type DeQuem = 'saiu' | 'crismado';
 
 /**
- * Importar histórico: planilhas de anos anteriores, já organizadas, em modelos fixos (salinhas e células, quem saiu,
- * presenças, retiros). As pessoas da turma entram antes, pela importação normal. Tudo pode ser desfeito.
+ * Trazer histórico: planilhas de anos anteriores, já organizadas, em modelos fixos (salinhas e células, quem saiu,
+ * presenças, retiros). As pessoas da turma entram antes (TrazerTurma). Tudo pode ser desfeito.
  */
 export function Historico({ grupo }: { grupo: SlugGrupo }) {
   const { dados, ano, anos, versao, atualizarEstado } = useApp();
@@ -48,7 +46,7 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
   useEffect(() => { dados.importacoes(grupo).then((f) => setFeitas(f.filter((i) => i.tipo.startsWith('historico_'))), console.error); }, [dados, grupo, versao]);
   const naTurma = pessoas?.filter((p) => p.naTurma).length ?? 0;
 
-  /** Lê a planilha (do arquivo ou do link), para conferir antes de importar. */
+  /** Lê a planilha, para conferir antes de importar. */
   const abrir = async (ler: () => Promise<{ nome: string; planilha: Planilha }>) => {
     if (!pessoas) return;
     setErro(null); setOcupado('Lendo a planilha…');
@@ -57,7 +55,7 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
       setAberta({ arquivo: nome, planilha });
       setRecusados(new Set()); setDeQuem(undefined); setRetiros({});
     } catch (e) {
-      setErro(textoDoErro(e, 'Não consegui ler esta planilha. Baixe de novo em .xlsx ou .csv e tente outra vez.'));
+      setErro(textoDoErro(e, 'Não consegui ler esta planilha. Tente de novo.'));
     } finally { setOcupado(null); }
   };
 
@@ -99,8 +97,8 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
 
   return (
     <div className="tela importar" ref={topo}>
-      <Link to="../importar" relative="path" className="voltar"><Icone nome="voltar" />Importar planilha</Link>
-      <CabecalhoPagina titulo="Importar histórico">
+      <Link to={`/dados?grupo=${grupo}`} className="voltar"><Icone nome="voltar" />Dados</Link>
+      <CabecalhoPagina titulo="Trazer histórico">
         Planilhas de anos anteriores {doGrupo(grupo)}, já organizadas. Daqui para frente, as inscrições entram pelos formulários. Tudo acontece neste aparelho.
       </CabecalhoPagina>
       {erro && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>}
@@ -132,9 +130,9 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
               {pessoas == null ? 'Contando…' : naTurma
                 ? `Já há ${naTurma} ${naTurma === 1 ? NOME_PARTICIPANTE[grupo].um.toLowerCase() : NOME_PARTICIPANTE[grupo].varios.toLowerCase()} de ${anoHist} no app.`
                 : `Ainda não há ${NOME_PARTICIPANTE[grupo].varios.toLowerCase()} de ${anoHist} no app.`}
-              {' '}A lista da turma entra pela importação normal (uma linha por pessoa, com nome e o que mais tiver). As outras planilhas procuram as pessoas nela.
+              {' '}As outras planilhas procuram as pessoas na lista da turma (uma linha por pessoa, com nome e o que mais tiver).
             </p>
-            <Link to="../importar" relative="path" state={{ ano: anoHist }} className="fnl-btn fnl-btn--secundario importar__baixar"><Icone nome="upload" />Importar a turma de {anoHist}</Link>
+            <Link to="turma" relative="path" state={{ ano: anoHist }} className="fnl-btn fnl-btn--secundario importar__baixar"><Icone nome="upload" />Trazer a turma de {anoHist}</Link>
           </section>
 
           <section className="cartao">
@@ -154,14 +152,9 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
               </button>{' '}com pessoas inventadas, para copiar e colar os seus dados nas colunas certas.
             </p>
             {modelo.soDaTurma && pessoas != null && naTurma === 0 && (
-              <Aviso tipo="atencao" titulo={`Ninguém na turma de ${anoHist} ainda`}>Importe a turma primeiro: esta planilha procura as pessoas nela.</Aviso>
+              <Aviso tipo="atencao" titulo={`Ninguém na turma de ${anoHist} ainda`}>Traga a turma primeiro: esta planilha procura as pessoas nela.</Aviso>
             )}
-            <label className="arquivo">
-              <input type="file" disabled={pessoas == null} accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={(e) => { const f = e.target.files?.[0]; if (f) void abrir(async () => ({ nome: f.name, planilha: await lerArquivo(f) })); e.target.value = ''; }} />
-              <Icone nome="upload" />
-              <span><strong>Escolher a planilha de {modelo.titulo.toLowerCase()}</strong><br /><span className="apoio">Arquivo .xlsx (Excel) ou .csv, de {anoHist}</span></span>
-            </label>
-            <PeloLink link={link} setLink={setLink} desabilitado={pessoas == null} aoLer={(chave, id, gid) => abrir(() => lerPlanilhaGoogle(chave, id, gid))} />
+            <LerPeloLink grupo={grupo} link={link} setLink={setLink} desabilitado={pessoas == null} aoLer={(chave, id, gid) => abrir(() => lerPlanilhaGoogle(chave, id, gid))} />
           </section>
 
           <ImportacoesFeitas feitas={feitas} aoDesfazer={desfazer} />
@@ -174,29 +167,6 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
           aoImportar={importar} aoVoltar={() => setAberta(null)} />
       )}
     </div>
-  );
-}
-
-/** Em vez do arquivo: cola o link da planilha do Google. Lê uma vez só, sem ficar acompanhando. */
-function PeloLink({ link, setLink, desabilitado, aoLer }: {
-  link: string; setLink: (v: string) => void; desabilitado: boolean; aoLer: (chave: ChaveGoogle, googleId: string, gid: number | null) => void;
-}) {
-  const [chave, setChave] = useState<ChaveGoogle | null | undefined>(undefined);
-  useEffect(() => { lerChave().then(setChave, () => setChave(null)); }, []);
-  const l = link.trim() ? lerLinkPlanilha(link) : null;
-  if (chave === undefined) return null;
-  if (chave === null) {
-    return <p className="apoio">Para usar o link de uma planilha do Google, ligue o Google neste aparelho em <Link to="../planilhas" relative="path">Planilhas conectadas</Link>.</p>;
-  }
-  return (
-    <>
-      <h3 className="titulo-3" style={{ margin: 0 }}>Ou use o link da planilha</h3>
-      <p className="apoio">Antes, compartilhe a planilha com este e-mail, como <strong>Leitor</strong>:</p>
-      <p className="planilha__email">{chave.email}</p>
-      <div className="linha-botoes"><CopiarEmail email={chave.email} /></div>
-      <CampoLinkPlanilha valor={link} aoMudar={setLink} ajuda="Abra a aba que você quer importar e copie o endereço lá do alto." />
-      <Botao variante="secundario" className="importar__baixar" disabled={desabilitado || !l?.ok} onClick={() => { if (l?.ok) aoLer(chave, l.googleId, l.gid); }}>Ler planilha</Botao>
-    </>
   );
 }
 
