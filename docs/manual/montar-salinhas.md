@@ -18,7 +18,7 @@ Abra **Inscrições** (no celular, em **Mais**) e toque em **Salinhas**. Quem é
 ## 1. Criar as salinhas
 
 1. Toque em **Trazer os nomes** do ano passado, ou escreva um nome e toque em **Criar salinha**.
-2. Para criar mais uma depois, toque em **Nova salinha**.
+2. Para criar mais uma depois, toque em **Mais opções** e em **Nova salinha**.
 
 ## 2. Escolher os catequistas e o apoio
 
@@ -31,7 +31,7 @@ Abra **Inscrições** (no celular, em **Mais**) e toque em **Salinhas**. Quem é
 
 ## 3. Tamanho de cada salinha
 
-1. Toque em **Definir tamanhos e mais velhos**.
+1. Abra **Dividir os crismandos** (depois de tudo dividido, o nome é **Ajustar a divisão**) e toque em **Definir tamanhos e mais velhos**.
 2. Escreva quantos crismandos cabem nas salinhas de tamanho diferente. As que ficarem em branco dividem o resto por igual.
 3. Em **Salinha dos mais velhos**, escolha qual é, se houver.
 
@@ -41,7 +41,7 @@ Abra **Inscrições** (no celular, em **Mais**) e toque em **Salinhas**. Quem é
 
 Cada salinha mostra, ao ser aberta, a observação que a pessoa escreveu no formulário. Se quiser mudar:
 
-1. Toque em **Ver e editar observações**.
+1. Toque em **com observação** (o número na frente diz quantos são).
 2. Para encurtar o texto, toque no lápis ao lado dele, mude e toque em **Salvar texto**. Para voltar, **Usar a resposta completa**.
 3. Se a observação não é relevante para separar as salinhas, toque em **Não mostrar na salinha**.
 4. Se quiser, já escolha ali a salinha da pessoa. Depois, **Colocar os que faltam** sorteia só os outros.
@@ -54,7 +54,7 @@ A ficha não muda. A observação não sai na lista impressa. Se ela mudar na fi
 
 Use para grupos de amigos e casos especiais. Só quem monta as salinhas vê: não aparece na ficha nem na lista impressa.
 
-1. Em **Grupinhos**, toque em **Novo grupinho**.
+1. Em **Dividir os crismandos** (ou **Ajustar a divisão**), toque em **Novo grupinho**.
 2. Escolha a regra:
    - **Ficar juntos:** todos na mesma salinha.
    - **Separar todos:** cada pessoa numa salinha diferente.
@@ -77,11 +77,11 @@ Irmãos continuam separados, a não ser que você os ponha em **Ficar juntos**. 
 
 ![O que equilibrar e o botão de dividir](img/montar-salinhas-5.jpg)
 
-Para sortear outra vez (por exemplo, depois de mudar um tamanho), toque em **Dividir salinhas de novo**. As trocas feitas à mão se perdem; logo depois dá para **Desfazer**.
+Para sortear outra vez (por exemplo, depois de mudar um tamanho), abra **Ajustar a divisão** e toque em **Dividir de novo**. As trocas feitas à mão se perdem; logo depois dá para **Desfazer**.
 
 ## Trocar alguém de salinha
 
-1. Em **Trocar alguém de salinha**, escreva o nome.
+1. Abra **Ajustar a divisão** e, em **Trocar alguém de salinha**, escreva o nome.
 2. Ao lado do nome, escolha a salinha nova.
 3. O app sugere quem pode vir no lugar: primeiro quem é mais parecido (menino ou menina, idade e escola), para as duas salinhas continuarem equilibradas. Toque em **Trocar** ao lado de um nome.
 4. Se nenhum servir, toque em **Ver outras sugestões**. Para mudar sem trazer ninguém, toque em **Só mover, sem troca**.
@@ -94,11 +94,11 @@ Dentro da salinha aberta também dá para trocar pela caixinha ao lado de cada n
 
 ## Quem entrou depois
 
-O botão no alto fica vermelho, **Salinhas não divididas**, enquanto houver alguém sem salinha; quando todos têm, fica verde, **Salinhas divididas**. Toque em **Colocar os que faltam**: eles vão para as que têm menos gente, e ninguém mais muda.
+O cartão **Salinhas** fica vermelho, com o número de quem está sem salinha; quando todos têm, fica verde. Toque em **Colocar os que faltam**: eles vão para as que têm menos gente, e ninguém mais muda.
 
 ## Imprimir
 
-Toque em **Imprimir listas** para ter os nomes de cada salinha, com os catequistas e o apoio, uma folha por salinha. Para ver com foto, toque em **Ver no carômetro**.
+Em **Mais opções**, toque em **Imprimir listas** para ter os nomes de cada salinha, com os catequistas e o apoio, uma folha por salinha. Para ver com foto, toque em **Ver no carômetro**, também em **Mais opções**.
 
 ## Problemas comuns
 

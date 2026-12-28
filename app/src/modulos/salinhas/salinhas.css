@@ -1,7 +1,8 @@
 /* Aba Salinhas, em Inscrições. Só tokens do design system. */
-.salinhas__lista { list-style: none; margin: 0; padding-block: 0; }
+.salinhas__lista { list-style: none; margin: 0; padding-block: 0; gap: 0; }
 .salinhas__item + .salinhas__item { border-top: 1px solid var(--border); }
 .salinhas__cabecalho { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; min-height: var(--toque-minimo); padding: var(--space-3) 0; background: none; border: 0; text-align: left; color: var(--ink); cursor: pointer; }
+.salinhas__cabecalho--acao { padding-block: var(--space-2); color: var(--fanuel-azul); font: 600 15px/20px var(--font-ui); }
 .salinhas__cabecalho svg { flex: none; width: 24px; height: 24px; color: var(--fanuel-azul); }
 .salinhas__cabecalho[aria-expanded="true"] svg { transform: rotate(90deg); }
 .salinhas__identificacao { display: grid; min-width: 0; }
@@ -17,6 +18,7 @@
 .salinhas .equipe__linha > .equipe__pessoa { flex: 1 1 auto; }
 .salinhas__passo { display: grid; gap: var(--space-2); border-top: 1px solid var(--border); padding-top: var(--space-3); margin-top: var(--space-3); }
 .salinhas__passo > .apoio { margin: 0; }
+.salinhas__dentro > .salinhas__passo:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
 .salinhas__ajustes { display: grid; gap: var(--space-3); margin-bottom: var(--space-3); }
 .salinhas__tamanhos { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 .salinhas__impressao { display: none; }
@@ -56,3 +58,5 @@
   .salinhas__impressao ol { columns: 2; column-gap: var(--space-8); margin: var(--space-4) 0 0; padding-left: var(--space-8); font: 400 14px/20px var(--font-ui); }
   .salinhas__impressao li { break-inside: avoid; padding-block: 2px; }
 }
+/* A contagem e "Mais opções" cabem numa linha só no celular. */
+.salinhas > .pessoas-topo { gap: 0; }
