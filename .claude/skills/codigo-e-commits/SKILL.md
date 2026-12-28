@@ -14,14 +14,16 @@ Antes de escrever um componente, função ou estilo novo, procure se já existe:
 
 | Precisa de... | Já existe em |
 |---|---|
-| Botão, campo, seletor, aviso, cartão de número, estado vazio, logo | `app/src/design-system/componentes.tsx` |
+| Botão, seletor, campo de busca, aviso, cartão de número, estado vazio, logo | `app/src/design-system/componentes.tsx` |
 | Ícone | `app/src/design-system/icones.tsx` |
 | Buscar os dados da tela, com "Carregando…" e aviso de falha | `app/src/core/useBusca.ts` + `Carregando` (`componentes.tsx`) |
 | Texto de erro para a tela | `app/src/core/erros.ts` (`textoDoErro`) |
 | Aviso com "Desfazer" depois de uma ação | `useAvisoTemporario` (`avisoTemporario.ts`) + `AvisoDesfazer` (`componentes.tsx`) |
 | Data por extenso, hoje, porcentagem | `app/src/core/datas.ts` (`dataEscrita`, `hojeIso`, `porcentagem`) |
+| Título da página, com a explicação embaixo | `app/src/core/layout/CabecalhoPagina.tsx` |
+| "1 pessoa", "3 pessoas" | `app/src/core/plural.ts` (`plural`) |
 | Telefone, nascimento formatados | `app/src/modulos/pessoas/formato.ts` |
-| Busca sem acento | `app/src/core/importacao/texto.ts` (`normalizar`, `buscaCombina`) |
+| Busca por nome, sem acento e com letra errada | `app/src/core/importacao/texto.ts` (`normalizar`, `buscaCombina`) |
 | Quem pode o quê | `app/src/core/permissoes/perfis.ts` |
 | Ler ou gravar dados | `RepositorioDados` (`app/src/core/dados/repositorio.ts`) |
 | Regra de um grupo | `grupos.config` (padrões em `app/src/core/dados/base.ts`) |

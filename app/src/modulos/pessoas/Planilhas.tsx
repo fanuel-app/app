@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Aviso, Botao, EstadoVazio } from '../../design-system/componentes';
+import { Aviso, Botao, EstadoVazio, Seletor } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { textoDoErro } from '../../core/erros';
@@ -12,6 +12,7 @@ import { esquecerToken, lerPlanilhaGoogle } from '../../core/google/planilhas';
 import { lerLinkPlanilha } from '../../core/importacao/linkGoogle';
 import type { Planilha } from '../../core/importacao/planilha';
 import { plural } from '../../core/plural';
+import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import { MOTIVO } from './analise';
 import { assinatura, mapearColunas, rotuloCampo, TEXTO_COLUNAS, type CampoFicha } from './campos';
 import { ColunasPlanilha } from './ColunasPlanilha';
@@ -46,10 +47,9 @@ export function Planilhas({ grupo }: { grupo: SlugGrupo }) {
   return (
     <div className="tela">
       <Link to=".." relative="path" className="voltar"><Icone nome="voltar" />Pessoas</Link>
-      <div>
-        <h1 className="titulo-1" style={{ margin: 0 }}>Planilhas conectadas</h1>
-        <p className="apoio">O app lê as respostas novas ao abrir e a cada 5 minutos, enquanto estiver aberto. Ele nunca muda a planilha.</p>
-      </div>
+      <CabecalhoPagina titulo="Planilhas conectadas">
+        O app lê as respostas novas ao abrir e a cada 5 minutos, enquanto estiver aberto. Ele nunca muda a planilha.
+      </CabecalhoPagina>
       {erro && <div className="aviso-flutuante"><Aviso tipo="erro" titulo="Não deu certo" aoFechar={() => setErro(null)}>{erro}</Aviso></div>}
       {chave === undefined ? <p className="carregando">Carregando…</p> : chave === null ? <LigarGoogle aoLigar={setChave} /> : (
         <>
@@ -190,21 +190,14 @@ function Conectar({ grupo, chave, aoConectar, aoCancelar }: { grupo: SlugGrupo; 
       )}
       {erro && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>}
       <CampoLinkPlanilha valor={link} aoMudar={setLink} desabilitado={!!lida} ajuda="Abra a aba com as respostas e copie o endereço lá do alto." />
-      <label className="fnl-campo" htmlFor="ano-planilha">
-        <span className="fnl-campo__rotulo">Ano</span>
-        <select id="ano-planilha" className="fnl-campo__entrada" value={anoDestino} onChange={(e) => { setAnoDestino(Number(e.target.value)); setDestino('turma'); }}>
-          {anosDeDestino(anos, ano).map((a) => <option key={a} value={a}>{a}</option>)}
-        </select>
-        <span className="fnl-campo__ajuda">Nas inscrições, escolha o ano da turma nova.</span>
-      </label>
-      <label className="fnl-campo" htmlFor="destino-planilha">
-        <span className="fnl-campo__rotulo">Para onde vão as respostas</span>
-        <select id="destino-planilha" className="fnl-campo__entrada" value={destino} onChange={(e) => setDestino(e.target.value)}>
-          <option value="turma">{NOME_PARTICIPANTE[grupo].varios} de {anoDestino}</option>
-          <option value="servos">Servos {doGrupo(grupo)} em {anoDestino} (equipe)</option>
-          {retiros.map((r) => [['participante', 'participantes'], ['servo', 'servos']].map(([t, n]) => <option key={r.id + t} value={`${r.id}|${t}`}>Retiro {r.nome} {anoDestino}: {n}</option>))}
-        </select>
-      </label>
+      <Seletor id="ano-planilha" rotulo="Ano" valor={String(anoDestino)} aoMudar={(v) => { setAnoDestino(Number(v)); setDestino('turma'); }}
+        opcoes={anosDeDestino(anos, ano).map((a) => [String(a), String(a)])} ajuda="Nas inscrições, escolha o ano da turma nova." />
+      <Seletor id="destino-planilha" rotulo="Para onde vão as respostas" valor={destino} aoMudar={setDestino}
+        opcoes={[
+          ['turma', `${NOME_PARTICIPANTE[grupo].varios} de ${anoDestino}`],
+          ['servos', `Servos ${doGrupo(grupo)} em ${anoDestino} (equipe)`],
+          ...retiros.flatMap((r): [string, string][] => [[`${r.id}|participante`, `Retiro ${r.nome} ${anoDestino}: participantes`], [`${r.id}|servo`, `Retiro ${r.nome} ${anoDestino}: servos`]]),
+        ]} />
       {lida && (
         <>
           <p className="apoio"><strong>{lida.nome}</strong> · {lida.planilha.linhas.length} respostas. Confira para onde vai cada coluna. {TEXTO_COLUNAS}</p>

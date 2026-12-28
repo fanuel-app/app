@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Aviso, Botao } from '../../design-system/componentes';
+import { Aviso, Botao, Seletor } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { textoDoErro } from '../../core/erros';
@@ -12,6 +12,7 @@ import { lerPlanilhaGoogle } from '../../core/google/planilhas';
 import { CONFIG } from '../../core/dados/base';
 import { doGrupo, NOME_PARTICIPANTE, type Comparacao, type LinhaHistorico, type ModeloHistorico, type ResumoImportacao, type SlugGrupo } from '../../core/dados/tipos';
 import { plural } from '../../core/plural';
+import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import { ImportacoesFeitas } from '../pessoas/Importar';
 import { CampoLinkPlanilha, CopiarEmail } from '../pessoas/LinkPlanilha';
 import { acharPessoas, cabecalhoModelo, candidatos, chaveParecido, lerHistorico, modelosDoGrupo, montarLinhas, podeCriarFicha, type Achado, type Leitura, type LinhaLida, type Modelo } from './regras';
@@ -99,10 +100,9 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
   return (
     <div className="tela importar" ref={topo}>
       <Link to="../importar" relative="path" className="voltar"><Icone nome="voltar" />Importar planilha</Link>
-      <div>
-        <h1 className="titulo-1" style={{ margin: 0 }}>Importar histórico</h1>
-        <p className="apoio">Planilhas de anos anteriores {doGrupo(grupo)}, já organizadas. Daqui para frente, as inscrições entram pelos formulários. Tudo acontece neste aparelho.</p>
-      </div>
+      <CabecalhoPagina titulo="Importar histórico">
+        Planilhas de anos anteriores {doGrupo(grupo)}, já organizadas. Daqui para frente, as inscrições entram pelos formulários. Tudo acontece neste aparelho.
+      </CabecalhoPagina>
       {erro && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>}
       {ocupado && <p className="carregando" role="status">{ocupado}</p>}
 
@@ -125,12 +125,8 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
       {!resultado && !lida && !ocupado && (
         <>
           <section className="cartao">
-            <label className="fnl-campo" htmlFor="ano-historico">
-              <span className="fnl-campo__rotulo">Ano das planilhas</span>
-              <select id="ano-historico" className="fnl-campo__entrada" value={anoHist} onChange={(e) => setAnoHist(Number(e.target.value))}>
-                {opcoesAno.map((a) => <option key={a} value={a}>{a}</option>)}
-              </select>
-            </label>
+            <Seletor id="ano-historico" rotulo="Ano das planilhas" valor={String(anoHist)} aoMudar={(v) => setAnoHist(Number(v))}
+              opcoes={opcoesAno.map((a) => [String(a), String(a)])} />
             <h2 className="titulo-3" style={{ margin: 0 }}>Primeiro: as pessoas {doGrupo(grupo)} em {anoHist}</h2>
             <p className="apoio">
               {pessoas == null ? 'Contando…' : naTurma
@@ -396,13 +392,8 @@ function DiasDeRetiro({ encontros, retiros, setRetiros }: {
           </button>
         </div>
       ))}
-      <label className="fnl-campo" htmlFor="dia-retiro">
-        <span className="fnl-campo__rotulo">Marcar um dia como retiro</span>
-        <select id="dia-retiro" className="fnl-campo__entrada" value="" onChange={(e) => marcar(e.target.value)}>
-          <option value="">Escolher o dia…</option>
-          {encontros.filter((e) => !(e.data in retiros)).map((e) => <option key={e.data} value={e.data}>{rotulo(e)}</option>)}
-        </select>
-      </label>
+      <Seletor id="dia-retiro" rotulo="Marcar um dia como retiro" valor="" aoMudar={marcar}
+        opcoes={[['', 'Escolher o dia…'], ...encontros.filter((e) => !(e.data in retiros)).map((e): [string, string] => [e.data, rotulo(e)])]} />
     </section>
   );
 }

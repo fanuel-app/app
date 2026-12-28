@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useAvisoTemporario } from '../../design-system/avisoTemporario';
-import { Aviso, Botao } from '../../design-system/componentes';
+import { Aviso, Botao, CampoBusca } from '../../design-system/componentes';
 import { useApp } from '../../core/contexto';
 import { textoDoErro } from '../../core/erros';
 import type { PessoaComparavel } from '../../core/dados/tipos';
@@ -43,8 +43,7 @@ export function AdicionarIrmao({ pessoaId, nome, pessoas, irmaos }: { pessoaId: 
         <Botao variante="discreto" icone="mais" onClick={() => setAberto(true)}>Adicionar irmão</Botao>
       ) : (
         <section className="cartao" aria-label="Adicionar irmão">
-          <label className="fnl-campo" htmlFor="busca-irmao"><span className="fnl-campo__rotulo">Nome do irmão ou da irmã</span>
-            <input id="busca-irmao" type="search" className="fnl-campo__entrada" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Ex.: Ana Souza" autoComplete="off" autoFocus /></label>
+          <CampoBusca id="busca-irmao" rotulo="Nome do irmão ou da irmã" valor={busca} aoMudar={setBusca} exemplo="Ex.: Ana Souza" focar />
           {busca.trim().length >= 2 && (achadas.length === 0
             ? <p className="apoio">Ninguém com esse nome. A pessoa precisa ter ficha no app.</p>
             : (

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAvisoTemporario } from '../../design-system/avisoTemporario';
-import { Aviso, AvisoDesfazer, EstadoVazio, Filtros } from '../../design-system/componentes';
+import { Aviso, AvisoDesfazer, EstadoVazio, Filtros, CampoBusca, Seletor } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { buscaCombina } from '../../core/importacao/texto';
 import { NOME_PARTICIPANTE, type PainelFaltas, type ServoSecretaria, type SlugGrupo } from '../../core/dados/tipos';
+import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import { LinhaFaltas } from '../faltas/LinhaFaltas';
 import { acompanhamento, faixaDe, faixasDe, precisaContato } from '../faltas/regras';
 import { lerQuemSou, salvarQuemSou } from './quemSou';
@@ -44,20 +45,16 @@ export function MeusCrismandos({ grupo }: { grupo: SlugGrupo }) {
 
   return (
     <div className="tela">
-      <div>
-        <h1 className="titulo-1" style={{ margin: 0 }}>Meus {nome}</h1>
-        <p className="apoio">Quem você acompanha em {ano}.</p>
-      </div>
+      <CabecalhoPagina titulo={`Meus ${nome}`}>
+        Quem você acompanha em {ano}.
+      </CabecalhoPagina>
       {feito && <AvisoDesfazer feito={feito} mudar={setFeito} titulo={feito.texto} desfazer={async () => { await feito.desfazer(); await carregar(); }} />}
       {servos.length === 0 ? (
         <EstadoVazio icone="cracha" titulo={`Ninguém na secretaria em ${ano}`}>Quando a equipe do ano for cadastrada, a secretaria aparece aqui.</EstadoVazio>
       ) : (
         <section className="cartao">
-          <label className="fnl-campo" htmlFor="quem-sou"><span className="fnl-campo__rotulo">Quem é você?</span>
-            <select id="quem-sou" className="fnl-campo__entrada" value={servo?.id ?? ''} onChange={(e) => trocar(e.target.value)}>
-              <option value="">Escolha seu nome</option>{servos.map((s) => <option key={s.id} value={s.id}>{s.nome}</option>)}
-            </select>
-            <span className="fnl-campo__ajuda">Este aparelho lembra da sua escolha.</span></label>
+          <Seletor id="quem-sou" rotulo="Quem é você?" valor={servo?.id ?? ''} aoMudar={trocar}
+            opcoes={[['', 'Escolha seu nome'], ...servos.map((s): [string, string] => [s.id, s.nome])]} ajuda="Este aparelho lembra da sua escolha." />
         </section>
       )}
       {servo && (meus.length === 0 ? (
@@ -70,10 +67,9 @@ export function MeusCrismandos({ grupo }: { grupo: SlugGrupo }) {
           </section>
           <Filtros resumo={[quem === 'contatar' ? 'Quem falta contatar' : 'Todos', busca.trim() && `busca “${busca.trim()}”`]}
             aoLimpar={busca || quem !== 'todos' ? () => { setBusca(''); setQuem('todos'); } : undefined}>
-            <label className="fnl-campo filtros__busca" htmlFor="busca-meus"><span className="fnl-campo__rotulo">Buscar pelo nome</span>
-              <input id="busca-meus" type="search" className="fnl-campo__entrada" value={busca} onChange={(e) => setBusca(e.target.value)} autoComplete="off" /></label>
-            <label className="fnl-campo" htmlFor="quem-meus"><span className="fnl-campo__rotulo">Mostrar</span>
-              <select id="quem-meus" className="fnl-campo__entrada" value={quem} onChange={(e) => setQuem(e.target.value as 'todos')}><option value="todos">Todos</option><option value="contatar">Quem falta contatar</option></select></label>
+            <CampoBusca id="busca-meus" valor={busca} aoMudar={setBusca} />
+            <Seletor id="quem-meus" rotulo="Mostrar" valor={quem} aoMudar={(v) => setQuem(v as 'todos')}
+              opcoes={[['todos', 'Todos'], ['contatar', 'Quem falta contatar']]} />
 </Filtros>
           {visiveis.length === 0 ? <EstadoVazio icone="check" titulo={busca.trim() ? 'Ninguém com esse nome na sua lista' : 'Ninguém a contatar'}>{busca.trim() ? 'Confira o nome.' : 'Tudo em dia por aqui.'}</EstadoVazio> : (
             <ul className="lista-servos lista-pessoas">

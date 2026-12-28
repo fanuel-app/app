@@ -137,13 +137,25 @@ export function SeletorAno({ anos, ano, aoMudar, escuro, id = 'seletor-ano' }: {
 }
 
 /** Campo de escolha com rótulo visível. `opcoes`: pares [valor, texto]. */
-export function Seletor({ id, rotulo, valor, aoMudar, opcoes }: { id: string; rotulo: string; valor: string; aoMudar: (v: string) => void; opcoes: [string, string][] }) {
+export function Seletor({ id, rotulo, valor, aoMudar, opcoes, ajuda }: { id: string; rotulo: string; valor: string; aoMudar: (v: string) => void; opcoes: [string, string][]; ajuda?: string }) {
   return (
     <label className="fnl-campo" htmlFor={id}>
       <span className="fnl-campo__rotulo">{rotulo}</span>
       <select id={id} className="fnl-campo__entrada" value={valor} onChange={(e) => aoMudar(e.target.value)}>
         {opcoes.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
       </select>
+      {ajuda && <span className="fnl-campo__ajuda">{ajuda}</span>}
+    </label>
+  );
+}
+
+/** Campo de busca. Para procurar pessoas, compare com `buscaCombina`, que aceita acento faltando e letra errada. */
+export function CampoBusca({ id, rotulo = 'Buscar pelo nome', valor, aoMudar, exemplo, ajuda, focar }: { id: string; rotulo?: string; valor: string; aoMudar: (v: string) => void; exemplo?: string; ajuda?: string; focar?: boolean }) {
+  return (
+    <label className="fnl-campo filtros__busca" htmlFor={id}>
+      <span className="fnl-campo__rotulo">{rotulo}</span>
+      <input id={id} type="search" className="fnl-campo__entrada" value={valor} onChange={(e) => aoMudar(e.target.value)} placeholder={exemplo} autoComplete="off" autoFocus={focar} />
+      {ajuda && <span className="fnl-campo__ajuda">{ajuda}</span>}
     </label>
   );
 }

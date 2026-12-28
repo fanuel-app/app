@@ -9,6 +9,7 @@ import { lerArquivo, type Planilha } from '../../core/importacao/planilha';
 import { temInscricoes } from '../../core/dados/base';
 import { doGrupo, ErroAmigavel, type DecisaoLinha, type ResumoImportacao, type SlugGrupo } from '../../core/dados/tipos';
 import { plural } from '../../core/plural';
+import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import { assinatura, mapearColunas, TEXTO_COLUNAS, type CampoFicha } from './campos';
 import { confirmarProntas } from '../inscricoes/carregar';
 import { triar, type Triagem } from '../inscricoes/triagem';
@@ -137,10 +138,9 @@ export function Importar({ grupo }: { grupo: SlugGrupo }) {
   return (
     <div className="tela importar" ref={topo}>
       <Link to=".." relative="path" className="voltar"><Icone nome="voltar" />Pessoas</Link>
-      <div>
-        <h1 className="titulo-1" style={{ margin: 0 }}>Importar planilha</h1>
-        <p className="apoio">Respostas de um formulário de inscrição {doGrupo(grupo)}: no grupo, num retiro ou de servos. Tudo acontece neste aparelho: a planilha não é enviada para lugar nenhum.</p>
-      </div>
+      <CabecalhoPagina titulo="Importar planilha">
+        Respostas de um formulário de inscrição {doGrupo(grupo)}: no grupo, num retiro ou de servos. Tudo acontece neste aparelho: a planilha não é enviada para lugar nenhum.
+      </CabecalhoPagina>
 
       {passo !== 'pronto' && (
         <ol className="passos" aria-label="Passos da importação">

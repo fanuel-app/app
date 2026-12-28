@@ -6,6 +6,7 @@ import { useApp } from '../../core/contexto';
 import { nomeDoGrupo, type EquipeDoGrupo, type SlugGrupo } from '../../core/dados/tipos';
 import { textoDoErro } from '../../core/erros';
 import { plural } from '../../core/plural';
+import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 
 /** Por que estes ministérios não podem ser encerrados (o app usa cada um em outra tela). */
 const MOTIVO_FIXO: Record<string, string> = {
@@ -35,10 +36,9 @@ export function MinisteriosDoGrupo({ grupo, ano, equipe, aoMudar }: { grupo: Slu
 
   return (
     <>
-      <div>
-        <h1 className="titulo-1" style={{ margin: 0 }}>Ministérios de {nomeDoGrupo(grupo)}</h1>
-        <p className="apoio">A lista vale para todos os anos. Mudar o nome muda também nos anos passados. Encerrar um ministério tira ele das listas, mas quem já serviu nele continua no histórico.</p>
-      </div>
+      <CabecalhoPagina titulo={`Ministérios de ${nomeDoGrupo(grupo)}`}>
+        A lista vale para todos os anos. Mudar o nome muda também nos anos passados. Encerrar um ministério tira ele das listas, mas quem já serviu nele continua no histórico.
+      </CabecalhoPagina>
       {erro && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>}
       {aviso && <Aviso tipo="sucesso" titulo={aviso} aoFechar={() => setAviso(null)} />}
       <section className="cartao">

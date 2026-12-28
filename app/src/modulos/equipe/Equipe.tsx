@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAvisoTemporario } from '../../design-system/avisoTemporario';
-import { Aviso, Botao, CartaoNumero, EstadoVazio } from '../../design-system/componentes';
+import { Aviso, AvisoDesfazer, Botao, CartaoNumero, EstadoVazio } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { textoDoErro } from '../../core/erros';
@@ -45,10 +45,6 @@ export function Equipe({ grupo }: { grupo: SlugGrupo }) {
   const nomeMin = (id: string | null) => eq.ministerios.find((m) => m.id === id)?.nome ?? 'Sem ministério';
   const voltar = () => { setModo('lista'); setMarcados([]); };
 
-  const desfazer = async () => {
-    if (!feito) return;
-    try { await dados.desfazerEquipe(feito.antes); setFeito(null); await atualizarEstado(); } catch { setErro('Não consegui desfazer. Tente de novo.'); }
-  };
   const aoMarcar = (id: string) => setMarcados((m) => (m.includes(id) ? m.filter((x) => x !== id) : [...m, id]));
   const pessoasMarcadas = [...new Set(eq.membros.filter((m) => marcados.includes(m.id)).map((m) => m.pessoaId))];
 
@@ -70,11 +66,7 @@ export function Equipe({ grupo }: { grupo: SlugGrupo }) {
     if (await executar(() => dados.tirarDaEquipe(grupo, ano, pessoasMarcadas), `${plural(pessoasMarcadas.length, 'pessoa saiu', 'pessoas saíram')} da equipe de ${ano}`)) setMarcados([]);
   };
 
-  const toast = feito && (
-    <div className="aviso-flutuante">
-      <Aviso tipo="sucesso" titulo={feito.texto} acao={<Botao variante="secundario" onClick={desfazer}>Desfazer</Botao>} aoFechar={() => setFeito(null)} />
-    </div>
-  );
+  const toast = feito && <AvisoDesfazer feito={feito} mudar={setFeito} titulo={feito.texto} desfazer={async () => { await dados.desfazerEquipe(feito.antes); await atualizarEstado(); }} />;
   const aviso = erro && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>;
 
   if (modo !== 'lista') {

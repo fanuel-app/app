@@ -7,6 +7,7 @@ import { dataEscrita, hojeIso } from '../../core/datas';
 import { useApp } from '../../core/contexto';
 import { useBusca } from '../../core/useBusca';
 import { doGrupo, GRUPOS_COM_RETIRO, nomeDoGrupo, type RetiroInfo, type SlugGrupo } from '../../core/dados/tipos';
+import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 
 
 /**
@@ -29,10 +30,9 @@ export function Retiros({ grupo }: { grupo: SlugGrupo }) {
 
   return (
     <div className="tela">
-      <div>
-        <h1 className="titulo-1" style={{ margin: 0 }}>Retiros</h1>
-        <p className="apoio">{ehInter ? `Os retiros de todos os grupos em ${ano}, com quantos servos da Inter intercederam em cada um.` : `Os retiros ${doGrupo(grupo)} em ${ano}.`}</p>
-      </div>
+      <CabecalhoPagina titulo="Retiros">
+        {ehInter ? `Os retiros de todos os grupos em ${ano}, com quantos servos da Inter intercederam em cada um.` : `Os retiros ${doGrupo(grupo)} em ${ano}.`}
+      </CabecalhoPagina>
       {doAno.length === 0 ? (
         <EstadoVazio icone="chama" titulo={`Nenhum retiro em ${ano}`}>Os retiros aparecem aqui quando forem cadastrados ou importados.</EstadoVazio>
       ) : (

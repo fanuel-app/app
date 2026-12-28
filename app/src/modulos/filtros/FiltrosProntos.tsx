@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAvisoTemporario } from '../../design-system/avisoTemporario';
-import { Aviso, Botao, EstadoVazio, EtiquetaGrupo } from '../../design-system/componentes';
+import { Aviso, Botao, EstadoVazio, EtiquetaGrupo, CampoBusca } from '../../design-system/componentes';
 import { useApp } from '../../core/contexto';
 import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import { baixarArquivo } from '../../core/arquivos';
@@ -202,11 +202,8 @@ export function FiltrosProntos() {
                 <Botao variante="discreto" icone="baixar" onClick={baixar}>Baixar planilha</Botao>
               </div>
             </div>
-            <label className="fnl-campo" htmlFor="busca-resultado">
-              <span className="fnl-campo__rotulo">Buscar no resultado</span>
-              <input id="busca-resultado" type="search" className="fnl-campo__entrada" value={busca} placeholder="Nome ou parte do nome"
-                onChange={(e) => setAtual((a) => ({ ...a, busca: e.target.value }))} />
-            </label>
+            <CampoBusca id="busca-resultado" rotulo="Buscar no resultado" valor={busca} exemplo="Nome ou parte do nome"
+              aoMudar={(v) => setAtual((a) => ({ ...a, busca: v }))} />
             {visiveis.length === 0 && <p className="apoio">Ninguém com esse nome no resultado.</p>}
             {visiveis.length > 200 && <Aviso tipo="info" titulo={`Mostrando as primeiras 200 de ${visiveis.length}`}>Busque pelo nome ou adicione uma condição. A planilha e o "Copiar" levam todas.</Aviso>}
             <ul className="lista-servos">

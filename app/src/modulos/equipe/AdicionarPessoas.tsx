@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Botao, Seletor } from '../../design-system/componentes';
+import { Botao, Seletor, CampoBusca } from '../../design-system/componentes';
 import { useApp } from '../../core/contexto';
 import { NOME_PAPEL, type EquipeDoGrupo, type PapelEquipe, type PessoaParaEquipe, type SlugGrupo } from '../../core/dados/tipos';
 import { plural } from '../../core/plural';
+import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import { PAPEIS_ESCOLHA, type Executar } from './regras';
 
 /** Procura pessoas pelo nome e põe na equipe, já com ministério e papel. */
@@ -30,15 +31,11 @@ export function AdicionarPessoas({ grupo, ano, equipe, executar, aoTerminar }: {
 
   return (
     <>
-      <div>
-        <h1 className="titulo-1" style={{ margin: 0 }}>Adicionar pessoas à equipe de {ano}</h1>
-        <p className="apoio">Procure pelo nome. Aparecem pessoas de todos os grupos que ainda não estão na equipe. Quem não tem ficha ainda: crie a ficha em Pessoas.</p>
-      </div>
+      <CabecalhoPagina titulo={`Adicionar pessoas à equipe de ${ano}`}>
+        Procure pelo nome. Aparecem pessoas de todos os grupos que ainda não estão na equipe. Quem não tem ficha ainda: crie a ficha em Pessoas.
+      </CabecalhoPagina>
       <section className="cartao">
-        <label className="fnl-campo" htmlFor="equipe-busca">
-          <span className="fnl-campo__rotulo">Buscar pelo nome</span>
-          <input id="equipe-busca" className="fnl-campo__entrada" type="search" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Ex.: Ana" autoComplete="off" />
-        </label>
+        <CampoBusca id="equipe-busca" valor={texto} aoMudar={setTexto} exemplo="Ex.: Ana" />
         {achadas && achadas.length === 0 && <p className="apoio">Ninguém encontrado com esse nome, ou a pessoa já está na equipe.</p>}
         {achadas && achadas.length > 0 && (
           <ul className="equipe__lista" aria-label="Pessoas encontradas">

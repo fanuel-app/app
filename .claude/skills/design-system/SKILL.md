@@ -22,7 +22,7 @@ Resumo das regras do artefato:
 ## Onde fica
 Em `app/src/design-system/` (sem Tailwind, shadcn/ui ou Storybook: [ADR-0004](../../../docs/tecnica/adr/0004-interface-sem-framework-de-css.md)):
 - `tokens.json`: cores, tipografia, espaçamento, raios e sombras. `npm run tokens` gera o `tokens.css`, que não se edita à mão. **Nunca use cor ou tamanho "solto" num componente.** Use o token.
-- `componentes.tsx`: os componentes React (`Botao`, `Aviso`, `Carregando`, `EstadoVazio`, `CartaoNumero`, `EtiquetaGrupo`, `CabecalhoGrupo`, `Seletor`, `Filtros`...). `componentes.css` é a cópia dos estilos do artefato (classes `fnl-*`).
+- `componentes.tsx`: os componentes React (`Botao`, `Aviso`, `Carregando`, `EstadoVazio`, `CartaoNumero`, `EtiquetaGrupo`, `CabecalhoGrupo`, `Seletor`, `CampoBusca`, `Filtros`, `AvisoDesfazer`...). `componentes.css` é a cópia dos estilos do artefato (classes `fnl-*`).
 - `icones.tsx` e `graficos.tsx`: ícones, colunas e barras.
 - `avisoTemporario.ts`: o aviso que some sozinho depois de uma ação.
 

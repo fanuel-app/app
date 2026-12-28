@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Aviso, Botao, EstadoVazio, Filtros, Seletor } from '../../design-system/componentes';
+import { Aviso, Botao, EstadoVazio, Filtros, Seletor, CampoBusca } from '../../design-system/componentes';
 import { useApp } from '../../core/contexto';
 import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import { buscaCombina, normalizar } from '../../core/importacao/texto';
@@ -114,8 +114,7 @@ export function Carometro({ grupo }: { grupo: SlugGrupo | null }) {
         <>
           <Filtros resumo={[mostraQuem && nomeQuem[quem], NOME_SEPARACAO[por], busca.trim() && `busca “${busca.trim()}”`]}
             aoLimpar={busca ? () => setBusca('') : undefined} abertoSempre={pessoas.length === 0}>
-              <label className="fnl-campo filtros__busca" htmlFor="busca-carometro"><span className="fnl-campo__rotulo">Buscar pelo nome ou apelido</span>
-                <input id="busca-carometro" type="search" className="fnl-campo__entrada" value={busca} onChange={(e) => setBusca(e.target.value)} autoComplete="off" /></label>
+              <CampoBusca id="busca-carometro" rotulo="Buscar pelo nome ou apelido" valor={busca} aoMudar={setBusca} />
               {mostraQuem && (
                 <Seletor id="quem-carometro" rotulo="Quem aparece" valor={quem} aoMudar={(v) => setQuem(v as QuemAparece)}
                   opcoes={(['turma', 'equipe', 'todos'] as const).map((q) => [q, nomeQuem[q]])} />

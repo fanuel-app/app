@@ -1,6 +1,7 @@
 import { useApp } from '../../core/contexto';
 import { anosDeDestino } from '../../core/anos';
 import { NOME_PARTICIPANTE, doGrupo, type RetiroInfo, type SlugGrupo, type TipoFormulario } from '../../core/dados/tipos';
+import { Seletor } from '../../design-system/componentes';
 import { MODELO_RETIRO } from './modelo-retiro';
 import type { Destino } from './destino';
 
@@ -26,13 +27,9 @@ export function EscolhaFormulario({ grupo, destino, aoMudar, retiros }: { grupo:
         ))}
       </fieldset>
 
-      <label className="fnl-campo" htmlFor="ano-destino">
-        <span className="fnl-campo__rotulo">Ano</span>
-        <select id="ano-destino" className="fnl-campo__entrada" value={d.ano} onChange={(e) => mudar({ ano: Number(e.target.value), retiroId: '' })}>
-          {[...new Set([d.ano, ...anosDeDestino(anos, ano)])].sort((a, b) => b - a).map((a) => <option key={a} value={a}>{a}</option>)}
-        </select>
-        {d.tipo === 'turma' && <span className="fnl-campo__ajuda">Nas inscrições, escolha o ano da turma nova.</span>}
-      </label>
+      <Seletor id="ano-destino" rotulo="Ano" valor={String(d.ano)} aoMudar={(v) => mudar({ ano: Number(v), retiroId: '' })}
+        opcoes={[...new Set([d.ano, ...anosDeDestino(anos, ano)])].sort((a, b) => b - a).map((a) => [String(a), String(a)])}
+        ajuda={d.tipo === 'turma' ? 'Nas inscrições, escolha o ano da turma nova.' : undefined} />
 
       {d.tipo === 'retiro' && (
         <>
@@ -56,13 +53,8 @@ export function EscolhaFormulario({ grupo, destino, aoMudar, retiros }: { grupo:
               </label>
             </div>
           )}
-          <label className="fnl-campo" htmlFor="retiro-como">
-            <span className="fnl-campo__rotulo">Quem respondeu</span>
-            <select id="retiro-como" className="fnl-campo__entrada" value={d.como} onChange={(e) => mudar({ como: e.target.value as Destino['como'] })}>
-              <option value="participante">Quem vai fazer o retiro</option>
-              <option value="servo">Quem vai servir no retiro</option>
-            </select>
-          </label>
+          <Seletor id="retiro-como" rotulo="Quem respondeu" valor={d.como} aoMudar={(v) => mudar({ como: v as Destino['como'] })}
+            opcoes={[['participante', 'Quem vai fazer o retiro'], ['servo', 'Quem vai servir no retiro']]} />
           <ModeloRetiro />
         </>
       )}

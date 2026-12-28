@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Carregando, CartaoNumero, EstadoVazio, EtiquetaGrupo, Filtros, Seletor } from '../../design-system/componentes';
+import { Carregando, CartaoNumero, EstadoVazio, EtiquetaGrupo, Filtros, Seletor, CampoBusca } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { useBusca } from '../../core/useBusca';
@@ -78,10 +78,7 @@ export function ServosNucleo() {
 
       <Filtros resumo={[f.busca.trim() && `busca “${f.busca.trim()}”`, f.grupo !== 'todos' && GRUPOS.find((g) => g.slug === f.grupo)?.nome, f.ministerio !== 'todos' && f.ministerio, f.papel !== 'todos' && NOME_PAPEL[f.papel], f.variosGrupos && 'mais de um grupo']}
         aoLimpar={mudou ? () => setF(INICIAL) : undefined}>
-        <label className="fnl-campo filtros__busca" htmlFor="busca-servo">
-          <span className="fnl-campo__rotulo">Buscar pelo nome</span>
-          <input id="busca-servo" className="fnl-campo__entrada" type="search" value={f.busca} onChange={(e) => set('busca', e.target.value)} placeholder="Ex.: Ana" />
-        </label>
+        <CampoBusca id="busca-servo" valor={f.busca} aoMudar={(v) => set('busca', v)} exemplo="Ex.: Ana" />
         <Seletor id="f-grupo" rotulo="Grupo" valor={f.grupo} aoMudar={(v) => set('grupo', v as Filtros['grupo'])}
           opcoes={[['todos', 'Todos os grupos'], ...GRUPOS.map((g) => [g.slug, g.nome] as [string, string])]} />
         <Seletor id="f-ministerio" rotulo="Ministério" valor={f.ministerio} aoMudar={(v) => set('ministerio', v)}

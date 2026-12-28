@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Aviso, Botao } from '../../design-system/componentes';
+import { Aviso, Botao, Seletor } from '../../design-system/componentes';
 import { useApp } from '../../core/contexto';
 import { textoDoErro } from '../../core/erros';
 import { hojeIso } from '../../core/datas';
@@ -66,10 +66,8 @@ export function SaidaTurma({ ficha, grupo, aoMudar }: { ficha: Ficha; grupo: Slu
       {tipo === 'intercambio' ? (
         <p className="apoio">O app guarda quantas faltas a pessoa tinha até esse dia, para quando ela voltar.</p>
       ) : <>
-      <label className="fnl-campo" htmlFor="saida-motivo"><span className="fnl-campo__rotulo">Motivo (opcional)</span>
-        <select id="saida-motivo" className="fnl-campo__entrada" value={motivo} onChange={(e) => setMotivo(e.target.value)}>
-          <option value="">Não informado</option>{MOTIVOS.map((m) => <option key={m} value={m}>{m}</option>)}<option value="outro">Outro</option>
-        </select></label>
+      <Seletor id="saida-motivo" rotulo="Motivo (opcional)" valor={motivo} aoMudar={setMotivo}
+        opcoes={[['', 'Não informado'], ...MOTIVOS.map((m): [string, string] => [m, m]), ['outro', 'Outro']]} />
       {motivo === 'outro' && <label className="fnl-campo" htmlFor="saida-outro"><span className="fnl-campo__rotulo">Qual?</span><input id="saida-outro" className="fnl-campo__entrada" value={outro} onChange={(e) => setOutro(e.target.value)} /></label>}
       </>}
       <div className="formulario__acoes"><Botao type="submit" disabled={salvando}>Marcar que saiu</Botao><Botao variante="discreto" onClick={() => setAberto(false)}>Cancelar</Botao></div>

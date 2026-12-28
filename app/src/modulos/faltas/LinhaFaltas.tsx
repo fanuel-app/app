@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Aviso, Botao } from '../../design-system/componentes';
+import { Aviso, Botao, Seletor } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { CHAVE_MEU_NOME } from '../../core/nomesNoAparelho';
@@ -75,10 +75,8 @@ function Detalhe({ p, grupo, servos, justificadaConta, aoFazer }: { p: FaltasPes
     <div className="lista-servos__detalhe">
       {erro && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>}
       {servos.length > 0 && (
-        <label className="fnl-campo" htmlFor={`servo-${p.id}`}><span className="fnl-campo__rotulo">Quem acompanha</span>
-          <select id={`servo-${p.id}`} className="fnl-campo__entrada" value={p.servoId ?? ''} onChange={(e) => void mudarServo(e.target.value || null)}>
-            <option value="">Ninguém</option>{servos.map((s) => <option key={s.id} value={s.id}>{s.nome}</option>)}
-          </select></label>
+        <Seletor id={`servo-${p.id}`} rotulo="Quem acompanha" valor={p.servoId ?? ''} aoMudar={(v) => void mudarServo(v || null)}
+          opcoes={[['', 'Ninguém'], ...servos.map((s): [string, string] => [s.id, s.nome])]} />
       )}
       <p className="apoio">{[plural(p.atrasos, 'atraso', 'atrasos'), plural(p.justificadas, 'justificada', 'justificadas')].join(' · ')}{justificadaConta && p.justificadas > 0 ? ' (já contadas nas faltas)' : ''}</p>
       <ul className="faltas__telefones">
@@ -146,15 +144,10 @@ function FormContato({ p, grupo, ficha, aoSalvar, aoCancelar }: { p: FaltasPesso
       </div>
       {!dispensa && (
         <>
-          <label className="fnl-campo" htmlFor={`quem-${p.id}`}><span className="fnl-campo__rotulo">Com quem</span>
-            <select id={`quem-${p.id}`} className="fnl-campo__entrada" value={quem ?? ''} onChange={(e) => setQuem(e.target.value as Contato['quem'])}>
-              <option value="crismando">{p.nome}</option>
-              {ficha?.responsaveis.map((r) => <option key={r.ordem} value={`responsavel_${r.ordem}`}>{r.nome}{r.parentesco ? ` (${r.parentesco})` : ''}</option>)}
-            </select></label>
-          <label className="fnl-campo" htmlFor={`meio-${p.id}`}><span className="fnl-campo__rotulo">Por onde</span>
-            <select id={`meio-${p.id}`} className="fnl-campo__entrada" value={meio ?? ''} onChange={(e) => setMeio(e.target.value as Contato['meio'])}>
-              <option value="whatsapp">WhatsApp</option><option value="ligacao">Ligação</option><option value="pessoalmente">Pessoalmente</option>
-            </select></label>
+          <Seletor id={`quem-${p.id}`} rotulo="Com quem" valor={quem ?? ''} aoMudar={(v) => setQuem(v as Contato['quem'])}
+            opcoes={[['crismando', p.nome], ...(ficha?.responsaveis ?? []).map((r): [string, string] => [`responsavel_${r.ordem}`, `${r.nome}${r.parentesco ? ` (${r.parentesco})` : ''}`])]} />
+          <Seletor id={`meio-${p.id}`} rotulo="Por onde" valor={meio ?? ''} aoMudar={(v) => setMeio(v as Contato['meio'])}
+            opcoes={[['whatsapp', 'WhatsApp'], ['ligacao', 'Ligação'], ['pessoalmente', 'Pessoalmente']]} />
         </>
       )}
       <label className="fnl-campo" htmlFor={`obs-${p.id}`}><span className="fnl-campo__rotulo">Observação (opcional)</span>

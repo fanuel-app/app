@@ -6,6 +6,7 @@ import { useApp } from '../../core/contexto';
 import { useBusca } from '../../core/useBusca';
 import type { PessoaComparavel, SlugGrupo, TipoConferencia } from '../../core/dados/tipos';
 import { plural } from '../../core/plural';
+import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import { formatarData, formatarTelefone } from './formato';
 import { semelhantes, type Semelhantes } from './semelhantes';
 
@@ -29,10 +30,9 @@ export function Conferencia({ grupo }: { grupo: SlugGrupo }) {
   return (
     <div className="tela">
       <Link to=".." relative="path" className="voltar"><Icone nome="voltar" />Pessoas</Link>
-      <div>
-        <h1 className="titulo-1" style={{ margin: 0 }}>Repetidas e irmãos</h1>
-        <p className="apoio">O app compara as fichas e aponta o que merece uma olhada em {ano}. Nada muda sozinho.</p>
-      </div>
+      <CabecalhoPagina titulo="Repetidas e irmãos">
+        O app compara as fichas e aponta o que merece uma olhada em {ano}. Nada muda sozinho.
+      </CabecalhoPagina>
       {falhou || !r ? <Carregando falhou={falhou} oQue="as fichas" /> : (
         <>
           <section className="tela" aria-label="Podem ser a mesma pessoa">

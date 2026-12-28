@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAvisoTemporario } from '../../design-system/avisoTemporario';
-import { Aviso, Botao, EstadoVazio, EtiquetaGrupo, Filtros, Seletor } from '../../design-system/componentes';
+import { Aviso, AvisoDesfazer, Botao, EstadoVazio, EtiquetaGrupo, Filtros, Seletor, CampoBusca } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { textoDoErro } from '../../core/erros';
@@ -105,10 +105,6 @@ export function MontarAno() {
     setErro(null);
     try { await dados.concluirMontagem(ano, sim); await atualizarEstado(); } catch { setErro('Não consegui salvar. Tente de novo.'); }
   };
-  const desfazer = async () => {
-    if (!feito) return;
-    try { await dados.desfazerEquipe(feito.antes); setFeito(null); await atualizarEstado(); } catch { setErro('Não consegui desfazer. Tente de novo.'); }
-  };
 
   if (erro && !lista) return <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>;
   if (!lista) return <p className="carregando">Carregando…</p>;
@@ -200,10 +196,7 @@ export function MontarAno() {
 
       <Filtros resumo={[busca.trim() && `busca “${busca.trim()}”`, grupoAntes !== 'todos' && `serviu em ${GRUPOS.find((g) => g.slug === grupoAntes)?.nome}`, soSemEquipe && 'só sem equipe']}
         aoLimpar={busca || grupoAntes !== 'todos' || soSemEquipe ? () => { setBusca(''); setGrupoAntes('todos'); setSoSemEquipe(false); } : undefined}>
-        <label className="fnl-campo filtros__busca" htmlFor="montar-busca">
-          <span className="fnl-campo__rotulo">Buscar pelo nome</span>
-          <input id="montar-busca" className="fnl-campo__entrada" type="search" value={busca} onChange={(e) => setBusca(e.target.value)} />
-        </label>
+        <CampoBusca id="montar-busca" valor={busca} aoMudar={setBusca} />
         {listas.includes('serviram') && (
           <Seletor id="montar-grupo-antes" rotulo={`Onde serviu em ${ano - 1}`} valor={grupoAntes} aoMudar={(v) => setGrupoAntes(v as 'todos' | SlugGrupo)}
             opcoes={[['todos', 'Todos os grupos'], ...GRUPOS.map((g) => [g.slug, g.nome] as [string, string])]} />
@@ -261,11 +254,7 @@ export function MontarAno() {
           )}
         </div>
       )}
-      {feito && (
-        <div className="aviso-flutuante">
-          <Aviso tipo="sucesso" titulo={feito.texto} acao={<Botao variante="secundario" onClick={desfazer}>Desfazer</Botao>} aoFechar={() => setFeito(null)} />
-        </div>
-      )}
+      {feito && <AvisoDesfazer feito={feito} mudar={setFeito} titulo={feito.texto} desfazer={async () => { await dados.desfazerEquipe(feito.antes); await atualizarEstado(); }} />}
     </div>
   );
 }

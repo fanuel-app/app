@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAvisoTemporario } from '../../design-system/avisoTemporario';
-import { Aviso, AvisoDesfazer, Botao, EstadoVazio } from '../../design-system/componentes';
+import { Aviso, AvisoDesfazer, Botao, EstadoVazio, Seletor } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { textoDoErro } from '../../core/erros';
 import { dataEscrita, hojeIso } from '../../core/datas';
 import type { Encontro, SlugGrupo } from '../../core/dados/tipos';
+import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 
 const titulo = (e: Encontro) => (e.tipo === 'retiro' ? `Retiro ${e.nome}` : e.conteudo || e.nome);
 
@@ -33,10 +34,9 @@ export function Encontros({ grupo }: { grupo: SlugGrupo }) {
 
   return (
     <div className="tela">
-      <div>
-        <h1 className="titulo-1" style={{ margin: 0 }}>Chamada</h1>
-        <p className="apoio">Escolha o encontro de {ano}. Dá para corrigir a chamada de um encontro que já passou.</p>
-      </div>
+      <CabecalhoPagina titulo="Chamada">
+        Escolha o encontro de {ano}. Dá para corrigir a chamada de um encontro que já passou.
+      </CabecalhoPagina>
       {erro && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>}
       {apagado && (
         <AvisoDesfazer feito={apagado} mudar={setApagado} titulo={`Encontro de ${dataEscrita(apagado.data, 'curto')} apagado`}
@@ -127,12 +127,8 @@ function NovoEncontroForm({ grupo, aoCriar, aoFechar }: { grupo: SlugGrupo; aoCr
         <input id="enc-data" type="date" className="fnl-campo__entrada" required min={`${ano}-01-01`} max={`${ano}-12-31`} value={data} onChange={(e) => { setData(e.target.value); setErro(null); }} />
         {erro && <span className="fnl-campo__ajuda" role="alert">{erro}</span>}
       </label>
-      <label className="fnl-campo" htmlFor="enc-formato">
-        <span className="fnl-campo__rotulo">Como vai ser</span>
-        <select id="enc-formato" className="fnl-campo__entrada" value={formato} onChange={(e) => setFormato(e.target.value as 'pregacao')}>
-          <option value="pregacao">Pregação</option><option value="salinhas">Salinhas</option>
-        </select>
-      </label>
+      <Seletor id="enc-formato" rotulo="Como vai ser" valor={formato} aoMudar={(v) => setFormato(v as 'pregacao')}
+        opcoes={[['pregacao', 'Pregação'], ['salinhas', 'Salinhas']]} />
       <label className="fnl-campo" htmlFor="enc-tema">
         <span className="fnl-campo__rotulo">Tema ou quem prega (opcional)</span>
         <input id="enc-tema" className="fnl-campo__entrada" value={conteudo} onChange={(e) => setConteudo(e.target.value)} autoComplete="off" />
