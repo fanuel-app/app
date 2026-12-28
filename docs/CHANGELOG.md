@@ -9,6 +9,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 ## [Não lançado]
 
 ### Para quem usa
+- **Topo do grupo no celular:** **trocar perfil** não fica mais por baixo do seletor de ano.
 - Na ficha, a observação só aparece quando diz alguma coisa: respostas como "não", "não tem" ou "." do formulário ficam de fora.
 - **Montar salinhas (Crisma):** em **Inscrições**, a aba **Salinhas** cria as salinhas do ano (dá para trazer os nomes do ano passado), escolhe os catequistas e **sorteia os crismandos**, com um tamanho para cada salinha e uma **dos mais velhos**, equilibrando meninos e meninas, idades e escolas e separando irmãos. Dá para trocar alguém de salinha buscando pelo nome, e o app sugere quem pode vir no lugar. Depois dá para mover à mão, imprimir as listas (uma folha por salinha) e ver se ainda falta alguém (o botão fica vermelho, **Salinhas não divididas**, ou verde, **Salinhas divididas**), sempre com **Desfazer**. Montam a **Secretaria**, a **Acolhida** (que tem **Salinhas** no menu, sem ver as inscrições) e a coordenação geral. Na escolha de perfil há o novo **Acolhida · Crisma**.
 - **Grupinhos nas salinhas:** diga quem precisa **ficar junto**, quem precisa ficar **separado** e quais grupos de amigos vão **em duplas**. A divisão e as sugestões de troca respeitam, e o app avisa quando um fica fora da regra.

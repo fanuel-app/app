@@ -1,4 +1,4 @@
-// Ícones de traço no estilo Lucide (licença ISC) e Tabler (licença MIT: chama, crachá, círculos, lista com lupa), desenhados aqui para não depender de biblioteca.
+// Ícones de traço no estilo Lucide (licença ISC) e Tabler (licença MIT: chama, crachá, lista com lupa), desenhados aqui para não depender de biblioteca.
 // 24×24, traço 2px, cor = currentColor. Sempre acompanhados de texto ou aria-label.
 import type { SVGProps } from 'react';
 
@@ -35,8 +35,8 @@ const caminhos = {
   cracha: <><path d="M10 6H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-6" /><rect x="10" y="3" width="4" height="5" rx="1" /><rect x="7" y="12" width="3" height="4" /><path d="M14 12h4M14 16h2" /></>,
   // Servos (Núcleo): a cruz, de contorno.
   cruz: <path d="M10 2.5h4v5h5v4h-5v10h-4v-10H5v-4h5z" />,
-  // Núcleo: os grupos unidos (círculos).
-  circulos: <><circle cx="12" cy="7" r="4" /><circle cx="6.5" cy="17" r="4" /><circle cx="17.5" cy="17" r="4" /></>,
+  // Núcleo: "FNL" no estilo das letras do brasão, com a base reta e sem o escudo, que não se lê neste tamanho. Cheio, sem traço. Passa 2 unidades de cada lado do 24×24 para as letras não ficarem estreitas.
+  fnl: <path fill="currentColor" stroke="none" d="M-2 5H6.6V10H4.6L4.2 7.8H2.4V10.6H3.4L3.7 9.7H5V14.2H3.7L3.4 13.3H2.4V16.4H3.7V19H-2V16.4H-.9V7.6H-2ZM7.4 5H12L14.4 12V7.6H13.1V5H18V7.6H17V19H13.6L11 11.4V16.4H12.3V19H7.4V16.4H8.4V7.6H7.4ZM18.8 5H24V7.6H23V16.2H23.9L24.3 13.4H26.2V19H18.8V16.4H19.8V7.6H18.8Z" />,
   // Filtros prontos: encontrar pessoas numa lista.
   listaLupa: <><circle cx="15" cy="15" r="4" /><path d="m18.5 18.5 2.5 2.5M4 6h16M4 12h4M4 18h4" /></>,
   dinheiro: <><rect x="2" y="6" width="20" height="12" rx="2" /><circle cx="12" cy="12" r="2.5" /><path d="M6 12h.01M18 12h.01" /></>,
@@ -46,7 +46,7 @@ export type NomeIcone = keyof typeof caminhos;
 
 export function Icone({ nome, ...props }: { nome: NomeIcone } & SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+    <svg viewBox="0 0 24 24" overflow="visible" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
       {caminhos[nome]}
     </svg>
   );

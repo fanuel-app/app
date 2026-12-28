@@ -21,7 +21,7 @@ function itensDoMenu(grupo: SlugGrupo | null, perfil: Perfil | null): ItemMenu[]
     const itens: ItemMenu[] = [];
     if (perfil && perfil.tipo !== 'coord_geral_fanuel') itens.push({ para: `/g/${perfil.grupo}`, rotulo: nomeDoGrupo(perfil.grupo), icone: 'voltar' });
     if (nucleo) {
-      itens.push({ para: '/nucleo', rotulo: 'Núcleo', icone: 'circulos' });
+      itens.push({ para: '/nucleo', rotulo: 'Núcleo', icone: 'fnl' });
       itens.push({ para: '/nucleo/servos', rotulo: 'Servos', icone: 'cruz' });
       itens.push({ para: '/nucleo/filtros', rotulo: 'Filtros', icone: 'listaLupa' });
     }
@@ -46,7 +46,7 @@ function itensDoMenu(grupo: SlugGrupo | null, perfil: Perfil | null): ItemMenu[]
   if (perfil && podeVerEquipe(perfil)) itens.push({ para: `/g/${grupo}/equipe`, rotulo: 'Equipe', icone: 'cracha' });
   if (perfil && podeVerFinanceiro(perfil, grupo)) itens.push({ para: `/g/${grupo}/financeiro`, rotulo: 'Financeiro', icone: 'dinheiro' });
   if (perfil && podeFazerOrcamento(perfil, grupo)) itens.push({ para: `/g/${grupo}/orcamento`, rotulo: 'Orçamento', icone: 'dinheiro' });
-  if (nucleo) itens.push({ para: '/nucleo', rotulo: 'Núcleo', icone: 'circulos' });
+  if (nucleo) itens.push({ para: '/nucleo', rotulo: 'Núcleo', icone: 'fnl' });
   return itens;
 }
 
