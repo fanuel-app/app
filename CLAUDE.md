@@ -17,7 +17,8 @@ Aplicativo web instalável (PWA) para organizar os grupos de jovens do Fanuel (i
 4. **Interface em PT-BR simples.** Nada de jargão técnico na tela, como "registro", "sincronizar banco" ou "erro 500".
 5. **Toda tabela** tem `id uuid` (gerado no cliente), `created_at`, `updated_at`, `deleted_at` (soft delete) e `updated_by`.
 6. **Regras de grupo são configuração** (`grupos.config`, com os valores padrão em `app/src/core/dados/base.ts`), não `if (grupo === 'crisma')` espalhado.
-7. **"Pronto" inclui documentação.** Ao terminar qualquer mudança, use a skill `documentacao`.
+7. **Telas enxutas.** Pouca informação à vista e botões pequenos, sem dificultar o uso nem perder função. Vale para toda tela nova ou alterada (skill `design-system`).
+8. **"Pronto" inclui documentação.** Ao terminar qualquer mudança, use a skill `documentacao`.
 
 ## Skills do projeto (`.claude/skills/`)
 
