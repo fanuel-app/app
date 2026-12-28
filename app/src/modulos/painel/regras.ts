@@ -1,23 +1,14 @@
 // Contas do painel, sem tela. Cada indicador tem teste contra contagem independente.
-import type { DadosPainel, EncontroPainel, PessoaPainel } from '../../core/dados/tipos';
+import type { DadosPainel, PessoaPainel } from '../../core/dados/tipos';
 import { normalizar } from '../../core/importacao/texto';
 
 export interface Item { chave: string; rotulo: string; valor: number; detalhe?: string }
 
-export function filtrar(d: DadosPainel, divisao: string | null): DadosPainel {
-  if (!divisao) return d;
-  return {
-    ...d, pessoas: d.pessoas.filter((p) => p.divisao === divisao),
-    eventos: d.eventos.map((e) => ({ ...e, divisoes: e.divisoes[divisao] ? { [divisao]: e.divisoes[divisao] } : {} })),
-  };
-}
-
-const somar = (e: EncontroPainel) => Object.values(e.divisoes).reduce((s, x) => ({ vieram: s.vieram + x.vieram, total: s.total + x.total }), { vieram: 0, total: 0 });
 export interface PresencaEncontro { id: string; data: string; retiro: boolean; titulo: string; vieram: number; total: number; pct: number }
 /** Encontros com chamada salva, do mais antigo para o mais novo. */
 export function presencaPorEncontro(d: DadosPainel): PresencaEncontro[] {
-  return d.eventos.map((e) => ({ e, s: somar(e) })).filter((x) => x.s.total > 0).map(({ e, s }) => ({
-    id: e.id, data: e.data, retiro: e.tipo === 'retiro', titulo: e.tipo === 'retiro' ? `Retiro ${e.nome}` : e.conteudo || e.nome, ...s, pct: s.vieram / s.total,
+  return d.eventos.filter((e) => e.total > 0).map((e) => ({
+    id: e.id, data: e.data, retiro: e.tipo === 'retiro', titulo: e.tipo === 'retiro' ? `Retiro ${e.nome}` : e.conteudo || e.nome, vieram: e.vieram, total: e.total, pct: e.vieram / e.total,
   }));
 }
 /** Média dos encontros (sem retiros), contando pessoas. Igual à "presença recente" do início. */
@@ -32,16 +23,6 @@ export function recente(l: PresencaEncontro[], n = 4): { agora: number | null; a
   return { agora: media(e.slice(-n)), antes: e.length >= 2 * n ? media(e.slice(-2 * n, -n)) : null };
 }
 
-/** Média de presença por casa nos últimos `n` encontros. */
-export function presencaPorDivisao(d: DadosPainel, n = 4): (Item & { cor: string | null })[] {
-  const ult = d.eventos.filter((e) => e.tipo === 'encontro' && Object.keys(e.divisoes).length).slice(-n);
-  const nomes = [...new Set(d.pessoas.map((p) => p.divisao))].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
-  return nomes.map((nome) => {
-    const s = ult.reduce((x, e) => ({ v: x.v + (e.divisoes[nome]?.vieram ?? 0), t: x.t + (e.divisoes[nome]?.total ?? 0) }), { v: 0, t: 0 });
-    return { chave: nome, rotulo: nome, valor: s.t ? s.v / s.t : 0, detalhe: s.t ? undefined : 'sem chamada', cor: d.pessoas.find((p) => p.divisao === nome)?.cor ?? null };
-  });
-}
-
 export const turma = (d: DadosPainel) => {
   const n = (s: PessoaPainel['situacao']) => d.pessoas.filter((p) => p.situacao === s).length;
   return { entraram: d.pessoas.length, atual: n('ativo') + n('crismado'), sairam: n('saiu'), crismaram: n('crismado') };
@@ -50,7 +31,7 @@ export const turma = (d: DadosPainel) => {
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 /** Saídas por mês, de janeiro até o mês de hoje (ou dezembro, em anos passados). */
 export function saidasPorMes(d: DadosPainel, ano: number): { meses: Item[]; semData: number } {
-  const s = d.pessoas.filter((p) => p.situacao === 'saiu');
+  const s = sairam(d);
   const ate = d.hoje.startsWith(String(ano)) ? Number(d.hoje.slice(5, 7)) : 12;
   const meses = MESES.slice(0, ate).map((m, i) => ({ chave: m, rotulo: m, valor: s.filter((p) => p.saiuEm?.startsWith(`${ano}-${String(i + 1).padStart(2, '0')}`)).length }));
   return { meses, semData: s.length - meses.reduce((t, m) => t + m.valor, 0) };
@@ -76,15 +57,21 @@ export function agrupar(valores: (string | null)[], max = 8, vazio = 'Não infor
 }
 
 const atuais = (d: DadosPainel) => d.pessoas.filter((p) => p.situacao !== 'saiu');
-export function idades(d: DadosPainel): { itens: Item[]; semIdade: number } {
-  const l = atuais(d);
-  const com = l.map((p) => p.idade).filter((i): i is number => i != null);
+const sairam = (d: DadosPainel) => d.pessoas.filter((p) => p.situacao === 'saiu');
+export interface Idades { itens: Item[]; semIdade: number }
+function porIdade(l: (number | null)[]): Idades {
+  const com = l.filter((i): i is number => i != null);
   if (!com.length) return { itens: [], semIdade: l.length };
   const [min, max] = [Math.min(...com), Math.max(...com)];
   return { itens: Array.from({ length: max - min + 1 }, (_, i) => ({ chave: String(min + i), rotulo: String(min + i), valor: com.filter((x) => x === min + i).length })), semIdade: l.length - com.length };
 }
+export const idades = (d: DadosPainel) => porIdade(atuais(d).map((p) => p.idade));
+export const idadesAoSair = (d: DadosPainel) => porIdade(sairam(d).map((p) => p.idadeAoSair));
+const NOME_GENERO = { feminino: 'Meninas', masculino: 'Meninos' };
+export const generos = (d: DadosPainel) => agrupar(atuais(d).map((p) => p.genero && NOME_GENERO[p.genero]));
+export const escolas = (d: DadosPainel) => agrupar(atuais(d).map((p) => p.escola));
 export const bairros = (d: DadosPainel) => agrupar(atuais(d).map((p) => p.bairro));
-export const motivos = (d: DadosPainel) => agrupar(d.pessoas.filter((p) => p.situacao === 'saiu').map((p) => p.motivo), 6, 'Não informou');
+export const motivos = (d: DadosPainel) => agrupar(sairam(d).map((p) => p.motivo), 6, 'Não informou');
 
 export interface SituacaoRetiros { nomes: string[]; futuros: string[]; itens: (Item & { pessoas: PessoaPainel[] })[] }
 /** Só retiros que já aconteceram. "Fez todos", "Só o X", "Nenhum". */
@@ -102,5 +89,20 @@ export function retiros(d: DadosPainel): SituacaoRetiros {
   return {
     nomes: feitos.map((e) => e.nome), futuros: todos.filter((e) => e.data > d.hoje).map((e) => e.nome),
     itens: feitos.length ? [...grupos.values()].sort((a, b) => b.n - a.n || a.ordem - b.ordem).map((g) => ({ chave: g.rotulo, rotulo: g.rotulo, valor: g.pessoas.length, pessoas: g.pessoas })) : [],
+  };
+}
+
+/**
+ * Faltas de quem saiu. `media` só conta quem teve alguma marca na chamada.
+ * Retiro: de quem ainda estava na turma quando um retiro aconteceu (`pegaramRetiro`), quantos não foram a algum (`faltaramRetiro`).
+ * Quem saiu no dia do retiro, ou sem data, só entra se foi: não dá para dizer que faltou. Retiro sem ninguém marcado também não.
+ */
+export function faltasDeQuemSaiu(d: DadosPainel): { media: number | null; pegaramRetiro: number; faltaramRetiro: number } {
+  const faltas = sairam(d).map((p) => p.faltas).filter((f): f is number => f != null);
+  const comLista = d.eventos.filter((e) => e.tipo === 'retiro' && e.data <= d.hoje && d.pessoas.some((p) => p.retiros.includes(e.id)));
+  const pegaram = sairam(d).map((p) => ({ p, seus: comLista.filter((e) => p.retiros.includes(e.id) || (p.saiuEm != null && e.data < p.saiuEm)) })).filter((x) => x.seus.length);
+  return {
+    media: faltas.length ? faltas.reduce((s, f) => s + f, 0) / faltas.length : null,
+    pegaramRetiro: pegaram.length, faltaramRetiro: pegaram.filter((x) => x.seus.some((e) => !x.p.retiros.includes(e.id))).length,
   };
 }

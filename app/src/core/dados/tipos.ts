@@ -454,14 +454,18 @@ export interface Atribuicao { pessoaId: string; servoId: string | null }
 // ---------- Painel (P2) ----------
 export interface PessoaPainel {
   id: string; nome: string; situacao: 'ativo' | 'saiu' | 'crismado'; saiuEm: string | null; motivo: string | null;
-  idade: number | null; bairro: string | null; divisao: string; cor: string | null; retiros: string[];
+  idade: number | null; genero: 'feminino' | 'masculino' | null; escola: string | null; bairro: string | null; retiros: string[];
+  /** Idade no dia em que saiu. Null se não saiu ou se falta alguma das datas. */
+  idadeAoSair: number | null;
+  /** Faltas no ano, com a regra da tela Faltas; de quem saiu, até o dia da saída. Null = nunca teve marca na chamada. */
+  faltas: number | null;
 }
 export interface EncontroPainel {
   id: string; data: string; tipo: 'encontro' | 'retiro'; nome: string; conteudo: string | null;
-  /** Por casa (ou outra divisão): quem veio (com atraso) e quem tinha marca. Vazio = sem chamada salva. */
-  divisoes: Record<string, { vieram: number; total: number }>;
+  /** Quem veio (com atraso) e quem tinha marca. Total zero = sem chamada salva. */
+  vieram: number; total: number;
 }
-export interface DadosPainel { por: Chamada['por']; hoje: string; pessoas: PessoaPainel[]; eventos: EncontroPainel[] }
+export interface DadosPainel { hoje: string; pessoas: PessoaPainel[]; eventos: EncontroPainel[] }
 
 // ---------- Repetidas e irmãos ----------
 export interface PessoaComparavel {

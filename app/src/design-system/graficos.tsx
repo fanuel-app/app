@@ -1,7 +1,7 @@
 // Gráficos de uma série só, na cor do grupo. Sem biblioteca. Todo gráfico tem título, frase e tabela.
 import { useId, useRef, useState, type ReactNode } from 'react';
 
-export interface PontoGrafico { chave: string; rotulo: string; valor: number; /** Texto da dica e da tabela. */ texto: string; titulo?: string; /** Só alguns rótulos aparecem no eixo. */ eixo?: string; destaque?: boolean; cor?: string | null }
+export interface PontoGrafico { chave: string; rotulo: string; valor: number; /** Texto da dica e da tabela. */ texto: string; titulo?: string; /** Só alguns rótulos aparecem no eixo. */ eixo?: string; destaque?: boolean }
 
 export function CartaoGrafico({ titulo, frase, vazio, pontos, coluna, children }: { titulo: string; frase: string; vazio?: string | null; pontos: PontoGrafico[]; coluna: [string, string]; children: ReactNode }) {
   const id = useId();
@@ -61,7 +61,7 @@ export function BarrasDeitadas({ pontos, max }: { pontos: PontoGrafico[]; max: n
     <ul className="barras-g">
       {pontos.map((p) => (
         <li key={p.chave} title={`${p.rotulo}: ${p.texto}`}>
-          <span className="barras-g__rotulo">{p.cor && <span className="fnl-casa__cor" style={{ background: `var(--${p.cor})` }} aria-hidden="true" />}{p.rotulo}</span>
+          <span className="barras-g__rotulo">{p.rotulo}</span>
           <span className="barras-g__valor">{p.texto}</span>
           <span className="barras-g__trilho" aria-hidden="true"><span style={{ width: `${max ? (p.valor / max) * 100 : 0}%` }} /></span>
         </li>

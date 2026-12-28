@@ -14,7 +14,6 @@ import { ServosNucleo } from './modulos/servos/ServosNucleo';
 import { FiltrosProntos } from './modulos/filtros/FiltrosProntos';
 import { Retiros } from './modulos/retiros/Retiros';
 import { Distribuir } from './modulos/faltas/Distribuir';
-import { Painel } from './modulos/painel/Painel';
 import { Inscricoes } from './modulos/inscricoes/Inscricoes';
 import { SoSalinhas } from './modulos/salinhas/SoSalinhas';
 import { Faltas } from './modulos/faltas/Faltas';
@@ -62,6 +61,8 @@ function RotaGrupo({ pagina }: { pagina: PaginaGrupo }) {
   if (pagina === 'financeiro' && !podeVerFinanceiro(perfil, grupo)) return <Navigate to={`/g/${grupo}`} replace />;
   if (pagina === 'orcamento' && !podeFazerOrcamento(perfil, grupo)) return <Navigate to={`/g/${grupo}`} replace />;
   if (SO_QUEM_EDITA_PESSOAS.includes(pagina) && !podeEditarPessoas(perfil, grupo)) return <Navigate to={`/g/${grupo}/pessoas`} replace />;
+  // O painel mora no Início; o endereço antigo leva para lá, já aberto.
+  if (pagina === 'painel') return <Navigate to={`/g/${grupo}?painel=turma`} replace />;
   // O carômetro do grupo mora em Participantes.
   if (pagina === 'carometro') return <Navigate to={`/g/${grupo}/pessoas?ver=fotos`} replace />;
   return (
@@ -80,7 +81,6 @@ function RotaGrupo({ pagina }: { pagina: PaginaGrupo }) {
       {pagina === 'historico' && <Historico grupo={grupo} />}
       {pagina === 'chamada' && <Encontros grupo={grupo} />}
       {pagina === 'distribuir' && <Distribuir grupo={grupo} />}
-      {pagina === 'painel' && <Painel grupo={grupo} />}
       {pagina === 'faltas' && <Faltas grupo={grupo} />}
       {(pagina === 'inscricoes' || pagina === 'salinhas') && (podeVerInscricoes(perfil, grupo) ? <Inscricoes grupo={grupo} /> : <SoSalinhas grupo={grupo} />)}
       {pagina === 'fazer-chamada' && <FazerChamada key={evento} grupo={grupo} eventoId={evento!} />}

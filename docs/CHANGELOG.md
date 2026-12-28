@@ -17,6 +17,8 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 - **Topo do grupo no celular:** **trocar perfil** não fica mais por baixo do seletor de ano.
 - **Inter e Acorda:** por enquanto, só a aba **Servos**, para as coordenações gerais.
 - **Quem vai pregar:** ao criar um encontro, há um campo para o tema e outro para quem vai pregar. Os dois aparecem em destaque no **Início** e também na **Chamada**.
+- **Início do grupo mais enxuto:** cartões menores, a faixa de inscrições leva direto à conferência, e **Turma** e **Servos** abrem as listas. Botões e campos ficaram um pouco mais baixos.
+- **Painel no Início:** o **Painel** deixou de ser uma página separada. No **Início**, toque em **Ver painel** e ele abre ali mesmo, em três partes: **Turma** (meninas e meninos, idade, escola e bairro), **Presença** (encontros e retiros) e **Saídas** (faltas, quem faltou a um retiro, motivo, mês e idade).
 - **Participantes (antes Pessoas):** a tela mudou de nome e fica no começo do menu. Ela mostra só quem participa: na Crisma, os crismandos; nos outros grupos, quem se inscreveu, foi a um retiro ou está em célula. **Baixar planilha**, **Planilhas conectadas** e **Repetidas e irmãos** ficam em **Mais opções**, e a busca acha também pelo apelido.
 - **Núcleo em primeiro no menu**, antes de Início, para as coordenações gerais, com “FNL” (letras no estilo do brasão) como ícone.
 - **Servos (antes Equipe):** a aba de cada grupo mudou de nome, ganhou busca, fotos e planilha, e agora a Acolhida do grupo também vê. Dá para criar a ficha de um servo novo sem que ele vire participante.
