@@ -1,0 +1,23 @@
+/* Telas de Retiros. Só tokens do design system. */
+.retiros__proximo { display: grid; gap: var(--space-1); border: 2px solid var(--fanuel-azul); color: var(--ink); text-decoration: none; }
+.retiros__passados { display: grid; gap: var(--space-2); }
+.retiros__passados summary { display: flex; align-items: center; min-height: var(--toque-minimo); color: var(--fanuel-azul); font: 600 15px/20px var(--font-ui); cursor: pointer; }
+.retiros__pessoas { list-style: none; margin: 0; padding: 0; }
+.retiros__pessoas > li + li { border-top: 1px solid var(--border); }
+.retiros__colunas, .retiros__so-pc { display: none; }
+/* Botões baixos à vista; a área de toque continua com a altura mínima. */
+.retiros__whatsapp { align-items: center; min-height: var(--toque-minimo); }
+.retiros__whatsapp .fnl-btn:not(.fnl-btn--discreto) { position: relative; min-height: 28px; padding-inline: var(--space-2); border-color: var(--border); border-radius: var(--radius-sm); font: 600 13px/16px var(--font-ui); }
+.retiros__whatsapp .fnl-btn::after { content: ''; position: absolute; inset: 50% 0 auto; height: var(--toque-minimo); transform: translateY(-50%); }
+
+/* No computador, a mesma lista vira uma tabela. */
+@media (min-width: 900px) {
+  .retiros__so-celular { display: none; }
+  .retiros__so-pc { display: block; min-width: 0; overflow-wrap: anywhere; font: 400 15px/20px var(--font-ui); }
+  .retiros__linha, .retiros__colunas { --colunas: minmax(0, 2fr) 90px; display: grid; grid-template-columns: var(--colunas) 20px; gap: var(--space-4); }
+  .retiros__linha--contatos { --colunas: minmax(0, 2fr) 90px minmax(0, 1.5fr); }
+  .retiros__linha--saude { --colunas: minmax(0, 2fr) 90px minmax(0, 1.5fr); }
+  .retiros__linha--contatos.retiros__linha--saude { --colunas: minmax(0, 2fr) 90px minmax(0, 1.5fr) minmax(0, 1.5fr); }
+  .retiros__linha { min-height: 52px; }
+  .retiros__colunas { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border); color: var(--ink-muted); font: 600 13px/16px var(--font-ui); }
+}
