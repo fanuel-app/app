@@ -54,9 +54,9 @@ export function FiltrosProntos() {
   useEffect(() => {
     if (condicoes.length === 0) { setResultado(null); return; }
     let vivo = true;
-    dados.buscarPorCondicoes(condicoes, modo).then((r) => { if (vivo) setResultado(r); }, () => { if (vivo) setErro('Não consegui buscar. Tente de novo.'); });
+    dados.buscarPorCondicoes(condicoes, modo, ano).then((r) => { if (vivo) setResultado(r); }, () => { if (vivo) setErro('Não consegui buscar. Tente de novo.'); });
     return () => { vivo = false; };
-  }, [dados, condicoes, modo, versao]);
+  }, [dados, condicoes, modo, ano, versao]);
 
   const escolhido: (FiltroSalvo & { descricao?: string }) | null = [...prontos, ...salvos].find((f) => f.id === selecionado) ?? null;
   const alterado = !!escolhido && (JSON.stringify(escolhido.condicoes) !== JSON.stringify(condicoes) || escolhido.modo !== modo);

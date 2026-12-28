@@ -132,7 +132,7 @@ export interface PessoaFiltrada {
   nome: string;
   idade: number | null;
   anoCrisma: number | null;
-  gruposNoAno: SlugGrupo[]; // equipes em que serve no ano ativo
+  gruposNoAno: SlugGrupo[]; // equipes em que serve no ano escolhido no app
   telefone: string | null;
   /** Grupo em que a ficha abre: onde serve no ano ativo, senão o último grupo por onde passou. */
   grupo: SlugGrupo;

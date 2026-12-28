@@ -24,6 +24,7 @@
 - Uma operação nova entra primeiro na interface e depois no adaptador. Na fase B, também no adaptador Supabase.
 - Trocar todos os dados (`carregarDataset`) acontece numa transação só: ou entra tudo, ou fica como estava.
 - Mensagem para a pessoa ler é `ErroAmigavel`; as telas mostram com `textoDoErro` (`core/erros.ts`), que troca qualquer outro erro por uma frase simples.
+- `anos.ativo` só existe nos dados fictícios. Consulta que depende do ano recebe o ano escolhido no app.
 - Os dados fictícios nunca usam pessoas reais.
 
 ## Fase B

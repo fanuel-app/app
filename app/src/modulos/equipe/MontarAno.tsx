@@ -58,7 +58,7 @@ export function MontarAno() {
     (async () => {
       const r: Record<string, PessoaMontagem[]> = {};
       for (const [id, cs, modo] of ativos) {
-        const achadas = cs.length ? await dados.buscarPorCondicoes(cs, modo) : [];
+        const achadas = cs.length ? await dados.buscarPorCondicoes(cs, modo, ano) : [];
         r[id] = achadas.length ? await dados.montagemDoAno(ano, achadas.map((p) => p.pessoaId)) : [];
       }
       if (vivo) setResultados(r);

@@ -33,8 +33,8 @@ export interface RepositorioDados {
   retiros(): Promise<RetiroInfo[]>;
   /** Anos com dados (mais recente primeiro). */
   anos(): Promise<number[]>;
-  /** Pessoas que atendem todas as condições (ou pelo menos uma, com `modo = 'alguma'`). */
-  buscarPorCondicoes(condicoes: Condicao[], modo?: ModoFiltro): Promise<PessoaFiltrada[]>;
+  /** Pessoas que atendem todas as condições (ou pelo menos uma, com `modo = 'alguma'`). `ano`: ano escolhido no app, para `gruposNoAno`; sem ano = o ano ativo. */
+  buscarPorCondicoes(condicoes: Condicao[], modo?: ModoFiltro, ano?: number): Promise<PessoaFiltrada[]>;
   /** Filtros salvos com nome (Filtros e Montar a equipe), para todo o Núcleo. */
   filtrosSalvos(): Promise<FiltroSalvo[]>;
   /** Cria ou atualiza pelo id. */

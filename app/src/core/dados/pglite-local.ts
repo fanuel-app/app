@@ -228,7 +228,7 @@ export class RepositorioPGliteLocal implements RepositorioDados {
     return r.rows.map((x) => x.ano);
   }
 
-  async buscarPorCondicoes(condicoes: Condicao[], modo: ModoFiltro = 'todas'): Promise<PessoaFiltrada[]> {
+  async buscarPorCondicoes(condicoes: Condicao[], modo: ModoFiltro = 'todas', anoEscolhido?: number): Promise<PessoaFiltrada[]> {
     if (condicoes.length === 0) return [];
     const params: unknown[] = [];
     const p = (v: unknown) => {
@@ -275,12 +275,14 @@ export class RepositorioPGliteLocal implements RepositorioDados {
       }
     };
     const ids = condicoes.map((c) => `(${conjunto(c)})`).join(modo === 'todas' ? ' intersect ' : ' union ');
+    const ano = p(anoEscolhido ?? null);
     const r = await this.pg.query<PessoaFiltrada>(
-      `with ids as (select distinct pessoa_id from (${ids}) x), ativo as (select id from anos where ativo limit 1)
+      `with ids as (select distinct pessoa_id from (${ids}) x),
+            escolhido as (select id from anos where (${ano}::int is null and ativo) or ano = ${ano}::int order by ativo desc limit 1)
        select p.id as "pessoaId", p.nome, extract(year from age(p.data_nascimento))::int as idade, p.telefone,
-              (select max(a.ano) from crisma_matriculas cm join anos a on a.id = cm.ano_id where cm.pessoa_id = p.id and cm.status = 'crismado') as "anoCrisma",
+              (select max(a.ano) from crisma_matriculas cm join anos a on a.id = cm.ano_id where cm.pessoa_id = p.id and cm.status = 'crismado' and cm.deleted_at is null) as "anoCrisma",
               coalesce((select array_agg(distinct g.slug) from equipe_membros em join grupos g on g.id = em.grupo_id
-                        where em.pessoa_id = p.id and em.ano_id = (select id from ativo) and em.deleted_at is null), '{}') as "gruposNoAno",
+                        where em.pessoa_id = p.id and em.ano_id = (select id from escolhido) and em.deleted_at is null), '{}') as "gruposNoAno",
               coalesce(
                 (select g.slug from equipe_membros em join grupos g on g.id = em.grupo_id join anos a on a.id = em.ano_id
                   where em.pessoa_id = p.id and em.deleted_at is null order by a.ano desc limit 1),

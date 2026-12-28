@@ -16,7 +16,7 @@ Todos, a partir das páginas do Núcleo. Os grupos que aparecem em "Frequentou c
 `LinhaCondicao.tsx` e `condicoes.ts` também são usados em **Montar a equipe** (`modulos/equipe/MontarAno.tsx`).
 
 ## Dados
-- Busca: `buscarPorCondicoes(condicoes, modo)` em `core/dados/pglite-local.ts`. Cada condição vira um conjunto de pessoas; `modo = 'todas'` cruza com `intersect`, `'alguma'` junta com `union`.
+- Busca: `buscarPorCondicoes(condicoes, modo, ano)` em `core/dados/pglite-local.ts`. Cada condição vira um conjunto de pessoas; `modo = 'todas'` cruza com `intersect`, `'alguma'` junta com `union`. `ano` é o ano escolhido no app e vale para as etiquetas dos grupos e a coluna "Serve em" da planilha (`gruposNoAno`).
 - Filtros salvos: tabela `filtros_salvos` (migration `20261210000003_filtros_salvos.sql`), com `filtrosSalvos`, `salvarFiltro`, `apagarFiltro` e `restaurarFiltro`. Ver [modelo.md](../../../../docs/tecnica/dados/modelo.md).
 
 ## Permissões
@@ -44,7 +44,7 @@ Fase A: a tela só esconde (`podeUsarFiltros`). Fase B: a regra fica no RLS de `
 6. A ficha abre no grupo em que a pessoa serviu por último; senão, no do último retiro; senão, na Crisma (`grupo` em `PessoaFiltrada`).
 
 ## Testes
-- `core/dados/pglite-filtros.test.ts`: quantos retiros (nos dois + só em um + em nenhum = turma), crismou em qualquer ano, célula do Goff, "não está em nenhuma equipe", modo "pelo menos uma", os prontos de 2027 e salvar/apagar/desfazer.
+- `core/dados/pglite-filtros.test.ts`: quantos retiros (nos dois + só em um + em nenhum = turma), crismou em qualquer ano, célula do Goff, "não está em nenhuma equipe", modo "pelo menos uma", os prontos de 2027, salvar/apagar/desfazer, e "Serve em" sem nenhum ano ativo.
 - `modulos/filtros/condicoes.test.ts`: caixinhas, frases e condições antigas.
 - `npm test` em `app/`.
 
