@@ -18,14 +18,20 @@ Use a skill `migration-sql`: migration, views, permissões por perfil e testes.
 ## 3. Camada de dados
 - Adicione as operações na interface de `app/src/core/dados/`, implementadas **no adaptador local** (e no Supabase, na fase B).
 - As telas nunca importam o armazenamento direto.
-- Os schemas Zod ficam em `app/src/modulos/<modulo>/schemas.ts`, e os mesmos schemas validam o formulário e a importação.
+- Se o módulo tem formulário ou importação, os schemas Zod ficam em `app/src/modulos/<modulo>/schemas.ts` (hoje, só `pessoas`), e os mesmos schemas validam os dois.
+- O SQL do adaptador local fica em `app/src/core/dados/pglite-<assunto>.ts`, não no módulo.
 
 ## 4. Telas
 Use a skill `design-system`. Estrutura do módulo:
 ```
 app/src/modulos/<modulo>/
-  rotas.tsx  telas/  componentes/  consultas.ts  schemas.ts  README.md
+  NomeDaTela.tsx     uma por tela, direto na pasta (e os componentes que só ela usa)
+  regras.ts          cálculos e regras, sem React
+  <modulo>.test.ts   testes das regras, ao lado do código
+  README.md
 ```
+- A rota entra em `app/src/App.tsx` e o item de menu em `app/src/core/layout/Moldura.tsx`.
+- Um `.css` próprio (ex.: `equipe.css`) só quando os estilos são muitos e só do módulo.
 - Permissões na tela vêm de `app/src/core/permissoes/` (no protótipo, o perfil vem do "Ver como"). Esconder um botão **não é segurança**. A regra real fica no banco (fase B).
 - Telas de celular: uma ação principal, alvos de toque ≥ 44px.
 
@@ -35,7 +41,7 @@ Estenda o gerador em `app/src/core/dados/seed-ficticio.ts` para que a funcionali
 ## 6. Testes
 - Vitest para as regras de negócio (ex.: cálculo de "em risco").
 - Teste de SQL e permissões (skill `migration-sql`).
-- Playwright para o fluxo principal, em tela de PC e de celular. O mesmo teste deve gerar os prints da documentação.
+- Playwright: hoje só gera os prints do manual (`app/e2e/prints.spec.ts`). Tela com artigo ganha um passo lá. Teste automático do fluxo principal ainda não existe: teste à mão em 375px e 1280px.
 
 ## 7. Documentação (obrigatório)
 Rode a skill `documentacao`: README do módulo, artigo(s) de manual com `telas:`, CHANGELOG e glossário.

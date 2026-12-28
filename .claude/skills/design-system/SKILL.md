@@ -9,7 +9,7 @@ O público é majoritariamente **não técnico**. Na dúvida, escolha o mais sim
 
 ## Fonte da verdade
 
-O design system publicado é o artefato **Design System Fanuel**: https://claude.ai/artifact/2QjymJ5ofYseu7t82Nb68Z. Ele tem a brand book (README), os `tokens.json`, os componentes de referência (prévias + diretrizes) e os logos. Antes de criar ou mudar uma tela, leia o `project/README.md` dele (Artifact `read` com `path`). Os tokens do app (`app/src/design-system/tokens/`) são gerados a partir do `project/tokens.json` do artefato. Se um token mudar lá, atualize aqui, e vice-versa.
+O design system publicado é o artefato **Design System Fanuel**: https://claude.ai/artifact/2QjymJ5ofYseu7t82Nb68Z. Ele tem a brand book (README), os `tokens.json`, os componentes de referência (prévias + diretrizes) e os logos. Antes de criar ou mudar uma tela, leia o `project/README.md` dele (Artifact `read` com `path`). O `app/src/design-system/tokens.json` do app é cópia do `project/tokens.json` do artefato. Se um token mudar lá, atualize aqui, e vice-versa.
 
 No artefato, o grupo **"Telas do app (atual)"** mostra prints reais do app (celular, dados fictícios; imagens no grupo de recursos "Telas"). O grupo **"Telas propostas"** mostra o que ainda vai ser feito, com a versão do roadmap em que chega. Quando uma tela do app mudar, troque o print correspondente; quando uma tela proposta for entregue, ela passa para "Telas do app (atual)".
 
@@ -20,10 +20,13 @@ Resumo das regras do artefato:
 - Os tons dos grupos mudam a cada ano. Atualize só os tokens.
 
 ## Onde fica
-- `app/src/design-system/tokens/`: cores, tipografia, espaçamento, raios, sombras, como CSS variables. **Nunca use cor ou tamanho "solto" num componente.** Use o token.
-- `app/src/design-system/componentes/`: componentes base (shadcn/ui customizados).
-- `app/src/design-system/padroes/`: padrões do domínio (FichaPessoa, ListaComFiltros, Chamada, AssistenteImportacao, CartaoNumero/KPI, Grafico, EstadoVazio, AvisoModoDemonstracao).
-- Cada componente tem uma **story no Storybook**, com variações e estados (vazio, carregando, erro).
+Em `app/src/design-system/` (sem Tailwind, shadcn/ui ou Storybook: [ADR-0004](../../../docs/tecnica/adr/0004-interface-sem-framework-de-css.md)):
+- `tokens.json`: cores, tipografia, espaçamento, raios e sombras. `npm run tokens` gera o `tokens.css`, que não se edita à mão. **Nunca use cor ou tamanho "solto" num componente.** Use o token.
+- `componentes.tsx`: os componentes React (`Botao`, `Aviso`, `Carregando`, `EstadoVazio`, `CartaoNumero`, `EtiquetaGrupo`, `CabecalhoGrupo`, `Seletor`, `Filtros`...). `componentes.css` é a cópia dos estilos do artefato (classes `fnl-*`).
+- `icones.tsx` e `graficos.tsx`: ícones, colunas e barras.
+- `avisoTemporario.ts`: o aviso que some sozinho depois de uma ação.
+
+Fora dali: `CabecalhoPagina` e a moldura das páginas em `app/src/core/layout/`; estilos das telas em `app/src/index.css` ou num `.css` do módulo. O catálogo, com prévias e estados, é o artefato.
 
 ## Regras de usabilidade (inegociáveis)
 1. **Uma ação principal por tela**, visualmente destacada. As ações secundárias ficam discretas.
@@ -56,7 +59,7 @@ Resumo das regras do artefato:
 - Números grandes (KPI) sempre com comparação ou contexto ("312 · 48% da turma").
 
 ## Criar componente novo?
-Antes de criar, verifique se um componente ou padrão existente resolve. Crie um novo só se ele for se repetir em 2 ou mais telas. Sempre com tokens, story no Storybook e verificação de acessibilidade (axe).
+Antes de criar, verifique se um componente ou padrão existente resolve. Crie um novo só se ele for se repetir em 2 ou mais telas. Sempre com tokens, a prévia no artefato e a conferência de acessibilidade à mão (contraste, foco visível, teclado).
 
 ## Revisão rápida (antes de entregar uma tela)
 - [ ] Testada em 375px e em 1280px
