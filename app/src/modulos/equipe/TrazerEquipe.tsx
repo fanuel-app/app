@@ -3,6 +3,7 @@ import { Botao, Carregando, EstadoVazio } from '../../design-system/componentes'
 import { useApp } from '../../core/contexto';
 import { useBusca } from '../../core/useBusca';
 import { NOME_PAPEL, NOME_RECOMENDACAO, type CandidatoEquipe, type EquipeDoGrupo, type SlugGrupo } from '../../core/dados/tipos';
+import { plural } from '../../core/plural';
 import { vemMarcado, type Executar } from './regras';
 
 /** Traz para a equipe do ano quem serviu no ano anterior, com o mesmo ministério e papel. A coordenação desmarca quem não continua. */
@@ -20,7 +21,7 @@ export function TrazerEquipe({ grupo, ano, equipe, executar, aoTerminar }: { gru
   const trazer = async () => {
     const escolhidos = lista.filter((c) => marcados.has(c.pessoaId));
     const ok = await executar(() => dados.adicionarNaEquipe(grupo, ano, escolhidos.flatMap((c) => c.linhas.map((l) => ({ pessoaId: c.pessoaId, ...l })))),
-      `${escolhidos.length} ${escolhidos.length === 1 ? 'pessoa veio' : 'pessoas vieram'} da equipe de ${ano - 1}`);
+      `${plural(escolhidos.length, 'pessoa veio', 'pessoas vieram')} da equipe de ${ano - 1}`);
     if (ok) aoTerminar();
   };
 
@@ -58,7 +59,7 @@ export function TrazerEquipe({ grupo, ano, equipe, executar, aoTerminar }: { gru
         </ul>
       </section>
       <div className="linha-botoes">
-        <Botao disabled={marcados.size === 0} onClick={trazer}>Trazer {marcados.size} {marcados.size === 1 ? 'pessoa' : 'pessoas'} para {ano}</Botao>
+        <Botao disabled={marcados.size === 0} onClick={trazer}>Trazer {plural(marcados.size, 'pessoa', 'pessoas')} para {ano}</Botao>
       </div>
     </>
   );

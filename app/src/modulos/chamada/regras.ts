@@ -1,5 +1,6 @@
 // Regras da chamada, sem tela. Configuração do grupo: chamada_por, limite_faltas, alertas_faltas.
 import type { Marca, PessoaChamada, StatusPresenca } from '../../core/dados/tipos';
+import { plural } from '../../core/plural';
 
 /** Marca-se quem FALTOU: um toque em quem está sem marca ou presente → falta. Tocar de novo desfaz:
  *  volta a ficar sem marca se a lista ainda não foi salva, ou presente se já foi. */
@@ -12,7 +13,7 @@ export interface AlertaFaltas { texto: string; nivel: 'nada' | 'atencao' | 'grav
 export function alertaFaltas(p: Pick<PessoaChamada, 'faltas' | 'seguidas'>, limite: number | null, seguidas: number | null): AlertaFaltas | null {
   if (p.faltas === 0) return null;
   const muitasSeguidas = seguidas != null && p.seguidas >= seguidas;
-  const texto = `${p.faltas} ${p.faltas === 1 ? 'falta' : 'faltas'}${muitasSeguidas ? ` (${p.seguidas} seguidas)` : ''}`;
+  const texto = `${plural(p.faltas, 'falta', 'faltas')}${muitasSeguidas ? ` (${p.seguidas} seguidas)` : ''}`;
   if (limite != null && p.faltas > limite) return { texto, nivel: 'grave' };
   if ((limite != null && p.faltas === limite) || muitasSeguidas) return { texto, nivel: 'atencao' };
   return { texto, nivel: 'nada' };

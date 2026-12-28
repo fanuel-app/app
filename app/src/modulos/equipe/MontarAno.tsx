@@ -12,6 +12,7 @@ import {
   GRUPOS, NOME_PAPEL, NOME_RECOMENDACAO, nomeDoGrupo,
   type Condicao, type LinhaEquipe, type PessoaMontagem, type ResumoEquipe, type RetiroInfo, type SlugGrupo,
 } from '../../core/dados/tipos';
+import { plural } from '../../core/plural';
 import { LinhaCondicao } from '../filtros/LinhaCondicao';
 import { carregarFiltrosSalvos, descreverFiltro, type FiltroSalvo } from '../filtros/condicoes';
 import { filtrarMontagem, type Lista } from './regras';
@@ -132,7 +133,7 @@ export function MontarAno() {
           return (
             <Link key={g.slug} to={`/g/${g.slug}/equipe`} className="cartao montar__grupo">
               <EtiquetaGrupo grupo={g.slug}>{g.nome}</EtiquetaGrupo>
-              <span className="titulo-3">{r?.servos ?? 0} {r?.servos === 1 ? 'servo' : 'servos'}</span>
+              <span className="titulo-3">{plural(r?.servos ?? 0, 'servo', 'servos')}</span>
               <span className={`apoio${r?.semMinisterio ? ' montar__alerta' : ''}`}>{r?.semMinisterio ? `${r.semMinisterio} sem ministério` : 'Abrir a equipe'}</span>
             </Link>
           );
@@ -174,7 +175,7 @@ export function MontarAno() {
           <div className="montador__cab">
             <div>
               <h2 className="titulo-3" style={{ margin: 0 }}>Novo filtro</h2>
-              <p className="apoio" style={{ margin: 0 }}>Quem atende a <strong>todas</strong> estas condições{resultados.novo ? `: ${resultados.novo.length} ${resultados.novo.length === 1 ? 'pessoa' : 'pessoas'}` : ''}.</p>
+              <p className="apoio" style={{ margin: 0 }}>Quem atende a <strong>todas</strong> estas condições{resultados.novo ? `: ${plural(resultados.novo.length, 'pessoa', 'pessoas')}` : ''}.</p>
             </div>
             <Botao variante="discreto" onClick={() => setMontando(false)}>Fechar</Botao>
           </div>
@@ -219,7 +220,7 @@ export function MontarAno() {
         </EstadoVazio>
       ) : (
         <section className="cartao" aria-label={`${visiveis.length} pessoas`}>
-          <p className="apoio">{visiveis.length} {visiveis.length === 1 ? 'pessoa' : 'pessoas'}</p>
+          <p className="apoio">{plural(visiveis.length, 'pessoa', 'pessoas')}</p>
           <ul className="equipe__lista">
             {visiveis.slice(0, 300).map((p) => {
               return (

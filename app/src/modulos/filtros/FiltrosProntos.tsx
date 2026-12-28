@@ -12,6 +12,7 @@ import { normalizar } from '../../core/importacao/texto';
 import type { ListaEscolhida } from '../carometro/regras';
 import { formatarTelefone } from '../pessoas/formato';
 import { nomeDoGrupo, type Condicao, type ModoFiltro, type PessoaFiltrada, type RetiroInfo } from '../../core/dados/tipos';
+import { plural } from '../../core/plural';
 import { carregarFiltrosSalvos, descreverFiltro, filtrosProntos, type FiltroSalvo } from './condicoes';
 import { LinhaCondicao } from './LinhaCondicao';
 
@@ -109,7 +110,7 @@ export function FiltrosProntos() {
     const texto = visiveis.map((p) => [p.nome, formatarTelefone(p.telefone)].filter(Boolean).join(' · ')).join('\n');
     try {
       await navigator.clipboard.writeText(texto);
-      setAviso({ texto: `Copiado: ${visiveis.length} ${visiveis.length === 1 ? 'pessoa' : 'pessoas'}, com nome e celular. Cole no WhatsApp ou numa planilha.` });
+      setAviso({ texto: `Copiado: ${plural(visiveis.length, 'pessoa', 'pessoas')}, com nome e celular. Cole no WhatsApp ou numa planilha.` });
     } catch { setErro('Não consegui copiar. Use "Baixar planilha".'); }
   };
 

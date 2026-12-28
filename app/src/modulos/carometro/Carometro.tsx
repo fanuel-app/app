@@ -6,6 +6,7 @@ import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import { buscaCombina, normalizar } from '../../core/importacao/texto';
 import { ehNucleo, podeEditarPessoas } from '../../core/permissoes/perfis';
 import { doGrupo, NOME_PARTICIPANTE, type PessoaCarometro, type SlugGrupo } from '../../core/dados/tipos';
+import { plural } from '../../core/plural';
 import { AjustarFoto } from './AjustarFoto';
 import { CapaImpressao } from './CapaImpressao';
 import { FotoDrive } from './FotoDrive';
@@ -98,7 +99,7 @@ export function Carometro({ grupo }: { grupo: SlugGrupo | null }) {
       <CabecalhoPagina titulo="Carômetro">{descricao}</CabecalhoPagina>
 
       {escolhidos && (
-        <Aviso tipo="info" titulo={`Mostrando ${pessoas.length} ${pessoas.length === 1 ? 'pessoa' : 'pessoas'} de ${escolhidos.origem}`}
+        <Aviso tipo="info" titulo={`Mostrando ${plural(pessoas.length, 'pessoa', 'pessoas')} de ${escolhidos.origem}`}
           acao={grupo
             ? <Link to={`/g/${grupo}/carometro`} replace className="fnl-btn fnl-btn--discreto">Ver o grupo todo</Link>
             : <Link to="/nucleo/filtros" className="fnl-btn fnl-btn--discreto">Voltar aos filtros</Link>} />
@@ -124,7 +125,7 @@ export function Carometro({ grupo }: { grupo: SlugGrupo | null }) {
           </Filtros>
 
           <p className="apoio nao-imprimir">
-            {pessoas.length} {pessoas.length === 1 ? 'pessoa' : 'pessoas'} · {comFoto} com foto. As fotos vêm do Drive e só aparecem para quem tem acesso à pasta de fotos. Para os outros, aparece a inicial do nome.
+            {plural(pessoas.length, 'pessoa', 'pessoas')} · {comFoto} com foto. As fotos vêm do Drive e só aparecem para quem tem acesso à pasta de fotos. Para os outros, aparece a inicial do nome.
             {por === 'ministerio' && ' Quem serve em mais de um ministério aparece em cada um.'}
           </p>
 

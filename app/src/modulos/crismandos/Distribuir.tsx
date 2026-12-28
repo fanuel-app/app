@@ -5,6 +5,7 @@ import { Aviso, AvisoDesfazer, Botao, EstadoVazio } from '../../design-system/co
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { NOME_PARTICIPANTE, type Atribuicao, type FaltasPessoa, type PainelFaltas, type ServoSecretaria, type SlugGrupo } from '../../core/dados/tipos';
+import { plural } from '../../core/plural';
 import { dividir, servosDaLista } from './regras';
 
 /** Divide a turma entre os servos da secretaria, uma casa de cada vez. */
@@ -57,13 +58,13 @@ function Lista({ nome, pessoas, todos, servos, aoAplicar }: { nome: string; pess
   const sem = pessoas.filter((p) => !p.servoId).length;
   const fazer = (refazer: boolean) => {
     const itens = dividir(pessoas, todos, escolhidos, refazer);
-    void aoAplicar(itens, `${nome}: ${itens.length} ${itens.length === 1 ? 'pessoa distribuída' : 'pessoas distribuídas'}`);
+    void aoAplicar(itens, `${nome}: ${plural(itens.length, 'pessoa distribuída', 'pessoas distribuídas')}`);
   };
   const mudaria = escolhidos.length > 0 && dividir(pessoas, todos, escolhidos, true).length > 0;
   return (
     <section className="cartao">
       <h2 className="titulo-3 distribuir__titulo">{cor && <span className="fnl-casa__cor" style={{ background: `var(--${cor})` }} aria-hidden="true" />}{nome}</h2>
-      <p className="apoio">{pessoas.length} {pessoas.length === 1 ? 'pessoa' : 'pessoas'} · {sem ? `${sem} sem ninguém` : 'todas com alguém'}</p>
+      <p className="apoio">{plural(pessoas.length, 'pessoa', 'pessoas')} · {sem ? `${sem} sem ninguém` : 'todas com alguém'}</p>
       <div className="opcoes" role="group" aria-label={`Servos de ${nome}`}>
         {servos.map((s) => {
           const on = escolhidos.includes(s.id);

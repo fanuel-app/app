@@ -5,6 +5,7 @@ import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { useBusca } from '../../core/useBusca';
 import type { PessoaComparavel, SlugGrupo, TipoConferencia } from '../../core/dados/tipos';
+import { plural } from '../../core/plural';
 import { formatarData, formatarTelefone } from './formato';
 import { semelhantes, type Semelhantes } from './semelhantes';
 
@@ -53,7 +54,7 @@ export function Conferencia({ grupo }: { grupo: SlugGrupo }) {
             )}
           </section>
           <section className="tela" aria-label="Irmãos">
-            <h2 className="titulo-3" style={{ margin: 0 }}>Irmãos ({r.familias.length} {r.familias.length === 1 ? 'família' : 'famílias'})</h2>
+            <h2 className="titulo-3" style={{ margin: 0 }}>Irmãos ({plural(r.familias.length, 'família', 'famílias')})</h2>
             {r.familias.length === 0 ? <p className="apoio">Nenhum irmão encontrado. O app procura pelo contato ou pelo nome dos responsáveis.</p> : (
               <>
                 <p className="apoio">Ao confirmar, a ficha de cada um mostra os irmãos e dá para ligar para a família uma vez só.</p>

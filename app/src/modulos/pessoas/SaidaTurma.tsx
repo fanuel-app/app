@@ -5,6 +5,7 @@ import { textoDoErro } from '../../core/erros';
 import { hojeIso } from '../../core/datas';
 import { TURMA_DO_GRUPO, type Ficha, type SlugGrupo } from '../../core/dados/tipos';
 import { podeMarcarSaida, podeVerFaltas } from '../../core/permissoes/perfis';
+import { plural } from '../../core/plural';
 import { formatarData } from './formato';
 
 const MOTIVOS = ['Horário ou treino', 'Mudou de cidade', 'Não quis continuar', 'Muitas faltas', 'Saúde ou família', 'Não informou'];
@@ -43,7 +44,7 @@ export function SaidaTurma({ ficha, grupo, aoMudar }: { ficha: Ficha; grupo: Slu
       <Aviso tipo="info" titulo={`${t.intercambio ? 'Saiu para intercâmbio' : 'Saiu da turma'}${t.data ? ` em ${formatarData(t.data)}` : ''}`}
         acao={pode ? <Botao variante="secundario" disabled={salvando} onClick={() => fazer(() => dados.voltarParaTurma(ficha.id, grupo, ano))}>Voltar para a turma</Botao> : undefined}>
         {erro ?? (t.intercambio
-          ? (t.faltas != null ? `Tinha ${t.faltas} ${t.faltas === 1 ? 'falta' : 'faltas'} até o dia em que saiu.` : 'Faltas até a saída: não registradas.')
+          ? (t.faltas != null ? `Tinha ${plural(t.faltas, 'falta', 'faltas')} até o dia em que saiu.` : 'Faltas até a saída: não registradas.')
           : t.motivo ? `Motivo: ${t.motivo}` : 'Sem motivo informado.')}
       </Aviso>
     );

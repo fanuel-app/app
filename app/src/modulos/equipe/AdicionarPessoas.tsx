@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Botao, Seletor } from '../../design-system/componentes';
 import { useApp } from '../../core/contexto';
 import { NOME_PAPEL, type EquipeDoGrupo, type PapelEquipe, type PessoaParaEquipe, type SlugGrupo } from '../../core/dados/tipos';
+import { plural } from '../../core/plural';
 import { PAPEIS_ESCOLHA, type Executar } from './regras';
 
 /** Procura pessoas pelo nome e põe na equipe, já com ministério e papel. */
@@ -23,7 +24,7 @@ export function AdicionarPessoas({ grupo, ano, equipe, executar, aoTerminar }: {
     const destino = ministerio === 'sem' ? null : ministerio;
     const lista = [...escolhidas.values()];
     const ok = await executar(() => dados.adicionarNaEquipe(grupo, ano, lista.map((p) => ({ pessoaId: p.id, ministerioId: destino, papel }))),
-      `${lista.length} ${lista.length === 1 ? 'pessoa entrou' : 'pessoas entraram'} na equipe de ${ano}`);
+      `${plural(lista.length, 'pessoa entrou', 'pessoas entraram')} na equipe de ${ano}`);
     if (ok) aoTerminar();
   };
 
@@ -53,7 +54,7 @@ export function AdicionarPessoas({ grupo, ano, equipe, executar, aoTerminar }: {
         )}
       </section>
       <section className="cartao">
-        <h2 className="titulo-3" style={{ margin: 0 }}>{escolhidas.size === 0 ? 'Nenhuma pessoa escolhida' : `${escolhidas.size} ${escolhidas.size === 1 ? 'pessoa escolhida' : 'pessoas escolhidas'}`}</h2>
+        <h2 className="titulo-3" style={{ margin: 0 }}>{escolhidas.size === 0 ? 'Nenhuma pessoa escolhida' : plural(escolhidas.size, 'pessoa escolhida', 'pessoas escolhidas')}</h2>
         {escolhidas.size > 0 && <p className="apoio">{[...escolhidas.values()].map((p) => p.nome).join(', ')}</p>}
         <div className="equipe__barra-campos">
           <Seletor id="equipe-ministerio" rotulo="Ministério" valor={ministerio} aoMudar={setMinisterio}

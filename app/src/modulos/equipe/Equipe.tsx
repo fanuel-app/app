@@ -8,6 +8,7 @@ import { textoDoErro } from '../../core/erros';
 import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import { podeEditarEquipe } from '../../core/permissoes/perfis';
 import { NOME_PAPEL, nomeDoGrupo, type EquipeDoGrupo, type LinhaEquipe, type PapelEquipe, type SlugGrupo } from '../../core/dados/tipos';
+import { plural } from '../../core/plural';
 import { AdicionarPessoas } from './AdicionarPessoas';
 import { MinisteriosDoGrupo } from './MinisteriosDoGrupo';
 import { TrazerEquipe } from './TrazerEquipe';
@@ -54,19 +55,19 @@ export function Equipe({ grupo }: { grupo: SlugGrupo }) {
   const mover = async (valor: string) => {
     if (!valor) return;
     const destino = valor === 'sem' ? null : valor;
-    if (await executar(() => dados.moverMembros(grupo, ano, marcados, destino), `${pessoasMarcadas.length} ${pessoasMarcadas.length === 1 ? 'pessoa mudou' : 'pessoas mudaram'} para ${nomeMin(destino)}`)) setMarcados([]);
+    if (await executar(() => dados.moverMembros(grupo, ano, marcados, destino), `${plural(pessoasMarcadas.length, 'pessoa mudou', 'pessoas mudaram')} para ${nomeMin(destino)}`)) setMarcados([]);
   };
   const tambem = async (valor: string) => {
     if (!valor) return;
     if (await executar(() => dados.adicionarNaEquipe(grupo, ano, pessoasMarcadas.map((pessoaId) => ({ pessoaId, ministerioId: valor, papel: 'servo' as PapelEquipe }))),
-      `${pessoasMarcadas.length} ${pessoasMarcadas.length === 1 ? 'pessoa também está' : 'pessoas também estão'} em ${nomeMin(valor)}`)) setMarcados([]);
+      `${plural(pessoasMarcadas.length, 'pessoa também está', 'pessoas também estão')} em ${nomeMin(valor)}`)) setMarcados([]);
   };
   const papel = async (valor: string) => {
     if (!valor) return;
     if (await executar(() => dados.definirPapel(grupo, ano, marcados, valor as PapelEquipe), `Papel mudou para ${NOME_PAPEL[valor as PapelEquipe]}`)) setMarcados([]);
   };
   const tirar = async () => {
-    if (await executar(() => dados.tirarDaEquipe(grupo, ano, pessoasMarcadas), `${pessoasMarcadas.length} ${pessoasMarcadas.length === 1 ? 'pessoa saiu' : 'pessoas saíram'} da equipe de ${ano}`)) setMarcados([]);
+    if (await executar(() => dados.tirarDaEquipe(grupo, ano, pessoasMarcadas), `${plural(pessoasMarcadas.length, 'pessoa saiu', 'pessoas saíram')} da equipe de ${ano}`)) setMarcados([]);
   };
 
   const toast = feito && (
@@ -125,7 +126,7 @@ export function Equipe({ grupo }: { grupo: SlugGrupo }) {
           {pode && marcados.length > 0 && (
             <section className="cartao equipe__barra" aria-label="Mudar os escolhidos">
               <div className="equipe__barra-topo">
-                <strong>{marcados.length} {marcados.length === 1 ? 'escolhido' : 'escolhidos'}</strong>
+                <strong>{plural(marcados.length, 'escolhido', 'escolhidos')}</strong>
                 <Botao variante="discreto" onClick={() => setMarcados([])}>Limpar escolha</Botao>
               </div>
               <div className="equipe__barra-campos equipe__barra-campos--duplo">

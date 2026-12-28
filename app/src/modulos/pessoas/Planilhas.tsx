@@ -11,6 +11,7 @@ import { esquecerChave, guardarChave, lerChave, prepararChave, type ChaveGoogle 
 import { esquecerToken, lerPlanilhaGoogle } from '../../core/google/planilhas';
 import { lerLinkPlanilha } from '../../core/importacao/linkGoogle';
 import type { Planilha } from '../../core/importacao/planilha';
+import { plural } from '../../core/plural';
 import { MOTIVO } from './analise';
 import { assinatura, mapearColunas, rotuloCampo, TEXTO_COLUNAS, type CampoFicha } from './campos';
 import { ColunasPlanilha } from './ColunasPlanilha';
@@ -73,8 +74,8 @@ export function Planilhas({ grupo }: { grupo: SlugGrupo }) {
               </p>
             </div>
             {e?.erro && <Aviso tipo="erro" titulo="Não consegui atualizar">{e.erro}</Aviso>}
-            {r && r.semNome > 0 && <p className="apoio">{r.semNome} {r.semNome === 1 ? 'resposta está sem nome completo e ficou' : 'respostas estão sem nome completo e ficaram'} de fora.</p>}
-            {r && r.avisos > 0 && <p className="apoio">{r.avisos} {r.avisos === 1 ? 'resposta tinha' : 'respostas tinham'} algum campo que não deu para ler (por exemplo, CPF errado).</p>}
+            {r && r.semNome > 0 && <p className="apoio">{plural(r.semNome, 'resposta está sem nome completo e ficou', 'respostas estão sem nome completo e ficaram')} de fora.</p>}
+            {r && r.avisos > 0 && <p className="apoio">{plural(r.avisos, 'resposta tinha', 'respostas tinham')} algum campo que não deu para ler (por exemplo, CPF errado).</p>}
             {r && r.repetidas.length > 0 && (
               <Aviso tipo="atencao" titulo={r.repetidas.length === 1 ? 'Uma pessoa respondeu mais de uma vez' : `${r.repetidas.length} pessoas responderam mais de uma vez`}>
                 {r.repetidas.slice(0, 15).join(', ')}{r.repetidas.length > 15 ? ` e mais ${r.repetidas.length - 15}` : ''}. No app fica uma ficha só. Confira o pagamento e as vagas na planilha.
@@ -239,7 +240,7 @@ function Conferir({ conexao, pendentes, aoSalvar }: { conexao: PlanilhaConectada
   };
   return (
     <>
-      <Aviso tipo="atencao" titulo={`${pendentes.length} ${pendentes.length === 1 ? 'resposta espera' : 'respostas esperam'} você conferir`}>Elas ainda não entraram no app.</Aviso>
+      <Aviso tipo="atencao" titulo={`${plural(pendentes.length, 'resposta espera', 'respostas esperam')} você conferir`}>Elas ainda não entraram no app.</Aviso>
       {erro && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>}
       <ul className="repetidas">
         {pendentes.slice(0, 30).map((p) => {
@@ -271,7 +272,7 @@ function Conferir({ conexao, pendentes, aoSalvar }: { conexao: PlanilhaConectada
         })}
       </ul>
       {pendentes.length > 30 && <p className="apoio">Mostrando as 30 primeiras. As outras aparecem depois de salvar.</p>}
-      <Botao disabled={!prontas.length || salvando} onClick={salvar} className="importar__baixar">{salvando ? 'Salvando…' : `Salvar ${prontas.length} ${prontas.length === 1 ? 'resposta conferida' : 'respostas conferidas'}`}</Botao>
+      <Botao disabled={!prontas.length || salvando} onClick={salvar} className="importar__baixar">{salvando ? 'Salvando…' : `Salvar ${plural(prontas.length, 'resposta conferida', 'respostas conferidas')}`}</Botao>
     </>
   );
 }

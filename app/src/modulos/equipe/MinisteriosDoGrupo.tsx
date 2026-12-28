@@ -5,6 +5,7 @@ import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { nomeDoGrupo, type EquipeDoGrupo, type SlugGrupo } from '../../core/dados/tipos';
 import { textoDoErro } from '../../core/erros';
+import { plural } from '../../core/plural';
 
 /** Por que estes ministérios não podem ser encerrados (o app usa cada um em outra tela). */
 const MOTIVO_FIXO: Record<string, string> = {
@@ -60,7 +61,7 @@ export function MinisteriosDoGrupo({ grupo, ano, equipe, aoMudar }: { grupo: Slu
                 <>
                   <span className="equipe__pessoa">
                     <span className="fnl-chamada__nome">{m.nome}</span>
-                    <span className="fnl-chamada__apoio">{qtd(m.id) === 0 ? `Ninguém em ${ano}` : `${qtd(m.id)} ${qtd(m.id) === 1 ? 'pessoa' : 'pessoas'} em ${ano}`}</span>
+                    <span className="fnl-chamada__apoio">{qtd(m.id) === 0 ? `Ninguém em ${ano}` : `${plural(qtd(m.id), 'pessoa', 'pessoas')} em ${ano}`}</span>
                   </span>
                   <button type="button" className="equipe__mais" aria-expanded={aberto === m.id} aria-label={`Mais opções: ${m.nome}`} onClick={() => setAberto(aberto === m.id ? null : m.id)}><Icone nome="pontos" /></button>
                   {aberto === m.id && (

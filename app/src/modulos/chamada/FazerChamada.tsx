@@ -7,12 +7,13 @@ import { useApp } from '../../core/contexto';
 import { dataEscrita, hojeIso } from '../../core/datas';
 import { buscaCombina } from '../../core/importacao/texto';
 import { NOME_STATUS, type Chamada, type Marca, type PessoaChamada, type SlugGrupo, type StatusPresenca } from '../../core/dados/tipos';
+import { plural } from '../../core/plural';
 import { AO_SALVAR, alertaFaltas, aoTocar, divisoes, juntar, resumir } from './regras';
 
 const ICONE: Record<StatusPresenca, NomeIcone> = { presente: 'check', atraso: 'relogio', falta: 'x', justificada: 'info' };
 const STATUS: StatusPresenca[] = ['falta', 'atraso', 'justificada', 'presente'];
 const NOME_POR = { casa: 'Casa', salinha: 'Salinha', celula: '', turma: '' };
-const faltas = (n: number) => (n === 0 ? 'nenhuma falta' : `${n} ${n === 1 ? 'falta' : 'faltas'}`);
+const faltas = (n: number) => (n === 0 ? 'nenhuma falta' : plural(n, 'falta', 'faltas'));
 
 /** Chamada de um encontro: marca-se quem faltou. Cada toque é gravado na hora; "Salvar chamada" põe presença em quem ficou sem marca. */
 export function FazerChamada({ grupo, eventoId }: { grupo: SlugGrupo; eventoId: string }) {
@@ -103,7 +104,7 @@ export function FazerChamada({ grupo, eventoId }: { grupo: SlugGrupo; eventoId: 
     marcar(semMarcar.map((p) => ({ pessoaId: p.id, status: AO_SALVAR })));
     setAberta(null);
     const n = r.presentes + semMarcar.length;
-    setFeito({ texto: `Chamada salva: ${n} ${n === 1 ? 'presente' : 'presentes'}, ${faltas(r.faltas)}`, antes });
+    setFeito({ texto: `Chamada salva: ${plural(n, 'presente', 'presentes')}, ${faltas(r.faltas)}`, antes });
   };
 
   return (
@@ -133,13 +134,13 @@ export function FazerChamada({ grupo, eventoId }: { grupo: SlugGrupo; eventoId: 
         {semMarcar.length > 0 ? (
           <>
             <div className="chamada__numeros"><strong>{nomeDivisao} · {faltas(r.faltas)} em {r.total}</strong></div>
-            <p className="apoio">{[atrasos && `${atrasos} ${atrasos === 1 ? 'atraso' : 'atrasos'}`, r.justificadas && `${r.justificadas} ${r.justificadas === 1 ? 'justificada' : 'justificadas'}`, 'ainda não salva'].filter(Boolean).join(' · ')}</p>
+            <p className="apoio">{[atrasos && plural(atrasos, 'atraso', 'atrasos'), r.justificadas && plural(r.justificadas, 'justificada', 'justificadas'), 'ainda não salva'].filter(Boolean).join(' · ')}</p>
           </>
         ) : (
           <>
             <div className="chamada__numeros"><strong>{nomeDivisao} · {r.presentes} de {r.total} presentes</strong><span>{pct}%</span></div>
             <div className="chamada__trilho" role="progressbar" aria-label="Presentes" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${pct}%` }} /></div>
-            <p className="apoio">{[faltas(r.faltas), atrasos && `${atrasos} ${atrasos === 1 ? 'atraso' : 'atrasos'}`, r.justificadas && `${r.justificadas} ${r.justificadas === 1 ? 'justificada' : 'justificadas'}`].filter(Boolean).join(' · ')}</p>
+            <p className="apoio">{[faltas(r.faltas), atrasos && plural(atrasos, 'atraso', 'atrasos'), r.justificadas && plural(r.justificadas, 'justificada', 'justificadas')].filter(Boolean).join(' · ')}</p>
           </>
         )}
       </div>
@@ -172,7 +173,7 @@ export function FazerChamada({ grupo, eventoId }: { grupo: SlugGrupo; eventoId: 
         {semMarcar.length > 0 ? (
           <>
             <Botao largo onClick={salvar}>Salvar chamada</Botao>
-            <p className="apoio" role="status">{gravando ? 'Gravando…' : `Ao salvar, ${semMarcar.length === 1 ? '1 pessoa sem marca fica' : `${semMarcar.length} pessoas sem marca ficam`} com presença.`}</p>
+            <p className="apoio" role="status">{gravando ? 'Gravando…' : `Ao salvar, ${plural(semMarcar.length, 'pessoa sem marca fica', 'pessoas sem marca ficam')} com presença.`}</p>
           </>
         ) : !feito && <p className="apoio" role="status">{gravando ? 'Gravando…' : 'Lista salva. Ainda dá para corrigir.'}</p>}
       </div>

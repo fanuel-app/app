@@ -7,12 +7,12 @@ import { CHAVE_MEU_NOME } from '../../core/nomesNoAparelho';
 import { textoDoErro } from '../../core/erros';
 import { hojeIso } from '../../core/datas';
 import type { Contato, FaltasPessoa, Ficha, PainelFaltas, ResultadoContato, ServoSecretaria, SlugGrupo } from '../../core/dados/tipos';
+import { plural } from '../../core/plural';
 import { formatarData, formatarTelefone, linkWhatsapp } from '../pessoas/formato';
 import { semelhantes } from '../pessoas/semelhantes';
 import { NOME_ACOMPANHAMENTO, NOME_RESULTADO, type Acompanhamento, type Faixa } from './regras';
 
 const CLASSE: Record<Acompanhamento, string> = { contatar: 'falta', de_novo: 'falta', tentar: 'atraso', contatado: 'presente', dispensado: 'pendente' };
-const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
 type AoFazer = (f: { texto: string; desfazer: () => Promise<void> }) => void;
 
 /** Uma pessoa com as faltas, quem acompanha e os contatos. Usada em Faltas e em Meus crismandos. */
@@ -25,7 +25,7 @@ export function LinhaFaltas({ p, faixa, a, grupo, painel, servos, aberta, aoAbri
         <span className="lista-servos__pessoa">
           <span className="fnl-chamada__nome">{p.nome}</span>
           <span className="fnl-chamada__apoio">
-            <span className={faixa ? (faixa.nivel === 'grave' ? 'chamada__grave' : 'fnl-chamada__alerta') : undefined}>{p.faltas ? n(p.faltas, 'falta', 'faltas') : 'sem faltas'}{painel.seguidas && p.seguidas >= painel.seguidas ? ` (${p.seguidas} seguidas)` : ''}</span>
+            <span className={faixa ? (faixa.nivel === 'grave' ? 'chamada__grave' : 'fnl-chamada__alerta') : undefined}>{p.faltas ? plural(p.faltas, 'falta', 'faltas') : 'sem faltas'}{painel.seguidas && p.seguidas >= painel.seguidas ? ` (${p.seguidas} seguidas)` : ''}</span>
             {painel.por !== 'turma' && <span className="lista-pessoas__casa">{' · '}{p.cor && <span className="fnl-casa__cor" style={{ background: `var(--${p.cor})` }} aria-hidden="true" />}{p.divisao}</span>}
             {p.apoio.length > 0 && ` · ${p.apoio.join(' · ')}`}
           </span>
@@ -80,7 +80,7 @@ function Detalhe({ p, grupo, servos, justificadaConta, aoFazer }: { p: FaltasPes
             <option value="">Ninguém</option>{servos.map((s) => <option key={s.id} value={s.id}>{s.nome}</option>)}
           </select></label>
       )}
-      <p className="apoio">{[n(p.atrasos, 'atraso', 'atrasos'), n(p.justificadas, 'justificada', 'justificadas')].join(' · ')}{justificadaConta && p.justificadas > 0 ? ' (já contadas nas faltas)' : ''}</p>
+      <p className="apoio">{[plural(p.atrasos, 'atraso', 'atrasos'), plural(p.justificadas, 'justificada', 'justificadas')].join(' · ')}{justificadaConta && p.justificadas > 0 ? ' (já contadas nas faltas)' : ''}</p>
       <ul className="faltas__telefones">
         {ficha && [{ nome: p.nome, parentesco: null as string | null | undefined, telefone: ficha.telefone as string | null | undefined }, ...ficha.responsaveis].map((x, i) => (
           <li key={i}>
@@ -97,7 +97,7 @@ function Detalhe({ p, grupo, servos, justificadaConta, aoFazer }: { p: FaltasPes
           <p className="sobretitulo">Contatos</p>
           <ul className="avisos-linhas">
             {lista.map((c) => (
-              <li key={c.id}><strong>{formatarData(c.data)}</strong>, com {c.faltasNaEpoca} {c.faltasNaEpoca === 1 ? 'falta' : 'faltas'}: {NOME_RESULTADO[c.resultado]}{c.quem ? ` (${quem(c.quem)})` : ''}{c.observacao ? `. ${c.observacao}` : ''}{c.feitoPor ? ` — ${c.feitoPor}` : ''}</li>
+              <li key={c.id}><strong>{formatarData(c.data)}</strong>, com {plural(c.faltasNaEpoca, 'falta', 'faltas')}: {NOME_RESULTADO[c.resultado]}{c.quem ? ` (${quem(c.quem)})` : ''}{c.observacao ? `. ${c.observacao}` : ''}{c.feitoPor ? ` — ${c.feitoPor}` : ''}</li>
             ))}
           </ul>
         </div>

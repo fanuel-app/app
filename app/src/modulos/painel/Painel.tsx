@@ -7,10 +7,11 @@ import { useApp } from '../../core/contexto';
 import { doGrupo, type DadosPainel, type SlugGrupo } from '../../core/dados/tipos';
 import { acompanhamento, faixaDe, faixasDe, precisaContato } from '../faltas/regras';
 import type { PainelFaltas } from '../../core/dados/tipos';
+import { plural } from '../../core/plural';
 import { bairros, filtrar, idades, media, motivos, presencaPorDivisao, presencaPorEncontro, recente, retiros, saidasPorMes, turma, type Item } from './regras';
 
 const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-const pessoas = (n: number) => `${n} ${n === 1 ? 'pessoa' : 'pessoas'}`;
+const pessoas = (n: number) => plural(n, 'pessoa', 'pessoas');
 /** Um teto "redondo" para o eixo. */
 const teto = (m: number) => { const passo = m <= 10 ? 2 : m <= 50 ? 10 : m <= 100 ? 20 : m <= 250 ? 50 : 100; return { max: Math.max(passo, Math.ceil((m * 1.1) / passo) * passo), passo }; };
 const parte = (v: number, total: number) => (total ? `${v} (${Math.round((v / total) * 100)}%)` : String(v));
