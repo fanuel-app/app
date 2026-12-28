@@ -18,9 +18,11 @@ export function InicioNucleo() {
   useEffect(() => buscarPasso(dados.montagemConcluida(ultimoAno), setConcluida), [buscarPasso, dados, versao, ultimoAno]);
   const passo = concluida == null ? null : passoDoAno(ultimoAno, new Date(), concluida);
   /** Abre o ano seguinte para todos os grupos e vai direto para a montagem. */
+  const [naoComecou, setNaoComecou] = useState(false);
   const comecar = async () => {
     if (!passo) return;
-    await dados.comecarAno(passo.ano);
+    setNaoComecou(false);
+    try { await dados.comecarAno(passo.ano); } catch (e) { console.error(e); setNaoComecou(true); return; }
     await atualizarEstado();
     escolherAno(passo.ano);
     navegar('/nucleo/montar');
@@ -33,6 +35,7 @@ export function InicioNucleo() {
     <div className="tela">
       <CabecalhoPagina titulo="Núcleo">Todos os grupos do Fanuel em {ano}. O Núcleo são as coordenações gerais dos grupos e o coordenador geral do Fanuel.</CabecalhoPagina>
       {(falhou || semPasso) && <Aviso tipo="erro" titulo="Não consegui abrir os números do Núcleo">Recarregue a página.</Aviso>}
+      {naoComecou && passo && <Aviso tipo="erro" titulo={`Não consegui começar ${passo.ano}`}>Tente de novo.</Aviso>}
       {passo?.acao === 'comecar' && (
         <div className="aviso-ano">
           <Aviso tipo="info" titulo={`Planejar ${passo.ano}`} acao={<Botao variante="secundario" onClick={comecar}>Começar</Botao>} />

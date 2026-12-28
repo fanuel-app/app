@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useAvisoTemporario } from '../../design-system/avisoTemporario';
 import { Aviso, Botao } from '../../design-system/componentes';
 import { useApp } from '../../core/contexto';
+import { textoDoErro } from '../../core/erros';
 import type { PessoaComparavel } from '../../core/dados/tipos';
 import { buscaCombina, normalizar } from '../../core/importacao/texto';
 import { formatarData } from './formato';
@@ -15,23 +16,28 @@ export function AdicionarIrmao({ pessoaId, nome, pessoas, irmaos }: { pessoaId: 
   const [busca, setBusca] = useState('');
   const [feito, setFeito] = useAvisoTemporario<PessoaComparavel>();
 
+  const [erro, setErro] = useState<string | null>(null);
+
   const achadas = busca.trim().length < 2 ? [] : pessoas
     .filter((p) => p.id !== pessoaId && !irmaos.includes(p.id) && buscaCombina(busca, normalizar(p.nome))).slice(0, MAXIMO);
 
   const ligar = async (p: PessoaComparavel) => {
-    await dados.conferirPar(pessoaId, p.id, 'irmaos');
+    setErro(null);
+    try { await dados.conferirPar(pessoaId, p.id, 'irmaos'); } catch (e) { setErro(textoDoErro(e, 'Não consegui salvar. Tente de novo.')); return; }
     setFeito(p); setAberto(false); setBusca('');
     await atualizarEstado();
   };
   const desfazer = async () => {
     if (!feito) return;
-    await dados.desfazerConferencia(pessoaId, feito.id, 'irmaos');
+    setErro(null);
+    try { await dados.desfazerConferencia(pessoaId, feito.id, 'irmaos'); } catch (e) { setErro(textoDoErro(e, 'Não consegui desfazer. Tente de novo.')); setFeito({ ...feito }); return; }
     setFeito(null);
     await atualizarEstado();
   };
 
   return (
     <div className="tela">
+      {erro && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>}
       {feito && <Aviso tipo="sucesso" titulo={`${feito.nome} é irmão(ã) de ${nome}`} acao={<Botao variante="secundario" onClick={desfazer}>Desfazer</Botao>} aoFechar={() => setFeito(null)} />}
       {!aberto ? (
         <Botao variante="discreto" icone="mais" onClick={() => setAberto(true)}>Adicionar irmão</Botao>

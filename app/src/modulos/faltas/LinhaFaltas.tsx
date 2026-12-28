@@ -4,6 +4,7 @@ import { Aviso, Botao } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { CHAVE_MEU_NOME } from '../../core/nomesNoAparelho';
+import { textoDoErro } from '../../core/erros';
 import { hojeIso } from '../../core/datas';
 import type { Contato, FaltasPessoa, Ficha, PainelFaltas, ResultadoContato, ServoSecretaria, SlugGrupo } from '../../core/dados/tipos';
 import { formatarData, formatarTelefone, linkWhatsapp } from '../pessoas/formato';
@@ -45,19 +46,24 @@ function Detalhe({ p, grupo, servos, justificadaConta, aoFazer }: { p: FaltasPes
   const [lista, setLista] = useState<Contato[]>([]);
   const [registrar, setRegistrar] = useState(false);
   const [irmaos, setIrmaos] = useState<string[]>([]);
+  const [erro, setErro] = useState<string | null>(null);
   useEffect(() => {
     let vivo = true;
     // Só irmãos que alguém confirmou: assim a avaliação de "é o mesmo responsável" já foi feita por uma pessoa.
     void dados.comparacao(grupo, ano).then((c) => {
       const f = semelhantes(c).familias.find((x) => x.pendentes.length === 0 && x.pessoas.some((q) => q.id === p.id));
       if (vivo) setIrmaos(f?.pessoas.filter((q) => q.id !== p.id).map((q) => q.nome) ?? []);
-    });
+    }).catch(console.error);
     return () => { vivo = false; };
   }, [dados, p.id, ano, grupo]);
-  useEffect(() => { void dados.ficha(p.id, ano, grupo).then(setFicha); void dados.contatos(p.id, grupo, ano).then(setLista); }, [dados, p.id, ano, grupo]);
+  useEffect(() => {
+    Promise.all([dados.ficha(p.id, ano, grupo).then(setFicha), dados.contatos(p.id, grupo, ano).then(setLista)])
+      .catch((e: unknown) => setErro(textoDoErro(e, 'Não consegui abrir os telefones e contatos. Recarregue a página.')));
+  }, [dados, p.id, ano, grupo]);
   const aoSalvar = (id: string) => aoFazer({ texto: `Contato de ${p.nome} salvo`, desfazer: () => dados.apagarContato(id) });
   const mudarServo = async (servoId: string | null) => {
-    await dados.atribuir(grupo, ano, [{ pessoaId: p.id, servoId }]);
+    setErro(null);
+    try { await dados.atribuir(grupo, ano, [{ pessoaId: p.id, servoId }]); } catch (e) { setErro(textoDoErro(e)); return; }
     aoFazer({
       texto: servoId ? `${servos.find((s) => s.id === servoId)?.nome} acompanha ${p.nome}` : `Ninguém acompanha ${p.nome}`,
       desfazer: () => dados.atribuir(grupo, ano, [{ pessoaId: p.id, servoId: p.servoId }]),
@@ -67,6 +73,7 @@ function Detalhe({ p, grupo, servos, justificadaConta, aoFazer }: { p: FaltasPes
 
   return (
     <div className="lista-servos__detalhe">
+      {erro && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>}
       {servos.length > 0 && (
         <label className="fnl-campo" htmlFor={`servo-${p.id}`}><span className="fnl-campo__rotulo">Quem acompanha</span>
           <select id={`servo-${p.id}`} className="fnl-campo__entrada" value={p.servoId ?? ''} onChange={(e) => void mudarServo(e.target.value || null)}>
