@@ -50,11 +50,15 @@ export function ProvedorApp({ children }: { children: ReactNode }) {
     try { const v = sessionStorage.getItem('fanuel.ano'); return v ? Number(v) : null; } catch { return null; }
   });
 
-  const atualizarEstado = useCallback(async () => {
+  const lerEstado = useCallback(async () => {
     setEstado(await repositorio.estado());
     setAnos(await repositorio.anos());
-    setVersao((v) => v + 1);
   }, []);
+  /** Nunca falha: quem chama acabou de salvar, e um erro aqui faria a tela dizer que não salvou. */
+  const atualizarEstado = useCallback(async () => {
+    try { await lerEstado(); } catch (e) { console.error(e); }
+    setVersao((v) => v + 1);
+  }, [lerEstado]);
 
   useEffect(() => {
     let ativo = true;
@@ -62,7 +66,7 @@ export function ProvedorApp({ children }: { children: ReactNode }) {
       try {
         await prepararDados();
         if (ativo) {
-          await atualizarEstado();
+          await lerEstado();
           setPronto(true);
         }
       } catch (e) {
@@ -71,7 +75,7 @@ export function ProvedorApp({ children }: { children: ReactNode }) {
       }
     })();
     return () => { ativo = false; };
-  }, [atualizarEstado]);
+  }, [lerEstado]);
 
   const escolherPerfil = useCallback((p: Perfil | null) => {
     salvarPerfil(p);
