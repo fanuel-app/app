@@ -3,6 +3,7 @@
 import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { NOME_EXIBIDO, type SlugGrupo } from '../core/dados/tipos';
+import type { Feito } from './avisoTemporario';
 import { Icone, type NomeIcone } from './icones';
 
 const marca = (arquivo: string) => `${import.meta.env.BASE_URL}marca/${arquivo}`;
@@ -30,6 +31,24 @@ export function Aviso({ tipo, titulo, children, acao, aoFechar }: { tipo: TipoAv
       </div>
       {acao}
       {aoFechar && <button type="button" className="fnl-aviso__fechar" aria-label="Fechar aviso" onClick={aoFechar}><Icone nome="x" /></button>}
+    </div>
+  );
+}
+
+/** Aviso flutuante do que acabou de ser feito, com "Desfazer". Se desfazer falhar, o próprio aviso diz e o botão continua ali. */
+export function AvisoDesfazer<T extends object>({ feito, mudar, titulo, desfazer, children }: {
+  feito: Feito<T>; mudar: (f: Feito<T> | null) => void; titulo: string; desfazer: () => Promise<unknown>; children?: ReactNode;
+}) {
+  const [ocupado, setOcupado] = useState(false);
+  const tentar = async () => {
+    setOcupado(true);
+    try { await desfazer(); mudar(null); } catch (e) { console.error(e); mudar({ ...feito, falhou: true }); }
+    setOcupado(false);
+  };
+  return (
+    <div className="aviso-flutuante">
+      <Aviso tipo={feito.falhou ? 'erro' : 'sucesso'} titulo={feito.falhou ? 'Não consegui desfazer. Tente de novo.' : titulo}
+        acao={<Botao variante="secundario" disabled={ocupado} onClick={tentar}>Desfazer</Botao>} aoFechar={() => mudar(null)}>{feito.falhou ? null : children}</Aviso>
     </div>
   );
 }

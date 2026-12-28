@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Botao, Carregando, EstadoVazio } from '../../design-system/componentes';
+import { Aviso, Botao, Carregando, EstadoVazio } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { useBusca } from '../../core/useBusca';
@@ -15,8 +15,13 @@ export function Conferencia({ grupo }: { grupo: SlugGrupo }) {
   const { falhou, buscar } = useBusca();
   useEffect(() => buscar(dados.comparacao(grupo, ano), (c) => setR(semelhantes(c))), [buscar, dados, grupo, ano, versao]);
 
-  const conferir = async (pares: [string, string][], tipo: TipoConferencia) => {
-    for (const [a, b] of pares) await dados.conferirPar(a, b, tipo);
+  /** Os pares da resposta que não foi salva: o aviso aparece junto deles. */
+  const [naoSalvou, setNaoSalvou] = useState<string | null>(null);
+
+  const conferir = async (pares: [string, string][], tipo: TipoConferencia, onde: string) => {
+    setNaoSalvou(null);
+    try { for (const [a, b] of pares) await dados.conferirPar(a, b, tipo); } catch (e) { console.error(e); setNaoSalvou(onde); }
+    // Mesmo com falha: parte dos pares pode ter sido salva.
     await atualizarEstado();
   };
 
@@ -37,9 +42,10 @@ export function Conferencia({ grupo }: { grupo: SlugGrupo }) {
                 <ul className="repetidas">
                   {r.repetidas.map((x) => (
                     <li key={x.a.id + x.b.id} className="repetida">
+                      {naoSalvou === x.a.id + x.b.id && <NaoSalvou />}
                       <p className="sobretitulo">{x.motivo}</p>
                       <Quem p={x.a} /><Quem p={x.b} />
-                      <Botao variante="secundario" onClick={() => conferir([[x.a.id, x.b.id]], 'pessoas_diferentes')}>São pessoas diferentes</Botao>
+                      <Botao variante="secundario" onClick={() => conferir([[x.a.id, x.b.id]], 'pessoas_diferentes', x.a.id + x.b.id)}>São pessoas diferentes</Botao>
                     </li>
                   ))}
                 </ul>
@@ -54,12 +60,14 @@ export function Conferencia({ grupo }: { grupo: SlugGrupo }) {
                 <ul className="repetidas">
                   {r.familias.map((f) => {
                     const confirmada = f.pendentes.length === 0;
+                    const chave = f.pessoas.map((p) => p.id).join();
                     return (
-                      <li key={f.pessoas.map((p) => p.id).join()} className="repetida">
+                      <li key={chave} className="repetida">
+                        {naoSalvou === chave && <NaoSalvou />}
                         <p className="sobretitulo">{confirmada ? 'Irmãos confirmados' : f.motivos.filter((m) => m !== 'irmãos confirmados').join(' · ')}</p>
                         {f.pessoas.map((p) => <Quem key={p.id} p={p} />)}
-                        {!confirmada && <Botao variante="secundario" icone="check" onClick={() => conferir(f.pendentes, 'irmaos')}>Confirmar irmãos</Botao>}
-                        <Botao variante="discreto" onClick={() => conferir(f.pares, 'nao_sao_irmaos')}>Não são irmãos</Botao>
+                        {!confirmada && <Botao variante="secundario" icone="check" onClick={() => conferir(f.pendentes, 'irmaos', chave)}>Confirmar irmãos</Botao>}
+                        <Botao variante="discreto" onClick={() => conferir(f.pares, 'nao_sao_irmaos', chave)}>Não são irmãos</Botao>
                       </li>
                     );
                   })}
@@ -72,6 +80,8 @@ export function Conferencia({ grupo }: { grupo: SlugGrupo }) {
     </div>
   );
 }
+
+const NaoSalvou = () => <Aviso tipo="erro" titulo="Não consegui salvar a resposta">Toque de novo.</Aviso>;
 
 function Quem({ p }: { p: PessoaComparavel }) {
   return (

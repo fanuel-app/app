@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAvisoTemporario } from '../../design-system/avisoTemporario';
-import { Aviso, Botao, Carregando, EstadoVazio, Filtros, Seletor } from '../../design-system/componentes';
+import { Aviso, AvisoDesfazer, Botao, Carregando, EstadoVazio, Filtros, Seletor } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { useBusca } from '../../core/useBusca';
@@ -41,7 +41,7 @@ function passa(p: PessoaLista, f: Filtros): boolean {
 
 /** Pessoas do grupo no ano: turma, equipe e quem está nos retiros. Busca tolerante, filtros e visões salvas. */
 export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
-  const { dados, versao, ano, perfil } = useApp();
+  const { dados, versao, ano, perfil, atualizarEstado } = useApp();
   const navegar = useNavigate();
   const local = useLocation();
   const [pessoas, setPessoas] = useState<PessoaLista[] | null>(null);
@@ -84,9 +84,7 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
   const desfazerApagar = async () => {
     if (!apagada) return;
     await dados.restaurarPessoa(apagada.id);
-    fecharApagada();
-    setPessoas(null);
-    setPessoas(await dados.pessoasDoGrupo(grupo, ano));
+    await atualizarEstado();
   };
 
   const salvarVisao = () => {
@@ -126,12 +124,9 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
       )}
 
       {apagada && (
-        <div className="aviso-flutuante">
-          <Aviso tipo="sucesso" titulo={`A ficha de ${apagada.nome} foi apagada`}
-            acao={<Botao variante="secundario" onClick={desfazerApagar}>Desfazer</Botao>} aoFechar={fecharApagada}>
-            Se foi sem querer, toque em Desfazer.
-          </Aviso>
-        </div>
+        <AvisoDesfazer feito={apagada} mudar={(x) => (x ? setApagada(x) : fecharApagada())} titulo={`A ficha de ${apagada.nome} foi apagada`} desfazer={desfazerApagar}>
+          Se foi sem querer, toque em Desfazer.
+        </AvisoDesfazer>
       )}
 
       {editar && repetidas > 0 && (

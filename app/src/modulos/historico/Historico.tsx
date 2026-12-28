@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Aviso, Botao } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
@@ -38,11 +38,12 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
   const [resultado, setResultado] = useState<ResumoImportacao | null>(null);
   const [feitas, setFeitas] = useState<ResumoImportacao[]>([]);
   const [link, setLink] = useState('');
+  const topo = useRef<HTMLDivElement>(null);
   const modelo = modelos.find((m) => m.modelo === escolhido)!;
   const opcoesAno = [...new Set([ano, ano - 1, ano - 2, ano - 3, ano - 4, ano - 5, ...anos.filter((a) => a <= ano)])].sort((a, b) => b - a);
 
-  useEffect(() => { dados.comparacao(grupo, anoHist).then((c) => setPessoas(c.pessoas)); }, [dados, grupo, anoHist, versao]);
-  useEffect(() => { dados.importacoes(grupo).then((f) => setFeitas(f.filter((i) => i.tipo.startsWith('historico_')))); }, [dados, grupo, resultado]);
+  useEffect(() => { dados.comparacao(grupo, anoHist).then((c) => setPessoas(c.pessoas)).catch((e: unknown) => setErro(textoDoErro(e, 'Não consegui abrir as pessoas deste ano. Recarregue a página.'))); }, [dados, grupo, anoHist, versao]);
+  useEffect(() => { dados.importacoes(grupo).then((f) => setFeitas(f.filter((i) => i.tipo.startsWith('historico_'))), console.error); }, [dados, grupo, versao]);
   const naTurma = pessoas?.filter((p) => p.naTurma).length ?? 0;
 
   /** Lê a planilha (do arquivo ou do link), para conferir antes de importar. */
@@ -83,16 +84,19 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
   };
 
   const desfazer = async (id: string) => {
-    setOcupado('Desfazendo…');
-    await dados.desfazerImportacao(id);
-    await atualizarEstado();
-    setFeitas((await dados.importacoes(grupo)).filter((i) => i.tipo.startsWith('historico_')));
-    if (resultado?.id === id) setResultado({ ...resultado, desfeitaEm: new Date().toISOString() });
-    setOcupado(null);
+    setErro(null); setOcupado('Desfazendo…');
+    try {
+      await dados.desfazerImportacao(id);
+      await atualizarEstado();
+      if (resultado?.id === id) setResultado({ ...resultado, desfeitaEm: new Date().toISOString() });
+    } catch (e) {
+      setErro(textoDoErro(e, 'Não consegui desfazer a importação. Nada mudou; tente de novo.'));
+      topo.current?.scrollIntoView({ block: 'start' });
+    } finally { setOcupado(null); }
   };
 
   return (
-    <div className="tela importar">
+    <div className="tela importar" ref={topo}>
       <Link to="../importar" relative="path" className="voltar"><Icone nome="voltar" />Importar planilha</Link>
       <div>
         <h1 className="titulo-1" style={{ margin: 0 }}>Importar histórico</h1>

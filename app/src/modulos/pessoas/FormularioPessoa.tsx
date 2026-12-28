@@ -35,6 +35,7 @@ export function FormularioPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoa
   const [salvando, setSalvando] = useState(false);
   const [segundo, setSegundo] = useState(false);
   const [falhou, setFalhou] = useState<string | null>(null);
+  const [naoSalvou, setNaoSalvou] = useState(false);
   const [paroquiaFixa, setParoquiaFixa] = useState(!pessoaId && !!CONFIG[grupo].paroquia);
 
   useEffect(() => {
@@ -93,14 +94,16 @@ export function FormularioPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoa
       return;
     }
     setSalvando(true);
+    setNaoSalvou(false);
     try {
       let id = pessoaId;
       if (pessoaId) await dados.atualizarPessoa(pessoaId, entrada);
       else id = await dados.criarPessoa(entrada, grupo, ano);
       await atualizarEstado();
       navegar(pessoaId ? '..' : `../${id}`, { relative: 'path', replace: true });
-    } catch {
-      setFalhou('Não foi possível salvar. Tente de novo.');
+    } catch (e) {
+      console.error(e);
+      setNaoSalvou(true);
       setSalvando(false);
     }
   };
@@ -172,6 +175,7 @@ export function FormularioPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoa
         {f.primeiraComunhao !== 'nao' && campo('comunhaoParoquia', 'Paróquia da Primeira Comunhão')}
       </fieldset>
 
+      {naoSalvou && <Aviso tipo="erro" titulo="Não consegui salvar">O que você escreveu continua aqui. Tente de novo.</Aviso>}
       <div className="formulario__acoes">
         <Botao type="submit" largo disabled={salvando}>{salvando ? 'Salvando…' : pessoaId ? 'Salvar alterações' : 'Cadastrar pessoa'}</Botao>
         <Link to=".." relative="path" className="fnl-btn fnl-btn--discreto">Cancelar</Link>

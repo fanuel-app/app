@@ -3,7 +3,7 @@ titulo: Como cadastrar ou editar uma ficha
 perfis: [coord_geral, coord_ministerio]
 telas: [/g/:grupo/pessoas/nova, /g/:grupo/pessoas/:pessoa/editar]
 video: "não tem"
-atualizado_em: 2026-12-18
+atualizado_em: 2026-12-28
 ---
 
 # Como cadastrar ou editar uma ficha
@@ -52,3 +52,4 @@ Para tirar alguém das listas, abra a ficha e toque em **Apagar ficha**. Se foi 
 | "Este CPF não existe. Confira os números." | Corrija ou deixe em branco |
 | "Este link não é de uma foto do Drive." | No Drive, copie o link da foto (não o da pasta) e cole de novo |
 | "A foto não apareceu aqui." | Entre no Google, no navegador, com a conta que tem acesso à pasta de fotos. Pode salvar mesmo assim |
+| "Não consegui salvar" | O que você escreveu continua na tela. Toque no botão de salvar de novo, sem fechar a página |

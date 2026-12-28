@@ -89,7 +89,9 @@ export function FiltrosProntos() {
     setSalvos((l) => l.filter((x) => x.id !== f.id));
     setAviso({
       texto: `Filtro "${f.nome}" apagado`,
-      desfazer: async () => { await dados.restaurarFiltro(f.id); setSalvos(await carregarFiltrosSalvos(dados)); setAviso(null); },
+      desfazer: async () => {
+        try { await dados.restaurarFiltro(f.id); setSalvos(await carregarFiltrosSalvos(dados)); setAviso(null); setErro(null); } catch { setErro('Não consegui desfazer. Tente de novo.'); setAviso((a) => a && { ...a }); }
+      },
     });
   };
 

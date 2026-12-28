@@ -28,12 +28,19 @@ export function Planilhas({ grupo }: { grupo: SlugGrupo }) {
   const [chave, setChave] = useState<ChaveGoogle | null | undefined>(undefined);
   const [lista, setLista] = useState<PlanilhaConectada[]>([]);
   const [conectando, setConectando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
   const estados = useEstadosSync();
-  const recarregar = useCallback(() => dados.planilhasConectadas(grupo).then(setLista), [dados, grupo]);
+  const recarregar = useCallback(() => dados.planilhasConectadas(grupo).then(setLista).catch((e: unknown) => setErro(textoDoErro(e, 'Não consegui abrir as planilhas. Recarregue a página.'))), [dados, grupo]);
   useEffect(() => { lerChave().then(setChave, () => setChave(null)); }, []);
   useEffect(() => { void recarregar(); }, [recarregar, versao, estados]);
 
   const atualizar = async (c: PlanilhaConectada) => { if (await sincronizarAgora(dados, c)) await atualizarEstado(); };
+
+  const desconectar = async (c: PlanilhaConectada) => {
+    setErro(null);
+    try { await dados.desconectarPlanilha(c.id); } catch (e) { setErro(textoDoErro(e, 'Não consegui desconectar. Tente de novo.')); }
+    await recarregar();
+  };
 
   return (
     <div className="tela">
@@ -42,6 +49,7 @@ export function Planilhas({ grupo }: { grupo: SlugGrupo }) {
         <h1 className="titulo-1" style={{ margin: 0 }}>Planilhas conectadas</h1>
         <p className="apoio">O app lê as respostas novas ao abrir e a cada 5 minutos, enquanto estiver aberto. Ele nunca muda a planilha.</p>
       </div>
+      {erro && <div className="aviso-flutuante"><Aviso tipo="erro" titulo="Não deu certo" aoFechar={() => setErro(null)}>{erro}</Aviso></div>}
       {chave === undefined ? <p className="carregando">Carregando…</p> : chave === null ? <LigarGoogle aoLigar={setChave} /> : (
         <>
           <Chave chave={chave} aoEsquecer={() => setChave(null)} />
@@ -76,7 +84,7 @@ export function Planilhas({ grupo }: { grupo: SlugGrupo }) {
             {r && r.pendentes.length > 0 && <Conferir key={r.pendentes.map((p) => p.impressao).join()} conexao={c} pendentes={r.pendentes} aoSalvar={async () => { await atualizarEstado(); await atualizar(c); }} />}
             <div className="linha-botoes">
               <Botao variante="secundario" icone="trocar" disabled={!chave || e?.rodando} onClick={() => atualizar(c)}>Atualizar agora</Botao>
-              <Botao variante="discreto" onClick={async () => { await dados.desconectarPlanilha(c.id); await recarregar(); }}>Desconectar</Botao>
+              <Botao variante="discreto" onClick={() => desconectar(c)}>Desconectar</Botao>
             </div>
             <p className="apoio">Desconectar não apaga ninguém: o app só para de acompanhar.</p>
           </section>
@@ -115,13 +123,20 @@ function LigarGoogle({ aoLigar }: { aoLigar: (c: ChaveGoogle) => void }) {
 }
 
 function Chave({ chave, aoEsquecer }: { chave: ChaveGoogle; aoEsquecer: () => void }) {
+  const [falhou, setFalhou] = useState(false);
+  const esquecer = async () => {
+    try { await esquecerChave(); } catch (e) { console.error(e); setFalhou(true); return; }
+    esquecerToken();
+    aoEsquecer();
+  };
   return (
     <section className="cartao">
       <p className="apoio">Compartilhe cada planilha com este e-mail, como <strong>Leitor</strong>:</p>
       <p className="planilha__email">{chave.email}</p>
+      {falhou && <Aviso tipo="erro" titulo="Não consegui tirar a chave">Ela continua neste aparelho. Tente de novo.</Aviso>}
       <div className="linha-botoes">
         <CopiarEmail email={chave.email} />
-        <Botao variante="discreto" onClick={async () => { await esquecerChave(); esquecerToken(); aoEsquecer(); }}>Tirar a chave deste aparelho</Botao>
+        <Botao variante="discreto" onClick={esquecer}>Tirar a chave deste aparelho</Botao>
       </div>
     </section>
   );

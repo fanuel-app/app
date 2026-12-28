@@ -3,7 +3,7 @@ titulo: Como importar o histórico (anos anteriores)
 perfis: [coord_geral, coord_ministerio]
 telas: [/g/:grupo/pessoas/historico]
 video: "não tem"
-atualizado_em: 2026-12-18
+atualizado_em: 2026-12-28
 ---
 
 # Como importar o histórico (anos anteriores)
@@ -91,3 +91,4 @@ Toque em **Desfazer importação**, ou depois, em **Importar histórico › Impo
 | "Ninguém na turma de 2025 ainda" | Importe a turma daquele ano primeiro (passo 3) |
 | "Não achei a pessoa" | Confira o nome; se tiver, ponha a data de nascimento |
 | "Valores não entendidos" | Ex.: "talvez" numa presença. Esse valor fica de fora; o resto da linha entra |
+| "Não consegui desfazer a importação" | Nada mudou. Toque em **Desfazer** de novo |

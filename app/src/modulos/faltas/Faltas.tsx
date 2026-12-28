@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAvisoTemporario } from '../../design-system/avisoTemporario';
-import { Aviso, Botao, EstadoVazio, Filtros } from '../../design-system/componentes';
+import { Aviso, AvisoDesfazer, Botao, EstadoVazio, Filtros } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { buscaCombina } from '../../core/importacao/texto';
@@ -46,11 +46,7 @@ export function Faltas({ grupo }: { grupo: SlugGrupo }) {
         <p className="apoio">Quem {doGrupo(grupo)} {ano} chegou a uma faixa de faltas. Cada pessoa aparece só na mais grave.</p>
         <Link to={`/g/${grupo}/crismandos/distribuir`} className="voltar"><Icone nome="trocar" />Distribuir {NOME_PARTICIPANTE[grupo].varios.toLowerCase()} entre a secretaria</Link>
       </div>
-      {feito && (
-        <div className="aviso-flutuante">
-          <Aviso tipo="sucesso" titulo={feito.texto} acao={<Botao variante="secundario" onClick={async () => { await feito.desfazer(); setFeito(null); await carregar(); }}>Desfazer</Botao>} aoFechar={() => setFeito(null)} />
-        </div>
-      )}
+      {feito && <AvisoDesfazer feito={feito} mudar={setFeito} titulo={feito.texto} desfazer={async () => { await feito.desfazer(); await carregar(); }} />}
       <div className="faixas" role="group" aria-label="Faixas de faltas">
         {faixas.map((f) => {
           const daqui = naDivisao.filter((x) => x.faixa!.chave === f.chave);
