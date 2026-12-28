@@ -1,9 +1,10 @@
 // Encontros e chamada no adaptador local. Nada é apagado de verdade (deleted_at).
 import type { PGlite } from '@electric-sql/pglite';
-import { idDoAno, idDoGrupo, type Banco } from './pglite-pessoas';
+import { VALE } from './pglite-cronograma';
+import type { Banco } from './pglite-pessoas';
 import { NAO_ACEITA } from './pglite-inscricoes';
 import { statusDeFalta } from './base';
-import { ErroAmigavel, TURMA_DO_GRUPO, type Chamada, type ConfigGrupo, type Encontro, type Marca, type NovoEncontro, type PessoaChamada, type SlugGrupo } from './tipos';
+import { TURMA_DO_GRUPO, type Chamada, type ConfigGrupo, type Encontro, type Marca, type PessoaChamada, type SlugGrupo } from './tipos';
 
 
 /** Quem é da turma do grupo no ano. $1 = grupo, $2 = ano, $3 = onde fica a turma. */
@@ -50,20 +51,20 @@ export async function encontros(db: Banco, grupo: SlugGrupo, ano: number): Promi
        from presencas pr join pessoas p on p.id = pr.pessoa_id and p.deleted_at is null join eventos ev on ev.id = pr.evento_id
        where pr.deleted_at is null and not ${NAO_ACEITA('pr.pessoa_id', 'ev.grupo_id', 'ev.ano_id')} group by pr.evento_id
      )
-     select e.id, to_char(e.data_inicio, 'YYYY-MM-DD') as data, e.tipo, e.formato, e.nome, e.conteudo,
+     select e.id, to_char(e.data_inicio, 'YYYY-MM-DD') as data, e.tipo, e.formato, e.nome, e.conteudo, e.pregador,
             coalesce(c.presentes, 0) as presentes, coalesce(c.marcados, 0) as marcados,
             greatest((select count(*) from ativos)::int - coalesce(c.ativos_marcados, 0), 0) as "semMarcar"
      from eventos e join grupos g on g.id = e.grupo_id join anos a on a.id = e.ano_id left join contagem c on c.evento_id = e.id
-     where g.slug = $1 and a.ano = $2 and e.deleted_at is null
+     where g.slug = $1 and a.ano = $2 and e.deleted_at is null and ${VALE}
        and (e.tipo = 'encontro' or (e.tipo = 'retiro' and coalesce((g.config->>'retiro_conta_como_encontro')::boolean, false)))
      order by e.data_inicio desc`, [grupo, ano, TURMA_DO_GRUPO[grupo]]);
   return r.rows;
 }
 
 export async function chamada(db: Banco, eventoId: string): Promise<Chamada | null> {
-  const ev = await db.query<{ id: string; grupoId: string; anoId: string; grupo: SlugGrupo; ano: number; data: string; nome: string; conteudo: string | null; config: ConfigGrupo | null }>(
-    `select e.id, g.id as "grupoId", a.id as "anoId", g.slug as grupo, a.ano, to_char(e.data_inicio, 'YYYY-MM-DD') as data, e.nome, e.conteudo, g.config
-     from eventos e join grupos g on g.id = e.grupo_id join anos a on a.id = e.ano_id where e.id = $1 and e.deleted_at is null`, [eventoId]);
+  const ev = await db.query<{ id: string; grupoId: string; anoId: string; grupo: SlugGrupo; ano: number; data: string; nome: string; conteudo: string | null; pregador: string | null; config: ConfigGrupo | null }>(
+    `select e.id, g.id as "grupoId", a.id as "anoId", g.slug as grupo, a.ano, to_char(e.data_inicio, 'YYYY-MM-DD') as data, e.nome, e.conteudo, e.pregador, g.config
+     from eventos e join grupos g on g.id = e.grupo_id join anos a on a.id = e.ano_id where e.id = $1 and e.tipo in ('encontro','retiro') and e.deleted_at is null`, [eventoId]);
   const e = ev.rows[0];
   if (!e) return null;
   const por = e.config?.chamada_por ?? 'turma';
@@ -91,7 +92,7 @@ export async function chamada(db: Banco, eventoId: string): Promise<Chamada | nu
      where p.deleted_at is null order by p.nome_busca`,
     [e.grupo, e.ano, TURMA_DO_GRUPO[e.grupo], eventoId, e.data, por, statusDeFalta(e.grupo, e.ano, e.config), e.grupoId, e.anoId]);
   return {
-    id: e.id, grupo: e.grupo, ano: e.ano, data: e.data, nome: e.nome, conteudo: e.conteudo, por,
+    id: e.id, grupo: e.grupo, ano: e.ano, data: e.data, nome: e.nome, conteudo: e.conteudo, pregador: e.pregador, por,
     limiteFaltas: e.config?.limite_faltas ?? null, alertaSeguidas: e.config?.alertas_faltas?.seguidas ?? null, pessoas: r.rows,
   };
 }
@@ -110,25 +111,4 @@ export async function marcarPresencas(db: PGlite, eventoId: string, marcas: Marc
       `update presencas set deleted_at = now() where evento_id = $1 and deleted_at is null
          and pessoa_id in (select x.pessoa_id from json_to_recordset($2::json) as x(pessoa_id uuid, status text) where x.status is null)`, [eventoId, dados]);
   });
-}
-
-export async function criarEncontro(db: Banco, n: NovoEncontro): Promise<string> {
-  const grupoId = await idDoGrupo(db, n.grupo);
-  const anoId = await idDoAno(db, n.ano);
-  const repetido = await db.query(`select 1 from eventos where grupo_id = $1 and ano_id = $2 and tipo = 'encontro' and data_inicio = $3::date and deleted_at is null`, [grupoId, anoId, n.data]);
-  if (repetido.rows.length) throw new ErroAmigavel('Já existe um encontro nesse dia.');
-  const id = crypto.randomUUID();
-  await db.query(
-    `insert into eventos (id, grupo_id, ano_id, tipo, formato, nome, conteudo, data_inicio) values ($1, $2, $3, 'encontro', $4, $5, $6, $7)`,
-    [id, grupoId, anoId, n.formato, n.nome, n.conteudo || null, n.data]);
-  return id;
-}
-
-/** Só apaga encontro sem chamada, para não sumir com as presenças. */
-export async function apagarEncontro(db: Banco, id: string, apagar: boolean): Promise<void> {
-  if (apagar) {
-    const c = await db.query(`select 1 from presencas where evento_id = $1 and deleted_at is null limit 1`, [id]);
-    if (c.rows.length) throw new ErroAmigavel('Este encontro já tem chamada.');
-  }
-  await db.query(`update eventos set deleted_at = ${apagar ? 'now()' : 'null'} where id = $1 and tipo = 'encontro'`, [id]);
 }

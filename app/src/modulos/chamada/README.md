@@ -15,7 +15,7 @@ Só a Crisma hoje (`MODULOS_DO_GRUPO`). Configuração em `grupos.config`: `cham
 | `/g/:grupo/chamada/:evento` | `FazerChamada.tsx` | secretaria do grupo | `fazer-a-chamada.md` |
 
 ## Dados
-`eventos` e `presencas` (sem tabela nova). Implementação em `core/dados/pglite-chamada.ts`.
+`eventos` e `presencas` (sem tabela nova). O tema fica em `eventos.conteudo` e quem prega em `eventos.pregador` (texto livre). Os encontros nascem no [cronograma](../cronograma/README.md). Implementação em `core/dados/pglite-chamada.ts`.
 
 ## Permissões (fase A: só na tela)
 Só a secretaria do grupo vê e faz a chamada (`podeFazerChamada`). Na fase B, a RLS precisa garantir isso no banco.
@@ -27,7 +27,7 @@ Só a secretaria do grupo vê e faz a chamada (`podeFazerChamada`). Na fase B, a
 4. Presentes inclui atrasos. No alerta de faltas, justificada conta conforme o grupo e o ano ([regra das faltas](../faltas/README.md)).
 5. Alertas com as faltas **antes** do encontro: no limite ou 3 seguidas, atenção; acima do limite, grave.
 6. A chamada abre no dia. Encontro antigo pode ser corrigido e mostra quem saiu depois.
-7. Só dá para apagar encontro sem chamada.
+7. Criar, mudar e apagar encontro é no Cronograma, só pela coordenação geral. Esta tela mostra o de hoje e os que passaram.
 
 ## Testes
 `chamada.test.ts`, `core/dados/durabilidade.test.ts`.

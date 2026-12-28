@@ -33,6 +33,8 @@ Termos usados **igualmente** nas telas, no código de domínio e em toda a docum
 | **Célula** | Encontro em casa, com ~20 pessoas, por região. Na Crisma é semanal; no Goff e no Master, quinzenal. É um ministério da equipe | `celulas` | — |
 | **Líder de célula** | Servo que conduz uma célula. No app é o caminho para virar servo de uma equipe ("Novos: líderes de célula" em Montar a equipe) | `celula_membros.funcao = 'conduz'` | Condutor |
 | **Encontro** | Reunião semanal de um grupo | evento tipo `encontro` | "aula", "sessão" |
+| **Cronograma** | As datas do grupo no ano: encontros, retiros, celebrações, ações e reuniões | `eventos` | "agenda", "calendário de eventos" |
+| **Reunião** | Conversa marcada de servos, pais ou coordenação. Não tem chamada | evento tipo `reuniao` | — |
 | **Retiro** | Evento maior do grupo (2 por ano na maioria) | evento tipo `retiro` | — |
 | **Ação** | Atividade do Acorda | evento tipo `acao` | — |
 | **Chamada** | Marcar quem faltou num encontro; quem fica sem marca está presente. **Só existe na Crisma e só a Secretaria faz** | `presencas` | "check", "registro de frequência" |

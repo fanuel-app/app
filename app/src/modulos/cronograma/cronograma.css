@@ -1,0 +1,24 @@
+/* Cronograma: datas por mês, com o dia em destaque. */
+.cronograma__mes { display: grid; gap: var(--space-2); }
+.cronograma__mes .titulo-3 { margin: 0; }
+.cronograma__mes .titulo-3::first-letter { text-transform: uppercase; }
+.cronograma__dia { flex: none; width: 36px; display: grid; justify-items: center; font: 400 13px/16px var(--font-ui); color: var(--ink-muted); }
+.cronograma__dia strong { font: 700 20px/24px var(--font-ui); color: var(--ink); }
+.cronograma__hoje { color: var(--fanuel-azul); }
+.cronograma__so-ver, .cronograma__so-ver:hover { cursor: default; background: none; }
+.cronograma__form { display: grid; gap: var(--space-3); }
+.cronograma__form .titulo-3, .cronograma__form p { margin: 0; }
+.lista-servos .cronograma__form { padding: var(--space-4); }
+.cronograma__erro { font: 600 15px/20px var(--font-ui); color: var(--danger); }
+.cronograma__vago { font: 400 16px/22px var(--font-ui); color: var(--ink-muted); }
+.cronograma__mais { justify-self: start; }
+/* O próximo encontro: a lateral na cor do grupo e as letras maiores o separam da lista. */
+.cartao.cronograma__proxima { padding: 0; overflow: hidden; border-left: 6px solid var(--grupo); }
+.cronograma__proxima .cronograma__form { padding: var(--space-4); }
+.cronograma__abrir { display: flex; align-items: center; gap: var(--space-3); width: 100%; padding: var(--space-4); border: 0; background: none; color: inherit; text-align: left; }
+button.cronograma__abrir { cursor: pointer; }
+button.cronograma__abrir:hover { background: var(--surface-sunken); }
+.cronograma__destaque { flex: 1; min-width: 0; display: grid; gap: var(--space-1); }
+.cronograma__destaque > * { margin: 0; }
+.cronograma__feriado { display: flex; align-items: center; gap: var(--space-1); font: 600 14px/20px var(--font-ui); color: var(--warning); }
+.cronograma__feriado svg { flex: none; width: 16px; height: 16px; }

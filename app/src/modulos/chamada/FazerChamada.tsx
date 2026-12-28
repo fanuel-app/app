@@ -112,7 +112,7 @@ export function FazerChamada({ grupo, eventoId }: { grupo: SlugGrupo; eventoId: 
       {voltar}
       <div>
         <h1 className="titulo-2" style={{ margin: 0 }}>{dataEscrita(c.data, 'longo')}</h1>
-        <p className="apoio">{c.conteudo || c.nome} · {total.semMarcar ? (grupos.length > 1 ? `${salvas} de ${grupos.length} listas salvas` : 'ainda não salva') : `${total.presentes} presentes no total`}</p>
+        <p className="apoio">{c.conteudo || c.nome} · {c.pregador ? `${c.pregador} · ` : ''}{total.semMarcar ? (grupos.length > 1 ? `${salvas} de ${grupos.length} listas salvas` : 'ainda não salva') : `${total.presentes} presentes no total`}</p>
       </div>
 
       {grupos.length > 1 && (

@@ -1,9 +1,10 @@
 // O que o app precisa ter mesmo sem nenhuma pessoa: os grupos, as regras de cada um e os ministérios.
 // Não são dados pessoais. Sem isto não dá para importar nem cadastrar ninguém.
-import { GRUPOS, type ConfigGrupo, type SlugGrupo, type StatusPresenca } from './tipos';
+import { hojeIso } from '../datas';
+import { GRUPOS, diaDoEncontro, type ConfigGrupo, type SlugGrupo, type StatusPresenca } from './tipos';
 
 export const CONFIG: Record<SlugGrupo, ConfigGrupo> = {
-  crisma: { paroquia: 'Paróquia Bom Jesus do Vale', retiro_com_inscricao: true, limite_faltas: 5, justificada_conta_desde: 2026, conferir_inscricoes_desde: 2027, chamada_por: 'casa', salinhas_montadas_por: ['secretaria', 'acolhida'], retiro_conta_como_encontro: true, alertas_faltas: { seguidas: 3, faixas: [5, 10] }, modulos: ['inscricoes', 'presenca', 'casas', 'salinhas', 'celulas', 'retiros'] },
+  crisma: { paroquia: 'Paróquia Bom Jesus do Vale', retiro_com_inscricao: true, limite_faltas: 5, justificada_conta_desde: 2026, conferir_inscricoes_desde: 2027, feriados_perto: [-2, 1], chamada_por: 'casa', salinhas_montadas_por: ['secretaria', 'acolhida'], retiro_conta_como_encontro: true, alertas_faltas: { seguidas: 3, faixas: [5, 10] }, modulos: ['inscricoes', 'presenca', 'casas', 'salinhas', 'celulas', 'retiros'] },
   perse: { modulos: ['retiros'] },
   goff: { modulos: ['retiros', 'celulas'] },
   master: { modulos: ['retiros', 'celulas'] },
@@ -15,6 +16,8 @@ export const CONFIG: Record<SlugGrupo, ConfigGrupo> = {
 export const temInscricoes = (grupo: SlugGrupo): boolean => !!CONFIG[grupo].modulos?.includes('inscricoes');
 /** O grupo monta salinhas? A aba fica dentro de Inscrições. */
 export const temSalinhas = (grupo: SlugGrupo): boolean => temInscricoes(grupo) && !!CONFIG[grupo].modulos?.includes('salinhas');
+/** Além do próprio dia, a quantos dias do encontro um feriado também é avisado. */
+export const feriadosPerto = (grupo: SlugGrupo): number[] => CONFIG[grupo].feriados_perto ?? [];
 /** Neste ano, quem já está na turma também é conferido? (turmas antigas, do histórico, não) */
 export const confereTurma = (grupo: SlugGrupo, ano: number): boolean => ano >= (CONFIG[grupo].conferir_inscricoes_desde ?? Infinity);
 
@@ -44,7 +47,28 @@ export function tiposDeMinisterio(grupo: SlugGrupo): string[] {
 
 interface Consulta { query<T>(sql: string, params?: unknown[]): Promise<{ rows: T[] }> }
 
-/** Cria os grupos que faltam e os ministérios de quem não tem nenhum (primeiro uso, depois de "Apagar dados" ou de importar uma cópia incompleta). */
+const DIAS_DA_SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+
+/**
+ * Cria os encontros de cada grupo, no dia da semana dele, de hoje até o fim de cada ano aberto. A coordenação só completa.
+ * O id sai do grupo e do dia: rodar de novo não repete, nem traz de volta o encontro apagado ou que mudou de dia.
+ */
+export async function preencherEncontros(db: Consulta): Promise<void> {
+  const hoje = hojeIso();
+  for (const { slug } of GRUPOS) {
+    const dia = diaDoEncontro(slug);
+    if (!dia) continue;
+    await db.query(
+      `insert into eventos (id, grupo_id, ano_id, tipo, nome, data_inicio)
+       select md5('encontro:' || g.slug || ':' || to_char(d, 'YYYY-MM-DD'))::uuid, g.id, a.id, 'encontro', $2, d::date
+       from grupos g cross join anos a cross join lateral generate_series(greatest(make_date(a.ano, 1, 1), $4::date)::timestamp, make_date(a.ano, 12, 31)::timestamp, interval '1 day') d
+       where g.slug = $1 and a.deleted_at is null and extract(dow from d) = $3::int
+         and not exists (select 1 from eventos e where e.grupo_id = g.id and e.ano_id = a.id and e.tipo = 'encontro' and e.data_inicio = d::date and e.deleted_at is null)
+       on conflict (id) do nothing`, [slug, `Encontro de ${dia}`, DIAS_DA_SEMANA.indexOf(dia), hoje]);
+  }
+}
+
+/** Cria os grupos que faltam os ministérios de quem não tem nenhum e os encontros do ano (primeiro uso, depois de "Apagar dados" ou de importar uma cópia incompleta). */
 export async function garantirBase(db: Consulta): Promise<void> {
   const ja = await db.query<{ id: string; slug: SlugGrupo; comMinisterio: boolean }>(
     `select id, slug, exists (select 1 from ministerios m where m.grupo_id = g.id) as "comMinisterio" from grupos g`);
@@ -57,4 +81,5 @@ export async function garantirBase(db: Consulta): Promise<void> {
       await db.query(`insert into ministerios (id, grupo_id, nome, tipo, ordem) values ($1, $2, $3, $4, $5)`, [crypto.randomUUID(), id, NOME_MINISTERIO[tipo], tipo, ordem]);
     }
   }
+  await preencherEncontros(db);
 }

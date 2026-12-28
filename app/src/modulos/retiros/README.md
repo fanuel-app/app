@@ -14,7 +14,7 @@ Todos. A **Inter** vê os retiros de todos os grupos (`GRUPOS_COM_RETIRO`), com 
 | `/g/:grupo/retiros` | `Retiros.tsx` | quem vê o grupo; **Conectar planilha de inscrições** só para quem edita fichas | `conectar-planilha.md` |
 
 ## Dados
-`retiros()`: `eventos` do tipo `retiro` e `participacoes`. O retiro nasce ao importar ou conectar uma planilha de inscrição, ou no histórico (`modulos/pessoas` e `modulos/historico`).
+`retiros()`: `eventos` do tipo `retiro` e `participacoes`. O retiro nasce no [cronograma](../cronograma/README.md), ao importar ou conectar uma planilha de inscrição, ou no histórico (`modulos/pessoas` e `modulos/historico`).
 
 ## Regras de negócio
 1. Intercessão é a participação de servo com função "Intercessão"; não soma em **Servos**.

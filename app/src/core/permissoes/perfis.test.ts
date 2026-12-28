@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { ehNucleo, gruposVisiveis, lerPerfilSalvo, PERFIS_DEMONSTRACAO, podeEditarEquipe, podeMontarSalinhas, podeFazerChamada, podeUsarFiltros, podeVerEquipe, podeVerContatos, podeVerGrupo, podeVerObservacoes, rotuloPerfil } from './perfis';
+import { ehNucleo, gruposVisiveis, lerPerfilSalvo, PERFIS_DEMONSTRACAO, podeEditarCronograma, podeEditarEquipe, podeMontarSalinhas, podeFazerChamada, podeUsarFiltros, podeVerEquipe, podeVerContatos, podeVerGrupo, podeVerObservacoes, rotuloPerfil } from './perfis';
 
 describe('perfis', () => {
   it('coordenação geral de qualquer grupo é do Núcleo e vê todos os grupos', () => {
@@ -35,6 +35,12 @@ describe('perfis', () => {
     expect(podeEditarEquipe(crisma, 'crisma')).toBe(true);
     expect(podeEditarEquipe(crisma, 'perse')).toBe(false);
     expect(podeEditarEquipe({ tipo: 'coord_geral_fanuel' }, 'perse')).toBe(true);
+  });
+  it('só a coordenação geral do próprio grupo e a do Fanuel editam o cronograma', () => {
+    expect(podeEditarCronograma({ tipo: 'coord_geral', grupo: 'crisma' }, 'crisma')).toBe(true);
+    expect(podeEditarCronograma({ tipo: 'coord_geral', grupo: 'crisma' }, 'goff')).toBe(false);
+    expect(podeEditarCronograma({ tipo: 'coord_geral_fanuel' }, 'goff')).toBe(true);
+    for (const ministerio of ['secretaria', 'acolhida', 'celulas'] as const) expect(podeEditarCronograma({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio }, 'crisma')).toBe(false);
   });
   it('rótulos usam o vocabulário do grupo', () => {
     expect(rotuloPerfil({ tipo: 'coord_geral_fanuel' })).toBe('Coordenação geral do Fanuel');

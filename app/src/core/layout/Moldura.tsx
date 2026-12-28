@@ -31,6 +31,7 @@ function itensDoMenu(grupo: SlugGrupo | null, perfil: Perfil | null): ItemMenu[]
   }
   const itens: ItemMenu[] = [
     { para: `/g/${grupo}`, rotulo: 'Início', icone: 'inicio' },
+    { para: `/g/${grupo}/cronograma`, rotulo: 'Cronograma', icone: 'calendario' },
   ];
   // Retiros: para todos os perfis do grupo.
   if (temRetiros(grupo)) itens.push({ para: `/g/${grupo}/retiros`, rotulo: 'Retiros', icone: 'chama' });

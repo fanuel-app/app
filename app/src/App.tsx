@@ -19,6 +19,7 @@ import { Painel } from './modulos/painel/Painel';
 import { Inscricoes } from './modulos/inscricoes/Inscricoes';
 import { SoSalinhas } from './modulos/salinhas/SoSalinhas';
 import { Faltas } from './modulos/faltas/Faltas';
+import { Cronograma } from './modulos/cronograma/Cronograma';
 import { Encontros } from './modulos/chamada/Encontros';
 import { FazerChamada } from './modulos/chamada/FazerChamada';
 import { Pessoas } from './modulos/pessoas/Pessoas';
@@ -36,7 +37,7 @@ import { MontarAno } from './modulos/equipe/MontarAno';
 const ehGrupo = (s?: string): s is SlugGrupo => GRUPOS.some((g) => g.slug === s);
 
 /** Rota de grupo: confere o perfil e monta a moldura com a faixa do grupo. */
-type PaginaGrupo = 'inicio' | 'carometro' | 'pessoas' | 'conferir' | 'pessoa' | 'pessoa-nova' | 'pessoa-editar' | 'importar' | 'historico' | 'planilhas' | 'chamada' | 'fazer-chamada' | 'faltas' | 'painel' | 'crismandos' | 'distribuir' | 'equipe' | 'inscricoes' | 'salinhas' | 'financeiro' | 'orcamento' | 'retiros';
+type PaginaGrupo = 'inicio' | 'cronograma' | 'carometro' | 'pessoas' | 'conferir' | 'pessoa' | 'pessoa-nova' | 'pessoa-editar' | 'importar' | 'historico' | 'planilhas' | 'chamada' | 'fazer-chamada' | 'faltas' | 'painel' | 'crismandos' | 'distribuir' | 'equipe' | 'inscricoes' | 'salinhas' | 'financeiro' | 'orcamento' | 'retiros';
 const SO_QUEM_EDITA_PESSOAS: PaginaGrupo[] = ['pessoa-nova', 'pessoa-editar', 'importar', 'historico', 'planilhas', 'conferir'];
 
 function RotaGrupo({ pagina }: { pagina: PaginaGrupo }) {
@@ -57,6 +58,7 @@ function RotaGrupo({ pagina }: { pagina: PaginaGrupo }) {
   return (
     <Moldura grupo={grupo}>
       {pagina === 'inicio' && <InicioGrupo grupo={grupo} />}
+      {pagina === 'cronograma' && <Cronograma grupo={grupo} />}
       {pagina === 'retiros' && <Retiros grupo={grupo} />}
       {pagina === 'pessoas' && <Pessoas grupo={grupo} />}
       {pagina === 'carometro' && <Carometro grupo={grupo} />}
@@ -111,6 +113,7 @@ const router = createHashRouter([
   { path: '/ajuda', element: <Comum><Ajuda /></Comum> },
   { path: '/ajuda/:artigo', element: <Comum><ArtigoAjuda /></Comum> },
   { path: '/g/:grupo', element: <RotaGrupo pagina="inicio" /> },
+  { path: '/g/:grupo/cronograma', element: <RotaGrupo pagina="cronograma" /> },
   { path: '/g/:grupo/retiros', element: <RotaGrupo pagina="retiros" /> },
   { path: '/g/:grupo/pessoas', element: <RotaGrupo pagina="pessoas" /> },
   { path: '/g/:grupo/carometro', element: <RotaGrupo pagina="carometro" /> },

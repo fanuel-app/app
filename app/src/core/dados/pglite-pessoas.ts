@@ -7,7 +7,7 @@ import { situacaoDaPessoa } from './pglite-faltas';
 import { vazio } from '../../modulos/pessoas/comparar';
 import { mesclar } from '../../modulos/pessoas/mesclar';
 import { NAO_ACEITA, guardarEsperando, naoFoiAceita } from './pglite-inscricoes';
-import { statusDeFalta } from './base';
+import { preencherEncontros, statusDeFalta } from './base';
 import { normalizar, observacaoRelevante, semelhancaNomes } from '../importacao/texto';
 import {
   ErroAmigavel, TURMA_DO_GRUPO, temChamada,
@@ -46,6 +46,7 @@ export async function idDoAno(db: Banco, ano: number): Promise<string> {
   if (r.rows[0]) return r.rows[0].id;
   const id = crypto.randomUUID();
   await db.query(`insert into anos (id, ano, ativo) values ($1, $2, false)`, [id, ano]);
+  await preencherEncontros(db);
   return id;
 }
 
@@ -382,9 +383,12 @@ async function porNaEquipe(db: Banco, pessoaId: string, grupoId: string, anoId: 
   return { tabela: 'equipe_membros', id };
 }
 
+/** Identifica o retiro que se repete todo ano com o mesmo nome (`eventos.serie`). */
+export const serieDoRetiro = (nome: string) => normalizar(nome).replace(/\s+/g, '_');
+
 /** Retiro do grupo no ano com esse nome. Se não existir, cria (e põe em `criados`, para o "Desfazer" apagar). */
 export async function acharOuCriarRetiro(db: Banco, grupoId: string, anoId: string, nome: string, data: string, criados: Criado[]): Promise<string> {
-  const serie = normalizar(nome).replace(/\s+/g, '_');
+  const serie = serieDoRetiro(nome);
   const r = await db.query<{ id: string }>(
     `select id from eventos where grupo_id = $1 and ano_id = $2 and tipo = 'retiro' and deleted_at is null
      and (serie = $3 or lower(nome) = lower($4)) order by data_inicio limit 1`, [grupoId, anoId, serie, nome.trim()]);

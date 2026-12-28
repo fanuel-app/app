@@ -1,6 +1,6 @@
 import type {
   Comparacao, TipoConferencia,
-  Atribuicao, FotoAjuste, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, NovoEncontro, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, FiltroSalvo, ModoFiltro, PessoaParecida,
+  Atribuicao, FotoAjuste, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, DataDoCronograma, NovaData, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, FiltroSalvo, ModoFiltro, PessoaParecida,
   ResumoGrupo, ResumoImportacao, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo,
   AlvoInscricao, AnotacaoInscricao, DecisaoInscricao, InscricaoPronta, InscricoesDoAno, NaoAceitaPorIdade, RegraInscricao, VoltaInscricoes,
   CandidatoEquipe, EquipeDoGrupo, LinhaEquipe, NovoMembro, PapelEquipe, PessoaMontagem, PessoaParaEquipe, ResumoEquipe, Grupinho, LugarNaSalinha, AnotacaoSalinha, SalinhasDoAno, VoltaSalinha,
@@ -103,10 +103,15 @@ export interface RepositorioDados {
   chamada(eventoId: string): Promise<Chamada | null>;
   /** Grava as marcas. `status: null` tira a marcação. */
   marcarPresencas(eventoId: string, marcas: Marca[]): Promise<void>;
-  criarEncontro(n: NovoEncontro): Promise<string>;
-  /** Só encontro sem chamada. */
-  apagarEncontro(id: string): Promise<void>;
-  restaurarEncontro(id: string): Promise<void>;
+
+  // ---------- Cronograma ----------
+  /** As datas do grupo no ano, da primeira para a última. */
+  cronograma(grupo: SlugGrupo, ano: number): Promise<DataDoCronograma[]>;
+  /** Cria ou, com `id`, muda a data. O tipo não muda depois de criada. */
+  salvarData(n: NovaData, id?: string): Promise<string>;
+  /** Só data sem chamada nem inscrições. */
+  apagarData(id: string): Promise<void>;
+  restaurarData(id: string): Promise<void>;
 
   // ---------- Saída e faltas (P2) ----------
   /** Marca que a pessoa saiu da turma. */

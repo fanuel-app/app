@@ -183,7 +183,7 @@ Toda tabela tem `id uuid`, `created_at`, `updated_at`, `deleted_at` e `updated_b
   - Quem conduz são servos desse ministério. A coordenação de células é `coord_ministerio`.
   - Os participantes ficam em `celula_membros`.
   - Quem conduz vê só a própria célula. A coordenação de células vê todas as células do grupo.
-- **eventos:** `encontro`, `retiro`, `acao`, `celebracao`, por grupo/ano, com data, local e vagas.
+- **eventos:** `encontro`, `retiro`, `acao`, `celebracao`, `reuniao`, `sem_encontro`, por grupo/ano, com data, local e vagas.
 - **participacoes:** pessoa × evento × (`participante` | `servo`), com função e status de inscrição/pagamento.
 - **presencas:** pessoa × encontro × (`presente`, `falta`, `justificada`).
 - **crisma_matriculas:** pessoa × ano × status (`ativo`, `desistente`, `intercambio`, `crismado`), data de saída e motivo.

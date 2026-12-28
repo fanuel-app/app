@@ -13,6 +13,8 @@
 
 **Equipe e ministérios (aba Equipe):** o Núcleo vê a equipe de todos os grupos. Montar a equipe (trazer o ano anterior, adicionar, distribuir, mudar papel, tirar) e cuidar dos ministérios (criar, renomear, encerrar): coordenação geral do próprio grupo e coordenação geral do Fanuel. A secretaria e as outras coordenações não veem a aba. Em **Núcleo › Montar a equipe** (todos os grupos), o Núcleo vê tudo e cada um põe pessoas só nas equipes em que pode mexer; **Começar o ano** abre o ano para todos os grupos.
 
+
+**Cronograma** (Persê, Crisma, Goff e Master): todos do grupo veem. Criar, mudar e apagar datas: coordenação geral do próprio grupo e coordenação geral do Fanuel. A secretaria só vê; se faltar um encontro para a chamada, ela pede para a coordenação.
 **Servo não é um perfil de acesso.** Quem serve aparece na equipe, no histórico e nas avaliações, mas só a secretaria e as coordenações entram no app.
 
 **Retiros:** todos os perfis têm a aba Retiros do seu grupo. O que cada nível vê e faz dentro dela será detalhado (a definir com a coordenação).

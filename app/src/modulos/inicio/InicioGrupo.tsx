@@ -28,12 +28,12 @@ export function InicioGrupo({ grupo }: { grupo: SlugGrupo }) {
   const temTurma = r.participantesAtivos > 0;
   return (
     <div className="tela">
-      {r.proximoEncontro && temChamada(grupo) && ano === anos[0] && (
+      {r.proximaData && temChamada(grupo) && ano === anos[0] && (
         <section className="cartao">
-          <p className="sobretitulo">{dataEscrita(r.proximoEncontro.data, 'longo')}</p>
-          <h2 className="titulo-2" style={{ margin: 0 }}>{r.proximoEncontro.nome}</h2>
-          {r.proximoEncontro.conteudo && <p className="apoio">{r.proximoEncontro.conteudo}</p>}
-          {perfil && podeFazerChamada(perfil, grupo) && <Botao largo icone="check" onClick={() => navegar(`/g/${grupo}/chamada${r.proximoEncontro!.data === hojeIso() ? `/${r.proximoEncontro!.id}` : ''}`)}>{r.proximoEncontro.data === hojeIso() ? 'Fazer chamada' : 'Abrir chamadas'}</Botao>}
+          <p className="sobretitulo">{dataEscrita(r.proximaData.data, 'longo')}</p>
+          <h2 className="titulo-2" style={{ margin: 0 }}>{r.proximaData.nome}</h2>
+          {r.proximaData.conteudo && <p className="apoio">{r.proximaData.conteudo}</p>}
+          {perfil && podeFazerChamada(perfil, grupo) && <Botao largo icone="check" onClick={() => navegar(`/g/${grupo}/chamada${r.proximaData!.data === hojeIso() ? `/${r.proximaData!.id}` : ''}`)}>{r.proximaData.data === hojeIso() ? 'Fazer chamada' : 'Abrir chamadas'}</Botao>}
         </section>
       )}
       {aConferir > 0 && (

@@ -11,18 +11,24 @@ export const GRUPOS: { slug: SlugGrupo; nome: string; dia: string }[] = [
   { slug: 'acorda', nome: 'Acorda', dia: 'fim de semana' },
 ];
 
-/** Módulos de tela que cada grupo usa. A chamada (presença nos encontros) existe só na Crisma. */
+/** Módulos de tela que cada grupo usa. A chamada (presença nos encontros) existe só na Crisma.
+ *  Inter e Acorda vão ter telas próprias; por enquanto usam só a aba Servos. */
 const MODULOS_DO_GRUPO: Record<SlugGrupo, ('chamada' | 'pessoas' | 'equipe')[]> = {
   perse: ['pessoas', 'equipe'],
   crisma: ['chamada', 'pessoas', 'equipe'],
   goff: ['pessoas', 'equipe'],
   master: ['pessoas', 'equipe'],
-  inter: ['pessoas', 'equipe'],
-  acorda: ['pessoas', 'equipe'],
+  inter: ['equipe'],
+  acorda: ['equipe'],
 };
 export const temChamada = (g: SlugGrupo) => MODULOS_DO_GRUPO[g].includes('chamada');
 /** Aba Retiros: em todos os grupos com retiro e na Inter (que intercede em todos). O Acorda tem ações, não retiros. */
 export const temRetiros = (g: SlugGrupo) => g !== 'acorda';
+/** Só a aba Servos: sem Início, Cronograma, Participantes nem Retiros. */
+export const soServos = (g: SlugGrupo) => !MODULOS_DO_GRUPO[g].includes('pessoas');
+
+/** O dia da semana em que o grupo se encontra ("terça"). Inter e Acorda: sem encontros no cronograma. */
+export const diaDoEncontro = (g: SlugGrupo): string | null => (soServos(g) ? null : GRUPOS.find((x) => x.slug === g)!.dia);
 
 /** "da Crisma", "do Goff": nome do grupo com a preposição certa. */
 export function doGrupo(slug: SlugGrupo): string {
@@ -54,6 +60,8 @@ export interface ConfigGrupo {
   justificada_conta_desde?: number;
   /** A partir deste ano, quem já está na turma também é conferido na tela Inscrições (dado faltando, ficha repetida). */
   conferir_inscricoes_desde?: number;
+  /** Dias em volta do encontro em que um feriado também é avisado: -2 e 1 são a sexta e a segunda de um domingo. */
+  feriados_perto?: number[];
 }
 
 export interface ResumoGrupo {
@@ -64,7 +72,8 @@ export interface ResumoGrupo {
   servos: number;
   presencaMediaRecente: number | null; // 0–1, últimos 4 encontros
   emRisco: number; // acima do limite de faltas
-  proximoEncontro: { id: string; data: string; nome: string; conteudo: string | null } | null;
+  /** A próxima data do cronograma, ou a que está acontecendo. Reunião não entra. */
+  proximaData: Pick<DataDoCronograma, 'id' | 'tipo' | 'data' | 'dataFim' | 'nome' | 'conteudo' | 'pregador'> | null;
 }
 
 export interface EstadoDados {
@@ -385,11 +394,20 @@ export type StatusPresenca = 'presente' | 'atraso' | 'falta' | 'justificada';
 export const NOME_STATUS: Record<StatusPresenca, string> = { presente: 'Presente', atraso: 'Atraso', falta: 'Falta', justificada: 'Justificada' };
 
 export interface Encontro {
-  id: string; data: string; tipo: 'encontro' | 'retiro'; formato: 'pregacao' | 'salinhas' | 'reposicao' | null; nome: string; conteudo: string | null;
+  id: string; data: string; tipo: 'encontro' | 'retiro'; formato: 'pregacao' | 'salinhas' | 'reposicao' | null; nome: string; conteudo: string | null; pregador: string | null;
   /** Presentes inclui atrasos. */
   presentes: number; marcados: number; semMarcar: number;
 }
-export interface NovoEncontro { grupo: SlugGrupo; ano: number; data: string; nome: string; formato: 'pregacao' | 'salinhas'; conteudo?: string | null }
+
+// ---------- Cronograma ----------
+export type TipoData = 'encontro' | 'retiro' | 'celebracao' | 'acao' | 'reuniao' | 'sem_encontro';
+export interface DataDoCronograma {
+  id: string; tipo: TipoData; data: string; /** Só quando dura mais de um dia. */ dataFim: string | null;
+  formato: Encontro['formato']; nome: string; conteudo: string | null; pregador: string | null; local: string | null;
+  /** Já tem chamada ou inscrições: não dá para apagar. */
+  emUso: boolean;
+}
+export type NovaData = { grupo: SlugGrupo; ano: number } & Pick<DataDoCronograma, 'tipo' | 'data' | 'nome'> & Partial<Pick<DataDoCronograma, 'dataFim' | 'formato' | 'conteudo' | 'pregador' | 'local'>>;
 
 export interface PessoaChamada {
   id: string; nome: string; nomeBusca: string;
@@ -401,7 +419,7 @@ export interface PessoaChamada {
   saiu: boolean;
 }
 export interface Chamada {
-  id: string; grupo: SlugGrupo; ano: number; data: string; nome: string; conteudo: string | null;
+  id: string; grupo: SlugGrupo; ano: number; data: string; nome: string; conteudo: string | null; pregador: string | null;
   por: 'casa' | 'salinha' | 'celula' | 'turma'; limiteFaltas: number | null; alertaSeguidas: number | null; pessoas: PessoaChamada[];
 }
 export interface Marca { pessoaId: string; status: StatusPresenca | null; motivo?: string | null }
