@@ -286,7 +286,7 @@ test('prints do manual', async ({ page }) => {
   // ---------- Como conferir as inscrições ----------
   await abrir(page, '/g/crisma/inscricoes');
   const regra = page.locator('[aria-label="Regra de idade"]');
-  await page.getByRole('button', { name: 'Mudar regra' }).click();
+  await page.getByRole('button', { name: 'Mudar a regra de idade' }).click();
   await page.getByLabel('Idade mínima').fill('15');
   await destacar(page.getByRole('button', { name: 'Salvar regra' }));
   await recortar(page, 'conferir-inscricoes-1', [regra], 700);
@@ -303,21 +303,24 @@ test('prints do manual', async ({ page }) => {
   await parecida.click();
   await destacar(page.getByRole('button', { name: 'É a mesma pessoa' }), page.getByRole('button', { name: 'São pessoas diferentes' }));
   await recortar(page, 'conferir-inscricoes-4', [page.locator('.inscricoes__comparar')], 900);
-  await page.getByRole('button', { name: /^Convidar para/ }).click();
-  await destacar(page.getByRole('button', { name: 'Marcar convite enviado' }));
+  await page.locator('.faixas').getByRole('button', { name: /^Convidar/ }).click();
+  await destacar(page.getByRole('button', { name: /^Marcar convite enviado/ }));
   await recortar(page, 'conferir-inscricoes-5', [page.locator('.faixas'), page.locator('.inscricoes__convite').first()], 700);
 
   // ---------- Como montar as salinhas ----------
   await abrir(page, '/g/crisma/inscricoes/salinhas');
-  const salinha = page.locator('.salinhas__item').first();
+  const salinha = page.getByRole('list', { name: 'Salinhas' }).locator('.salinhas__item').first();
   await salinha.locator('.salinhas__cabecalho').click();
   await destacar(salinha.locator('.salinhas__cabecalho'), salinha.getByLabel(/^Adicionar catequista/));
   await recorte(page, 'montar-salinhas-1', salinha.locator('.salinhas__cabecalho'), salinha.getByLabel(/^Adicionar apoio/));
   await salinha.locator('.salinhas__cabecalho').click();
+  const divisao = page.getByRole('list', { name: 'Divisão' }).locator('.salinhas__cabecalho').first();
+  const abrirDivisao = async () => { if (await divisao.getAttribute('aria-expanded') === 'false') await divisao.click(); };
+  await abrirDivisao();
   await page.getByRole('button', { name: 'Definir tamanhos e mais velhos' }).click();
   await recortar(page, 'montar-salinhas-2', [page.getByText('Tamanho das salinhas'), page.locator('.salinhas__ajustes')], 860);
   await page.getByRole('button', { name: 'Fechar tamanhos' }).click();
-  await page.getByRole('button', { name: 'Ver e editar observações' }).click();
+  await page.getByRole('button', { name: /com observação$/ }).click();
   await destacar(page.locator('.salinhas__resposta button').first());
   await recorte(page, 'montar-salinhas-3', page.locator('.salinhas__observacoes > li').first());
   await page.getByRole('button', { name: 'Salinhas', exact: true }).last().click();
@@ -331,11 +334,12 @@ test('prints do manual', async ({ page }) => {
   await recortar(page, 'montar-salinhas-4', [page.getByText('Grupinhos', { exact: true }), page.locator('form[aria-label="Novo grupinho"]')], 900);
   await page.getByRole('button', { name: 'Salvar grupinho' }).click();
   await pronta(page);
-  const dividirDeNovo = page.getByRole('button', { name: 'Dividir salinhas de novo' });
+  const dividirDeNovo = page.getByRole('button', { name: 'Dividir de novo' });
   await dividirDeNovo.click();
   await page.locator('.aviso-flutuante', { hasText: 'de salinha' }).waitFor(); // a divisão terminou
   await page.getByRole('button', { name: 'Colocar quem falta' }).waitFor({ state: 'detached' }); // e a tela já mostra todos com salinha
   await page.locator('.aviso-flutuante').getByRole('button', { name: 'Fechar aviso' }).click();
+  await abrirDivisao(); // com todos divididos, ela se fecha
   await destacar(dividirDeNovo);
   await recorte(page, 'montar-salinhas-5', page.getByText('Equilibrar na divisão'), dividirDeNovo.locator('xpath=../..'));
   await page.getByLabel('Trocar alguém de salinha').fill('rebeca');
