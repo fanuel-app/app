@@ -334,7 +334,8 @@ O histórico completo da pessoa, entre todos os grupos, fica visível só para a
   - equipe do retiro e participação da Inter;
   - check-in no celular.
   - **pedidos da coordenação da Crisma (2026-12-28), ainda sem desenho aprovado.** Tocar num retiro abre a página dele, com partes que mudam conforme o perfil:
-    - **equipe:** coordenação geral, coordenação da secretaria e Acolhida; servos convidados (de fora do grupo) separados por função (cozinha, intercessão, pregação, limpeza e reforço em qualquer ministério); uma pessoa pode ter várias funções, ex.: catequista e pai de família (pede tabela nova); escalas de limpeza e de intercessão;
+    - **equipe (feito em 2026-12-28):** coordenação geral, coordenação da secretaria e Acolhida; servos convidados (de fora do grupo) separados por função (cozinha, intercessão, pregação, limpeza e reforço em qualquer ministério); uma pessoa pode ter várias funções; escalas de limpeza e de intercessão;
+    - **o que muda entre os grupos** (2026-12-28; a Crisma é construída primeiro, do início ao fim, com tabelas que já sirvam aos outros): famílias, equipe com convidados, pernoite e credenciamento por planilha são iguais em todos. Mudam a quantidade de convidados, as regras e os horários das escalas e o credenciamento (por casa na Crisma, por intervalo de letras nos outros). Nos outros grupos, pode haver **vagas limitadas e lista de espera**;
     - **retiro de servos:** o primeiro do ano, vai ficar no Núcleo (depois);
     - **famílias:** separar os participantes em famílias;
     - **cronograma do retiro**, com um ou mais dias (o Goff tem um retiro de 4 dias por ano, que começa na quinta à noite);

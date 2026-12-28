@@ -19,7 +19,7 @@
 
 **Inter e Acorda:** por enquanto, só a aba Servos, para as coordenações gerais. As outras telas desses grupos ainda serão pensadas.
 
-**Retiros:** todos os perfis do grupo veem os retiros e quem se inscreveu. Celular e responsáveis: coordenações gerais e secretaria. Saúde (alergia, restrição, remédio) e observação: as mesmas e a **Acolhida do grupo**. Inscrever e cancelar inscrição: coordenações gerais e secretaria. A equipe do retiro, quando chegar, será vista pela coordenação geral, pela coordenação da secretaria e pela Acolhida.
+**Retiros:** todos os perfis do grupo veem os retiros e quem se inscreveu. Celular e responsáveis: coordenações gerais e secretaria. Saúde (alergia, restrição, remédio) e observação: as mesmas e a **Acolhida do grupo**. Inscrever e cancelar inscrição: coordenações gerais e secretaria. **Equipe do retiro:** veem o Núcleo, a coordenação da secretaria e a Acolhida do grupo; montam a coordenação geral do grupo, a do Fanuel e a coordenação da secretaria. Os servos da secretaria veem só quantos são.
 
 **O Núcleo não é um perfil à parte:** é o conjunto das coordenações gerais dos grupos e do coordenador geral do Fanuel. Quem coordena um grupo já é do Núcleo.
 

@@ -19,6 +19,7 @@ A página **Ajuda** do app mostra estes artigos, nesta ordem e com estes título
 
 ### Retiros
 - [Como ver quem vai a um retiro](ver-um-retiro.md)
+- [Como montar a equipe do retiro](montar-equipe-do-retiro.md)
 
 ### Servos
 - [Como montar o ano novo (todos os grupos)](montar-o-ano.md)
