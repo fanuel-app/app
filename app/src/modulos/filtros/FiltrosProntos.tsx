@@ -6,6 +6,7 @@ import { useApp } from '../../core/contexto';
 import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import { baixarArquivo } from '../../core/arquivos';
 import { hojeIso } from '../../core/datas';
+import { CHAVE_FILTRO_ATUAL } from '../../core/nomesNoAparelho';
 import { gerarCsv } from '../../core/importacao/planilha';
 import { normalizar } from '../../core/importacao/texto';
 import type { ListaEscolhida } from '../carometro/regras';
@@ -16,10 +17,9 @@ import { LinhaCondicao } from './LinhaCondicao';
 
 /** O que está na tela, guardado na aba do navegador: ao voltar da ficha, o filtro continua como estava. */
 interface Atual { selecionado: string | null; condicoes: Condicao[]; modo: ModoFiltro; busca: string }
-const CHAVE_ATUAL = 'fanuel.filtros.atual';
 const VAZIO: Atual = { selecionado: null, condicoes: [], modo: 'todas', busca: '' };
 function lerAtual(): Atual {
-  try { return { ...VAZIO, ...JSON.parse(sessionStorage.getItem(CHAVE_ATUAL) ?? '{}') }; } catch { return VAZIO; }
+  try { return { ...VAZIO, ...JSON.parse(sessionStorage.getItem(CHAVE_FILTRO_ATUAL) ?? '{}') }; } catch { return VAZIO; }
 }
 
 /** Filtros por histórico: quem crismou, foi ou serviu nos retiros, frequentou célula ou serviu em qual equipe. */
@@ -37,7 +37,7 @@ export function FiltrosProntos() {
   const [erro, setErro] = useState<string | null>(null);
   const condicoesRef = useRef<HTMLElement>(null);
 
-  useEffect(() => { try { sessionStorage.setItem(CHAVE_ATUAL, JSON.stringify(atual)); } catch { /* sem armazenamento */ } }, [atual]);
+  useEffect(() => { try { sessionStorage.setItem(CHAVE_FILTRO_ATUAL, JSON.stringify(atual)); } catch { /* sem armazenamento */ } }, [atual]);
   useEffect(() => { Promise.all([dados.retiros(), dados.anos()]).then(([r, a]) => { setRetiros(r); setAnos(a); }); }, [dados, versao]);
   useEffect(() => { carregarFiltrosSalvos(dados).then(setSalvos, () => setErro('Não consegui abrir os filtros criados. Recarregue a página.')); }, [dados, versao]);
 

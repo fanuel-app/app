@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Aviso, Botao } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
+import { CHAVE_MEU_NOME } from '../../core/nomesNoAparelho';
 import { hojeIso } from '../../core/datas';
 import type { Contato, FaltasPessoa, Ficha, PainelFaltas, ResultadoContato, ServoSecretaria, SlugGrupo } from '../../core/dados/tipos';
 import { formatarData, formatarTelefone, linkWhatsapp } from '../pessoas/formato';
@@ -36,8 +37,7 @@ export function LinhaFaltas({ p, faixa, a, grupo, painel, servos, aberta, aoAbri
   );
 }
 
-const CHAVE_NOME = 'fanuel.meuNome';
-const meuNome = () => { try { return localStorage.getItem(CHAVE_NOME) ?? ''; } catch { return ''; } };
+const meuNome = () => { try { return localStorage.getItem(CHAVE_MEU_NOME) ?? ''; } catch { return ''; } };
 
 function Detalhe({ p, grupo, servos, justificadaConta, aoFazer }: { p: FaltasPessoa; grupo: SlugGrupo; aoFazer: AoFazer; servos: ServoSecretaria[]; justificadaConta: boolean }) {
   const { dados, ano } = useApp();
@@ -122,7 +122,7 @@ function FormContato({ p, grupo, ficha, aoSalvar, aoCancelar }: { p: FaltasPesso
       const id = await dados.registrarContato({
         pessoaId: p.id, grupo, ano, data: hojeIso(), resultado, quem: dispensa ? null : quem, meio: dispensa ? null : meio, observacao, feitoPor, faltasNaEpoca: p.faltas,
       });
-      try { localStorage.setItem(CHAVE_NOME, feitoPor.trim()); } catch { /* sem armazenamento */ }
+      try { localStorage.setItem(CHAVE_MEU_NOME, feitoPor.trim()); } catch { /* sem armazenamento */ }
       aoSalvar(id);
     } catch { setEstado('erro'); }
   };

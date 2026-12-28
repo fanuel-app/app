@@ -60,6 +60,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 - **Filtros, correção:** a lista e a planilha voltam a mostrar em que grupos a pessoa serve, no ano escolhido no topo. Com dados importados, aparecia vazio.
 - **Seletor de ano, correção:** um ano que ficou sem nada (importação desfeita, equipe tirada, encontro apagado) some do seletor.
 - **Avisos quando algo falha:** se uma tela não conseguir abrir, ela diz o que fazer em vez de ficar em "Carregando…", e os avisos de erro não mostram mais texto técnico em inglês.
+- **Apagar dados deste aparelho** agora esquece também o seu nome, o "quem sou" de Meus crismandos e a busca aberta em Filtros.
 - **Correção:** depois de **Apagar dados deste aparelho**, o app não deixava importar planilhas. Agora deixa, e o seletor de ano não fica mais em branco.
 - **Não existe mais o perfil Servo.** Entram no app a secretaria e as coordenações. Quem serve continua aparecendo na equipe.
 - **Correção:** o início contava na turma quem já tinha sido apagado. Agora bate com o painel. E, nos outros grupos, o início mostra os participantes importados e o botão **Importar planilha**.
@@ -104,6 +105,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 - `buscarPorCondicoes(condicoes, modo, ano)`: `gruposNoAno` segue o ano escolhido (só os dados fictícios têm `anos.ativo`), e `anoCrisma` ignora matrícula apagada.
 - `anos()` ignora equipe e evento com `deleted_at`. `adicionarNaEquipe` não marca mais `anos.equipe_aberta`: só `comecarAno` marca.
 - `core/useBusca.ts` e `Carregando` (design system) nas telas que ficavam carregando para sempre. `textoDoErro(e, padrao)` saiu de `equipe/regras.ts` para `core/erros.ts`; as mensagens da camada de dados, da leitura de planilhas e do Google são `ErroAmigavel`. Falta a tela Inscrições.
+- `core/nomesNoAparelho.ts`: chaves do navegador que guardam nomes, e `esquecerNomes` no "Apagar tudo".
 - Sai `email` de `ResponsavelEntrada`, `PessoaComparavel`, schema, `CampoFicha` e `semelhantes.ts`. A coluna `responsaveis.email` fica no banco, sem uso; **editar uma ficha deixa o e-mail antigo só na linha apagada (soft delete)**.
 - Checagem em todo pull request para a `main` (`.github/workflows/checar-pr.yml`): `npm ci`, `npx tsc -b`, `npx eslint src`, `npm test` e `npm run build` em `app/`, com Node 22. O resultado aparece no próprio PR. Não publica nada e não usa segredos. Como ler: [docs/operacao/publicar.md](operacao/publicar.md#checagem-no-pull-request).
 - Dependências atualizadas por segurança (`npm audit`): `zod` 3 → 4.6.7, `react-router-dom` 6 → 7.18.6 e `@faker-js/faker` 9 → 10.6.0, sem mudar código. Ficam pendentes `cross-spawn` (só no eslint e no build; a correção 7.1.x saiu há menos de 2 semanas) e `glob`/`minimatch` (dentro de `workbox-build`, do `vite-plugin-pwa`, sem versão corrigida). Os dois rodam só na máquina de quem desenvolve, não no app publicado.

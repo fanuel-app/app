@@ -7,6 +7,7 @@ import { hojeIso } from '../../core/datas';
 import { esquecerChave } from '../../core/google/chave';
 import { esquecerToken } from '../../core/google/planilhas';
 import { textoDoErro } from '../../core/erros';
+import { esquecerNomes } from '../../core/nomesNoAparelho';
 import { lerCopia } from '../../core/dados/copia';
 import { podeEditarPessoas } from '../../core/permissoes/perfis';
 import { GRUPOS, doGrupo, type SlugGrupo } from '../../core/dados/tipos';
@@ -114,12 +115,12 @@ export function DadosAparelho() {
       </section>
       <section className="cartao">
         <h2 className="titulo-3" style={{ margin: 0 }}>Apagar tudo</h2>
-        <p className="apoio">Remove todas as pessoas, presenças, planilhas conectadas e a chave do Google deste aparelho. Não dá para desfazer.</p>
+        <p className="apoio">Remove todas as pessoas, presenças, planilhas conectadas, o seu nome e a chave do Google deste aparelho. Não dá para desfazer.</p>
         {!confirmarApagar ? (
           <Botao variante="perigo" disabled={ocupado} onClick={() => setConfirmarApagar(true)}>Apagar dados deste aparelho</Botao>
         ) : (
           <div className="linha-botoes">
-            <Botao variante="perigo" disabled={ocupado} onClick={() => executar(async () => { lembrarQueApagou(true); await dados.apagarTudo(); await esquecerChave(); esquecerToken(); }, 'Dados apagados deste aparelho')}>Sim, apagar tudo</Botao>
+            <Botao variante="perigo" disabled={ocupado} onClick={() => executar(async () => { lembrarQueApagou(true); await dados.apagarTudo(); esquecerNomes(); await esquecerChave(); esquecerToken(); }, 'Dados apagados deste aparelho')}>Sim, apagar tudo</Botao>
             <Botao variante="discreto" onClick={() => setConfirmarApagar(false)}>Cancelar</Botao>
           </div>
         )}
