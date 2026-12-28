@@ -36,6 +36,8 @@ describe('regras da equipe', () => {
     expect(filtrarMontagem(lista, { ...f, soSemEquipe: false, grupoAntes: 'goff' }).map((p) => p.pessoaId)).toEqual(['3']);
     expect(filtrarMontagem(lista, { ...f, listas: ['novos'] as Lista[] }).map((p) => p.pessoaId)).toEqual(['2']);
     expect(filtrarMontagem(lista, { ...f, busca: 'lucia' }).map((p) => p.pessoaId)).toEqual(['1']);
+    // Mesma busca das outras telas: aceita letra errada.
+    expect(filtrarMontagem(lista, { ...f, busca: 'Lucya' }).map((p) => p.pessoaId)).toEqual(['1']);
     expect(filtrarMontagem(lista, { ...f, listas: ['serviram', 'novos'] }).map((p) => p.pessoaId)).toEqual(['1', '2']);
     expect(filtrarMontagem(lista, { ...f, listas: ['filtro'], doFiltro: ['2', '3'], soSemEquipe: false }).map((p) => p.pessoaId)).toEqual(['2', '3']);
     expect(filtrarMontagem(lista, { ...f, listas: [] })).toEqual([]);

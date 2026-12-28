@@ -63,6 +63,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 - **Ficha da pessoa, correção:** se não der para salvar, o que você escreveu continua no formulário. Antes, sumia tudo.
 - **Desfazer:** se não der certo, o próprio aviso diz e o botão continua ali para tentar de novo. Desfazer uma importação não fica mais parado em "Desfazendo…".
 - **Aviso quando uma mudança não é salva** em **Repetidas e irmãos**, em **Quem acompanha** (Faltas), ao **Começar** o ano novo e nas planilhas conectadas.
+- **Busca que aceita erro de digitação** também em **Núcleo › Servos**, em **Montar a equipe** e em **Buscar no resultado** dos filtros: "gabriella" acha "Gabriela".
 - **Apagar dados deste aparelho** agora esquece também o seu nome, o "quem sou" de Meus crismandos e a busca aberta em Filtros.
 - **Correção:** depois de **Apagar dados deste aparelho**, o app não deixava importar planilhas. Agora deixa, e o seletor de ano não fica mais em branco.
 - **Não existe mais o perfil Servo.** Entram no app a secretaria e as coordenações. Quem serve continua aparecendo na equipe.

@@ -6,7 +6,6 @@ import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { textoDoErro } from '../../core/erros';
 import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
-import { normalizar } from '../../core/importacao/texto';
 import { podeEditarEquipe } from '../../core/permissoes/perfis';
 import {
   GRUPOS, NOME_PAPEL, NOME_RECOMENDACAO, nomeDoGrupo,
@@ -75,7 +74,7 @@ export function MontarAno() {
       for (const p of doFiltro) if (!base.has(p.pessoaId)) base.set(p.pessoaId, p);
       const pessoas = [...base.values()].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
       const comFiltro: Lista[] = Object.keys(resultados).length ? [...listas, 'filtro'] : listas;
-      return filtrarMontagem(pessoas, { listas: comFiltro, doFiltro: doFiltro.map((p) => p.pessoaId), busca: normalizar(busca.trim()), soSemEquipe, grupoAntes });
+      return filtrarMontagem(pessoas, { listas: comFiltro, doFiltro: doFiltro.map((p) => p.pessoaId), busca, soSemEquipe, grupoAntes });
     },
     [listas, lista, resultados, busca, soSemEquipe, grupoAntes]);
 

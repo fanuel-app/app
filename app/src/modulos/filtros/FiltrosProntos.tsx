@@ -8,7 +8,7 @@ import { baixarArquivo } from '../../core/arquivos';
 import { hojeIso } from '../../core/datas';
 import { CHAVE_FILTRO_ATUAL } from '../../core/nomesNoAparelho';
 import { gerarCsv } from '../../core/importacao/planilha';
-import { normalizar } from '../../core/importacao/texto';
+import { buscaCombina, normalizar } from '../../core/importacao/texto';
 import type { ListaEscolhida } from '../carometro/regras';
 import { formatarTelefone } from '../pessoas/formato';
 import { nomeDoGrupo, type Condicao, type ModoFiltro, type PessoaFiltrada, type RetiroInfo } from '../../core/dados/tipos';
@@ -96,11 +96,7 @@ export function FiltrosProntos() {
     });
   };
 
-  const visiveis = useMemo(() => {
-    if (!resultado) return [];
-    const b = normalizar(busca.trim());
-    return b ? resultado.filter((p) => normalizar(p.nome).includes(b)) : resultado;
-  }, [resultado, busca]);
+  const visiveis = useMemo(() => (resultado ?? []).filter((p) => buscaCombina(busca, normalizar(p.nome))), [resultado, busca]);
   const nomeArquivo = (escolhido?.nome ?? 'filtro').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const baixar = () => {
     const linhas = visiveis.map((p) => [p.nome, p.idade, p.anoCrisma, formatarTelefone(p.telefone), p.gruposNoAno.map(nomeDoGrupo).join(', ')]);
