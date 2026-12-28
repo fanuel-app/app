@@ -11,18 +11,22 @@ export const GRUPOS: { slug: SlugGrupo; nome: string; dia: string }[] = [
   { slug: 'acorda', nome: 'Acorda', dia: 'fim de semana' },
 ];
 
-/** Módulos de tela que cada grupo usa. A chamada (presença nos encontros) existe só na Crisma. */
+/** Módulos de tela que cada grupo usa. A chamada (presença nos encontros) existe só na Crisma.
+ *  Inter e Acorda vão ter telas próprias; por enquanto usam só a aba Servos. */
 const MODULOS_DO_GRUPO: Record<SlugGrupo, ('chamada' | 'pessoas' | 'equipe')[]> = {
   perse: ['pessoas', 'equipe'],
   crisma: ['chamada', 'pessoas', 'equipe'],
   goff: ['pessoas', 'equipe'],
   master: ['pessoas', 'equipe'],
-  inter: ['pessoas', 'equipe'],
-  acorda: ['pessoas', 'equipe'],
+  inter: ['equipe'],
+  acorda: ['equipe'],
 };
 export const temChamada = (g: SlugGrupo) => MODULOS_DO_GRUPO[g].includes('chamada');
-/** Aba Retiros: em todos os grupos com retiro e na Inter (que intercede em todos). O Acorda tem ações, não retiros. */
-export const temRetiros = (g: SlugGrupo) => g !== 'acorda';
+/** Só a aba Servos: sem Início, Cronograma, Participantes nem Retiros. */
+export const soServos = (g: SlugGrupo) => !MODULOS_DO_GRUPO[g].includes('pessoas');
+
+/** O dia da semana em que o grupo se encontra ("terça"). Inter e Acorda: sem encontros no cronograma. */
+export const diaDoEncontro = (g: SlugGrupo): string | null => (soServos(g) ? null : GRUPOS.find((x) => x.slug === g)!.dia);
 
 /** "da Crisma", "do Goff": nome do grupo com a preposição certa. */
 export function doGrupo(slug: SlugGrupo): string {
@@ -54,6 +58,8 @@ export interface ConfigGrupo {
   justificada_conta_desde?: number;
   /** A partir deste ano, quem já está na turma também é conferido na tela Inscrições (dado faltando, ficha repetida). */
   conferir_inscricoes_desde?: number;
+  /** Dias em volta do encontro em que um feriado também é avisado: -2 e 1 são a sexta e a segunda de um domingo. */
+  feriados_perto?: number[];
 }
 
 export interface ResumoGrupo {
@@ -64,7 +70,8 @@ export interface ResumoGrupo {
   servos: number;
   presencaMediaRecente: number | null; // 0–1, últimos 4 encontros
   emRisco: number; // acima do limite de faltas
-  proximoEncontro: { id: string; data: string; nome: string; conteudo: string | null } | null;
+  /** A próxima data do cronograma, ou a que está acontecendo. Reunião não entra. */
+  proximaData: Pick<DataDoCronograma, 'id' | 'tipo' | 'data' | 'dataFim' | 'nome' | 'conteudo' | 'pregador'> | null;
 }
 
 export interface EstadoDados {
@@ -179,14 +186,18 @@ export interface PessoaEntrada {
   consentimentoImagem?: boolean | null;
 }
 
-/** "turma" = crismando (Crisma) ou participante (outros grupos); "equipe" = servo; "retiro" = foi a um retiro do grupo. */
-export type Vinculo = 'turma' | 'equipe' | 'retiro';
+/** "turma" = crismando (Crisma) ou inscrito no grupo (outros); "equipe" = servo; "retiro" = participou de um retiro do grupo; "celula" = participa de uma célula do grupo (fora da Crisma). */
+export type Vinculo = 'turma' | 'equipe' | 'retiro' | 'celula';
+/** Participante do grupo no ano: onde a turma é matrícula (Crisma), só ela; nos outros grupos, também quem foi a retiro ou está em célula. */
+export const ehParticipante = (p: { vinculos: Vinculo[] }, grupo: SlugGrupo) =>
+  p.vinculos.includes('turma') || (TURMA_DO_GRUPO[grupo] === 'participantes' && (p.vinculos.includes('retiro') || p.vinculos.includes('celula')));
 
 /** Uma linha da lista de Pessoas de um grupo num ano. */
 export interface PessoaLista {
   id: string;
   nome: string;
   nomeBusca: string;
+  apelido: string | null;
   idade: number | null;
   telefone: string | null;
   vinculos: Vinculo[];
@@ -194,7 +205,6 @@ export interface PessoaLista {
   situacao: 'ativo' | 'saiu' | 'crismado' | null;
   saida: { data: string | null; motivo: string | null } | null;
   ministerios: string[];
-  casa: { nome: string; cor: string; subdivisao: string | null } | null;
   /** Ano escolar respondido na inscrição deste grupo e ano. */
   anoEscolar: string | null;
 }
@@ -212,7 +222,6 @@ export interface PessoaCarometro {
   fotoAjuste: FotoAjuste | null;
   vinculos: Vinculo[];
   situacao: PessoaLista['situacao'];
-  casa: { nome: string; cor: string } | null;
   salinha: string | null;
   celula: string | null;
   /** Ministérios em que serve no ano (inclusive a coordenação). */
@@ -385,11 +394,20 @@ export type StatusPresenca = 'presente' | 'atraso' | 'falta' | 'justificada';
 export const NOME_STATUS: Record<StatusPresenca, string> = { presente: 'Presente', atraso: 'Atraso', falta: 'Falta', justificada: 'Justificada' };
 
 export interface Encontro {
-  id: string; data: string; tipo: 'encontro' | 'retiro'; formato: 'pregacao' | 'salinhas' | 'reposicao' | null; nome: string; conteudo: string | null;
+  id: string; data: string; tipo: 'encontro' | 'retiro'; formato: 'pregacao' | 'salinhas' | 'reposicao' | null; nome: string; conteudo: string | null; pregador: string | null;
   /** Presentes inclui atrasos. */
   presentes: number; marcados: number; semMarcar: number;
 }
-export interface NovoEncontro { grupo: SlugGrupo; ano: number; data: string; nome: string; formato: 'pregacao' | 'salinhas'; conteudo?: string | null }
+
+// ---------- Cronograma ----------
+export type TipoData = 'encontro' | 'retiro' | 'celebracao' | 'acao' | 'reuniao' | 'sem_encontro';
+export interface DataDoCronograma {
+  id: string; tipo: TipoData; data: string; /** Só quando dura mais de um dia. */ dataFim: string | null;
+  formato: Encontro['formato']; nome: string; conteudo: string | null; pregador: string | null; local: string | null;
+  /** Já tem chamada ou inscrições: não dá para apagar. */
+  emUso: boolean;
+}
+export type NovaData = { grupo: SlugGrupo; ano: number } & Pick<DataDoCronograma, 'tipo' | 'data' | 'nome'> & Partial<Pick<DataDoCronograma, 'dataFim' | 'formato' | 'conteudo' | 'pregador' | 'local'>>;
 
 export interface PessoaChamada {
   id: string; nome: string; nomeBusca: string;
@@ -401,7 +419,7 @@ export interface PessoaChamada {
   saiu: boolean;
 }
 export interface Chamada {
-  id: string; grupo: SlugGrupo; ano: number; data: string; nome: string; conteudo: string | null;
+  id: string; grupo: SlugGrupo; ano: number; data: string; nome: string; conteudo: string | null; pregador: string | null;
   por: 'casa' | 'salinha' | 'celula' | 'turma'; limiteFaltas: number | null; alertaSeguidas: number | null; pessoas: PessoaChamada[];
 }
 export interface Marca { pessoaId: string; status: StatusPresenca | null; motivo?: string | null }
@@ -421,7 +439,7 @@ export type NovoContato = Omit<Contato, 'id'> & { pessoaId: string; grupo: SlugG
 
 /** Todos da turma, com as faltas até hoje e quem acompanha. */
 export interface FaltasPessoa {
-  id: string; nome: string; nomeBusca: string; divisao: string; cor: string | null; apoio: string[];
+  id: string; nome: string; nomeBusca: string; divisao: string; cor: string | null; celula: string | null;
   faltas: number; seguidas: number; atrasos: number; justificadas: number;
   /** Servo da secretaria que acompanha. Null se ninguém, ou se quem acompanhava saiu da secretaria. */
   servoId: string | null;
@@ -429,21 +447,25 @@ export interface FaltasPessoa {
 }
 export interface PainelFaltas { por: Chamada['por']; justificadaConta: boolean; seguidas: number | null; faixas: number[]; pessoas: FaltasPessoa[] }
 
-// ---------- Meus crismandos (P2) ----------
+// ---------- Quem acompanha cada crismando (P2) ----------
 export interface ServoSecretaria { id: string; nome: string }
 export interface Atribuicao { pessoaId: string; servoId: string | null }
 
 // ---------- Painel (P2) ----------
 export interface PessoaPainel {
   id: string; nome: string; situacao: 'ativo' | 'saiu' | 'crismado'; saiuEm: string | null; motivo: string | null;
-  idade: number | null; bairro: string | null; divisao: string; cor: string | null; retiros: string[];
+  idade: number | null; genero: 'feminino' | 'masculino' | null; escola: string | null; bairro: string | null; retiros: string[];
+  /** Idade no dia em que saiu. Null se não saiu ou se falta alguma das datas. */
+  idadeAoSair: number | null;
+  /** Faltas no ano, com a regra da tela Faltas; de quem saiu, até o dia da saída. Null = nunca teve marca na chamada. */
+  faltas: number | null;
 }
 export interface EncontroPainel {
   id: string; data: string; tipo: 'encontro' | 'retiro'; nome: string; conteudo: string | null;
-  /** Por casa (ou outra divisão): quem veio (com atraso) e quem tinha marca. Vazio = sem chamada salva. */
-  divisoes: Record<string, { vieram: number; total: number }>;
+  /** Quem veio (com atraso) e quem tinha marca. Total zero = sem chamada salva. */
+  vieram: number; total: number;
 }
-export interface DadosPainel { por: Chamada['por']; hoje: string; pessoas: PessoaPainel[]; eventos: EncontroPainel[] }
+export interface DadosPainel { hoje: string; pessoas: PessoaPainel[]; eventos: EncontroPainel[] }
 
 // ---------- Repetidas e irmãos ----------
 export interface PessoaComparavel {
@@ -535,7 +557,7 @@ export interface LinhaEquipe { id: string; ministerioId: string | null; papel: P
 /** Quem serviu no ano anterior e pode vir para a equipe deste ano. */
 export interface CandidatoEquipe { pessoaId: string; nome: string; linhas: { ministerioId: string | null; papel: PapelEquipe }[]; recomendacao: Recomendacao | null }
 export interface PessoaParaEquipe { id: string; nome: string; idade: number | null }
-/** Onde a pessoa serviu no ano anterior (um item por grupo; o ministério fica na aba Equipe do grupo). */
+/** Onde a pessoa serviu no ano anterior (um item por grupo; o ministério fica na aba Servos do grupo). */
 export interface ServicoAnterior { grupo: SlugGrupo; papel: PapelEquipe; recomendacao: Recomendacao | null }
 /** Uma pessoa na tela de montar o ano: o que fez no ano anterior e onde já está no ano que está sendo montado. */
 export interface PessoaMontagem {

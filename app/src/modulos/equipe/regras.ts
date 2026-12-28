@@ -1,4 +1,4 @@
-// Regras da aba Equipe: agrupar por ministério, contar e escolher quem vem marcado ao trazer o ano anterior.
+// Regras da aba Servos: agrupar por ministério, contar e escolher quem vem marcado ao trazer o ano anterior.
 import { buscaCombina, normalizar } from '../../core/importacao/texto';
 import { type CandidatoEquipe, type PessoaMontagem, type SlugGrupo, type EquipeDoGrupo, type LinhaEquipe, type MembroEquipe, type MinisterioEquipe, type PapelEquipe } from '../../core/dados/tipos';
 
@@ -53,7 +53,7 @@ export function filtrarMontagem(
 
 /**
  * O que a página do Núcleo oferece sobre o ano: em dezembro, começar o ano seguinte; depois de começar, o atalho para
- * montar a equipe, até o Núcleo concluir a montagem. Depois disso, os ajustes ficam em Servos e na aba Equipe de cada grupo.
+ * montar a equipe, até o Núcleo concluir a montagem. Depois disso, os ajustes ficam na aba Servos de cada grupo.
  */
 export function passoDoAno(ultimoAno: number, hoje: Date, concluida: boolean): { acao: 'montar' | 'comecar'; ano: number } | null {
   const anoHoje = hoje.getFullYear();

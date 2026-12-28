@@ -3,12 +3,12 @@
 import { PGlite, type Transaction } from '@electric-sql/pglite';
 import type { Copia, RepositorioDados } from './repositorio';
 import type {
-  Atribuicao, FotoAjuste, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, NovoEncontro, ConfigGrupo, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, FiltroSalvo, ModoFiltro, PessoaParecida,
+  Atribuicao, FotoAjuste, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, DataDoCronograma, NovaData, ConfigGrupo, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, FiltroSalvo, ModoFiltro, PessoaParecida,
   ResumoGrupo, ResumoImportacao, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo,
   AlvoInscricao, AnotacaoInscricao, DecisaoInscricao, InscricaoPronta, InscricoesDoAno, NaoAceitaPorIdade, RegraInscricao, VoltaInscricoes,
   CandidatoEquipe, EquipeDoGrupo, LinhaEquipe, NovoMembro, PapelEquipe, PessoaMontagem, PessoaParaEquipe, ResumoEquipe,
 } from './tipos';
-import { ErroAmigavel, TURMA_DO_GRUPO, type AnotacaoSalinha, type Grupinho, type LugarNaSalinha, type SalinhasDoAno, type VoltaSalinha,
+import { ErroAmigavel, TURMA_DO_GRUPO, ehParticipante, type AnotacaoSalinha, type Grupinho, type LugarNaSalinha, type SalinhasDoAno, type VoltaSalinha,
 } from './tipos';
 import type { Comparacao, TipoConferencia } from './tipos';
 import { garantirBase, statusDeFalta } from './base';
@@ -20,6 +20,7 @@ import * as faltas from './pglite-faltas';
 import * as inscricoes from './pglite-inscricoes';
 import * as equipe from './pglite-equipe';
 import * as chamadas from './pglite-chamada';
+import * as datas from './pglite-cronograma';
 import { hojeIso } from '../datas';
 import * as conexoes from './pglite-conexoes';
 import * as salinhas from './pglite-salinhas';
@@ -138,7 +139,7 @@ export class RepositorioPGliteLocal implements RepositorioDados {
       `select id, ano from anos where ($1::int is null and ativo) or ano = $1::int order by ativo desc limit 1`, [anoEscolhido ?? null]);
     const ano = a.rows[0];
     if (!g.rows[0] || !ano) {
-      return { grupo, ano: anoEscolhido ?? new Date().getFullYear(), participantesAtivos: 0, sairam: 0, servos: 0, presencaMediaRecente: null, emRisco: 0, proximoEncontro: null };
+      return { grupo, ano: anoEscolhido ?? new Date().getFullYear(), participantesAtivos: 0, sairam: 0, servos: 0, presencaMediaRecente: null, emRisco: 0, proximaData: null };
     }
     const grupoId = g.rows[0].id;
     const limite = g.rows[0].config?.limite_faltas ?? 5;
@@ -166,15 +167,17 @@ export class RepositorioPGliteLocal implements RepositorioDados {
          (select avg(case when status in ('presente','atraso') then 1.0 else 0 end) from presencas x join pessoas p on p.id = x.pessoa_id where p.deleted_at is null and x.deleted_at is null and x.evento_id in (select id from recentes) and not ${inscricoes.NAO_ACEITA('x.pessoa_id', '$1', '$2')})::float as media`,
       [grupoId, ano.id, TURMA_DO_GRUPO[grupo], limite, hojeIso(), statusDeFalta(grupo, ano.ano, g.rows[0].config)],
     );
-    const p = await this.pg.query<{ id: string; data: string; nome: string; conteudo: string | null }>(
-      `select id, to_char(data_inicio, 'YYYY-MM-DD') as data, nome, conteudo from eventos
-       where grupo_id = $1 and ano_id = $2 and data_inicio >= $3::date and deleted_at is null order by data_inicio limit 1`,
+    const p = await this.pg.query<NonNullable<ResumoGrupo['proximaData']>>(
+      `select id, tipo, to_char(data_inicio, 'YYYY-MM-DD') as data, to_char(data_fim, 'YYYY-MM-DD') as "dataFim", nome, conteudo, pregador from eventos e
+       where grupo_id = $1 and ano_id = $2 and tipo not in ('reuniao','sem_encontro') and coalesce(data_fim, data_inicio) >= $3::date and deleted_at is null and ${datas.VALE} order by data_inicio limit 1`,
       [grupoId, ano.id, hojeIso()],
     );
     const x = r.rows[0];
+    // Fora da Crisma, participante é também quem foi a retiro ou está em célula: a mesma conta da tela Participantes.
+    if (TURMA_DO_GRUPO[grupo] === 'participantes') x.ativos = (await this.pessoasDoGrupo(grupo, ano.ano)).filter((p) => ehParticipante(p, grupo) && p.situacao !== 'saiu').length;
     return {
       grupo, ano: ano.ano, participantesAtivos: x.ativos, sairam: x.sairam, servos: x.servos,
-      presencaMediaRecente: x.media, emRisco: x.risco, proximoEncontro: p.rows[0] ?? null,
+      presencaMediaRecente: x.media, emRisco: x.risco, proximaData: p.rows[0] ?? null,
     };
   }
   async servosDoAno(anoEscolhido?: number): Promise<ServoResumo[]> {
@@ -219,13 +222,13 @@ export class RepositorioPGliteLocal implements RepositorioDados {
   }
 
   async anos(): Promise<number[]> {
-    // Só anos com algum dado (equipe, turma, participantes ou evento) ou abertos pelo Núcleo para montar a equipe.
+    // Só anos com algum dado (equipe, turma, participantes ou evento; os encontros que o app cria sozinho não contam) ou abertos pelo Núcleo para montar a equipe.
     const r = await this.pg.query<{ ano: number }>(
       `select a.ano from anos a where a.deleted_at is null and (a.equipe_aberta or exists (select 1 from equipe_membros e where e.ano_id = a.id and e.deleted_at is null)
          or exists (select 1 from crisma_matriculas c where c.ano_id = a.id and c.deleted_at is null)
          or exists (select 1 from grupo_participantes gp where gp.ano_id = a.id and gp.deleted_at is null)
          or exists (select 1 from inscricoes i where i.ano_id = a.id and i.deleted_at is null and i.decisao is distinct from 'apagada')
-         or exists (select 1 from eventos v where v.ano_id = a.id and v.deleted_at is null))
+         or exists (select 1 from eventos v where v.ano_id = a.id and v.deleted_at is null and (v.tipo <> 'encontro' or exists (select 1 from presencas x where x.evento_id = v.id and x.deleted_at is null))))
        order by a.ano desc`);
     return r.rows.map((x) => x.ano);
   }
@@ -325,7 +328,7 @@ export class RepositorioPGliteLocal implements RepositorioDados {
   carometro(grupo: SlugGrupo, ano: number): Promise<PessoaCarometro[]> { return pessoas.carometro(this.pg, grupo, ano); }
   carometroDePessoas(ids: string[], ano: number): Promise<PessoaCarometro[]> { return pessoas.carometroDePessoas(this.pg, ids, ano); }
   ficha(pessoaId: string, ano: number, grupo: SlugGrupo): Promise<Ficha | null> { return pessoas.ficha(this.pg, pessoaId, ano, grupo); }
-  criarPessoa(dados: PessoaEntrada, grupo: SlugGrupo, ano: number): Promise<string> { return pessoas.criarPessoa(this.pg, dados, grupo, ano); }
+  criarPessoa(dados: PessoaEntrada, grupo: SlugGrupo, ano: number, como?: 'participante' | 'servo'): Promise<string> { return pessoas.criarPessoa(this.pg, dados, grupo, ano, como); }
   atualizarPessoa(pessoaId: string, dados: PessoaEntrada): Promise<void> { return pessoas.atualizarPessoa(this.pg, pessoaId, dados); }
   ajustarFoto(pessoaId: string, ajuste: FotoAjuste | null): Promise<void> { return pessoas.ajustarFoto(this.pg, pessoaId, ajuste); }
   apagarPessoa(pessoaId: string): Promise<void> { return pessoas.apagarPessoa(this.pg, pessoaId, true); }
@@ -348,9 +351,12 @@ export class RepositorioPGliteLocal implements RepositorioDados {
   encontros(grupo: SlugGrupo, ano: number): Promise<Encontro[]> { return chamadas.encontros(this.pg, grupo, ano); }
   chamada(eventoId: string): Promise<Chamada | null> { return chamadas.chamada(this.pg, eventoId); }
   marcarPresencas(eventoId: string, marcas: Marca[]): Promise<void> { return chamadas.marcarPresencas(this.pg, eventoId, marcas); }
-  criarEncontro(n: NovoEncontro): Promise<string> { return chamadas.criarEncontro(this.pg, n); }
-  apagarEncontro(id: string): Promise<void> { return chamadas.apagarEncontro(this.pg, id, true); }
-  restaurarEncontro(id: string): Promise<void> { return chamadas.apagarEncontro(this.pg, id, false); }
+
+  // ---------- Cronograma ----------
+  cronograma(grupo: SlugGrupo, ano: number): Promise<DataDoCronograma[]> { return datas.cronograma(this.pg, grupo, ano); }
+  salvarData(n: NovaData, id?: string): Promise<string> { return datas.salvarData(this.pg, n, id); }
+  apagarData(id: string): Promise<void> { return datas.apagarData(this.pg, id, true); }
+  restaurarData(id: string): Promise<void> { return datas.apagarData(this.pg, id, false); }
 
   // ---------- Saída e faltas ----------
   marcarSaida(pessoaId: string, grupo: SlugGrupo, ano: number, s: Saida): Promise<void> { return faltas.situacaoNaTurma(this.pg, pessoaId, grupo, ano, s); }

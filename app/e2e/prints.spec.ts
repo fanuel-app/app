@@ -40,6 +40,9 @@ async function destacar(...alvos: Locator[]) {
   }
 }
 
+/** Esconde o aviso de "Desfazer", que cobre o recorte. */
+const semAviso = (page: Page) => page.evaluate(() => document.querySelectorAll<HTMLElement>('.aviso-flutuante').forEach((el) => { el.style.display = 'none'; }));
+
 /** O cartão (ou formulário) mais próximo que contém um texto. */
 function cartaoCom(page: Page, texto: string | RegExp) {
   return page.getByText(texto).first().locator('xpath=ancestor-or-self::*[contains(concat(" ", @class, " "), " cartao ") or self::form or self::section][1]');
@@ -84,7 +87,7 @@ test('prints do manual', async ({ page }) => {
     sessionStorage.setItem('fanuel.avisoDemoFechado', '1');
     document.addEventListener('DOMContentLoaded', () => {
       const s = document.createElement('style');
-      s.textContent = '.app-inferior { display: none !important; } .app-so-celular, .chamada__rodape, .carometro__indice { position: static !important; box-shadow: none !important; } * { transition: none !important; animation: none !important; caret-color: transparent !important; }';
+      s.textContent = '.app-inferior { display: none !important; } .app-so-celular, .chamada__rodape, .carometro__indice, .equipe__barra { position: static !important; box-shadow: none !important; } * { transition: none !important; animation: none !important; caret-color: transparent !important; }';
       document.head.appendChild(s);
     });
   });
@@ -107,7 +110,7 @@ test('prints do manual', async ({ page }) => {
   // ---------- Como cadastrar ou editar uma ficha ----------
   await abrir(page, '/g/crisma/pessoas');
   await destacar(page.getByRole('link', { name: 'Nova pessoa' }));
-  await recorte(page, 'cadastrar-ou-editar-ficha-1', page.getByRole('heading', { name: 'Pessoas', level: 1 }), page.getByRole('link', { name: 'Nova pessoa' }));
+  await recorte(page, 'cadastrar-ou-editar-ficha-1', page.getByRole('heading', { name: 'Participantes', level: 1 }), page.getByRole('link', { name: 'Nova pessoa' }));
   await abrir(page, '/g/crisma/pessoas/nova');
   await page.getByLabel('Nome completo').first().fill('Lívia Andrade Rocha');
   await page.getByLabel('Como gosta de ser chamado').fill('Lili');
@@ -131,8 +134,9 @@ test('prints do manual', async ({ page }) => {
 
   // ---------- Como conferir repetidas e irmãos ----------
   await abrir(page, '/g/crisma/pessoas');
+  await page.getByRole('button', { name: 'Mais opções' }).click();
   await destacar(page.getByRole('link', { name: 'Repetidas e irmãos' }));
-  await recorte(page, 'repetidas-e-irmaos-1', page.getByRole('heading', { name: 'Pessoas', level: 1 }), page.getByRole('link', { name: 'Repetidas e irmãos' }));
+  await recorte(page, 'repetidas-e-irmaos-1', page.getByRole('heading', { name: 'Participantes', level: 1 }), page.getByRole('link', { name: 'Repetidas e irmãos' }));
   await abrir(page, '/g/crisma/pessoas/conferir');
   const familia = page.getByRole('button', { name: 'Confirmar irmãos' }).first();
   await destacar(familia);
@@ -140,7 +144,7 @@ test('prints do manual', async ({ page }) => {
 
   // ---------- Como marcar que alguém saiu ----------
   await abrir(page, '/g/crisma/pessoas');
-  await page.locator('.lista-pessoas a').filter({ hasText: 'Crismando' }).nth(3).click(); // alguém da turma
+  await page.locator('.lista-pessoas a').nth(3).click();
   await pronta(page);
   // Marcar que saiu fica na parte "Crisma 2026" da ficha, que abre com um toque.
   const secao = page.locator('details.ficha-secao', { hasText: 'Crisma 2026' });
@@ -160,9 +164,9 @@ test('prints do manual', async ({ page }) => {
   await voltar.click();
 
   // ---------- Como ver o carômetro ----------
-  await abrir(page, '/g/crisma/carometro');
+  await abrir(page, '/g/crisma/pessoas?ver=fotos');
   await page.getByRole('button', { name: 'Buscar e filtrar' }).click();
-  await recorte(page, 'ver-o-carometro-1', page.locator('.filtros-caixa__barra'), cartaoCom(page, 'Quem aparece'));
+  await recorte(page, 'ver-o-carometro-1', page.locator('.filtros-caixa__barra'), cartaoCom(page, 'Separar fotos por'));
   await recorte(page, 'ver-o-carometro-2', page.locator('.carometro__indice'), page.locator('.carometro__cartao').nth(5));
 
   // ---------- Como importar uma planilha ----------
@@ -233,7 +237,7 @@ test('prints do manual', async ({ page }) => {
   await recorte(page, 'fazer-a-chamada-6', page.locator('.chamada__divisoes'), page.locator('.chamada__progresso'));
 
   // ---------- Como acompanhar as faltas ----------
-  await abrir(page, '/g/crisma/faltas');
+  await abrir(page, '/g/crisma/chamada/faltas');
   const faixa = page.locator('.faixas__item').nth(1);
   await faixa.click();
   await pronta(page);
@@ -249,30 +253,24 @@ test('prints do manual', async ({ page }) => {
   await destacar(page.getByRole('button', { name: 'Salvar contato' }));
   await recortar(page, 'acompanhar-faltas-3', [page.locator('.faltas__form')], 760);
 
-  // ---------- Como acompanhar os meus crismandos ----------
+  // ---------- Como distribuir os crismandos entre a secretaria ----------
   // Nos dados fictícios ninguém foi distribuído: divide a primeira casa entre 3 servos.
-  await abrir(page, '/g/crisma/crismandos/distribuir');
+  await abrir(page, '/g/crisma/chamada/faltas/distribuir');
   const casaCruz = page.locator('section.cartao').filter({ has: page.locator('.opcoes') }).first();
   const nomes = (await casaCruz.locator('.opcoes__item').allInnerTexts()).slice(0, 3).map((n) => n.trim());
   for (const n of nomes) await casaCruz.getByRole('button', { name: n, exact: true }).click();
   const dividir = casaCruz.getByRole('button', { name: /^Dividir/ });
   await destacar(dividir);
-  await recorte(page, 'meus-crismandos-3', casaCruz);
+  await recorte(page, 'distribuir-crismandos-1', casaCruz);
   await dividir.click();
   await pronta(page);
-  await recorte(page, 'meus-crismandos-4', casaCruz);
-  await abrir(page, '/g/crisma/crismandos');
-  await page.locator('#quem-sou').selectOption({ label: nomes[0] });
-  await pronta(page);
-  await recorte(page, 'meus-crismandos-1', cartaoCom(page, 'Quem é você?'), page.locator('.grade-numeros').first());
-  await recorte(page, 'meus-crismandos-2', page.locator('.lista-servos').first().locator('li').first(), page.locator('.lista-servos').first().locator('li').nth(3));
+  await semAviso(page);
+  await recorte(page, 'distribuir-crismandos-2', casaCruz);
 
   // ---------- Como ver o painel ----------
   await abrir(page, '/g/crisma/painel');
-  await page.locator('#painel-divisao').selectOption({ index: 1 });
-  await pronta(page);
-  await recorte(page, 'ver-o-painel-1', page.locator('label[for=painel-divisao]'), page.locator('.grade-numeros').first());
-  await page.locator('#painel-divisao').selectOption({ index: 0 });
+  await recorte(page, 'ver-o-painel-1', page.getByRole('button', { name: 'Fechar painel' }), cartaoCom(page, 'Meninas e meninos'));
+  await page.getByRole('button', { name: 'Presença', exact: true }).click();
   const colunas = page.locator('.colunas-g').first();
   await colunas.scrollIntoViewIfNeeded();
   await colunas.locator('.colunas-g__col').nth(4).click();
@@ -283,7 +281,7 @@ test('prints do manual', async ({ page }) => {
   await tabela.locator('summary').click();
   const faltam = page.locator('details', { hasText: 'Ver quem falta' }).first();
   await faltam.locator('summary').click();
-  await recorte(page, 'ver-o-painel-4', cartaoCom(page, 'Quem fez os retiros'));
+  await recorte(page, 'ver-o-painel-4', cartaoCom(page, 'Presença nos retiros'));
 
   // ---------- Como conferir as inscrições ----------
   await abrir(page, '/g/crisma/inscricoes');
@@ -409,7 +407,7 @@ test('prints do manual', async ({ page }) => {
   await recorte(page, 'montar-a-equipe-2', page.getByRole('heading', { name: 'Trazer a equipe de 2026' }), page.locator('.equipe__lista li').nth(3));
   await confirmarTrazer.click();
   await pronta(page);
-  await page.getByRole('button', { name: 'Adicionar pessoas' }).click();
+  await page.getByRole('button', { name: 'Adicionar', exact: true }).click();
   await page.getByLabel('Buscar pelo nome').fill('mar');
   await page.waitForTimeout(800);
   await page.locator('[aria-label="Pessoas encontradas"] input').first().check();
@@ -421,12 +419,30 @@ test('prints do manual', async ({ page }) => {
   const semMinisterio = page.locator('section[aria-label="Sem ministério"]');
   await semMinisterio.locator('input[type=checkbox]').first().check();
   await semMinisterio.locator('input[type=checkbox]').nth(1).check();
-  await page.evaluate(() => document.querySelectorAll<HTMLElement>('.aviso-flutuante').forEach((el) => { el.style.display = 'none'; })); // o aviso de "Desfazer" cobre o recorte
+  await semAviso(page);
   await destacar(page.getByLabel('Mudar de ministério'));
   await recorte(page, 'montar-a-equipe-4', page.locator('.equipe__barra'), semMinisterio);
   await page.getByRole('button', { name: 'Limpar escolha' }).click();
+  await page.getByRole('button', { name: 'Mais opções' }).click();
   await page.getByRole('button', { name: 'Ministérios do grupo' }).click();
   await page.getByRole('button', { name: 'Mais opções: Braço' }).click();
+  await semAviso(page);
   await destacar(page.getByRole('button', { name: 'Mais opções: Braço' }));
   await recorte(page, 'montar-a-equipe-5', page.getByRole('heading', { name: 'Ministérios em uso' }), page.locator('.equipe__opcoes'));
+
+  // ---------- Como usar o cronograma ----------
+  await abrir(page, '/g/goff/cronograma', COORD_GOFF);
+  await page.getByLabel('Ano', { exact: true }).selectOption('2026');
+  await pronta(page);
+  const datas = page.locator('.lista-servos li');
+  await destacar(page.locator('.cronograma__proxima'));
+  await recorte(page, 'usar-o-cronograma-1', page.locator('.cronograma__proxima'), datas.nth(1));
+  await datas.first().getByRole('button').click();
+  await page.getByLabel('Tema (opcional)').fill('A oração na rotina');
+  await page.getByLabel('Quem vai conduzir (opcional)').fill('João Exemplo');
+  await destacar(page.getByRole('button', { name: 'Salvar data' }));
+  await recortar(page, 'usar-o-cronograma-2', [page.locator('form').filter({ has: page.getByRole('button', { name: 'Salvar data' }) })], 760);
+  await page.getByRole('button', { name: 'Não vai ter encontro' }).click();
+  await destacar(page.getByRole('button', { name: 'Salvar data' }));
+  await recorte(page, 'usar-o-cronograma-3', page.locator('form').filter({ has: page.getByRole('button', { name: 'Salvar data' }) }));
 });

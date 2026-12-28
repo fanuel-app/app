@@ -1,0 +1,11 @@
+/* Início do grupo: tudo à vista com pouca rolagem. */
+.cartao.inicio__encontro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.inicio__encontro p { margin: 0; }
+/* O texto abre o Cronograma; o botão da chamada continua à parte. */
+.inicio__data { flex: 1 1 240px; color: inherit; text-decoration: none; }
+.inicio .inicio__tema { margin: var(--space-1) 0 0; }
+/* A faixa inteira leva para a conferência. */
+.inicio__conferir { display: block; color: inherit; text-decoration: none; }
+.inicio__conferir .fnl-aviso { align-items: center; flex-wrap: nowrap; max-width: none; }
+.inicio .fnl-kpi { gap: 0; padding: var(--space-3); }
+.inicio .fnl-kpi__valor { font-size: 28px; line-height: 36px; }

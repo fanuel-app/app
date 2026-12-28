@@ -66,6 +66,6 @@ O app não manda nada sozinho.
 
 ## Problemas comuns
 
-- **Não acho a pessoa em Pessoas.** Quem está esperando ainda não tem ficha. Procure em **Inscrições**.
+- **Não acho a pessoa em Participantes.** Quem está esperando ainda não tem ficha. Procure em **Inscrições**.
 - **Não aparece o botão Aceitar como exceção.** Antes, diga se é a mesma pessoa.
 - **Corrigi aqui, preciso mexer na planilha?** Não. A planilha não muda, e a correção não se perde.

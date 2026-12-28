@@ -1,14 +1,21 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { baixarArquivo } from '../../core/arquivos';
+import { hojeIso } from '../../core/datas';
+import { gerarCsv } from '../../core/importacao/planilha';
+import { buscaCombina, normalizar } from '../../core/importacao/texto';
 import { useAvisoTemporario } from '../../design-system/avisoTemporario';
-import { Aviso, AvisoDesfazer, Botao, CartaoNumero, EstadoVazio } from '../../design-system/componentes';
+import { Aviso, AvisoDesfazer, Botao, CampoBusca, Carregando, ChaveVista, EstadoVazio, Filtros, MaisOpcoes, Seletor } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { textoDoErro } from '../../core/erros';
-import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import { NomeDaPessoa } from '../../core/layout/NomeDaPessoa';
-import { podeEditarEquipe } from '../../core/permissoes/perfis';
-import { NOME_PAPEL, nomeDoGrupo, type EquipeDoGrupo, type LinhaEquipe, type PapelEquipe, type SlugGrupo } from '../../core/dados/tipos';
+import { podeEditarEquipe, podeEditarPessoas, podeVerContatos } from '../../core/permissoes/perfis';
+import { NOME_PAPEL, type EquipeDoGrupo, type LinhaEquipe, type PapelEquipe, type SlugGrupo } from '../../core/dados/tipos';
 import { plural } from '../../core/plural';
+import { GradeFotos, OpcoesDeFoto } from '../carometro/GradeFotos';
+import { nomeRecorte, secoes as secoesDeFotos } from '../carometro/regras';
+import { useFotos } from '../carometro/useFotos';
+import { formatarTelefone } from '../pessoas/formato';
 import { AdicionarPessoas } from './AdicionarPessoas';
 import { MinisteriosDoGrupo } from './MinisteriosDoGrupo';
 import { TrazerEquipe } from './TrazerEquipe';
@@ -16,7 +23,7 @@ import { PAPEIS_ESCOLHA, resumo, secoes, type Executar } from './regras';
 import './equipe.css';
 
 type Modo = 'lista' | 'adicionar' | 'trazer' | 'ministerios';
-/** Equipe do grupo no ano, por ministério. Núcleo: a coordenação geral do grupo e a do Fanuel montam; as demais coordenações gerais só veem. */
+/** Aba Servos: a equipe do grupo no ano, por ministério, em lista ou em fotos. A coordenação geral do grupo e a do Fanuel montam; as demais coordenações gerais e a Acolhida só veem. */
 export function Equipe({ grupo }: { grupo: SlugGrupo }) {
   const { dados, versao, ano, perfil, atualizarEstado } = useApp();
   const pode = !!perfil && podeEditarEquipe(perfil, grupo);
@@ -25,8 +32,11 @@ export function Equipe({ grupo }: { grupo: SlugGrupo }) {
   const [marcados, setMarcados] = useState<string[]>([]);
   const [feito, setFeito] = useAvisoTemporario<{ texto: string; antes: LinhaEquipe[] }>();
   const [erro, setErro] = useState<string | null>(null);
+  const [busca, setBusca] = useState('');
+  const [ministerio, setMinisterio] = useState('todos');
+  const v = useFotos(grupo);
   useEffect(() => { dados.equipeDoGrupo(grupo, ano).then((e) => { setEq(e); setErro(null); }, () => setErro('Não consegui abrir a equipe. Recarregue a página.')); }, [dados, grupo, ano, versao]);
-  useEffect(() => { setMarcados([]); setModo('lista'); }, [grupo, ano]);
+  useEffect(() => { setMarcados([]); setModo('lista'); setBusca(''); setMinisterio('todos'); }, [grupo, ano]);
 
   const executar: Executar = useCallback(async (acao, texto) => {
     setErro(null);
@@ -38,10 +48,13 @@ export function Equipe({ grupo }: { grupo: SlugGrupo }) {
     } catch (e) { setErro(textoDoErro(e)); return false; }
   }, [atualizarEstado, setFeito]);
 
-  const lista = useMemo(() => (eq ? secoes(eq) : []), [eq]);
+  const filtrando = !!busca.trim() || ministerio !== 'todos';
+  const visiveis = useMemo(() => (eq?.membros ?? []).filter((m) => (ministerio === 'todos' || (m.ministerioId ?? 'sem') === ministerio) && buscaCombina(busca, normalizar(m.nome))), [eq, busca, ministerio]);
+  // Com filtro, os ministérios sem ninguém somem.
+  const lista = useMemo(() => (eq ? secoes({ ...eq, membros: visiveis }).filter((s) => !filtrando || s.membros.length > 0) : []), [eq, visiveis, filtrando]);
   if (erro && !eq) return <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>;
   if (!eq) return <p className="carregando">Carregando…</p>;
-  const n = resumo(eq);
+  const n = resumo({ ...eq, membros: visiveis });
   const nomeMin = (id: string | null) => eq.ministerios.find((m) => m.id === id)?.nome ?? 'Sem ministério';
   const voltar = () => { setModo('lista'); setMarcados([]); };
 
@@ -66,13 +79,33 @@ export function Equipe({ grupo }: { grupo: SlugGrupo }) {
     if (await executar(() => dados.tirarDaEquipe(grupo, ano, pessoasMarcadas), `${plural(pessoasMarcadas.length, 'pessoa saiu', 'pessoas saíram')} da equipe de ${ano}`)) setMarcados([]);
   };
 
+  // Fotos: as mesmas pessoas da lista, cada uma só nos ministérios que o filtro deixou.
+  const ondeServe = new Map<string, string[]>();
+  for (const m of visiveis) ondeServe.set(m.pessoaId, [...(ondeServe.get(m.pessoaId) ?? []), ...(m.ministerioId ? [nomeMin(m.ministerioId)] : [])]);
+  const cartoes = (v.pessoas ?? []).flatMap((p) => { const ministerios = ondeServe.get(p.id); return ministerios ? [{ ...p, ministerios }] : []; });
+  const comFoto = cartoes.filter((p) => p.fotoDriveId).length;
+  const ajustaFotos = !!perfil && podeEditarPessoas(perfil, grupo) && comFoto > 0;
+  const modoAjuste = v.fotos && v.ajustando && ajustaFotos;
+
+  const baixar = async () => {
+    const contatos = !!perfil && podeVerContatos(perfil);
+    try {
+      const telefones = new Map(contatos ? (await dados.pessoasDoGrupo(grupo, ano)).map((p) => [p.id, p.telefone]) : []);
+      const linhas = [...ondeServe].map(([id, ministerios]) => {
+        const dela = visiveis.filter((m) => m.pessoaId === id);
+        return [dela[0].nome, dela[0].idade, ministerios.join(', ') || 'Sem ministério', [...new Set(dela.map((m) => NOME_PAPEL[m.papel]))].join(', '), ...(contatos ? [formatarTelefone(telefones.get(id) ?? null)] : [])];
+      }).sort((a, b) => String(a[0]).localeCompare(String(b[0]), 'pt-BR'));
+      baixarArquivo(`servos-${grupo}-${ano}-${hojeIso()}.csv`, gerarCsv(['Nome', 'Idade', 'Ministério', 'Papel', ...(contatos ? ['Celular'] : [])], linhas), 'text/csv;charset=utf-8');
+    } catch (e) { setErro(textoDoErro(e)); }
+  };
+
   const toast = feito && <AvisoDesfazer feito={feito} mudar={setFeito} titulo={feito.texto} desfazer={async () => { await dados.desfazerEquipe(feito.antes); await atualizarEstado(); }} />;
   const aviso = erro && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>;
 
   if (modo !== 'lista') {
     return (
       <div className="tela">
-        <button type="button" className="voltar" onClick={voltar}><Icone nome="voltar" />Equipe de {nomeDoGrupo(grupo)}</button>
+        <button type="button" className="voltar" onClick={voltar}><Icone nome="voltar" />Servos</button>
         {aviso}
         {modo === 'adicionar' && <AdicionarPessoas grupo={grupo} ano={ano} equipe={eq} executar={executar} aoTerminar={voltar} />}
         {modo === 'trazer' && <TrazerEquipe grupo={grupo} ano={ano} equipe={eq} executar={executar} aoTerminar={voltar} />}
@@ -83,28 +116,38 @@ export function Equipe({ grupo }: { grupo: SlugGrupo }) {
   }
 
   return (
-    <div className="tela">
-      <CabecalhoPagina titulo="Equipe">
-        {pode ? `Os servos de ${nomeDoGrupo(grupo)} em ${ano}, por ministério. Monte a equipe, distribua quem ainda está sem ministério e cuide dos ministérios.`
-          : `Os servos de ${nomeDoGrupo(grupo)} em ${ano}, por ministério. Quem monta a equipe é a coordenação geral deste grupo e a do Fanuel.`}
-      </CabecalhoPagina>
+    <div className={v.fotos ? 'tela carometro' : 'tela'}>
+      <div className="pessoas-topo">
+        <h1 className="titulo-1" style={{ margin: 0 }}>Servos</h1>
+        {pode && eq.membros.length > 0 && <Botao icone="mais" onClick={() => setModo('adicionar')}>Adicionar</Botao>}
+      </div>
       {aviso}
 
-      {pode && (
-        <div className="linha-botoes equipe__acoes">
-          {eq.membros.length > 0 && <Botao icone="mais" onClick={() => setModo('adicionar')}>Adicionar pessoas</Botao>}
-          <Botao variante={eq.membros.length > 0 ? 'secundario' : 'discreto'} onClick={() => setModo('ministerios')}>Ministérios do grupo</Botao>
-        </div>
+      {eq.membros.length > 0 && (
+        <Filtros acao={<ChaveVista rotulo="Jeito de ver" opcoes={[['lista', 'Lista'], ['fotos', 'Fotos']]} valor={v.fotos ? 'fotos' : 'lista'} aoMudar={v.verComo} />}
+          resumo={[busca.trim() && `busca “${busca.trim()}”`, ministerio !== 'todos' && nomeMin(ministerio)]} aoLimpar={filtrando ? () => { setBusca(''); setMinisterio('todos'); } : undefined}>
+          <CampoBusca id="busca-servo" valor={busca} aoMudar={setBusca} exemplo="Ex.: Ana Souza" />
+          <Seletor id="servos-ministerio" rotulo="Ministério" valor={ministerio} aoMudar={setMinisterio}
+            opcoes={[['todos', 'Todos'], ['sem', 'Sem ministério'], ...eq.ministerios.filter((m) => !m.encerrado).map((m) => [m.id, m.nome] as [string, string])]} />
+        </Filtros>
       )}
 
-      <section className="grade-numeros" aria-label="Resumo">
-        <CartaoNumero rotulo="Servos" valor={String(n.servos)} contexto={`na equipe de ${ano}`} />
-        <CartaoNumero rotulo="Ministérios" valor={String(n.ministerios)} contexto="do grupo" />
-        <CartaoNumero rotulo="Sem ministério" valor={String(n.semMinisterio)} contexto={n.semMinisterio ? 'esperando distribuição' : 'todos distribuídos'} alerta={n.semMinisterio > 0} />
-      </section>
+      {(eq.membros.length > 0 || pode) && (
+        <div className="pessoas-contagem">
+          <p className="apoio" role="status">{eq.membros.length > 0 && <><strong>{n.servos}</strong> {n.servos === 1 ? 'servo' : 'servos'}{n.semMinisterio > 0 && ministerio !== 'sem' && `, ${n.semMinisterio} sem ministério`}</>}</p>
+          {modoAjuste ? <Botao variante="secundario" onClick={() => v.setAjustando(false)}>Terminar ajustes</Botao> : (pode || visiveis.length > 0) && (
+            <MaisOpcoes>
+              {v.fotos && cartoes.length > 0 && <OpcoesDeFoto v={v} podeAjustar={ajustaFotos} />}
+              {visiveis.length > 0 && <button type="button" onClick={baixar}><Icone nome="baixar" />Baixar planilha</button>}
+              {pode && <button type="button" onClick={() => setModo('ministerios')}><Icone nome="cracha" />Ministérios do grupo</button>}
+            </MaisOpcoes>
+          )}
+        </div>
+      )}
+      {v.preparando && <p className="apoio nao-imprimir" role="status">Preparando as fotos…</p>}
 
       {eq.membros.length === 0 ? (
-        <EstadoVazio icone="cracha" titulo={`A equipe de ${ano} ainda está vazia`}
+        <EstadoVazio icone="cruz" titulo={`A equipe de ${ano} ainda está vazia`}
           acao={pode ? (
             <div className="linha-botoes">
               <Botao onClick={() => setModo('trazer')}>Trazer a equipe de {ano - 1}</Botao>
@@ -113,6 +156,11 @@ export function Equipe({ grupo }: { grupo: SlugGrupo }) {
           ) : undefined}>
           {pode ? `Comece trazendo quem serviu em ${ano - 1} ou escolha as pessoas uma a uma.` : 'Quando a coordenação montar a equipe, ela aparece aqui.'}
         </EstadoVazio>
+      ) : visiveis.length === 0 ? (
+        <EstadoVazio icone="busca" titulo="Ninguém encontrado">Confira o nome ou tire o filtro.</EstadoVazio>
+      ) : v.fotos ? (v.pessoas
+        ? <GradeFotos grupo={grupo} ano={ano} lista={secoesDeFotos(cartoes, 'ministerio')} recorte={['Servos', ministerio === 'todos' ? nomeRecorte('ministerio') : nomeMin(ministerio)].join(' · ')} ajustando={modoAjuste} voltar={{ para: `/g/${grupo}/equipe?ver=fotos`, rotulo: 'Servos' }} />
+        : <Carregando falhou={v.falhou} oQue="as fotos" />
       ) : (
         <>
           {pode && marcados.length > 0 && (
@@ -167,7 +215,7 @@ export function Equipe({ grupo }: { grupo: SlugGrupo }) {
 function Pessoa({ grupo, m }: { grupo: SlugGrupo; m: { pessoaId: string; nome: string; idade: number | null; papel: PapelEquipe } }) {
   return (
     <span className="equipe__pessoa">
-      <NomeDaPessoa grupo={grupo} pessoaId={m.pessoaId} nome={m.nome} voltar={{ para: `/g/${grupo}/equipe`, rotulo: 'Equipe' }} />
+      <NomeDaPessoa grupo={grupo} pessoaId={m.pessoaId} nome={m.nome} voltar={{ para: `/g/${grupo}/equipe`, rotulo: 'Servos' }} />
       <span className="fnl-chamada__apoio">{m.idade != null ? `${m.idade} anos` : 'Idade não informada'}{m.papel !== 'servo' ? ` · ${NOME_PAPEL[m.papel]}` : ''}</span>
     </span>
   );

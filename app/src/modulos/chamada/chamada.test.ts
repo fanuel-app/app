@@ -52,21 +52,22 @@ describe('chamada no repositório', () => {
     // desmarcar e marcar de novo aproveita a mesma linha
     await repo.marcarPresencas(dia29.id, [{ pessoaId: d.id, status: 'presente' }]);
     expect((await repo.chamada(dia29.id))!.pessoas.find((p) => p.id === d.id)!.status).toBe('presente');
-    await expect(repo.apagarEncontro(dia29.id)).rejects.toThrow(/já tem chamada/);
+    await expect(repo.apagarData(dia29.id)).rejects.toThrow(/já tem chamada/);
 
     // encontro novo: a falta do dia 29 entra na conta, e as seguidas zeram com presença
-    const novo = { grupo: 'crisma' as const, ano: 2026, data: '2026-12-30', nome: 'Encontro de domingo', formato: 'pregacao' as const };
-    const id = await repo.criarEncontro({ ...novo, conteudo: 'Pregação: Teste' });
+    const novo = { tipo: 'encontro' as const, grupo: 'crisma' as const, ano: 2026, data: '2026-12-30', nome: 'Encontro de domingo', formato: 'pregacao' as const };
+    const id = await repo.salvarData({ ...novo, conteudo: 'Pregação: Teste', pregador: 'Pregador Fictício' });
     const c3 = (await repo.chamada(id))!;
+    expect(c3.pregador).toBe('Pregador Fictício');
     const e = c.pessoas[10];
     const depois = c3.pessoas.find((p) => p.id === e.id)!;
     expect(depois.faltas).toBe(e.faltas + 1);
     expect(depois.seguidas).toBe(e.seguidas + 1);
     expect(c3.pessoas.find((p) => p.id === d.id)!.seguidas).toBe(0);
-    await expect(repo.criarEncontro(novo)).rejects.toThrow(/Já existe/);
-    await repo.apagarEncontro(id);
+    await expect(repo.salvarData(novo)).rejects.toThrow(/Já existe/);
+    await repo.apagarData(id);
     expect(await repo.chamada(id)).toBeNull();
-    await repo.restaurarEncontro(id);
+    await repo.restaurarData(id);
     expect(await repo.chamada(id)).not.toBeNull();
 
     // encontro antigo mostra também quem saiu depois

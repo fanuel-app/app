@@ -218,13 +218,13 @@ export function Salinhas({ grupo, info }: { grupo: SlugGrupo; info: SalinhasDoAn
 
       {(criando ? <section className="cartao">{formNova}</section> : <div className="linha-botoes"><Botao variante="secundario" icone="mais" onClick={() => setCriando(true)}>Nova salinha</Botao></div>)}
       {!info.equipe.length && (
-        <Aviso tipo="info" titulo={`A equipe de ${ano} ainda está vazia`} acao={perfil && podeEditarEquipe(perfil, grupo) ? <Link to={`/g/${grupo}/equipe`} className="fnl-btn fnl-btn--secundario">Abrir a equipe</Link> : undefined}>
+        <Aviso tipo="info" titulo={`A equipe de ${ano} ainda está vazia`} acao={perfil && podeEditarEquipe(perfil, grupo) ? <Link to={`/g/${grupo}/equipe`} className="fnl-btn fnl-btn--secundario">Abrir Servos</Link> : undefined}>
           Os catequistas são escolhidos entre quem está na equipe.
         </Aviso>
       )}
       <div className="linha-botoes">
         <Botao variante="discreto" icone="baixar" onClick={() => window.print()}>Imprimir listas</Botao>
-        <Link to={`/g/${grupo}/carometro`} className="fnl-btn fnl-btn--discreto"><Icone nome="equipe" />Ver no carômetro</Link>
+        <Link to={`/g/${grupo}/pessoas?ver=fotos`} className="fnl-btn fnl-btn--discreto"><Icone nome="equipe" />Ver no carômetro</Link>
       </div>
 
       <div className="salinhas__impressao">

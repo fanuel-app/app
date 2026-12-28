@@ -137,7 +137,7 @@ export function Importar({ grupo }: { grupo: SlugGrupo }) {
 
   return (
     <div className="tela importar" ref={topo}>
-      <Link to=".." relative="path" className="voltar"><Icone nome="voltar" />Pessoas</Link>
+      <Link to=".." relative="path" className="voltar"><Icone nome="voltar" />Participantes</Link>
       <CabecalhoPagina titulo="Importar planilha">
         Respostas de um formulário de inscrição {doGrupo(grupo)}: no grupo, num retiro ou de servos. Tudo acontece neste aparelho: a planilha não é enviada para lugar nenhum.
       </CabecalhoPagina>
@@ -182,7 +182,7 @@ export function Importar({ grupo }: { grupo: SlugGrupo }) {
           </section>
           <section className="cartao">
             <h2 className="titulo-3" style={{ margin: 0 }}>Planilhas de anos anteriores</h2>
-            <p className="apoio">Casas, salinhas, presenças, quem saiu, quem crismou e retiros passados, em planilhas já organizadas (não de formulário).</p>
+            <p className="apoio">Salinhas, presenças, quem saiu, quem crismou e retiros passados, em planilhas já organizadas (não de formulário).</p>
             <Link to="../historico" relative="path" className="fnl-btn fnl-btn--secundario importar__baixar"><Icone nome="upload" />Importar histórico</Link>
           </section>
           <ImportacoesFeitas feitas={feitas} aoDesfazer={desfazer} />

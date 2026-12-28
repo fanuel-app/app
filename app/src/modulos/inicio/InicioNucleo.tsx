@@ -5,7 +5,7 @@ import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { useBusca } from '../../core/useBusca';
 import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
-import { GRUPOS, type ResumoGrupo } from '../../core/dados/tipos';
+import { GRUPOS, soServos, type ResumoGrupo } from '../../core/dados/tipos';
 import { passoDoAno } from '../equipe/regras';
 
 /** Início do Núcleo: todos os grupos lado a lado. */
@@ -67,7 +67,7 @@ export function InicioNucleo() {
               <Link to={`/g/${g.slug}`} className="lista-grupos__item">
                 <EtiquetaGrupo grupo={g.slug}>{g.nome}</EtiquetaGrupo>
                 <span className="lista-grupos__info">
-                  {falhou ? '' : r ? (r.participantesAtivos > 0 ? `${r.participantesAtivos} participantes · ${r.servos} servos` : `${r.servos} servos`) : '…'}
+                  {falhou ? '' : r ? (r.participantesAtivos > 0 && !soServos(g.slug) ? `${r.participantesAtivos} participantes · ${r.servos} servos` : `${r.servos} servos`) : '…'}
                 </span>
                 <Icone nome="seta" className="lista-grupos__seta" />
               </Link>

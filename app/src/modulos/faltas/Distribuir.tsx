@@ -7,7 +7,7 @@ import { useApp } from '../../core/contexto';
 import { NOME_PARTICIPANTE, type Atribuicao, type FaltasPessoa, type PainelFaltas, type ServoSecretaria, type SlugGrupo } from '../../core/dados/tipos';
 import { plural } from '../../core/plural';
 import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
-import { dividir, servosDaLista } from './regras';
+import { dividir, servosDaLista } from './dividir';
 
 /** Divide a turma entre os servos da secretaria, uma casa de cada vez. */
 export function Distribuir({ grupo }: { grupo: SlugGrupo }) {
@@ -19,7 +19,7 @@ export function Distribuir({ grupo }: { grupo: SlugGrupo }) {
   const carregar = useCallback(() => Promise.all([dados.faltas(grupo, ano), dados.secretaria(grupo, ano)]).then(([p, s]) => { setPainel(p); setServos(s); }, () => setErro('Não consegui abrir esta tela. Recarregue a página.')), [dados, grupo, ano]);
   useEffect(() => { void carregar(); }, [carregar, versao]);
   const nome = NOME_PARTICIPANTE[grupo].varios.toLowerCase();
-  const voltar = <Link to=".." relative="path" className="voltar"><Icone nome="voltar" />Meus {nome}</Link>;
+  const voltar = <Link to=".." relative="path" className="voltar"><Icone nome="voltar" />Faltas</Link>;
   if (erro && !painel) return <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>;
   if (!painel) return <p className="carregando">Carregando…</p>;
   if (!servos.length || !painel.pessoas.length) return <div className="tela">{voltar}<EstadoVazio icone="cracha" titulo="Ainda não dá para distribuir">É preciso ter a turma e a secretaria de {ano} cadastradas.</EstadoVazio></div>;

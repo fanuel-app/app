@@ -8,12 +8,16 @@
 | **Coordenação geral do grupo** (faz parte do **Núcleo**) | 2 ou 3 pessoas por grupo, no ano | Tudo do seu grupo (incluindo convidar, remover e mudar o papel dos servos) **e** as páginas do Núcleo: todos os grupos, Servos (com avaliações) e Filtros prontos. Entra direto no próprio grupo; o Núcleo fica no menu |
 | **Coordenação geral do Fanuel** (faz parte do **Núcleo**) | Quem coordena o Fanuel inteiro, sem um grupo específico | As páginas do Núcleo e todos os grupos. Entra direto no Núcleo |
 | **Coordenação de outros ministérios** (ex.: células): **a confirmar** se vai ter acesso | Quem coordena um ministério | No desenho atual: ver o grupo, sem contatos, e fazer o orçamento do ministério. Não aparece na escolha de perfil do protótipo, menos a Acolhida da Crisma (salinhas) |
-| **Secretaria** | Servos da secretaria do grupo (todos ou só a coordenação dela: a confirmar) | Pessoas, contatos, importação e retiros do próprio grupo. **Não vê a aba Equipe.** Na Crisma, também chamada, faltas, meus crismandos, painel e inscrições |
+| **Secretaria** | Coordenação e servos da secretaria do grupo. Os dois veem o mesmo, menos **Distribuir** (só a coordenação) e **Orçamento** (só a coordenação) | Participantes, contatos, importação e retiros do próprio grupo. **Não vê a aba Servos.** Na Crisma, também chamada, faltas, painel e inscrições |
 | **Manutenção técnica** | Quem mantém o sistema | Ver a saúde técnica (tamanho do banco, backups, erros). Não é um cargo do grupo |
 
-**Equipe e ministérios (aba Equipe):** o Núcleo vê a equipe de todos os grupos. Montar a equipe (trazer o ano anterior, adicionar, distribuir, mudar papel, tirar) e cuidar dos ministérios (criar, renomear, encerrar): coordenação geral do próprio grupo e coordenação geral do Fanuel. A secretaria e as outras coordenações não veem a aba. Em **Núcleo › Montar a equipe** (todos os grupos), o Núcleo vê tudo e cada um põe pessoas só nas equipes em que pode mexer; **Começar o ano** abre o ano para todos os grupos.
+**Servos (aba Servos: equipe e ministérios):** o Núcleo vê os servos de todos os grupos, e a Acolhida vê os do próprio grupo, sem mudar nada e sem o celular. Montar a equipe (trazer o ano anterior, adicionar, distribuir, mudar papel, tirar) e cuidar dos ministérios (criar, renomear, encerrar): coordenação geral do próprio grupo e coordenação geral do Fanuel. A secretaria e as outras coordenações de ministério não veem a aba. Em **Núcleo › Montar a equipe** (todos os grupos), o Núcleo vê tudo e cada um põe pessoas só nas equipes em que pode mexer; **Começar o ano** abre o ano para todos os grupos.
 
-**Servo não é um perfil de acesso.** Quem serve aparece na equipe, no histórico e nas avaliações, mas só a secretaria e as coordenações entram no app.
+**Servo de outro ministério não é um perfil de acesso.** Quem serve aparece na equipe, no histórico e nas avaliações, mas só as coordenações e a secretaria entram no app.
+
+**Cronograma** (Persê, Crisma, Goff e Master): todos do grupo veem. Criar, mudar e apagar datas: coordenação geral do próprio grupo e coordenação geral do Fanuel. A secretaria só vê; se faltar um encontro para a chamada, ela pede para a coordenação.
+
+**Inter e Acorda:** por enquanto, só a aba Servos, para as coordenações gerais. As outras telas desses grupos ainda serão pensadas.
 
 **Retiros:** todos os perfis têm a aba Retiros do seu grupo. O que cada nível vê e faz dentro dela será detalhado (a definir com a coordenação).
 
@@ -23,15 +27,17 @@
 
 **Filtros (histórico de todos os grupos):** Núcleo. Mostram nome, idade, ano do Crisma e onde a pessoa serve; abrem a ficha. **Copiar nomes e celulares** e **Baixar planilha** levam o celular (o Núcleo já vê os contatos). Os filtros criados pelo Núcleo valem para todo o Núcleo: qualquer coordenação geral cria, muda e apaga (com Desfazer).
 
-**Pessoas:** todos do grupo veem a lista e a ficha. Celular, endereço, CPF, sacramentos, contatos dos responsáveis, observações e respostas da inscrição: coordenações gerais e secretaria (a Acolhida também lê as observações, ver **Salinhas**). Histórico em todos os grupos: todos os perfis que entram no app. Criar, editar, apagar e importar (inclusive **Importar histórico**): todas as coordenações gerais (o Núcleo), em qualquer grupo, e a secretaria do grupo. **Marcar que saiu** (e **Voltar para a turma**): só a secretaria da Crisma, na ficha de quem é crismando no ano; a coordenação geral do grupo e a do Fanuel veem o aviso de quem saiu, sem os botões.
+**Participantes:** todos do grupo veem a lista e a ficha. A lista não mostra os servos. Celular, endereço, CPF, sacramentos, contatos dos responsáveis, observações e respostas da inscrição: coordenações gerais e secretaria (a Acolhida também lê as observações, ver **Salinhas**). Histórico em todos os grupos: todos os perfis que entram no app. Criar, editar, apagar e importar (inclusive **Importar histórico**): todas as coordenações gerais (o Núcleo), em qualquer grupo, e a secretaria do grupo. **Marcar que saiu** (e **Voltar para a turma**): só a secretaria da Crisma, na ficha de quem é crismando no ano; a coordenação geral do grupo e a do Fanuel veem o aviso de quem saiu, sem os botões.
 
 **Foto na ficha:** igual ao carômetro. Todos do grupo veem, mas **a foto só aparece para quem tem acesso à pasta de fotos no Drive**; para os outros, aparecem as iniciais. Colocar, trocar, remover ou ajustar o enquadramento: quem pode editar a ficha.
 
 **Repetidas e irmãos:** quem edita as pessoas do grupo. A comparação usa as fichas de todos os grupos. Os irmãos na ficha aparecem para quem vê contatos.
 
-**Carômetro:** todos do grupo veem a página do grupo, com nome e apelido. O Núcleo também vê o carômetro do resultado de **Filtros**, com pessoas de todos os grupos. **A foto só aparece para quem tem acesso à pasta de fotos no Drive**; para os outros, aparece a inicial. Quem dá acesso às fotos é o dono da pasta, no Drive.
+**Carômetro (Fotos):** o dos participantes, todos do grupo veem, com nome e apelido; o dos servos, quem vê a aba **Servos**. O Núcleo também vê o carômetro do resultado de **Filtros**, com pessoas de todos os grupos. **A foto só aparece para quem tem acesso à pasta de fotos no Drive**; para os outros, aparece a inicial. Quem dá acesso às fotos é o dono da pasta, no Drive.
 
-**Faltas, contatos com a família e motivo da saída:** secretaria e coordenação geral do grupo, e coordenação geral do Fanuel. Na lista de Pessoas, o motivo da saída aparece para quem vê contatos.
+**Chamada** (fazer a chamada, faltas, contatos com a família): só a secretaria da Crisma. **Distribuir os crismandos** entre a secretaria e trocar quem acompanha alguém: só a coordenação da secretaria. As coordenações gerais veem os números no **Início** e no painel.
+
+**Motivo da saída:** secretaria e coordenação geral do grupo, e coordenação geral do Fanuel. Em Participantes, o motivo da saída aparece para quem vê contatos.
 
 **Painel da turma:** secretaria e coordenação geral do grupo, e coordenação geral do Fanuel.
 

@@ -4,7 +4,7 @@ perfis: [coord_ministerio]
 grupos: [crisma]
 telas: [/g/:grupo/chamada, /g/:grupo/chamada/:evento]
 video: "não tem"
-atualizado_em: 2026-11-29
+atualizado_em: 2026-12-28
 ---
 
 # Como fazer a chamada
@@ -15,7 +15,7 @@ atualizado_em: 2026-11-29
 
 ## Passo a passo
 
-1. Abra **Chamada** e toque em **Fazer chamada**. Se o encontro de hoje não aparece, toque em **Novo encontro**.
+1. Abra **Chamada** e toque em **Fazer chamada**. Se o encontro de hoje não aparece, peça para a coordenação conferir o **Cronograma**: o dia pode estar marcado como sem encontro.
 
 ![No início, o encontro de hoje com o botão Fazer chamada](img/fazer-a-chamada-1.jpg)
 
@@ -56,4 +56,4 @@ atualizado_em: 2026-11-29
 |---|---|
 | "Algumas marcas ainda não foram gravadas" | Não feche a tela e toque em **Tentar de novo** |
 | "A chamada abre no dia do encontro" | Espere o dia, ou confira se abriu o encontro certo |
-| "Ninguém na turma ainda" | Cadastre ou importe a turma em **Pessoas** |
+| "Ninguém na turma ainda" | Cadastre ou importe a turma em **Participantes** |

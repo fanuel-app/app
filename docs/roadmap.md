@@ -183,7 +183,7 @@ Toda tabela tem `id uuid`, `created_at`, `updated_at`, `deleted_at` e `updated_b
   - Quem conduz são servos desse ministério. A coordenação de células é `coord_ministerio`.
   - Os participantes ficam em `celula_membros`.
   - Quem conduz vê só a própria célula. A coordenação de células vê todas as células do grupo.
-- **eventos:** `encontro`, `retiro`, `acao`, `celebracao`, por grupo/ano, com data, local e vagas.
+- **eventos:** `encontro`, `retiro`, `acao`, `celebracao`, `reuniao`, `sem_encontro`, por grupo/ano, com data, local e vagas.
 - **participacoes:** pessoa × evento × (`participante` | `servo`), com função e status de inscrição/pagamento.
 - **presencas:** pessoa × encontro × (`presente`, `falta`, `justificada`).
 - **crisma_matriculas:** pessoa × ano × status (`ativo`, `desistente`, `intercambio`, `crismado`), data de saída e motivo.
@@ -247,7 +247,7 @@ O histórico completo da pessoa, entre todos os grupos, fica visível só para a
 - Exportar para CSV/XLSX e "Exportar/Importar tudo".
 - **Entregável:** planilhas reais da Crisma importadas localmente para a demonstração.
 
-**P2: Crisma**: chamada, marcar que saiu, faixas de faltas, Meus crismandos e painel construídos em 2026-11-29; faltam celebração e os demais itens.
+**P2: Crisma**: chamada, marcar que saiu, faixas de faltas e painel construídos em 2026-11-29 (Meus crismandos também, mas saiu do app por enquanto em 2026-12-28: o controle fica em Chamada › Faltas); faltam celebração e os demais itens.
 - Turma do ano e cronograma de encontros e de catequese.
 - **Chamada no celular, por casa** (a divisão é configurável): um toque marca presença, com busca e "marcar todos".
 - Status desistente/intercâmbio, com data e motivo.
@@ -331,6 +331,14 @@ O histórico completo da pessoa, entre todos os grupos, fica visível só para a
   - inscrições importadas (já existe: importar ou conectar a planilha do retiro, com o modelo de formulário de retiro), vagas, lista de espera e pagamento simples;
   - equipe do retiro e participação da Inter;
   - check-in no celular.
+  - **pedidos da coordenação da Crisma (2026-12-28), ainda sem desenho aprovado.** Tocar num retiro abre a página dele, com partes que mudam conforme o perfil:
+    - **equipe:** coordenação geral, coordenação da secretaria e Acolhida; servos convidados (de fora do grupo) separados por função; escalas de limpeza e de intercessão;
+    - **famílias:** separar os participantes em famílias;
+    - **cronograma do retiro**, com um ou mais dias (o Goff tem um retiro de 4 dias por ano, que começa na quinta à noite);
+    - **credenciamento:** exportar para uma planilha e trazer de volta a planilha preenchida;
+    - **orçamento** de comida e de produtos de limpeza;
+    - **Saco Chorão:** só no Jovens Sarados (2º retiro da Crisma), com organização própria. É configuração do retiro, não do grupo;
+    - **acesso:** por enquanto, coordenação geral, secretaria e Acolhida; as coordenações dos outros ministérios também têm funções na organização e entram depois (a definir);
   - **carômetro para montar a equipe do retiro:** escolher quem serve em qual retiro olhando as fotos (pedido de 2026-12-03). Usa o carômetro de lista escolhida (ADR-0008).
 
 - **C2: Painéis e análises**

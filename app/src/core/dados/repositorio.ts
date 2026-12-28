@@ -1,6 +1,6 @@
 import type {
   Comparacao, TipoConferencia,
-  Atribuicao, FotoAjuste, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, NovoEncontro, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, FiltroSalvo, ModoFiltro, PessoaParecida,
+  Atribuicao, FotoAjuste, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, DataDoCronograma, NovaData, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, FiltroSalvo, ModoFiltro, PessoaParecida,
   ResumoGrupo, ResumoImportacao, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo,
   AlvoInscricao, AnotacaoInscricao, DecisaoInscricao, InscricaoPronta, InscricoesDoAno, NaoAceitaPorIdade, RegraInscricao, VoltaInscricoes,
   CandidatoEquipe, EquipeDoGrupo, LinhaEquipe, NovoMembro, PapelEquipe, PessoaMontagem, PessoaParaEquipe, ResumoEquipe, Grupinho, LugarNaSalinha, AnotacaoSalinha, SalinhasDoAno, VoltaSalinha,
@@ -46,14 +46,14 @@ export interface RepositorioDados {
   // ---------- Pessoas (P1) ----------
   /** Pessoas ligadas ao grupo no ano: turma (crismandos/participantes), equipe e quem foi aos retiros. */
   pessoasDoGrupo(grupo: SlugGrupo, ano: number): Promise<PessoaLista[]>;
-  /** Carômetro do grupo no ano: as mesmas pessoas da lista, com foto, apelido, casa, salinha e célula. */
+  /** Carômetro do grupo no ano: as mesmas pessoas da lista, com foto, apelido, salinha e célula. */
   carometro(grupo: SlugGrupo, ano: number): Promise<PessoaCarometro[]>;
-  /** Carômetro de pessoas escolhidas (ex.: Filtros do Núcleo), com casa, salinha, célula e ministérios de qualquer grupo no ano. */
+  /** Carômetro de pessoas escolhidas (ex.: Filtros do Núcleo), com salinha, célula e ministérios de qualquer grupo no ano. */
   carometroDePessoas(ids: string[], ano: number): Promise<PessoaCarometro[]>;
   /** A ficha completa. `ano` escolhe casa, salinha, célula e presença. Null se não existe ou foi apagada. */
   ficha(pessoaId: string, ano: number, grupo: SlugGrupo): Promise<Ficha | null>;
   /** Cria uma ficha (e põe a pessoa na turma do grupo no ano). Devolve o id. */
-  criarPessoa(dados: PessoaEntrada, grupo: SlugGrupo, ano: number): Promise<string>;
+  criarPessoa(dados: PessoaEntrada, grupo: SlugGrupo, ano: number, como?: 'participante' | 'servo'): Promise<string>;
   atualizarPessoa(pessoaId: string, dados: PessoaEntrada): Promise<void>;
   /** Apaga a ficha (soft delete). `restaurarPessoa` desfaz. */
   /** Enquadramento da foto (zoom e posição). `null` volta à foto como veio. */
@@ -103,10 +103,15 @@ export interface RepositorioDados {
   chamada(eventoId: string): Promise<Chamada | null>;
   /** Grava as marcas. `status: null` tira a marcação. */
   marcarPresencas(eventoId: string, marcas: Marca[]): Promise<void>;
-  criarEncontro(n: NovoEncontro): Promise<string>;
-  /** Só encontro sem chamada. */
-  apagarEncontro(id: string): Promise<void>;
-  restaurarEncontro(id: string): Promise<void>;
+
+  // ---------- Cronograma ----------
+  /** As datas do grupo no ano, da primeira para a última. */
+  cronograma(grupo: SlugGrupo, ano: number): Promise<DataDoCronograma[]>;
+  /** Cria ou, com `id`, muda a data. O tipo não muda depois de criada. */
+  salvarData(n: NovaData, id?: string): Promise<string>;
+  /** Só data sem chamada nem inscrições. */
+  apagarData(id: string): Promise<void>;
+  restaurarData(id: string): Promise<void>;
 
   // ---------- Saída e faltas (P2) ----------
   /** Marca que a pessoa saiu da turma. */

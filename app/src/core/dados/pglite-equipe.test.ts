@@ -79,16 +79,16 @@ describe('equipe e ministérios', () => {
     expect((await repo.equipeDoGrupo('inter', 2027)).membros.filter((m) => m.pessoaId === p.id)).toHaveLength(2);
   });
 
-  it('ano desfeito some do seletor: equipe tirada ou encontro apagado não contam', async () => {
+  it('ano desfeito some do seletor: equipe tirada ou retiro apagado não contam', async () => {
     const [pessoa] = (await repo.equipeDoGrupo('goff', 2026)).membros;
     await repo.adicionarNaEquipe('goff', 2031, [{ pessoaId: pessoa.pessoaId, ministerioId: null, papel: 'servo' }]);
     expect(await repo.anos()).toContain(2031);
     await repo.tirarDaEquipe('goff', 2031, [pessoa.pessoaId]);
     expect(await repo.anos()).not.toContain(2031);
 
-    const encontro = await repo.criarEncontro({ grupo: 'crisma', ano: 2032, data: '2032-03-07', formato: 'pregacao', nome: 'Encontro de teste', conteudo: null });
+    const retiro = await repo.salvarData({ tipo: 'retiro', grupo: 'crisma', ano: 2032, data: '2032-03-07', nome: 'Retiro de teste' });
     expect(await repo.anos()).toContain(2032);
-    await repo.apagarEncontro(encontro);
+    await repo.apagarData(retiro);
     expect(await repo.anos()).not.toContain(2032);
   });
 

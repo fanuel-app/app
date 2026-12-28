@@ -48,7 +48,7 @@ describe('artigos do manual na Ajuda', () => {
     expect(slug('/g/crisma/pessoas/nova')).toBe('cadastrar-ou-editar-ficha');
     expect(slug('/g/crisma/pessoas/3f2a-11')).toBe('encontrar-uma-pessoa');
     expect(slug('/g/crisma/pessoas')).toBe('encontrar-uma-pessoa');
-    expect(slug('/g/crisma/faltas')).toBe('acompanhar-faltas');
+    expect(slug('/g/crisma/chamada/faltas')).toBe('acompanhar-faltas');
     expect(slug('/g/crisma/chamada/abc')).toBe('fazer-a-chamada');
     expect(slug('/nucleo/servos')).toBeNull();
   });

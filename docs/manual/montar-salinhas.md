@@ -23,7 +23,7 @@ Abra **Inscrições** (no celular, em **Mais**) e toque em **Salinhas**. Quem é
 ## 2. Escolher os catequistas e o apoio
 
 1. Toque no nome da salinha para abrir. Em **Adicionar catequista**, escolha o nome.
-2. A lista vem da **Equipe** do ano, com quem é da **Catequese** primeiro.
+2. A lista vem dos **Servos** do ano, com quem é da **Catequese** primeiro.
 3. Quem já é catequista de outra salinha muda para esta.
 4. Em **Adicionar apoio**, escolha os outros servos da equipe que vão ajudar na salinha. Quem já é catequista não aparece nessa lista.
 
@@ -102,7 +102,7 @@ Toque em **Imprimir listas** para ter os nomes de cada salinha, com os catequist
 
 ## Problemas comuns
 
-- **A lista de catequistas não aparece:** a equipe do ano está vazia. Peça à coordenação geral para montar a **Equipe**.
-- **Há irmãos juntos:** a lista avisa na salinha. Abra a salinha e mova um deles. O app considera irmãos quem tem o mesmo contato ou responsável: confira em **Pessoas › Repetidas e irmãos**.
+- **A lista de catequistas não aparece:** a equipe do ano está vazia. Peça à coordenação geral para montar a equipe em **Servos**.
+- **Há irmãos juntos:** a lista avisa na salinha. Abra a salinha e mova um deles. O app considera irmãos quem tem o mesmo contato ou responsável: confira em **Participantes › Mais opções › Repetidas e irmãos**.
 - **Um grupinho ficou fora da regra depois de dividir:** ele é maior do que cabe na salinha, há mais pessoas do que salinhas, ou outro grupinho pede o contrário. Mude o tamanho da salinha ou o grupinho e divida de novo.
 - **Escola repetida:** se o mesmo colégio foi escrito de dois jeitos, o app conta como dois.

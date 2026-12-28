@@ -20,13 +20,13 @@ describe('texto de erro na tela', () => {
   it('as explicações da leitura de arquivos, do Google e dos dados continuam chegando à tela', async () => {
     const repo = new RepositorioPGliteLocal();
     await repo.iniciar();
-    const encontro = { grupo: 'crisma', ano: 2026, data: '2026-03-01', formato: 'pregacao', nome: 'Encontro de domingo', conteudo: null } as const;
-    const id = await repo.criarEncontro(encontro);
+    const encontro = { tipo: 'encontro', grupo: 'crisma', ano: 2026, data: '2026-03-01', formato: 'pregacao', nome: 'Encontro de domingo', conteudo: null } as const;
+    const id = await repo.salvarData(encontro);
     const pessoa = await repo.criarPessoa({ nome: 'Pessoa Inventada' }, 'crisma', 2026);
     await repo.marcarPresencas(id, [{ pessoaId: pessoa, status: 'presente', motivo: null }]);
     const casos: [Promise<unknown>, RegExp][] = [
-      [repo.criarEncontro(encontro), /Já existe um encontro/],
-      [repo.apagarEncontro(id), /já tem chamada/],
+      [repo.salvarData(encontro), /Já existe um encontro/],
+      [repo.apagarData(id), /já tem chamada/],
       [repo.voltarParaTurma(crypto.randomUUID(), 'crisma', 2026), /não está na turma/],
       [repo.desfazerImportacao(crypto.randomUUID()), /Importação não encontrada/],
       [lerArquivo(new File([''], 'vazia.csv')), /está vazia/],

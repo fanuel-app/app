@@ -83,12 +83,12 @@ select.fnl-campo__entrada { appearance: none; -webkit-appearance: none; padding-
 /* CabecalhoGrupo: faixa do grupo logo abaixo do topo */
 .fnl-cab { position: relative; flex: none; display: flex; align-items: flex-end; gap: var(--space-3); padding: var(--space-4) var(--space-4) var(--space-3); background: var(--grupo, var(--fanuel-marinho)); color: var(--on-color); overflow: hidden; }
 .fnl-cab::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.22) 100%); pointer-events: none; }
-.fnl-cab > * { position: relative; z-index: 1; }
+.fnl-cab > * { position: relative; z-index: 1; min-width: 0; }
 .fnl-cab__nome { line-height: 1; color: var(--on-color); }
-.fnl-cab__meta { flex: 1; min-width: 0; display: flex; justify-content: flex-end; }
+.fnl-cab__meta { flex: none; margin-left: auto; }
 .fnl-cab__ano { font: 600 13px/16px var(--font-ui); letter-spacing: .04em; padding: var(--space-1) var(--space-2); border: 1px solid rgba(255,255,255,.6); border-radius: var(--radius-pill); }
-.fnl-cab__papel { font: 400 14px/20px var(--font-ui); opacity: .92; }
-.fnl-cab__trocar { color: var(--on-color); background: transparent; border: 0; padding: 0; font: 600 14px/20px var(--font-ui); text-decoration: underline; cursor: pointer; min-height: var(--toque-minimo); }
+.fnl-cab__papel { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-3); font: 400 14px/20px var(--font-ui); opacity: .92; }
+.fnl-cab__trocar { color: var(--on-color); background: transparent; border: 0; padding: 0; font: 600 14px/20px var(--font-ui); text-decoration: underline; cursor: pointer; min-height: var(--toque-minimo); white-space: nowrap; }
 
 /* SeletorAno: etiqueta com o ano, que abre a lista de anos */
 .fnl-ano { position: relative; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: 0 var(--space-2) 0 var(--space-3); border-radius: var(--radius-pill); border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); cursor: pointer; }

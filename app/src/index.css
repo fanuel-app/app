@@ -95,6 +95,19 @@ button { font: inherit; }
 .filtros-caixa__barra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 /* Com outro botão ao lado, os dois precisam caber na largura do celular. */
 .filtros-caixa__barra--com-acao > .fnl-btn { padding-inline: var(--space-3); }
+.chave-vista { display: inline-flex; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface); overflow: hidden; }
+.chave-vista button { min-height: var(--toque-minimo); padding: 0 var(--space-3); border: 0; background: none; color: var(--ink); font: 600 15px/20px var(--font-ui); cursor: pointer; }
+.chave-vista button + button { border-left: 1px solid var(--border-strong); }
+.chave-vista button[aria-pressed="true"] { background: var(--fanuel-azul-tint); color: var(--fanuel-azul); }
+.chave-vista button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.tela > .chave-vista { justify-self: start; }
+.mais-opcoes { position: relative; }
+.mais-opcoes__seta { transform: rotate(90deg); }
+.mais-opcoes__fundo { position: fixed; inset: 0; z-index: 4; }
+.mais-opcoes__lista { position: absolute; z-index: 5; right: 0; top: 100%; min-width: 230px; display: grid; padding: var(--space-2); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-overlay); }
+.mais-opcoes__lista > * { display: flex; align-items: center; gap: var(--space-3); min-height: var(--toque-minimo); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-md); background: none; color: var(--ink); font: 600 15px/20px var(--font-ui); text-align: left; text-decoration: none; cursor: pointer; }
+.mais-opcoes__lista > :hover { background: var(--surface-sunken); }
+.mais-opcoes__lista svg { width: 20px; height: 20px; flex: none; color: var(--ink-muted); }
 .filtros { grid-template-columns: 1fr; align-items: end; }
 .filtros .fnl-campo { max-width: none; }
 .filtros__marcar { display: flex; align-items: center; gap: var(--space-2); min-height: var(--toque-minimo); font: 500 15px/20px var(--font-ui); color: var(--ink); cursor: pointer; }
@@ -206,11 +219,10 @@ button { font: inherit; }
 .visoes__salvar { display: grid; gap: var(--space-3); }
 
 .pessoas-contagem { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.pessoas-baixar { margin-left: auto; }
+.pessoas-topo { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.pessoas-topo .fnl-btn { flex: none; padding-inline: var(--space-3); white-space: nowrap; }
 .resultado-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-2); }
 .lista-pessoas .lista-servos__linha { text-decoration: none; }
-.lista-pessoas__casa { white-space: nowrap; }
-.lista-pessoas__casa .fnl-casa__cor { display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: 0; }
 
 .ficha-topo { max-width: none; }
 .ficha-foto { width: 80px; height: 100px; border-radius: var(--radius-md); }
@@ -334,11 +346,6 @@ button { font: inherit; }
 .importar__baixar { justify-self: start; }
 
 /* ---------- Chamada (P2) ---------- */
-.encontros__item { display: flex; align-items: center; }
-.encontros__item .lista-servos__linha { min-width: 0; }
-.encontros__futuro, .encontros__futuro:hover { cursor: default; background: none; }
-.encontros__apagar { flex: none; width: var(--controle); height: var(--controle); background: none; border: 0; color: var(--ink-muted); cursor: pointer; }
-.encontros__apagar svg { width: 20px; height: 20px; }
 .chamada__divisoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
 @media (min-width: 700px) { .chamada__divisoes { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); } }
 .chamada__divisao { display: flex; align-items: center; gap: var(--space-2); min-height: var(--controle); padding: var(--space-2) var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); font: 600 15px/20px var(--font-ui); text-align: left; cursor: pointer; }
@@ -445,7 +452,7 @@ button { font: inherit; }
 .carometro__acoes { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-left: auto; }
 .carometro__capa { display: none; }
 .carometro__secao { display: grid; gap: var(--space-3); scroll-margin-top: 72px; }
-.carometro__titulo { margin: 0; display: flex; gap: var(--space-2); align-items: baseline; padding-bottom: var(--space-2); border-bottom: 4px solid var(--cor-secao, var(--border-strong)); font: 700 20px/28px var(--font-ui); }
+.carometro__titulo { margin: 0; display: flex; gap: var(--space-2); align-items: baseline; padding-bottom: var(--space-2); border-bottom: 4px solid var(--border-strong); font: 700 20px/28px var(--font-ui); }
 .carometro__grade { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
 .carometro__cartao { display: grid; gap: 2px; text-align: center; color: var(--ink); text-decoration: none; border-radius: var(--radius-md); }
 .carometro__cartao:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }

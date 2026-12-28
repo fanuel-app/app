@@ -33,6 +33,8 @@ Termos usados **igualmente** nas telas, no código de domínio e em toda a docum
 | **Célula** | Encontro em casa, com ~20 pessoas, por região. Na Crisma é semanal; no Goff e no Master, quinzenal. É um ministério da equipe | `celulas` | — |
 | **Líder de célula** | Servo que conduz uma célula. No app é o caminho para virar servo de uma equipe ("Novos: líderes de célula" em Montar a equipe) | `celula_membros.funcao = 'conduz'` | Condutor |
 | **Encontro** | Reunião semanal de um grupo | evento tipo `encontro` | "aula", "sessão" |
+| **Cronograma** | As datas do grupo no ano: encontros, retiros, celebrações, ações e reuniões | `eventos` | "agenda", "calendário de eventos" |
+| **Reunião** | Conversa marcada de servos, pais ou coordenação. Não tem chamada | evento tipo `reuniao` | — |
 | **Retiro** | Evento maior do grupo (2 por ano na maioria) | evento tipo `retiro` | — |
 | **Ação** | Atividade do Acorda | evento tipo `acao` | — |
 | **Chamada** | Marcar quem faltou num encontro; quem fica sem marca está presente. **Só existe na Crisma e só a Secretaria faz** | `presencas` | "check", "registro de frequência" |
@@ -41,7 +43,7 @@ Termos usados **igualmente** nas telas, no código de domínio e em toda a docum
 | **Salinha** | Subgrupo fixo da catequese da Crisma, usado nos encontros de domingo em formato "salinhas". É conduzido por catequistas e é diferente da célula. Montado no começo do ano em **Inscrições › Salinhas** | `salinhas` | — |
 | **Casa** | Divisão da turma da Crisma em 4 (Eucaristia, Juventude, Cruz, Virgem Maria), cada uma com Claro e Escuro. Usada no credenciamento, nos crachás (cores) e no controle de faltas | `casas` | "equipe" (já tem outro sentido) |
 | **Secrê** | Ministério da secretaria (forma usada no dia a dia) | ministério `secretaria` | — |
-| **Meus crismandos** (carteira) | Crismandos que um servo da secretaria acompanha | `carteira_acompanhamento` | — |
+| **Quem acompanha** (carteira) | Crismandos que um servo da secretaria acompanha | `carteira_acompanhamento` | — |
 | **Intensivão** | Encontro de reposição para quem tem muitas faltas | `formato = 'reposicao'` | — |
 | **Credenciamento** | Recepção e conferência na chegada do retiro | `checkins` | "check-in" (na tela) |
 | **Lote** | Faixa de preço da inscrição no retiro (1º lote, 2º lote) | `participacoes.lote` | — |
@@ -56,8 +58,10 @@ Termos usados **igualmente** nas telas, no código de domínio e em toda a docum
 | **Caminho do servo** | Sequência típica: crismou → retiros do Goff → serve na Persê → dá célula de Crisma → entra em equipe | — | — |
 | **Filtro pronto** | Busca por histórico que já vem no app, em frases, para planejar o ano escolhido olhando o ano anterior: "crismou e foi aos dois retiros do Goff em 2026 e não serviu na Persê" | `filtrosProntos` | "query", "segmento" (na tela) |
 | **Filtro criado** | Filtro montado e guardado com nome pelo Núcleo (na tela: **Filtros criados**). Vale para todo o Núcleo e aparece também em Montar a equipe | `filtros_salvos` | "visão" (é outra coisa: a da lista de Pessoas) |
-| **Carômetro** | Página do app com foto, nome e apelido das pessoas do grupo, separadas por casa, salinha, célula ou ministério. Serve também para uma lista escolhida (Pessoas filtradas, Filtros do Núcleo) | — | — |
-| **Visão salva** | Filtros da lista de Pessoas guardados com um nome, só naquele aparelho | — | "view" |
+| **Participantes** | Tela com quem participa do grupo no ano, em lista ou em fotos. Na Crisma, os crismandos; nos outros grupos, quem se inscreveu, foi a um retiro ou está em célula | `ehParticipante` | "Pessoas" (nome antigo da tela) |
+| **Servos** | Aba com a equipe do grupo no ano, por ministério. Coordenação geral e Acolhida veem | `equipe_membros` | "Equipe" (nome antigo da aba) |
+| **Carômetro** | Participantes ou Servos vistos em **Fotos**: foto, nome e apelido das pessoas do grupo, separadas por salinha, célula ou ministério. No Núcleo, abre a partir de **Filtros** | — | — |
+| **Visão salva** | Filtros de Participantes guardados com um nome, só naquele aparelho | — | "view" |
 | **Participante** | Quem participa de um grupo num ano sem ser da equipe. Na Crisma é crismando; no Acorda a tela usa "voluntário" (**a confirmar**) | `grupo_participantes` | "membro" |
 | **Planilha conectada** | Planilha do Google que o app acompanha pelo link, sem alterar | `planilhas_conectadas` | "sync", "integração" |
 | **Faixa de faltas** | Grupo de alerta pela quantidade de faltas (3 seguidas, 5, mais de 5, mais de 10) | `alertas_faltas` | "nível de risco" |

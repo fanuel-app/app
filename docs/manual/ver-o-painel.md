@@ -2,9 +2,9 @@
 titulo: Como ver o painel
 perfis: [coord_geral, coord_ministerio, nucleo]
 grupos: [crisma]
-telas: [/g/:grupo/painel]
+telas: []
 video: "não tem"
-atualizado_em: 2026-11-29
+atualizado_em: 2026-12-28
 ---
 
 # Como ver o painel
@@ -15,12 +15,16 @@ atualizado_em: 2026-11-29
 
 ## Passo a passo
 
-1. Abra **Painel** no menu, ou **Ver painel** no início.
-2. Para ver uma casa só, escolha em **Casa**.
+1. No **Início**, toque em **Ver painel**. Ele abre na própria tela; **Fechar painel** recolhe.
 
-![O painel de uma casa só](img/ver-o-painel-1.jpg)
+![O painel aberto no Início](img/ver-o-painel-1.jpg)
 
-3. Em um gráfico de colunas, toque numa coluna para ver o valor.
+2. Escolha a parte que quer ver:
+   - **Turma:** meninas e meninos, idade, escola e bairro de quem está na turma hoje.
+   - **Presença:** presença em cada encontro e nos retiros.
+   - **Saídas:** faltas, motivo, mês e idade de quem saiu.
+
+3. Em **Presença**, no gráfico de encontros, toque numa coluna para ver o valor.
 
 ![O gráfico de presença com o valor de uma coluna](img/ver-o-painel-2.jpg)
 
@@ -28,14 +32,16 @@ atualizado_em: 2026-11-29
 
 ![Os números do gráfico numa tabela](img/ver-o-painel-3.jpg)
 
-5. Em **Quem fez os retiros**, toque em **Ver quem falta** para ver os nomes.
+5. Em **Presença nos retiros**, toque em **Ver quem falta** para ver os nomes.
 
-![Quem fez os retiros, com a lista de quem falta](img/ver-o-painel-4.jpg)
+![Presença nos retiros, com a lista de quem falta](img/ver-o-painel-4.jpg)
 
 ## Como ler
 
 - **Presença:** de quem tinha marca no encontro, quantos vieram, contando atrasos. Só entra encontro com a chamada salva.
 - **Presença recente:** os 4 últimos encontros, sem retiros.
 - **Coluna listrada:** retiro.
-- **Quem fez os retiros:** só conta retiro que já aconteceu. Estar inscrito não é ter feito.
+- **Presença nos retiros:** só conta retiro que já aconteceu. Estar inscrito não é ter feito.
 - **Turma atual:** quem está na turma hoje, sem quem saiu.
+- **Média de faltas:** de quem saiu, contando até o dia da saída.
+- **Faltaram a um retiro:** entre quem saiu depois de um retiro, quantos não foram a algum deles.

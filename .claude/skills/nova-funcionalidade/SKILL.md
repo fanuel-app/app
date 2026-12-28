@@ -34,6 +34,7 @@ app/src/modulos/<modulo>/
 - Um `.css` próprio (ex.: `equipe.css`) só quando os estilos são muitos e só do módulo.
 - Permissões na tela vêm de `app/src/core/permissoes/` (no protótipo, o perfil vem do "Ver como"). Esconder um botão **não é segurança**. A regra real fica no banco (fase B).
 - Telas de celular: uma ação principal, alvos de toque ≥ 44px.
+- Tela enxuta: siga "Telas enxutas" da skill `design-system`.
 
 ## 5. Dados fictícios
 Estenda o gerador em `app/src/core/dados/seed-ficticio.ts` para que a funcionalidade tenha dados realistas na demonstração, nos testes e nos prints.

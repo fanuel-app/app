@@ -5,7 +5,7 @@ description: Regras de interface, usabilidade e design system do Sistema Fanuel 
 
 # Design system e usabilidade
 
-O público é majoritariamente **não técnico**. Na dúvida, escolha o mais simples, o mais explícito e o maior.
+O público é majoritariamente **não técnico**. Na dúvida, escolha o mais simples e o mais enxuto, sem deixar o uso mais difícil.
 
 ## Fonte da verdade
 
@@ -27,6 +27,15 @@ Em `app/src/design-system/` (sem Tailwind, shadcn/ui ou Storybook: [ADR-0004](..
 - `avisoTemporario.ts`: o aviso que some sozinho depois de uma ação.
 
 Fora dali: `CabecalhoPagina` e a moldura das páginas em `app/src/core/layout/`; estilos das telas em `app/src/index.css` ou num `.css` do módulo. O catálogo, com prévias e estados, é o artefato.
+
+## Telas enxutas (vale para toda tela nova ou alterada)
+Pedido da coordenação: os botões costumavam ser grandes demais e as páginas, poluídas. O meio-termo é **o mais enxuto possível, sem dificultar o uso e sem perder função**.
+- **Só o necessário à vista.** O resto fica recolhido (`Filtros`, `MaisOpcoes`), numa parte da tela (`ChaveVista`) ou em outra tela. Nada some: precisa dar para achar.
+- **Botões pequenos.** Altura do token `controle` (44px), largura do texto. Largura total só para a ação principal no celular. Ação menos usada vira link ou vai para **Mais opções**.
+- **Texto explicativo só quando sem ele a pessoa erra.** Uma frase curta. O resto fica no artigo do **?**.
+- **Não repita** a mesma informação nem o mesmo caminho na tela. Antes de criar uma aba no menu, veja se cabe dentro de uma que já existe.
+- **O destaque é um só:** o que a pessoa veio ver (no encontro, o tema e quem conduz).
+- Mudança de tamanho ou espaço vale no design system, não tela por tela.
 
 ## Regras de usabilidade (inegociáveis)
 1. **Uma ação principal por tela**, visualmente destacada. As ações secundárias ficam discretas.
@@ -64,6 +73,7 @@ Antes de criar, verifique se um componente ou padrão existente resolve. Crie um
 ## Revisão rápida (antes de entregar uma tela)
 - [ ] Testada em 375px e em 1280px
 - [ ] Ação principal clara, alvos ≥ 44px
+- [ ] Tela enxuta: tirei ou recolhi o que não precisa estar à vista, sem perder função
 - [ ] Estados vazio, carregando e erro
 - [ ] Textos seguem o glossário, sem jargão
 - [ ] Botão **?** ligado a um artigo (ou artigo criado via skill `documentacao`)

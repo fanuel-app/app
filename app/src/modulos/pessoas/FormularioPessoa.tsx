@@ -27,8 +27,11 @@ const VAZIO: Form = {
 const simNao = (v: string) => (v === 'sim' ? true : v === 'nao' ? false : null);
 const resposta = (v: boolean | null) => (v == null ? '' : v ? 'sim' : 'nao');
 
-/** Cadastro e edição da ficha, pensado para o celular: um campo por linha, teclado certo para cada campo. */
-export function FormularioPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoaId?: string }) {
+/**
+ * Cadastro e edição da ficha, pensado para o celular: um campo por linha, teclado certo para cada campo.
+ * `servo`: a ficha nova entra na equipe do ano, sem ministério, e não como participante.
+ */
+export function FormularioPessoa({ grupo, pessoaId, servo = false }: { grupo: SlugGrupo; pessoaId?: string; servo?: boolean }) {
   const { dados, ano, atualizarEstado } = useApp();
   const navegar = useNavigate();
   const [f, setF] = useState<Form | null>(pessoaId ? null : VAZIO);
@@ -37,7 +40,7 @@ export function FormularioPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoa
   const [segundo, setSegundo] = useState(false);
   const [falhou, setFalhou] = useState<string | null>(null);
   const [naoSalvou, setNaoSalvou] = useState(false);
-  const [paroquiaFixa, setParoquiaFixa] = useState(!pessoaId && !!CONFIG[grupo].paroquia);
+  const [paroquiaFixa, setParoquiaFixa] = useState(!pessoaId && !servo && !!CONFIG[grupo].paroquia);
 
   useEffect(() => {
     if (!pessoaId) return;
@@ -99,9 +102,10 @@ export function FormularioPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoa
     try {
       let id = pessoaId;
       if (pessoaId) await dados.atualizarPessoa(pessoaId, entrada);
-      else id = await dados.criarPessoa(entrada, grupo, ano);
+      else id = await dados.criarPessoa(entrada, grupo, ano, servo ? 'servo' : 'participante');
       await atualizarEstado();
-      navegar(pessoaId ? '..' : `../${id}`, { relative: 'path', replace: true });
+      if (servo) navegar(`/g/${grupo}/pessoas/${id}`, { replace: true, state: { voltar: { para: `/g/${grupo}/equipe`, rotulo: 'Servos' } } });
+      else navegar(pessoaId ? '..' : `../${id}`, { relative: 'path', replace: true });
     } catch (e) {
       console.error(e);
       setNaoSalvou(true);
@@ -117,9 +121,9 @@ export function FormularioPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoa
 
   return (
     <form className="tela formulario" onSubmit={salvar} noValidate>
-      <Link to=".." relative="path" className="voltar"><Icone nome="voltar" />{pessoaId ? 'Ficha' : 'Pessoas'}</Link>
-      <CabecalhoPagina titulo={pessoaId ? 'Editar ficha' : 'Nova pessoa'}>
-        {!pessoaId && <>A pessoa entra como {NOME_PARTICIPANTE[grupo].um.toLowerCase()} {doGrupo(grupo)} em {ano}. Só o nome é obrigatório.</>}
+      <Link to=".." relative="path" className="voltar"><Icone nome="voltar" />{pessoaId ? 'Ficha' : servo ? 'Servos' : 'Participantes'}</Link>
+      <CabecalhoPagina titulo={pessoaId ? 'Editar ficha' : servo ? 'Novo servo' : 'Nova pessoa'}>
+        {!pessoaId && <>A pessoa entra como {servo ? 'servo' : NOME_PARTICIPANTE[grupo].um.toLowerCase()} {doGrupo(grupo)} em {ano}{servo && ', ainda sem ministério'}. Só o nome é obrigatório.</>}
       </CabecalhoPagina>
       {Object.keys(erros).length > 0 && <Aviso tipo="erro" titulo="Falta arrumar alguns campos">Eles estão marcados em vermelho.</Aviso>}
 

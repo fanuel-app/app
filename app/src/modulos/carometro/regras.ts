@@ -1,33 +1,27 @@
-// Regras do carômetro, sem tela: quem aparece, como separar em seções e o endereço da miniatura no Drive.
+// Regras do carômetro, sem tela: como separar em seções e o endereço da miniatura no Drive.
 import type { FotoAjuste, PessoaCarometro } from '../../core/dados/tipos';
 
-export type Separacao = 'casa' | 'salinha' | 'celula' | 'ministerio' | 'alfabetica';
-export type QuemAparece = 'turma' | 'equipe' | 'todos';
+export type Separacao = 'salinha' | 'celula' | 'ministerio' | 'alfabetica';
+export const NOME_SEPARACAO: Record<Separacao, string> = { salinha: 'Salinha', celula: 'Célula', ministerio: 'Ministério', alfabetica: 'Ordem alfabética' };
+/** Como a separação é escrita numa frase: "por salinha", "em ordem alfabética". */
+export const nomeRecorte = (por: Separacao) => (por === 'alfabetica' ? 'em ordem alfabética' : `por ${NOME_SEPARACAO[por].toLowerCase()}`);
 
-/** Pessoas escolhidas em outra tela (lista de Pessoas filtrada, Filtros do Núcleo). Vai no estado da navegação. */
-export interface ListaEscolhida { ids: string[]; origem: string; por?: Separacao }
+/** Pessoas escolhidas nos Filtros do Núcleo. Vai no estado da navegação. */
+export interface ListaEscolhida { ids: string[] }
 
-export interface Secao { chave: string; titulo: string; cor: string | null; pessoas: PessoaCarometro[] }
+export interface Secao { chave: string; titulo: string; pessoas: PessoaCarometro[] }
 
-/** Turma sem quem saiu; equipe; ou os dois. Quem só foi a um retiro não entra. */
-export function quemAparece(pessoas: PessoaCarometro[], quem: QuemAparece): PessoaCarometro[] {
-  const daTurma = (p: PessoaCarometro) => p.vinculos.includes('turma') && p.situacao !== 'saiu';
-  const daEquipe = (p: PessoaCarometro) => p.vinculos.includes('equipe');
-  return pessoas.filter((p) => (quem === 'turma' ? daTurma(p) : quem === 'equipe' ? daEquipe(p) : daTurma(p) || daEquipe(p)));
-}
-
-/** Separações que fazem sentido para estas pessoas. A primeira é a escolha inicial; a casa importa pouco e fica por último. */
+/** Separações que fazem sentido para estas pessoas. A primeira é a escolha inicial. */
 export function separacoesPossiveis(pessoas: PessoaCarometro[]): Separacao[] {
   const s: Separacao[] = [];
   if (pessoas.some((p) => p.salinha)) s.push('salinha');
   if (pessoas.some((p) => p.celula)) s.push('celula');
   if (pessoas.some((p) => p.ministerios.length)) s.push('ministerio');
   s.push('alfabetica');
-  if (pessoas.some((p) => p.casa)) s.push('casa');
   return s;
 }
 
-const SEM: Record<Exclude<Separacao, 'alfabetica'>, string> = { casa: 'Sem casa', salinha: 'Sem salinha', celula: 'Sem célula', ministerio: 'Sem ministério' };
+const SEM: Record<Exclude<Separacao, 'alfabetica'>, string> = { salinha: 'Sem salinha', celula: 'Sem célula', ministerio: 'Sem ministério' };
 const comparar = (a: string, b: string) => a.localeCompare(b, 'pt-BR', { numeric: true });
 
 /**
@@ -37,13 +31,13 @@ const comparar = (a: string, b: string) => a.localeCompare(b, 'pt-BR', { numeric
 export function secoes(pessoas: PessoaCarometro[], por: Separacao): Secao[] {
   const mapa = new Map<string, Secao>();
   for (const p of [...pessoas].sort((a, b) => comparar(a.nomeBusca, b.nomeBusca))) {
-    let titulos: string[]; let cor: string | null = null;
+    let titulos: string[];
     if (por === 'alfabetica') titulos = [(p.nomeBusca[0] ?? '#').toUpperCase()];
-    else if (por === 'casa') { titulos = [p.casa?.nome ?? SEM.casa]; cor = p.casa?.cor ?? null; }
     else if (por === 'ministerio') titulos = p.ministerios.length ? p.ministerios : [SEM.ministerio];
     else titulos = [p[por] ?? SEM[por]];
-    for (const titulo of titulos) {
-      if (!mapa.has(titulo)) mapa.set(titulo, { chave: '', titulo, cor, pessoas: [] });
+    // Dois papéis no mesmo ministério: uma foto só.
+    for (const titulo of new Set(titulos)) {
+      if (!mapa.has(titulo)) mapa.set(titulo, { chave: '', titulo, pessoas: [] });
       mapa.get(titulo)!.pessoas.push(p);
     }
   }

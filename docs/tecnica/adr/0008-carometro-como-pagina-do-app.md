@@ -23,3 +23,6 @@ O roadmap previa um botão "Gerar carômetro": o app montaria a lista e um Apps 
 - **Positivas:** nada de Apps Script, planilha-modelo ou limites de execução. O carômetro está sempre atualizado. A permissão fica onde a foto está (Drive).
 - **Negativas:** o endereço `drive.google.com/thumbnail` não é uma API documentada; o Google pode mudar. Bloqueio de cookies de terceiros pode impedir a foto de carregar. Nos dois casos, a página continua funcionando, com iniciais.
 - **A validar:** Safari do iPhone (bloqueia cookies de terceiros por padrão), Chrome do Android, Edge, app instalado, e uma conta sem acesso à pasta. Se algum falhar, o plano B é buscar as miniaturas pela API do Drive (`thumbnailLink`), que exige a chave ou o login com permissão de leitura do Drive.
+
+## Atualização (2026-12-28)
+O carômetro do grupo deixou de ser uma página separada: são as telas **Participantes** e **Servos** em **Fotos**, com os mesmos filtros da lista. O do Núcleo continua em `/nucleo/carometro`. A forma de carregar as fotos não mudou.

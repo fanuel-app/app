@@ -14,14 +14,14 @@ atualizado_em: 2026-12-28
 
 ## Passo a passo
 
-1. Abra **Pessoas** no menu.
-2. Toque em **Buscar e filtrar** e digite o nome em **Buscar pelo nome**. Vale só o começo, sem acento ou com uma letra errada.
+1. Abra **Participantes** no menu. Aparece quem participa do grupo no ano: na Crisma, os crismandos; nos outros grupos, quem se inscreveu, foi a um retiro ou está em célula. Quem serve fica em **Servos**.
+2. Toque em **Buscar e filtrar** e digite o nome em **Buscar pelo nome**. Vale o apelido, só o começo, sem acento ou com uma letra errada.
 
 ![A busca com um nome digitado e as pessoas encontradas](img/encontrar-uma-pessoa-1.jpg)
 
-3. Para ver um grupo de pessoas, use **Quem**, **Situação**, **Casa** e **Ano escolar**, no mesmo quadro. Fechado, o quadro mostra ao lado do botão o que está ligado; **Limpar filtros** volta a mostrar todos.
+3. Para ver um grupo de pessoas, use **Situação** e **Ano escolar**, no mesmo quadro. Fechado, o quadro mostra ao lado do botão o que está ligado; **Limpar filtros** volta ao começo.
 
-![Os filtros abertos: Quem, Situação e Casa](img/encontrar-uma-pessoa-2.jpg)
+![Os filtros abertos: busca, Situação e Ano escolar](img/encontrar-uma-pessoa-2.jpg)
 
 4. Toque no nome.
 
@@ -38,8 +38,8 @@ Embaixo, em **Mais informações**, toque numa parte para abrir:
 O app lembra, neste aparelho, quais partes você deixou abertas. Para falar com a pessoa, toque em **WhatsApp** ou **Ligar**, no topo da ficha.
 
 - **Salvar esta visão** guarda os filtros com um nome, só neste aparelho.
-- **Baixar planilha** baixa a lista que está na tela.
-- **Ver no carômetro** mostra as fotos de quem está na lista. Veja [Como ver o carômetro](ver-o-carometro.md).
+- **Mais opções › Baixar planilha** baixa a lista que está na tela.
+- **Fotos**, ao lado de **Buscar e filtrar**, mostra as mesmas pessoas em fotos. Veja [Como ver o carômetro](ver-o-carometro.md).
 
 ## Deu algo errado?
 

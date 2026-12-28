@@ -9,21 +9,35 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 ## [Não lançado]
 
 ### Para quem usa
+- **Cronograma:** aba nova em Persê, Crisma, Goff e Master, logo depois de **Início**, com as datas do ano por mês: encontros, retiros, celebrações, ações e reuniões. Os encontros já vêm prontos, no dia de cada grupo (Persê na terça, Master na quarta, Goff na quinta e Crisma no domingo): a coordenação só põe o tema e quem conduz, ou marca **Não vai ter encontro**, para um feriado ou para as férias. Quando o encontro cai num feriado nacional ou de Belo Horizonte, no Carnaval ou na Páscoa, aparece um aviso, e o grupo decide se vai ter. Na Crisma, o aviso vale também para a sexta e a segunda. Todos do grupo veem; só a coordenação geral do grupo e a do Fanuel criam, mudam e apagam. O próximo encontro aparece em destaque, e o que passou fica na aba **Já passaram**. O **Início** mostra a próxima data e abre o Cronograma.
+- **Chamada:** os encontros agora vêm do **Cronograma**. A **Chamada** mostra o de hoje e os que já passaram.
+- **Chamada e Faltas numa aba só:** em **Chamada**, toque em **Encontros** ou em **Faltas**. A aba é só da secretaria da Crisma; as coordenações continuam vendo os números no **Início** e no painel.
+- **Meus crismandos saiu do menu, por enquanto:** o controle fica em **Faltas**, onde dá para filtrar por **Quem acompanha** e distribuir os crismandos.
+- **Distribuir é só da coordenação da secretaria:** os servos da secretaria veem quem acompanha cada pessoa, mas não mudam. Na escolha de perfil há agora **Coordenação da secretaria** e **Secretaria**.
+- **Topo do grupo no celular:** **trocar perfil** não fica mais por baixo do seletor de ano.
+- **Inter e Acorda:** por enquanto, só a aba **Servos**, para as coordenações gerais.
+- **Quem vai pregar:** ao criar um encontro, há um campo para o tema e outro para quem vai pregar. Os dois aparecem em destaque no **Início** e também na **Chamada**.
+- **Início do grupo mais enxuto:** cartões menores, a faixa de inscrições leva direto à conferência, e **Turma** e **Servos** abrem as listas. Botões e campos ficaram um pouco mais baixos.
+- **Painel no Início:** o **Painel** deixou de ser uma página separada. No **Início**, toque em **Ver painel** e ele abre ali mesmo, em três partes: **Turma** (meninas e meninos, idade, escola e bairro), **Presença** (encontros e retiros) e **Saídas** (faltas, quem faltou a um retiro, motivo, mês e idade).
+- **Participantes (antes Pessoas):** a tela mudou de nome e fica no começo do menu. Ela mostra só quem participa: na Crisma, os crismandos; nos outros grupos, quem se inscreveu, foi a um retiro ou está em célula. **Baixar planilha**, **Planilhas conectadas** e **Repetidas e irmãos** ficam em **Mais opções**, e a busca acha também pelo apelido.
+- **Núcleo em primeiro no menu**, antes de Início, para as coordenações gerais, com “FNL” (letras no estilo do brasão) como ícone.
+- **Servos (antes Equipe):** a aba de cada grupo mudou de nome, ganhou busca, fotos e planilha, e agora a Acolhida do grupo também vê. Dá para criar a ficha de um servo novo sem que ele vire participante.
+- **Carômetro dentro de Participantes e de Servos:** toque em **Fotos** para ver as mesmas pessoas em fotos, com os mesmos filtros. **Imprimir carômetro** e **Ajustar fotos** ficam em **Mais opções**. O item **Carômetro** saiu do menu.
+- **Casa só na chamada:** a casa saiu do painel, das listas e filtros de **Participantes** e **Faltas**, da planilha baixada em **Participantes** e do **Carômetro**.
 - Na ficha, a observação só aparece quando diz alguma coisa: respostas como "não", "não tem" ou "." do formulário ficam de fora.
 - **Montar salinhas (Crisma):** em **Inscrições**, a aba **Salinhas** cria as salinhas do ano (dá para trazer os nomes do ano passado), escolhe os catequistas e **sorteia os crismandos**, com um tamanho para cada salinha e uma **dos mais velhos**, equilibrando meninos e meninas, idades e escolas e separando irmãos. Dá para trocar alguém de salinha buscando pelo nome, e o app sugere quem pode vir no lugar. Depois dá para mover à mão, imprimir as listas (uma folha por salinha) e ver se ainda falta alguém (o botão fica vermelho, **Salinhas não divididas**, ou verde, **Salinhas divididas**), sempre com **Desfazer**. Montam a **Secretaria**, a **Acolhida** (que tem **Salinhas** no menu, sem ver as inscrições) e a coordenação geral. Na escolha de perfil há o novo **Acolhida · Crisma**.
 - **Grupinhos nas salinhas:** diga quem precisa **ficar junto**, quem precisa ficar **separado** e quais grupos de amigos vão **em duplas**. A divisão e as sugestões de troca respeitam, e o app avisa quando um fica fora da regra.
-- **O nome abre a ficha:** em **Salinhas**, em **Equipe** e ao montar a equipe do ano, toque no nome da pessoa. O link **Ficha** saiu.
+- **O nome abre a ficha:** em **Salinhas**, em **Servos** e ao montar a equipe do ano, toque no nome da pessoa. O link **Ficha** saiu.
 - **Ficha:** a etiqueta do grupo e do papel ("Crisma 2026 · Crismando") fica sempre numa linha só.
 - **Convites:** quem já se inscreveu continua na lista, marcado como **Já se inscreveu**, mesmo que tenha se inscrito antes do convite.
 - **Observações e apoio nas salinhas:** cada salinha mostra a observação dos seus crismandos como veio do formulário; dá para encurtar o texto ou não mostrar. Os outros servos da equipe podem entrar numa salinha como **apoio**. A **Acolhida** passa a ler as observações na ficha de quem participa ou serve no grupo.
-- **Tela Pessoas mais limpa:** **Nova pessoa** fica ao lado de **Buscar e filtrar**, e **Planilhas conectadas** e **Repetidas e irmãos** viraram links pequenos logo abaixo do título.
 - **Importar planilha agora fica em Dados:** quem edita fichas encontra o botão em **Dados**. No celular, **Dados** passa a aparecer em **Mais** também dentro dos grupos.
 - **Capa no carômetro impresso:** a primeira folha vem na cor do grupo, com o nome, o ano e o que está escolhido.
 - **Fotos maiores na impressão:** em pé, são 3 fileiras de 3 fotos por folha.
 - **Imprimir sem descer a tela:** o botão **Imprimir carômetro** carrega todas as fotos antes.
 - **Busca e filtros iguais em todas as telas:** ficam atrás do botão **Buscar e filtrar**; fechado, ele mostra o que está ligado, com **Limpar filtros**. Em **Inscrições**, a busca agora pode ser mudada em qualquer lista.
 - **Ajustar as fotos:** no **Carômetro**, em **Ajustar fotos**, ou na ficha, em **Ajustar foto**, quem edita fichas pode aproximar e arrastar a foto até o rosto ficar no meio. O arquivo no Drive não muda.
-- **Casa por último:** o **Carômetro** agora abre separado por **Salinha**, e **Casa** é a última opção em **Separar por** e nos filtros de **Pessoas**.
+- **Carômetro por salinha:** abre separado por **Salinha**.
 - **Carômetro mais limpo:** a busca e os filtros viraram o botão **Buscar e filtrar**.
 - **Impressão do carômetro:** correção para as fotos saírem todas do mesmo tamanho, mesmo quando são em pé ou deitadas.
 - **Avisos de "Desfazer":** agora todos têm um **X** para fechar e somem sozinhos depois de 12 segundos.
@@ -99,6 +113,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 - Abas "Financeiro" (coordenação geral) e "Orçamento" (coordenação de ministério) como "em breve".
 
 ### Técnico
+- Faltas vai para `/chamada/faltas`, com `CabecalhoChamada`; o módulo `crismandos` saiu e `Distribuir` e `dividir` passaram para `faltas`. `podeFazerChamada` vale para a aba inteira; `podeVerFaltas` virou `podeVerPresenca` (painel e aviso de saída). Nenhuma tabela mudou. Perfil novo `servo_ministerio` (secretaria) e `podeDistribuir`.
 - Salinhas: módulo `modulos/salinhas`, `core/dados/pglite-salinhas.ts` e rota `/g/:grupo/inscricoes/salinhas`. Migration `20261228000001_salinhas_tamanho.sql` (`vagas`, `mais_velhos`) e `20261228000002_salinhas_resumo.sql` (`pessoas.salinha_resumo`, `salinha_obs_lida`) e `20261228000003_salinhas_apoio.sql` (função `apoio`), `20261228000004_salinha_grupinhos.sql` (tabelas `salinha_grupinhos` e `salinha_grupinho_pessoas`). Regra `podeVerObservacoes`.
 - **App abre em aparelho que testou o carômetro antes da versão final:** a migration da foto tinha rodado como `20261218000001_foto_ajuste.sql` e, renomeada para `…000002`, era aplicada de novo e o app mostrava "Algo deu errado". `pglite-local.ts` agora aceita o nome antigo como aplicada (`NOMES_ANTIGOS`), sem editar a migration nem mexer nos dados.
 - Enquadramento da foto em `pessoas.foto_zoom/x/y` (migration `20261218000002_foto_ajuste.sql`), `Repositorio.ajustarFoto` e `AjustarFoto.tsx`. A moldura do carômetro posiciona a imagem por cima, para o formato do arquivo não mudar o tamanho do cartão.

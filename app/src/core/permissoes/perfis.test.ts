@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { ehNucleo, gruposVisiveis, lerPerfilSalvo, PERFIS_DEMONSTRACAO, podeEditarEquipe, podeMontarSalinhas, podeFazerChamada, podeUsarFiltros, podeVerEquipe, podeVerContatos, podeVerGrupo, podeVerObservacoes, rotuloPerfil } from './perfis';
+import { ehNucleo, gruposVisiveis, lerPerfilSalvo, PERFIS_DEMONSTRACAO, podeEditarCronograma, podeEditarEquipe, podeMontarSalinhas, podeDistribuir, podeFazerChamada, podeUsarFiltros, podeVerEquipe, podeVerContatos, podeVerGrupo, podeVerObservacoes, rotuloPerfil } from './perfis';
 
 describe('perfis', () => {
   it('coordenação geral de qualquer grupo é do Núcleo e vê todos os grupos', () => {
@@ -16,8 +16,7 @@ describe('perfis', () => {
     expect(podeVerGrupo(p, 'perse')).toBe(true);
     expect(podeVerGrupo(p, 'crisma')).toBe(false);
   });
-  it('não existe perfil de servo; quem tinha escolhido volta para a escolha do perfil', () => {
-    expect(PERFIS_DEMONSTRACAO.map((p) => rotuloPerfil(p.perfil)).join()).not.toMatch(/servo/i);
+  it('o perfil antigo “Servo” não existe mais; quem tinha escolhido volta para a escolha do perfil', () => {
     localStorage.setItem('fanuel.perfil', JSON.stringify({ tipo: 'servo', grupo: 'perse' }));
     expect(lerPerfilSalvo()).toBeNull();
     localStorage.removeItem('fanuel.perfil');
@@ -26,21 +25,42 @@ describe('perfis', () => {
     expect(podeVerContatos({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'secretaria' })).toBe(true);
     expect(podeVerContatos({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'celulas' })).toBe(false);
   });
-  it('equipe: o Núcleo vê, a secretaria não; só a coordenação do próprio grupo (e a do Fanuel) altera', () => {
+  it('servos: o Núcleo e a Acolhida do grupo veem, a secretaria não; só a coordenação do próprio grupo (e a do Fanuel) altera', () => {
     const secretaria = { tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'secretaria' } as const;
     const crisma = { tipo: 'coord_geral', grupo: 'crisma' } as const;
-    expect(podeVerEquipe(secretaria)).toBe(false);
-    expect(podeVerEquipe(crisma)).toBe(true);
+    const acolhida = { tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'acolhida' } as const;
+    expect(podeVerEquipe(secretaria, 'crisma')).toBe(false);
+    expect(podeVerEquipe(crisma, 'crisma')).toBe(true);
+    expect([podeVerEquipe(acolhida, 'crisma'), podeVerEquipe(acolhida, 'perse'), podeEditarEquipe(acolhida, 'crisma')]).toEqual([true, false, false]);
+    // Inter e Acorda: Servos só para a coordenação
+    expect(podeVerEquipe({ ...acolhida, grupo: 'inter' }, 'inter')).toBe(false);
+    expect(podeVerEquipe(crisma, 'inter')).toBe(true);
     expect(podeEditarEquipe(secretaria, 'crisma')).toBe(false);
     expect(podeEditarEquipe(crisma, 'crisma')).toBe(true);
     expect(podeEditarEquipe(crisma, 'perse')).toBe(false);
     expect(podeEditarEquipe({ tipo: 'coord_geral_fanuel' }, 'perse')).toBe(true);
   });
+  it('só a coordenação geral do próprio grupo e a do Fanuel editam o cronograma', () => {
+    expect(podeEditarCronograma({ tipo: 'coord_geral', grupo: 'crisma' }, 'crisma')).toBe(true);
+    expect(podeEditarCronograma({ tipo: 'coord_geral', grupo: 'crisma' }, 'goff')).toBe(false);
+    expect(podeEditarCronograma({ tipo: 'coord_geral_fanuel' }, 'goff')).toBe(true);
+    for (const ministerio of ['secretaria', 'acolhida', 'celulas'] as const) expect(podeEditarCronograma({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio }, 'crisma')).toBe(false);
+  });
   it('rótulos usam o vocabulário do grupo', () => {
     expect(rotuloPerfil({ tipo: 'coord_geral_fanuel' })).toBe('Coordenação geral do Fanuel');
     expect(rotuloPerfil({ tipo: 'coord_geral', grupo: 'perse' })).toBe('Coordenação geral · Persê');
   });
-  it('só a Secretaria da Crisma faz chamada', () => {
+  it('distribuir é só da coordenação da secretaria; o servo da secretaria faz o resto', () => {
+    const servo = { tipo: 'servo_ministerio', grupo: 'crisma', ministerio: 'secretaria' } as const;
+    const coordenacao = { ...servo, tipo: 'coord_ministerio' } as const;
+    expect(podeDistribuir(coordenacao, 'crisma')).toBe(true);
+    for (const p of [servo, { tipo: 'coord_geral', grupo: 'crisma' }, { tipo: 'coord_geral_fanuel' }, { ...coordenacao, grupo: 'perse' }] as const) expect(podeDistribuir(p, 'crisma')).toBe(false);
+    expect(podeFazerChamada(servo, 'crisma')).toBe(true);
+    expect(podeVerContatos(servo)).toBe(true);
+    expect(podeVerGrupo(servo, 'perse')).toBe(false);
+    expect(new Set(PERFIS_DEMONSTRACAO.map((p) => rotuloPerfil(p.perfil))).size).toBe(PERFIS_DEMONSTRACAO.length);
+  });
+  it('só a Secretaria da Crisma vê a aba Chamada (chamada e faltas)', () => {
     expect(podeFazerChamada({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'secretaria' }, 'crisma')).toBe(true);
     expect(podeFazerChamada({ tipo: 'coord_geral', grupo: 'crisma' }, 'crisma')).toBe(false);
     expect(podeFazerChamada({ tipo: 'coord_geral_fanuel' }, 'crisma')).toBe(false);
@@ -69,10 +89,10 @@ describe('marcar que saiu', () => {
     expect(podeMarcarSaida({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'acolhida' }, 'crisma')).toBe(false);
     expect(podeMarcarSaida({ tipo: 'coord_ministerio', grupo: 'perse', ministerio: 'secretaria' }, 'perse')).toBe(false);
   });
-  it('as faltas continuam só com a coordenação geral do próprio grupo, a do Fanuel e a secretaria', async () => {
-    const { podeVerFaltas } = await import('./perfis');
-    expect(podeVerFaltas({ tipo: 'coord_geral', grupo: 'goff' }, 'crisma')).toBe(false);
-    expect(podeVerFaltas({ tipo: 'coord_geral_fanuel' }, 'crisma')).toBe(true);
+  it('o painel e o aviso de saída ficam com a coordenação geral do próprio grupo, a do Fanuel e a secretaria', async () => {
+    const { podeVerPresenca } = await import('./perfis');
+    expect(podeVerPresenca({ tipo: 'coord_geral', grupo: 'goff' }, 'crisma')).toBe(false);
+    expect(podeVerPresenca({ tipo: 'coord_geral_fanuel' }, 'crisma')).toBe(true);
   });
 });
 

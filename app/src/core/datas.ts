@@ -20,6 +20,10 @@ const FORMATOS = {
   numerico: { day: '2-digit', month: '2-digit' },
   /** "sábado" */
   semana: { weekday: 'long' },
+  /** "sáb." */
+  semanaCurta: { weekday: 'short' },
+  /** "fevereiro" */
+  mes: { month: 'long' },
 } satisfies Record<string, Intl.DateTimeFormatOptions>;
 
 /** Data AAAA-MM-DD escrita em português. Meio-dia evita cair no dia anterior por causa do fuso. */

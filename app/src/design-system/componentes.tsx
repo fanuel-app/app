@@ -110,8 +110,8 @@ export function CabecalhoGrupo({ grupo, ano, papel, aoTrocar, seletorAno }: { gr
       <div style={{ display: 'grid', gap: 6 }}>
         <h1 className={`fnl-cab__nome fnl-nome-${grupo}`} style={{ margin: 0 }}>{NOME_EXIBIDO[grupo]}</h1>
         <span className="fnl-cab__papel">
-          {papel}
-          {aoTrocar && <> · <button className="fnl-cab__trocar" type="button" onClick={aoTrocar}>trocar perfil</button></>}
+          <span>{papel}</span>
+          {aoTrocar && <button className="fnl-cab__trocar" type="button" onClick={aoTrocar}>trocar perfil</button>}
         </span>
       </div>
       <span className="fnl-cab__meta">{seletorAno ?? <span className="fnl-cab__ano">{ano}</span>}</span>
@@ -160,21 +160,42 @@ export function CampoBusca({ id, rotulo = 'Buscar pelo nome', valor, aoMudar, ex
   );
 }
 
+/** Escolhe um jeito de ver a mesma coisa (ex.: Lista ou Fotos). */
+export function ChaveVista<T extends string>({ rotulo, opcoes, valor, aoMudar }: { rotulo: string; opcoes: [T, string][]; valor: T; aoMudar: (v: T) => void }) {
+  return (
+    <div className="chave-vista" role="group" aria-label={rotulo}>
+      {opcoes.map(([v, nome]) => <button key={v} type="button" aria-pressed={v === valor} onClick={() => aoMudar(v)}>{nome}</button>)}
+    </div>
+  );
+}
+
+/** Ações menos usadas de uma tela, guardadas atrás de um botão. Fecha ao escolher, ao tocar fora ou com Esc. */
+export function MaisOpcoes({ children }: { children: ReactNode }) {
+  const [aberto, setAberto] = useState(false);
+  return (
+    <div className="mais-opcoes nao-imprimir" onKeyDown={(e) => { if (e.key === 'Escape') setAberto(false); }}>
+      <button type="button" className="fnl-btn fnl-btn--discreto" aria-expanded={aberto} onClick={() => setAberto(!aberto)}>Mais opções<Icone nome="seta" className="mais-opcoes__seta" /></button>
+      {aberto && <div className="mais-opcoes__fundo" onClick={() => setAberto(false)} aria-hidden="true" />}
+      {aberto && <div className="mais-opcoes__lista" onClick={() => setAberto(false)}>{children}</div>}
+    </div>
+  );
+}
+
 /**
  * Busca e filtros de uma lista, fechados atrás de um botão. Fechado, o `resumo` diz o que está ligado;
  * passe `aoLimpar` quando houver o que limpar.
  */
-export function Filtros({ acao, resumo, aoLimpar, abertoSempre, children }: { acao?: ReactNode; resumo: (string | false | null | undefined)[]; aoLimpar?: () => void; abertoSempre?: boolean; children: ReactNode }) {
+export function Filtros({ acao, resumo, aoLimpar, abertoSempre, children }: { /** Fica ao lado do botão. */ acao?: ReactNode; resumo: (string | false | null | undefined)[]; aoLimpar?: () => void; abertoSempre?: boolean; children: ReactNode }) {
   const [aberto, setAberto] = useState(false);
   const ver = aberto || !!abertoSempre;
   const ligados = resumo.filter(Boolean).join(' · ');
   return (
     <div className="filtros-caixa nao-imprimir">
       <div className={acao ? 'filtros-caixa__barra filtros-caixa__barra--com-acao' : 'filtros-caixa__barra'}>
-        {acao}
         <button type="button" className="fnl-btn fnl-btn--secundario" aria-expanded={ver} onClick={() => setAberto(!ver)}>
           <Icone nome="busca" />{ver ? 'Esconder busca e filtros' : 'Buscar e filtrar'}
         </button>
+        {acao}
         {!ver && ligados && <span className="apoio">{ligados}</span>}
         {aoLimpar && <button type="button" className="fnl-btn fnl-btn--discreto" onClick={aoLimpar}>Limpar filtros</button>}
       </div>

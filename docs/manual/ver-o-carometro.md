@@ -1,9 +1,9 @@
 ---
 titulo: Como ver o carômetro
 perfis: [coord_ministerio, coord_geral, nucleo]
-telas: [/g/:grupo/carometro, /nucleo/carometro, /g/:grupo/pessoas, /nucleo/filtros]
+telas: [/nucleo/carometro, /g/:grupo/pessoas, /nucleo/filtros]
 video: "não tem"
-atualizado_em: 2026-12-18
+atualizado_em: 2026-12-28
 ---
 
 # Como ver o carômetro
@@ -14,25 +14,25 @@ atualizado_em: 2026-12-18
 
 ## Passo a passo
 
-1. Abra **Carômetro** no menu. No celular, ele fica em **Mais**.
-2. Toque em **Buscar e filtrar**. Ao lado do botão, aparece o que está escolhido agora.
-3. Em **Quem aparece**, escolha os crismandos (ou participantes), os servos, ou os dois.
-4. Em **Separar por**, escolha **Salinha**, **Célula**, **Ministério**, **Ordem alfabética** ou **Casa**. **Ministério** aparece quando há servos na tela; quem serve em mais de um ministério aparece em cada um.
+1. Abra **Participantes** ou **Servos** no menu e toque em **Fotos**. **Servos** aparece para a coordenação geral e a Acolhida.
+2. Toque em **Buscar e filtrar**.
+3. Em **Participantes**, escolha em **Separar fotos por**: **Salinha**, **Célula** ou **Ordem alfabética**.
+4. Em **Servos**, as fotos vêm por ministério; quem serve em mais de um aparece em cada um.
 
-![O botão de buscar e filtrar aberto, com os campos Buscar, Quem aparece e Separar por](img/ver-o-carometro-1.jpg)
+![O botão de buscar e filtrar aberto, com os campos Buscar, Situação e Separar fotos por](img/ver-o-carometro-1.jpg)
 
 5. Toque no nome de uma salinha (ou célula, ou ministério) para ir direto até ela.
 
 ![Os nomes das salinhas no alto e as fotos da primeira](img/ver-o-carometro-2.jpg)
 
-6. Para achar alguém, abra **Buscar e filtrar** e digite o nome ou o apelido em **Buscar pelo nome ou apelido**.
+6. Para achar alguém, abra **Buscar e filtrar** e digite o nome ou o apelido em **Buscar pelo nome**.
 7. Toque na foto para abrir a ficha da pessoa.
 
 **Pronto!** As fotos aparecem em grade, com o nome e o apelido embaixo.
 
 ## Imprimir
 
-1. Toque em **Imprimir carômetro**. O botão mostra **Preparando as fotos…** enquanto carrega todas. Não precisa descer a tela antes.
+1. Em **Fotos**, toque em **Mais opções › Imprimir carômetro**. Aparece **Preparando as fotos…** enquanto carrega todas. Não precisa descer a tela antes.
 2. Na janela de impressão, deixe em **Retrato** (em pé): saem 3 fileiras de 3 fotos por folha. Deitado, saem 6 fotos por linha.
 3. Para ter um PDF, escolha **Salvar como PDF**.
 
@@ -44,7 +44,7 @@ Use o botão do app: imprimindo pelo menu do navegador, algumas fotos podem sair
 
 Se o rosto ficou cortado ou pequeno, quem pode editar fichas ajusta a foto:
 
-1. No **Carômetro**, toque em **Ajustar fotos**.
+1. Em **Fotos**, toque em **Mais opções › Ajustar fotos**.
 2. Toque na pessoa.
 3. Arraste a foto até o rosto ficar no meio. Para aproximar, use **+** e **−**, a barra **Zoom** ou dois dedos.
 4. Toque em **Salvar foto**. Quando acabar, toque em **Terminar ajustes**.
@@ -59,13 +59,13 @@ Se o rosto ficou cortado ou pequeno, quem pode editar fichas ajusta a foto:
 
 ## Carômetro de uma lista escolhida
 
-Para ver só algumas pessoas (uma casa, os servos, quem saiu...):
+Para ver só algumas pessoas (quem saiu, um ano escolar, um ministério...):
 
-1. Abra **Pessoas** e use os filtros, por exemplo **Quem: Equipe (servos)**.
-2. Toque em **Ver no carômetro**.
-3. O carômetro mostra só essas pessoas. Para voltar ao grupo todo, toque em **Ver o grupo todo**.
+1. Abra **Participantes** ou **Servos** e use os filtros.
+2. Toque em **Fotos**. Os filtros valem para a lista e para as fotos.
+3. Para voltar ao começo, toque em **Limpar filtros**.
 
-No **Núcleo**, o mesmo vale para **Filtros**: escolha um filtro e toque em **Ver no carômetro**. Aí aparecem pessoas de todos os grupos, com a casa, a salinha, a célula e os ministérios do ano escolhido no alto da tela.
+No **Núcleo**, use **Filtros**: escolha um filtro e toque em **Ver no carômetro**. Aí aparecem pessoas de todos os grupos, com a salinha, a célula e os ministérios do ano escolhido no alto da tela.
 
 ## De onde vêm as fotos
 
@@ -81,4 +81,4 @@ No **Núcleo**, o mesmo vale para **Filtros**: escolha um filtro e toque em **Ve
 | A letra inicial no lugar da foto, para todo mundo | Entre no Google, no navegador, com a conta que tem acesso à pasta de fotos. Se ainda não tem acesso, peça a quem é dono da pasta |
 | A inicial só para algumas pessoas | Essas pessoas não enviaram foto, ou o link da foto na planilha não é do Drive. Confira em **Editar ficha**: se o campo **Link da foto no Drive** está vazio, a pessoa não tem foto |
 | No iPhone, nenhuma foto aparece | Ainda estamos testando no iPhone. Por enquanto, use o computador |
-| Falta alguém | Confira o ano no alto da tela e **Quem aparece**. Quem saiu da turma não aparece |
+| Falta alguém | Confira o ano no alto da tela. Quem serve está em **Servos**. Quem saiu da turma só aparece mudando **Situação** |

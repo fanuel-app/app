@@ -1,4 +1,4 @@
-/* Aba Equipe (Núcleo): lista por ministério e barra de ações da escolha. Só tokens do design system. */
+/* Aba Servos: lista por ministério e barra de ações da escolha. Só tokens do design system. */
 .equipe__acoes { align-items: stretch; }
 .equipe__secao { gap: var(--space-2); }
 .equipe__secao--sem { border-color: var(--fanuel-azul); }

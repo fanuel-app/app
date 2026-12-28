@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { RepositorioPGliteLocal } from '../../core/dados/pglite-local';
 import { gerarDatasetFicticio } from '../../core/dados/seed-ficticio';
-import { agrupar, bairros, filtrar, idades, media, motivos, presencaPorDivisao, presencaPorEncontro, recente, retiros, saidasPorMes, turma } from './regras';
+import { agrupar, bairros, escolas, faltasDeQuemSaiu, generos, idades, idadesAoSair, media, motivos, presencaPorEncontro, recente, retiros, saidasPorMes, turma } from './regras';
 
 describe('agrupar', () => {
   it('junta acento e maiúscula, põe o resto em Outros e os vazios no fim', () => {
@@ -30,21 +30,30 @@ describe('números do painel, contra a contagem dos dados', () => {
     expect(recente(pres).agora).toBeCloseTo((await repo.resumoGrupo('crisma', 2026)).presencaMediaRecente!, 10);
     expect(media(pres)).toBeGreaterThan(0.5);
 
-    // por casa: a soma das casas é a turma
-    const casas = presencaPorDivisao(d);
-    expect(casas.map((c) => c.rotulo)).toEqual(['Cruz', 'Eucaristia', 'Juventude', 'Virgem Maria']);
-    const soma = casas.map((c) => turma(filtrar(d, c.chave)).atual).reduce((a, b) => a + b);
-    expect(soma).toBe(544);
-    const cruz = filtrar(d, 'Cruz');
-    expect(recente(presencaPorEncontro(cruz)).agora).toBeCloseTo(casas[0].valor, 10);
-
     const s = saidasPorMes(d, 2026);
     expect(s.meses).toHaveLength(11);
     expect(s.meses.reduce((t, m) => t + m.valor, 0) + s.semData).toBe(109);
     expect(motivos(d).reduce((t, m) => t + m.valor, 0)).toBe(109);
     const i = idades(d);
     expect(i.itens.reduce((t, m) => t + m.valor, 0) + i.semIdade).toBe(544);
-    expect(bairros(d).reduce((t, m) => t + m.valor, 0)).toBe(544);
+    for (const l of [bairros(d), escolas(d), generos(d)]) expect(l.reduce((t, m) => t + m.valor, 0)).toBe(544);
+    const ativas = new Set(ds.crisma_matriculas.filter((m) => m.status === 'ativo').map((m) => m.pessoa_id));
+    expect(generos(d).find((x) => x.rotulo === 'Meninas')!.valor).toBe(ds.pessoas.filter((p) => ativas.has(p.id) && p.genero === 'feminino').length);
+
+    // faltas: na turma, iguais às da tela Faltas; de quem saiu, contadas direto do gerador
+    const daTela = new Map((await repo.faltas('crisma', 2026)).pessoas.map((p) => [p.id, p.faltas]));
+    expect(d.pessoas.filter((p) => p.situacao === 'ativo').every((p) => (p.faltas ?? 0) === daTela.get(p.id))).toBe(true);
+    const foiEmbora = new Set(ds.crisma_matriculas.filter((m) => m.status !== 'ativo').map((m) => m.pessoa_id));
+    const delas = ds.presencas.filter((x) => foiEmbora.has(x.pessoa_id));
+    const fq = faltasDeQuemSaiu(d);
+    expect(fq.media).toBeCloseTo(delas.filter((x) => x.status === 'falta' || x.status === 'justificada').length / new Set(delas.map((x) => x.pessoa_id)).size, 10);
+    const retirosDoAno = new Set(d.eventos.filter((e) => e.tipo === 'retiro').map((e) => e.id));
+    const faltouRetiro = new Set(delas.filter((x) => retirosDoAno.has(String(x.evento_id)) && x.status === 'falta').map((x) => x.pessoa_id));
+    expect(faltouRetiro.size).toBeGreaterThan(0);
+    expect(fq.faltaramRetiro).toBe(faltouRetiro.size);
+    expect(fq.pegaramRetiro).toBe(new Set(delas.filter((x) => retirosDoAno.has(String(x.evento_id))).map((x) => x.pessoa_id)).size);
+    const is = idadesAoSair(d);
+    expect(is.itens.reduce((t, m) => t + m.valor, 0) + is.semIdade).toBe(109);
 
     // retiros: contado direto do gerador
     const ids = new Set(d.eventos.filter((e) => e.tipo === 'retiro').map((e) => e.id));
