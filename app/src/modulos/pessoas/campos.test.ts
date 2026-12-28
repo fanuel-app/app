@@ -49,7 +49,7 @@ describe('reconhecer colunas', () => {
     const m = mapearColunas(cab);
     expect(cab.map((c) => m[c])).toEqual(['nome', 'anoEscolar', 'observacoes', 'resposta', 'resposta']);
     const l = converterLinha(['Pessoa Inventada', '9º ano', 'Nada', '', 'Sim, Persê 2024'], cab, m, 2);
-    expect(l.dados.observacoes).toBe('Nada');
+    expect(l.dados.observacoes).toBeUndefined();
     expect(l.respostas).toEqual([
       { campo: 'ano_escolar', pergunta: 'Ano escolar', resposta: '9º ano' },
       { campo: null, pergunta: 'Já participou do Fanuel?', resposta: 'Sim, Persê 2024' },

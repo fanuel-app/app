@@ -57,3 +57,15 @@ export function semelhancaNomes(a: string, b: string): number {
 
 /** Só os dígitos de um texto. */
 export const digitos = (s: string) => s.replace(/\D+/g, '');
+
+/** Respostas como "não", "não tem nenhuma observação" ou "." */
+const SEM_OBSERVACAO = /^(n|nn|na|n a|x|nada|negativo|nao se aplica|nao que eu saiba|(nada|nao) a (declarar|informar)|(nao )?(nao|sem|nenhuma?|nao (tem|tenho|possui|possuo|ha)( (nada|nenhuma?))?)( (observacao|observacoes|restricao|restricoes|necessidade|necessidades)( especial| especiais)?)?)$/;
+
+/**
+ * A observação, ou null quando a resposta não diz nada. Vale só a resposta inteira:
+ * "Não posso comer glúten" continua valendo.
+ */
+export function observacaoRelevante(s: string | null | undefined): string | null {
+  const limpo = normalizar(s ?? '').replace(/[.@]/g, ' ').replace(/\s+/g, ' ').trim();
+  return limpo && !SEM_OBSERVACAO.test(limpo) ? s!.trim() : null;
+}

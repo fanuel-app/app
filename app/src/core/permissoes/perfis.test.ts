@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { ehNucleo, gruposVisiveis, lerPerfilSalvo, PERFIS_DEMONSTRACAO, podeEditarEquipe, podeFazerChamada, podeUsarFiltros, podeVerEquipe, podeVerContatos, podeVerGrupo, rotuloPerfil } from './perfis';
+import { ehNucleo, gruposVisiveis, lerPerfilSalvo, PERFIS_DEMONSTRACAO, podeEditarEquipe, podeFazerChamada, podeUsarFiltros, podeVerEquipe, podeVerContatos, podeVerGrupo, podeVerObservacoes, rotuloPerfil } from './perfis';
 
 describe('perfis', () => {
   it('coordenação geral de qualquer grupo é do Núcleo e vê todos os grupos', () => {
@@ -73,5 +73,15 @@ describe('marcar que saiu', () => {
     const { podeVerFaltas } = await import('./perfis');
     expect(podeVerFaltas({ tipo: 'coord_geral', grupo: 'goff' }, 'crisma')).toBe(false);
     expect(podeVerFaltas({ tipo: 'coord_geral_fanuel' }, 'crisma')).toBe(true);
+  });
+});
+
+describe('observações da ficha', () => {
+  const de = (ministerio: 'acolhida' | 'celulas') => ({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio }) as const;
+  it('a Acolhida lê as observações só do próprio grupo, sem ver os contatos', () => {
+    expect(podeVerObservacoes(de('acolhida'), 'crisma')).toBe(true);
+    expect(podeVerObservacoes(de('acolhida'), 'perse')).toBe(false);
+    expect(podeVerContatos(de('acolhida'))).toBe(false);
+    expect(podeVerObservacoes(de('celulas'), 'crisma')).toBe(false);
   });
 });

@@ -77,6 +77,11 @@ export function podeVerContatos(p: Perfil): boolean {
   return ehNucleo(p) || (p.tipo === 'coord_ministerio' && p.ministerio === 'secretaria');
 }
 
+/** Observações da ficha (podem falar de saúde): quem vê contatos, e a Acolhida do próprio grupo (participantes e equipe). */
+export function podeVerObservacoes(p: Perfil, grupo: SlugGrupo): boolean {
+  return podeVerContatos(p) || (p.tipo === 'coord_ministerio' && p.ministerio === 'acolhida' && p.grupo === grupo);
+}
+
 const ehSecretariaDo = (p: Perfil, grupo: SlugGrupo) => p.tipo === 'coord_ministerio' && p.ministerio === 'secretaria' && p.grupo === grupo;
 
 /** Criar, editar e apagar fichas, importar e conectar planilhas: todas as coordenações gerais (o Núcleo), em qualquer grupo,

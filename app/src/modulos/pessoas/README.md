@@ -39,6 +39,8 @@ A ficha é aberta pelo id. Na fase B, a RLS precisa impedir abrir a ficha de alg
 - **\<Grupo\> \<ano\>**: só se a pessoa tem turma, casa, salinha, célula ou presença no grupo e ano (hoje, a Crisma). Saída da turma (`SaidaTurma`), salinha, célula, paróquia, presença e sacramentos (quem vê contatos). O resumo da parte fechada já diz se a pessoa saiu.
 - **Respostas das inscrições:** respostas dos formulários (quem vê contatos).
 
+**Observações:** respostas vazias de formulário ("não", "não tem", ".") não são importadas nem mostradas (`observacaoRelevante` em `core/importacao/texto.ts`, sempre pela resposta inteira). A Acolhida vê as observações (não os contatos) de quem participa ou serve no grupo no ano (`podeVerObservacoes`).
+
 No PC (a partir de 1100px), a Caminhada fica numa coluna larga e as outras partes, numa coluna estreita ao lado.
 
 ## Repetidas e irmãos

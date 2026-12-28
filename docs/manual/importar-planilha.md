@@ -3,7 +3,7 @@ titulo: Como importar uma planilha
 perfis: [coord_geral, coord_ministerio]
 telas: [/g/:grupo/pessoas/importar, /g/:grupo/pessoas/historico]
 video: "não tem"
-atualizado_em: 2026-12-18
+atualizado_em: 2026-12-28
 ---
 
 # Como importar uma planilha
@@ -30,6 +30,7 @@ Para usar só o link, sem baixar, veja [Como conectar uma planilha](conectar-pla
    - O app escolhe sozinho o que reconhece (nome, nascimento, **Ano escolar**…).
    - **Foto (link do Drive):** a coluna do upload da foto no Form. O app guarda só onde a foto está no Drive e mostra a foto na ficha e no **Carômetro**, para quem tem acesso à pasta de fotos.
    - **Guardar como resposta da inscrição:** a pergunta e a resposta aparecem na ficha, em **Inscrição**. É o que acontece com as perguntas que não são da ficha, como "Já participou do Fanuel?" ou outras observações.
+   - **Observações:** respostas que não dizem nada ("não", "não tem", "nada", ".") ficam de fora e não aparecem na ficha.
    - **Não importar:** fica de fora (ex.: carimbo de data/hora, comprovantes, e-mails).
 
 ![As colunas da planilha e para onde vai cada uma](img/importar-planilha-2.jpg)

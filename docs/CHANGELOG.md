@@ -9,6 +9,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 ## [Não lançado]
 
 ### Para quem usa
+- Na ficha, a observação só aparece quando diz alguma coisa: respostas como "não", "não tem" ou "." do formulário ficam de fora.
 - **Tela Pessoas mais limpa:** **Nova pessoa** fica ao lado de **Buscar e filtrar**, e **Planilhas conectadas** e **Repetidas e irmãos** viraram links pequenos logo abaixo do título.
 - **Importar planilha agora fica em Dados:** quem edita fichas encontra o botão em **Dados**. No celular, **Dados** passa a aparecer em **Mais** também dentro dos grupos.
 - **Capa no carômetro impresso:** a primeira folha vem na cor do grupo, com o nome, o ano e o que está escolhido.
