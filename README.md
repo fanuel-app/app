@@ -2,11 +2,11 @@
 
 Aplicativo para organizar os grupos do Fanuel: pessoas, equipes de servos, Crisma, retiros, células e painéis. Feito para ser simples de usar, inclusive por quem não tem familiaridade com tecnologia.
 
-> **Status:** Fase A (protótipo), versão 0.1.0 (P0). No protótipo os dados ficam **apenas no navegador** de quem usa. Nada é enviado para servidores.
+> **Status:** Fase A (protótipo), no ar em <https://fanuel-app.github.io/app/>. No protótipo os dados ficam **apenas no navegador** de quem usa. Nada é enviado para servidores.
 
 ## Como acessar
 
-É um link aberto no navegador (Chrome ou Edge no computador, ou no celular), que pode ser **instalado** como aplicativo. Ninguém precisa de conta no GitHub. O link será publicado aqui quando a primeira versão estiver no ar.
+Abra **<https://fanuel-app.github.io/app/>** no navegador (Chrome ou Edge no computador, ou no celular). Dá para **instalar** como aplicativo. Ninguém precisa de conta no GitHub. O que já existe e o que falta está no [roadmap](docs/roadmap.md).
 
 ## Para quem desenvolve
 

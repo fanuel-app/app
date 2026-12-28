@@ -28,7 +28,7 @@ O objetivo é um sistema único, amigável para quem não é técnico e fácil d
 ## 0. Na prática: o que é e como as pessoas acessam
 
 - **O que é, tecnicamente:** um **aplicativo web instalável** (PWA). Abre pelo navegador, mas pode ser "instalado" e vira um ícone na área de trabalho do Windows ou na tela inicial do celular. Depois de instalado, abre como um programa, em janela própria e sem barra de endereço.
-- **Como acessa:** **por um link.** O endereço inicial gratuito fica como `https://fanuel-sistema.github.io/` (o nome exato depende da Organization). Opcionalmente, mais tarde, um domínio próprio, como `app.fanuel.com.br`. O domínio `.com.br` custa por ano, então seria o único custo, e é opcional.
+- **Como acessa:** **por um link.** O endereço gratuito é <https://fanuel-app.github.io/app/>. Opcionalmente, mais tarde, um domínio próprio, como `app.fanuel.com.br`. O domínio `.com.br` custa por ano, então seria o único custo, e é opcional.
 - **Ninguém acessa o GitHub.** O GitHub é só onde o código fica guardado e de onde o site é servido. Os usuários nunca veem o GitHub nem precisam de conta lá. O repositório ser público quer dizer que **o código** é visível, não os dados.
 - **Primeiro uso:**
   - **No protótipo:** abrir o link e usar. Os dados ficam naquele computador.
@@ -103,7 +103,7 @@ FASE C: EXPANSÃO (demais módulos)
 
 | Serviço | Quando e como criar | Como passar para o Fanuel |
 |---|---|---|
-| GitHub | **Já na fase A**, uma **Organization** gratuita (ex.: `fanuel-sistema`), com os repositórios dentro dela | Convidar a conta Fanuel como **Owner** |
+| GitHub | **Já na fase A**, uma **Organization** gratuita, com os repositórios dentro dela. **Feito:** `fanuel-app` | Convidar a conta Fanuel como **Owner** |
 | Supabase | Fase B, uma **Organization "Fanuel"** com 2 projetos (produção e testes) | Convidar a conta Fanuel como **Owner** |
 | Google Cloud (login Google) | Fase B, criado pelo coordenador ou pela conta Fanuel | Já nasce lá. Se for criado por outra pessoa, adicionar a conta Fanuel como **Owner** no IAM |
 | Gmail de envio | Fase B, uma conta **dedicada ao sistema** | Trocar a senha e a recuperação para as do Fanuel |
@@ -131,43 +131,37 @@ FASE C: EXPANSÃO (demais módulos)
 
 ## 3. Stack e estrutura do repositório
 
-- **Frontend:**
-  - React + TypeScript + Vite, `vite-plugin-pwa`, TanStack Router (hash history, por causa do Pages), TanStack Query e TanStack Table;
-  - React Hook Form + Zod (o mesmo schema valida o formulário e a importação);
-  - PGlite (ou Dexie), date-fns em pt-BR;
-  - biblioteca de gráficos (Recharts ou ECharts, a decidir no P0) com a paleta do design system;
-  - leitura de CSV/XLSX (Papa Parse e SheetJS) para a importação.
-- **UI / design system:** shadcn/ui (Radix + Tailwind). Os componentes ficam no repositório, e o tema é definido por **design tokens** (CSS variables). O catálogo fica no **Storybook**, publicado em `/storybook`.
+- **Frontend:** React + TypeScript + Vite, `vite-plugin-pwa`.
+  - **Rotas:** `react-router-dom` com hash, por causa do Pages ([ADR-0004](tecnica/adr/0004-interface-sem-framework-de-css.md)).
+  - **Dados:** PGlite no navegador ([ADR-0003](tecnica/adr/0003-pglite-no-navegador.md)). As telas buscam pela interface `RepositorioDados`, sem biblioteca de consultas.
+  - **Formulários:** React puro + Zod (o mesmo schema valida o formulário e a importação).
+  - **Planilhas:** leitor próprio de CSV e XLSX, sem biblioteca ([ADR-0005](tecnica/adr/0005-leitura-de-planilhas-sem-biblioteca.md)).
+  - **Datas e gráficos:** código próprio (`core/datas.ts`, `design-system/graficos.tsx`).
+- **UI / design system:** CSS próprio com **design tokens** (CSS variables) e componentes React em `design-system/componentes.tsx`, sem Tailwind nem shadcn/ui. O catálogo é o artefato **Design System Fanuel** ([ADR-0004](tecnica/adr/0004-interface-sem-framework-de-css.md)).
 - **Backend (fase B):** Supabase (Postgres + Auth + RLS), migrations com a Supabase CLI e tipos gerados.
-- **Qualidade:**
-  - Vitest;
-  - testes de SQL/RLS (pgTAP no Supabase de testes ou direto no PGlite);
-  - Playwright nos fluxos críticos, em telas de PC e de celular;
-  - ESLint + Prettier;
-  - acessibilidade com axe no Storybook.
+- **Qualidade:** ESLint, tipos e Vitest (com o SQL de verdade no PGlite), conferidos em todo pull request. O Playwright gera os prints do manual. Ainda não existem: testes de tela dos fluxos críticos com o Playwright, checagem automática de acessibilidade e testes de RLS (fase B).
 
 ```
 fanuel/
 ├─ CLAUDE.md                    # convenções do projeto para o Claude
-├─ app/src/
-│  ├─ design-system/            # tokens, componentes base, padrões (FichaPessoa, Filtros, Chamada, KPI, Gráficos)
-│  ├─ core/
-│  │  ├─ dados/                 # interface única + adaptadores (local | supabase)
-│  │  ├─ permissoes/            # papéis; no protótipo, o seletor "ver como"
-│  │  └─ importacao/            # assistente de importação reutilizável
-│  ├─ modulos/<modulo>/         # pessoas/, equipes/, crisma/, paineis/, acessos/, saude-tecnica/...
-│  │   └─ {rotas, telas, componentes, consultas, schemas, README.md}
-│  └─ grupos/                   # configuração por grupo
-├─ db/
-│  ├─ migrations/               # SQL (PGlite no protótipo → Supabase na produção)
-│  ├─ views/                    # views dos painéis
-│  ├─ tests/
-│  └─ seed/                     # gerador de dados FICTÍCIOS
-├─ docs/  {tecnica/ (adr/, dados/), operacao/, manual/, visual/, videos/, acessos/, glossario.md, roadmap.md, CHANGELOG.md}
-├─ .claude/ {skills/, agents/}
-├─ apps-script/                 # (futuro) envio automático dos Forms
-└─ .github/workflows/           # deploy, testes; backup e monitoramento na fase B
+├─ app/
+│  ├─ src/
+│  │  ├─ design-system/         # tokens, componentes, ícones, gráficos
+│  │  ├─ core/
+│  │  │  ├─ dados/              # interface única + adaptador local (Supabase na fase B), regras dos grupos (base.ts), dados fictícios
+│  │  │  ├─ permissoes/         # o que cada perfil pode; no protótipo, o perfil vem da tela de entrada
+│  │  │  ├─ importacao/         # leitura de CSV e XLSX
+│  │  │  ├─ google/             # planilhas conectadas
+│  │  │  └─ layout/             # moldura e cabeçalho das páginas
+│  │  └─ modulos/<modulo>/      # telas (.tsx), regras.ts, testes e README.md
+│  └─ e2e/                      # roteiro dos prints
+├─ db/migrations/               # SQL (PGlite no protótipo → Supabase na produção)
+├─ docs/  {tecnica/ (adr/, dados/), operacao/, manual/, visual/, videos/, acessos/, templates/, glossario.md, roadmap.md, CHANGELOG.md}
+├─ .claude/skills/
+└─ .github/workflows/           # checagem do PR e publicação; backup e monitoramento na fase B
 ```
+
+Chegam depois: `db/views/` e `db/tests/` (fase B) e `apps-script/` (C7).
 
 **Padrão de extensão:** um módulo novo leva migration, política de acesso com teste, schema Zod, telas, README do módulo e entrada no manual. Esse padrão vira a skill `nova-funcionalidade`.
 
@@ -224,13 +218,13 @@ O histórico completo da pessoa, entre todos os grupos, fica visível só para a
 
 ### FASE A: Protótipo (sem login, dados no navegador)
 
-**P0: Fundação**: ✅ entregue em 2026-11-28 (v0.1.0). A publicação aguarda a Organization no GitHub.
+**P0: Fundação**: ✅ entregue em 2026-11-28 (v0.1.0) e no ar desde dezembro de 2026 em <https://fanuel-app.github.io/app/>.
 - Organization no GitHub, repositório público, CLAUDE.md, licença e e-mail privado nos commits.
 - Teste do PGlite vs Dexie, com decisão registrada em ADR.
 - Design system v1:
   - tokens com as cores do Fanuel, tipografia, espaçamento e alvos de toque ≥ 44px;
   - componentes base, KPI e gráficos;
-  - Storybook publicado.
+  - catálogo no artefato Design System Fanuel (no lugar do Storybook, [ADR-0004](tecnica/adr/0004-interface-sem-framework-de-css.md)).
 - Layout:
   - menu por grupo e seletor de grupo/ano;
   - seletor "Ver como" para simular os perfis: Núcleo, Coordenação e Secretaria;
@@ -369,7 +363,7 @@ Cada versão termina com changelog, atualização do manual do usuário, demonst
 
 ## 6. Skills, agentes e documentação
 
-**Skills do projeto** (`.claude/skills/`): criadas no P0 e refinadas a cada versão.
+**Skills do projeto** (`.claude/skills/`): criadas no P0 e refinadas a cada versão. Já existem `documentacao`, `nova-funcionalidade`, `migration-sql`, `design-system` e `codigo-e-commits`; as outras da tabela são plano.
 
 | Skill | Para quê |
 |---|---|
@@ -381,7 +375,7 @@ Cada versão termina com changelog, atualização do manual do usuário, demonst
 | `novo-painel` | View SQL, teste de permissão, componente de gráfico e texto explicando o indicador. |
 | `release` | Versão, changelog, deploy e checklist pós-deploy. |
 
-**Agentes** (`.claude/agents/`):
+**Agentes** (`.claude/agents/`, plano; nenhum criado ainda):
 - `revisor-rls`: procura vazamento de dados (repositório público + dados de menores). Ativo a partir da fase B.
 - `revisor-usabilidade`: revisa as telas contra o checklist do design system.
 
@@ -416,15 +410,9 @@ A documentação é organizada por **público**. Cada camada tem seu formato, se
 
 ---
 
-## 7. Próximos passos imediatos (ao aprovar)
+## 7. Próximos passos
 
-1. **Analisar o Drive da Crisma**, só leitura. Preciso do link ou do nome da pasta. Objetivo: refinar o modelo de dados e os formatos de importação. Nenhum dado real vai para o repositório.
-2. Escrever os docs iniciais: `docs/roadmap.md` (este plano), ADR-001 (stack), ADR-002 (protótipo local + adaptadores) e o modelo de dados.
-3. Criar a estrutura de `docs/` com os templates de todas as camadas e o glossário. Criar as skills `documentacao`, `nova-funcionalidade`, `design-system` e `migration-sql`.
-4. Definir com você a identidade visual (cores e logo) para os tokens.
-5. Fazer o scaffold do P0.
-
-**Fica com você agora:** criar a Organization no GitHub (com 2FA). Todo o resto de contas fica para a fase B, com o coordenador.
+Os passos iniciais do plano (docs, modelo de dados, identidade visual, Organization e P0) estão feitos. O que falta em cada versão está anotado na seção 5, e as pendências de cada módulo, no README dele. Para fechar a fase A faltam a validação com as planilhas reais (P1) e a demonstração ao coordenador geral (P3). As contas da fase B ficam para depois dela, com o coordenador.
 
 ---
 

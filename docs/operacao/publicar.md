@@ -9,7 +9,7 @@ A cada `push` na branch `main`, o workflow `.github/workflows/publicar.yml`:
 3. gera o app (`npm run build`);
 4. publica a pasta `app/dist` no GitHub Pages.
 
-O link fica como `https://<organizacao>.github.io/<repositorio>/`.
+O link é <https://fanuel-app.github.io/app/>.
 
 ## Checagem no pull request
 Cada mudança entra por um pull request (PR) para a `main`. Em todo PR, o workflow `.github/workflows/checar-pr.yml` roda as mesmas conferências de quem desenvolve: tipos (`tsc`), `eslint`, testes e build. Ele **não publica** nada; quem publica é o push na `main`, depois de mesclar.
@@ -24,7 +24,8 @@ Como ler:
 
 Para exigir o ✓ antes de mesclar (opcional): crie uma regra para a `main` em **Settings → Rules → Rulesets**, com **Require status checks to pass** e a checagem acima (nomes dos menus: a validar).
 
-## Configuração única (quando a Organization existir)
+## Configuração única (já feita)
+Só é preciso repetir se o repositório mudar de lugar. O link passa a ser `https://<organizacao>.github.io/<repositorio>/`.
 1. Crie a Organization no GitHub e o repositório (público) dentro dela.
 2. No repositório, abra **Settings → Pages** e, em **Build and deployment → Source**, escolha **GitHub Actions**.
 3. Envie o código para a branch `main`. A primeira publicação leva alguns minutos.
