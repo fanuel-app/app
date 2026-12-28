@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAvisoTemporario } from '../../design-system/avisoTemporario';
-import { Aviso, Botao, EstadoVazio } from '../../design-system/componentes';
+import { Aviso, AvisoDesfazer, Botao, EstadoVazio } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { textoDoErro } from '../../core/erros';
@@ -39,10 +39,8 @@ export function Encontros({ grupo }: { grupo: SlugGrupo }) {
       </div>
       {erro && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>}
       {apagado && (
-        <div className="aviso-flutuante">
-          <Aviso tipo="sucesso" titulo={`Encontro de ${dataEscrita(apagado.data, 'curto')} apagado`}
-            acao={<Botao variante="secundario" onClick={async () => { await dados.restaurarEncontro(apagado.id); setApagado(null); await carregar(); }}>Desfazer</Botao>} aoFechar={() => setApagado(null)} />
-        </div>
+        <AvisoDesfazer feito={apagado} mudar={setApagado} titulo={`Encontro de ${dataEscrita(apagado.data, 'curto')} apagado`}
+          desfazer={async () => { await dados.restaurarEncontro(apagado.id); await carregar(); }} />
       )}
       {!lista ? !erro && <p className="carregando">Carregando…</p> : (
         <>

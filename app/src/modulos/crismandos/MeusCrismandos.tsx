@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAvisoTemporario } from '../../design-system/avisoTemporario';
-import { Aviso, Botao, EstadoVazio, Filtros } from '../../design-system/componentes';
+import { Aviso, AvisoDesfazer, EstadoVazio, Filtros } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { buscaCombina } from '../../core/importacao/texto';
@@ -48,7 +48,7 @@ export function MeusCrismandos({ grupo }: { grupo: SlugGrupo }) {
         <h1 className="titulo-1" style={{ margin: 0 }}>Meus {nome}</h1>
         <p className="apoio">Quem você acompanha em {ano}.</p>
       </div>
-      {feito && <div className="aviso-flutuante"><Aviso tipo="sucesso" titulo={feito.texto} acao={<Botao variante="secundario" onClick={async () => { await feito.desfazer(); setFeito(null); await carregar(); }}>Desfazer</Botao>} aoFechar={() => setFeito(null)} /></div>}
+      {feito && <AvisoDesfazer feito={feito} mudar={setFeito} titulo={feito.texto} desfazer={async () => { await feito.desfazer(); await carregar(); }} />}
       {servos.length === 0 ? (
         <EstadoVazio icone="cracha" titulo={`Ninguém na secretaria em ${ano}`}>Quando a equipe do ano for cadastrada, a secretaria aparece aqui.</EstadoVazio>
       ) : (

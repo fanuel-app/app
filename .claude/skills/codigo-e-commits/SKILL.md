@@ -18,6 +18,7 @@ Antes de escrever um componente, função ou estilo novo, procure se já existe:
 | Ícone | `app/src/design-system/icones.tsx` |
 | Buscar os dados da tela, com "Carregando…" e aviso de falha | `app/src/core/useBusca.ts` + `Carregando` (`componentes.tsx`) |
 | Texto de erro para a tela | `app/src/core/erros.ts` (`textoDoErro`) |
+| Aviso com "Desfazer" depois de uma ação | `useAvisoTemporario` (`avisoTemporario.ts`) + `AvisoDesfazer` (`componentes.tsx`) |
 | Data por extenso, hoje, porcentagem | `app/src/core/datas.ts` (`dataEscrita`, `hojeIso`, `porcentagem`) |
 | Telefone, nascimento formatados | `app/src/modulos/pessoas/formato.ts` |
 | Busca sem acento | `app/src/core/importacao/texto.ts` (`normalizar`, `buscaCombina`) |

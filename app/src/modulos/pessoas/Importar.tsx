@@ -22,7 +22,7 @@ const PASSOS: [Passo, string][] = [['arquivo', 'Formulário e arquivo'], ['colun
 
 /** Assistente de importação em 4 passos: arquivo → conferir colunas → "parece ser a mesma pessoa?" → confirmar. */
 export function Importar({ grupo }: { grupo: SlugGrupo }) {
-  const { dados, ano, atualizarEstado } = useApp();
+  const { dados, ano, versao, atualizarEstado } = useApp();
   const [passo, setPasso] = useState<Passo>('arquivo');
   const [arquivo, setArquivo] = useState<string>('');
   const [planilha, setPlanilha] = useState<Planilha | null>(null);
@@ -42,7 +42,7 @@ export function Importar({ grupo }: { grupo: SlugGrupo }) {
   const [feitas, setFeitas] = useState<ResumoImportacao[]>([]);
   const topo = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { dados.importacoes(grupo).then(setFeitas); }, [dados, grupo, resultado]);
+  useEffect(() => { dados.importacoes(grupo).then(setFeitas, console.error); }, [dados, grupo, versao]);
   const primeiro = useRef(true);
   useEffect(() => {
     // Ao trocar de passo, volta para o topo (mas não ao abrir a tela).
@@ -118,12 +118,16 @@ export function Importar({ grupo }: { grupo: SlugGrupo }) {
   };
 
   const desfazer = async (id: string) => {
+    setErro(null);
     setOcupado('Desfazendo…');
-    await dados.desfazerImportacao(id);
-    await atualizarEstado();
-    setFeitas(await dados.importacoes(grupo));
-    if (resultado?.id === id) setResultado({ ...resultado, desfeitaEm: new Date().toISOString() });
-    setOcupado(null);
+    try {
+      await dados.desfazerImportacao(id);
+      await atualizarEstado();
+      if (resultado?.id === id) setResultado({ ...resultado, desfeitaEm: new Date().toISOString() });
+    } catch (e) {
+      setErro(textoDoErro(e, 'Não consegui desfazer a importação. Nada mudou; tente de novo.'));
+      topo.current?.scrollIntoView({ block: 'start' });
+    } finally { setOcupado(null); }
   };
 
   const recomecar = () => { setPasso('arquivo'); setPlanilha(null); setAnalise(null); setResultado(null); setErro(null); };

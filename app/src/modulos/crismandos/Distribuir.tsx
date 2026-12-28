@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAvisoTemporario } from '../../design-system/avisoTemporario';
-import { Aviso, Botao, EstadoVazio } from '../../design-system/componentes';
+import { Aviso, AvisoDesfazer, Botao, EstadoVazio } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { NOME_PARTICIPANTE, type Atribuicao, type FaltasPessoa, type PainelFaltas, type ServoSecretaria, type SlugGrupo } from '../../core/dados/tipos';
@@ -39,7 +39,7 @@ export function Distribuir({ grupo }: { grupo: SlugGrupo }) {
         <p className="apoio">{sem ? `${sem} de ${painel.pessoas.length} ainda sem ninguém acompanhando.` : `Todos os ${painel.pessoas.length} têm alguém acompanhando.`} Escolha os servos de cada lista e o app divide por igual.</p>
       </div>
       {erro && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>}
-      {feito && <div className="aviso-flutuante"><Aviso tipo="sucesso" titulo={feito.texto} acao={<Botao variante="secundario" onClick={async () => { await dados.atribuir(grupo, ano, feito.antes); setFeito(null); await carregar(); }}>Desfazer</Botao>} aoFechar={() => setFeito(null)} /></div>}
+      {feito && <AvisoDesfazer feito={feito} mudar={setFeito} titulo={feito.texto} desfazer={async () => { await dados.atribuir(grupo, ano, feito.antes); await carregar(); }} />}
       {listas.map((l) => (
         <Lista key={l} nome={`${l.startsWith('Sem ') ? '' : nomePor}${l}`} pessoas={painel.pessoas.filter((p) => p.divisao === l)} todos={painel.pessoas} servos={servos} aoAplicar={aplicar} />
       ))}
