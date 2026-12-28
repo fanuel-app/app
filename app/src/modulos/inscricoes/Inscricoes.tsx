@@ -15,7 +15,7 @@ import './inscricoes.css';
 
 type Aba = Lista | 'convidar';
 const ABAS: { chave: Aba; nome: string }[] = [
-  { chave: 'conferir', nome: 'Para conferir' }, { chave: 'confirmadas', nome: 'Confirmadas' }, { chave: 'nao_aceitas', nome: 'Não aceitas' }, { chave: 'convidar', nome: 'Para convidar' },
+  { chave: 'conferir', nome: 'Para conferir' }, { chave: 'confirmadas', nome: 'Confirmadas' }, { chave: 'nao_aceitas', nome: 'Não aceitas' }, { chave: 'convidar', nome: 'Convidar' },
 ];
 const POR_PAGINA = 30;
 
@@ -68,7 +68,7 @@ export function Inscricoes({ grupo }: { grupo: SlugGrupo }) {
   if (!c || c.chave !== chave) return <p className="carregando">Carregando…</p>;
 
   const convites = quemConvidar(c.naoAceitasAntes, c.regra, c.inscricoes);
-  const conta = (a: Aba) => (a === 'convidar' ? convites?.filter((x) => !x.enviadoEm).length ?? 0 : c.itens.filter((x) => x.lista === a).length);
+  const conta = (a: Aba) => (a === 'convidar' ? convites?.filter((x) => !x.enviadoEm && !x.inscrito).length ?? 0 : c.itens.filter((x) => x.lista === a).length);
   const daAba = aba === 'convidar' ? [] : c.itens.filter((x) => x.lista === aba);
   const visiveis = daAba
     .filter((x) => buscaCombina(busca, normalizar(x.inscricao.dados.nome)))
@@ -98,7 +98,7 @@ export function Inscricoes({ grupo }: { grupo: SlugGrupo }) {
       <div className="faixas" role="group" aria-label="Listas de inscrições">
         {ABAS.map((a) => (
           <button key={a.chave} type="button" className={`faixas__item${aba === a.chave ? ' faixas__item--ativa' : ''}${a.chave === 'conferir' && conta(a.chave) ? ' faixas__item--atencao' : ''}`} aria-pressed={aba === a.chave} onClick={() => trocarAba(a.chave)}>
-            <span className="faixas__nome">{a.nome}</span><span className="faixas__valor">{conta(a.chave)}</span>
+            <span className="faixas__nome">{a.chave === 'convidar' ? `Convidar para ${ano}` : a.nome}</span><span className="faixas__valor">{conta(a.chave)}</span>
           </button>
         ))}
       </div>

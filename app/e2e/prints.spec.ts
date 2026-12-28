@@ -305,7 +305,7 @@ test('prints do manual', async ({ page }) => {
   await parecida.click();
   await destacar(page.getByRole('button', { name: 'É a mesma pessoa' }), page.getByRole('button', { name: 'São pessoas diferentes' }));
   await recortar(page, 'conferir-inscricoes-4', [page.locator('.inscricoes__comparar')], 900);
-  await page.getByRole('button', { name: /^Para convidar/ }).click();
+  await page.getByRole('button', { name: /^Convidar para/ }).click();
   await destacar(page.getByRole('button', { name: 'Marcar convite enviado' }));
   await recortar(page, 'conferir-inscricoes-5', [page.locator('.faixas'), page.locator('.inscricoes__convite').first()], 700);
 

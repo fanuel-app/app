@@ -4,7 +4,7 @@ perfis: [coord_ministerio, coord_geral]
 grupos: [crisma]
 telas: [/g/:grupo/inscricoes]
 video: "não tem"
-atualizado_em: 2026-12-18
+atualizado_em: 2026-12-28
 ---
 
 # Como conferir as inscrições
@@ -54,11 +54,13 @@ Fica em **Não aceitas**, com o motivo e o dia. Não conta na turma, na chamada,
 ## Convidar no ano seguinte
 
 1. Salve a regra de idade do ano novo.
-2. Em **Para convidar**, aparecem os que eram novos demais e agora já podem.
+2. Em **Convidar para** o ano (por exemplo, **Convidar para 2027**), aparecem os que eram novos demais e agora já podem.
 3. Toque em **WhatsApp**, cole o link do formulário e envie.
 4. Toque em **Marcar convite enviado**.
 
-![A lista Para convidar, com o botão de WhatsApp e o de marcar o convite](img/conferir-inscricoes-5.jpg)
+Quando a inscrição da pessoa chega pela planilha, o app a reconhece e mostra **Já se inscreveu**, em verde, mesmo que ela tenha se inscrito antes do convite. Se os dados vierem muito diferentes do ano passado, o app pode não reconhecer: confira em **Para conferir** ou **Confirmadas**.
+
+![A lista de quem convidar, com o botão de WhatsApp e o de marcar o convite](img/conferir-inscricoes-5.jpg)
 
 O app não manda nada sozinho.
 

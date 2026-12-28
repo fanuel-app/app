@@ -25,7 +25,7 @@ O Início do grupo avisa quantas esperam.
 - **Correções** feitas no app não são desfeitas pela planilha: resposta já tratada não é lida de novo, e campo que repete o que a pessoa tinha respondido não conta como novidade.
 - **Não aceitar** não apaga; a pessoa sai de turma, chamada, faltas, painel e carômetro e não volta por importação.
 - **Regra de idade:** ninguém sai da turma sozinho quando ela muda. Decisões feitas à mão não mudam. No ano novo o app sugere a do ano anterior, sem salvar.
-- **Para convidar:** não aceitos no ano anterior por serem novos demais, que cabem na regra do ano e não se inscreveram. O app não envia nada.
+- **Convidar para <ano>:** não aceitos no ano anterior por serem novos demais, que cabem na regra do ano. Quem já se inscreveu (antes ou depois do convite, reconhecido como a mesma pessoa) aparece como **Já se inscreveu**, no fim, e não conta no número. O app não envia nada.
 
 ## Testes
 `regras.test.ts` e `core/dados/pglite-inscricoes.test.ts` (inclui abrir um banco anterior à tela com 320 inscrições inventadas).
