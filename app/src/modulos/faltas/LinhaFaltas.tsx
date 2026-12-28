@@ -1,18 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Aviso, Botao } from '../../design-system/componentes';
+import { Aviso, Botao, Seletor } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { CHAVE_MEU_NOME } from '../../core/nomesNoAparelho';
 import { textoDoErro } from '../../core/erros';
 import { hojeIso } from '../../core/datas';
 import type { Contato, FaltasPessoa, Ficha, PainelFaltas, ResultadoContato, ServoSecretaria, SlugGrupo } from '../../core/dados/tipos';
+import { plural } from '../../core/plural';
 import { formatarData, formatarTelefone, linkWhatsapp } from '../pessoas/formato';
 import { semelhantes } from '../pessoas/semelhantes';
 import { NOME_ACOMPANHAMENTO, NOME_RESULTADO, type Acompanhamento, type Faixa } from './regras';
 
 const CLASSE: Record<Acompanhamento, string> = { contatar: 'falta', de_novo: 'falta', tentar: 'atraso', contatado: 'presente', dispensado: 'pendente' };
-const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
 type AoFazer = (f: { texto: string; desfazer: () => Promise<void> }) => void;
 
 /** Uma pessoa com as faltas, quem acompanha e os contatos. Usada em Faltas e em Meus crismandos. */
@@ -25,7 +25,7 @@ export function LinhaFaltas({ p, faixa, a, grupo, painel, servos, aberta, aoAbri
         <span className="lista-servos__pessoa">
           <span className="fnl-chamada__nome">{p.nome}</span>
           <span className="fnl-chamada__apoio">
-            <span className={faixa ? (faixa.nivel === 'grave' ? 'chamada__grave' : 'fnl-chamada__alerta') : undefined}>{p.faltas ? n(p.faltas, 'falta', 'faltas') : 'sem faltas'}{painel.seguidas && p.seguidas >= painel.seguidas ? ` (${p.seguidas} seguidas)` : ''}</span>
+            <span className={faixa ? (faixa.nivel === 'grave' ? 'chamada__grave' : 'fnl-chamada__alerta') : undefined}>{p.faltas ? plural(p.faltas, 'falta', 'faltas') : 'sem faltas'}{painel.seguidas && p.seguidas >= painel.seguidas ? ` (${p.seguidas} seguidas)` : ''}</span>
             {painel.por !== 'turma' && <span className="lista-pessoas__casa">{' · '}{p.cor && <span className="fnl-casa__cor" style={{ background: `var(--${p.cor})` }} aria-hidden="true" />}{p.divisao}</span>}
             {p.apoio.length > 0 && ` · ${p.apoio.join(' · ')}`}
           </span>
@@ -75,12 +75,10 @@ function Detalhe({ p, grupo, servos, justificadaConta, aoFazer }: { p: FaltasPes
     <div className="lista-servos__detalhe">
       {erro && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>}
       {servos.length > 0 && (
-        <label className="fnl-campo" htmlFor={`servo-${p.id}`}><span className="fnl-campo__rotulo">Quem acompanha</span>
-          <select id={`servo-${p.id}`} className="fnl-campo__entrada" value={p.servoId ?? ''} onChange={(e) => void mudarServo(e.target.value || null)}>
-            <option value="">Ninguém</option>{servos.map((s) => <option key={s.id} value={s.id}>{s.nome}</option>)}
-          </select></label>
+        <Seletor id={`servo-${p.id}`} rotulo="Quem acompanha" valor={p.servoId ?? ''} aoMudar={(v) => void mudarServo(v || null)}
+          opcoes={[['', 'Ninguém'], ...servos.map((s): [string, string] => [s.id, s.nome])]} />
       )}
-      <p className="apoio">{[n(p.atrasos, 'atraso', 'atrasos'), n(p.justificadas, 'justificada', 'justificadas')].join(' · ')}{justificadaConta && p.justificadas > 0 ? ' (já contadas nas faltas)' : ''}</p>
+      <p className="apoio">{[plural(p.atrasos, 'atraso', 'atrasos'), plural(p.justificadas, 'justificada', 'justificadas')].join(' · ')}{justificadaConta && p.justificadas > 0 ? ' (já contadas nas faltas)' : ''}</p>
       <ul className="faltas__telefones">
         {ficha && [{ nome: p.nome, parentesco: null as string | null | undefined, telefone: ficha.telefone as string | null | undefined }, ...ficha.responsaveis].map((x, i) => (
           <li key={i}>
@@ -97,7 +95,7 @@ function Detalhe({ p, grupo, servos, justificadaConta, aoFazer }: { p: FaltasPes
           <p className="sobretitulo">Contatos</p>
           <ul className="avisos-linhas">
             {lista.map((c) => (
-              <li key={c.id}><strong>{formatarData(c.data)}</strong>, com {c.faltasNaEpoca} {c.faltasNaEpoca === 1 ? 'falta' : 'faltas'}: {NOME_RESULTADO[c.resultado]}{c.quem ? ` (${quem(c.quem)})` : ''}{c.observacao ? `. ${c.observacao}` : ''}{c.feitoPor ? ` — ${c.feitoPor}` : ''}</li>
+              <li key={c.id}><strong>{formatarData(c.data)}</strong>, com {plural(c.faltasNaEpoca, 'falta', 'faltas')}: {NOME_RESULTADO[c.resultado]}{c.quem ? ` (${quem(c.quem)})` : ''}{c.observacao ? `. ${c.observacao}` : ''}{c.feitoPor ? ` — ${c.feitoPor}` : ''}</li>
             ))}
           </ul>
         </div>
@@ -146,15 +144,10 @@ function FormContato({ p, grupo, ficha, aoSalvar, aoCancelar }: { p: FaltasPesso
       </div>
       {!dispensa && (
         <>
-          <label className="fnl-campo" htmlFor={`quem-${p.id}`}><span className="fnl-campo__rotulo">Com quem</span>
-            <select id={`quem-${p.id}`} className="fnl-campo__entrada" value={quem ?? ''} onChange={(e) => setQuem(e.target.value as Contato['quem'])}>
-              <option value="crismando">{p.nome}</option>
-              {ficha?.responsaveis.map((r) => <option key={r.ordem} value={`responsavel_${r.ordem}`}>{r.nome}{r.parentesco ? ` (${r.parentesco})` : ''}</option>)}
-            </select></label>
-          <label className="fnl-campo" htmlFor={`meio-${p.id}`}><span className="fnl-campo__rotulo">Por onde</span>
-            <select id={`meio-${p.id}`} className="fnl-campo__entrada" value={meio ?? ''} onChange={(e) => setMeio(e.target.value as Contato['meio'])}>
-              <option value="whatsapp">WhatsApp</option><option value="ligacao">Ligação</option><option value="pessoalmente">Pessoalmente</option>
-            </select></label>
+          <Seletor id={`quem-${p.id}`} rotulo="Com quem" valor={quem ?? ''} aoMudar={(v) => setQuem(v as Contato['quem'])}
+            opcoes={[['crismando', p.nome], ...(ficha?.responsaveis ?? []).map((r): [string, string] => [`responsavel_${r.ordem}`, `${r.nome}${r.parentesco ? ` (${r.parentesco})` : ''}`])]} />
+          <Seletor id={`meio-${p.id}`} rotulo="Por onde" valor={meio ?? ''} aoMudar={(v) => setMeio(v as Contato['meio'])}
+            opcoes={[['whatsapp', 'WhatsApp'], ['ligacao', 'Ligação'], ['pessoalmente', 'Pessoalmente']]} />
         </>
       )}
       <label className="fnl-campo" htmlFor={`obs-${p.id}`}><span className="fnl-campo__rotulo">Observação (opcional)</span>

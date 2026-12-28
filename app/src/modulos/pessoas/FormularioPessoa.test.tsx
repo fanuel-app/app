@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { FormularioPessoa } from './FormularioPessoa';
 
@@ -20,7 +20,14 @@ afterEach(() => { act(() => raiz.unmount()); caixa.remove(); vi.restoreAllMocks(
 
 it('se salvar falhar, o que foi digitado continua no formulário e dá para tentar de novo', async () => {
   criarPessoa.mockRejectedValueOnce(new Error('disk full')).mockResolvedValueOnce('id-novo');
-  act(() => raiz.render(<MemoryRouter><FormularioPessoa grupo="crisma" /></MemoryRouter>));
+  act(() => raiz.render(
+    <MemoryRouter initialEntries={['/g/crisma/pessoas/nova']}>
+      <Routes>
+        <Route path="/g/crisma/pessoas/nova" element={<FormularioPessoa grupo="crisma" />} />
+        <Route path="/g/crisma/pessoas/id-novo" element="Ficha aberta" />
+      </Routes>
+    </MemoryRouter>,
+  ));
   const nome = () => caixa.querySelector<HTMLInputElement>('#p-nome')!;
   act(() => {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(nome(), 'Ana Fictícia Souza');
@@ -34,5 +41,5 @@ it('se salvar falhar, o que foi digitado continua no formulário e dá para tent
 
   await salvar();
   expect(criarPessoa).toHaveBeenCalledTimes(2);
-  expect(caixa.textContent).not.toContain('Não consegui salvar');
+  expect(caixa.textContent).toBe('Ficha aberta');
 });

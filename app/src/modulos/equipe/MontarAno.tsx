@@ -1,17 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAvisoTemporario } from '../../design-system/avisoTemporario';
-import { Aviso, Botao, EstadoVazio, EtiquetaGrupo, Filtros, Seletor } from '../../design-system/componentes';
+import { Aviso, AvisoDesfazer, Botao, EstadoVazio, EtiquetaGrupo, Filtros, Seletor, CampoBusca } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { textoDoErro } from '../../core/erros';
 import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
-import { normalizar } from '../../core/importacao/texto';
 import { podeEditarEquipe } from '../../core/permissoes/perfis';
 import {
   GRUPOS, NOME_PAPEL, NOME_RECOMENDACAO, nomeDoGrupo,
   type Condicao, type LinhaEquipe, type PessoaMontagem, type ResumoEquipe, type RetiroInfo, type SlugGrupo,
 } from '../../core/dados/tipos';
+import { plural } from '../../core/plural';
 import { LinhaCondicao } from '../filtros/LinhaCondicao';
 import { carregarFiltrosSalvos, descreverFiltro, type FiltroSalvo } from '../filtros/condicoes';
 import { filtrarMontagem, type Lista } from './regras';
@@ -74,7 +74,7 @@ export function MontarAno() {
       for (const p of doFiltro) if (!base.has(p.pessoaId)) base.set(p.pessoaId, p);
       const pessoas = [...base.values()].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
       const comFiltro: Lista[] = Object.keys(resultados).length ? [...listas, 'filtro'] : listas;
-      return filtrarMontagem(pessoas, { listas: comFiltro, doFiltro: doFiltro.map((p) => p.pessoaId), busca: normalizar(busca.trim()), soSemEquipe, grupoAntes });
+      return filtrarMontagem(pessoas, { listas: comFiltro, doFiltro: doFiltro.map((p) => p.pessoaId), busca, soSemEquipe, grupoAntes });
     },
     [listas, lista, resultados, busca, soSemEquipe, grupoAntes]);
 
@@ -104,10 +104,6 @@ export function MontarAno() {
     setErro(null);
     try { await dados.concluirMontagem(ano, sim); await atualizarEstado(); } catch { setErro('Não consegui salvar. Tente de novo.'); }
   };
-  const desfazer = async () => {
-    if (!feito) return;
-    try { await dados.desfazerEquipe(feito.antes); setFeito(null); await atualizarEstado(); } catch { setErro('Não consegui desfazer. Tente de novo.'); }
-  };
 
   if (erro && !lista) return <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>;
   if (!lista) return <p className="carregando">Carregando…</p>;
@@ -132,7 +128,7 @@ export function MontarAno() {
           return (
             <Link key={g.slug} to={`/g/${g.slug}/equipe`} className="cartao montar__grupo">
               <EtiquetaGrupo grupo={g.slug}>{g.nome}</EtiquetaGrupo>
-              <span className="titulo-3">{r?.servos ?? 0} {r?.servos === 1 ? 'servo' : 'servos'}</span>
+              <span className="titulo-3">{plural(r?.servos ?? 0, 'servo', 'servos')}</span>
               <span className={`apoio${r?.semMinisterio ? ' montar__alerta' : ''}`}>{r?.semMinisterio ? `${r.semMinisterio} sem ministério` : 'Abrir a equipe'}</span>
             </Link>
           );
@@ -174,7 +170,7 @@ export function MontarAno() {
           <div className="montador__cab">
             <div>
               <h2 className="titulo-3" style={{ margin: 0 }}>Novo filtro</h2>
-              <p className="apoio" style={{ margin: 0 }}>Quem atende a <strong>todas</strong> estas condições{resultados.novo ? `: ${resultados.novo.length} ${resultados.novo.length === 1 ? 'pessoa' : 'pessoas'}` : ''}.</p>
+              <p className="apoio" style={{ margin: 0 }}>Quem atende a <strong>todas</strong> estas condições{resultados.novo ? `: ${plural(resultados.novo.length, 'pessoa', 'pessoas')}` : ''}.</p>
             </div>
             <Botao variante="discreto" onClick={() => setMontando(false)}>Fechar</Botao>
           </div>
@@ -199,10 +195,7 @@ export function MontarAno() {
 
       <Filtros resumo={[busca.trim() && `busca “${busca.trim()}”`, grupoAntes !== 'todos' && `serviu em ${GRUPOS.find((g) => g.slug === grupoAntes)?.nome}`, soSemEquipe && 'só sem equipe']}
         aoLimpar={busca || grupoAntes !== 'todos' || soSemEquipe ? () => { setBusca(''); setGrupoAntes('todos'); setSoSemEquipe(false); } : undefined}>
-        <label className="fnl-campo filtros__busca" htmlFor="montar-busca">
-          <span className="fnl-campo__rotulo">Buscar pelo nome</span>
-          <input id="montar-busca" className="fnl-campo__entrada" type="search" value={busca} onChange={(e) => setBusca(e.target.value)} />
-        </label>
+        <CampoBusca id="montar-busca" valor={busca} aoMudar={setBusca} />
         {listas.includes('serviram') && (
           <Seletor id="montar-grupo-antes" rotulo={`Onde serviu em ${ano - 1}`} valor={grupoAntes} aoMudar={(v) => setGrupoAntes(v as 'todos' | SlugGrupo)}
             opcoes={[['todos', 'Todos os grupos'], ...GRUPOS.map((g) => [g.slug, g.nome] as [string, string])]} />
@@ -219,7 +212,7 @@ export function MontarAno() {
         </EstadoVazio>
       ) : (
         <section className="cartao" aria-label={`${visiveis.length} pessoas`}>
-          <p className="apoio">{visiveis.length} {visiveis.length === 1 ? 'pessoa' : 'pessoas'}</p>
+          <p className="apoio">{plural(visiveis.length, 'pessoa', 'pessoas')}</p>
           <ul className="equipe__lista">
             {visiveis.slice(0, 300).map((p) => {
               return (
@@ -260,11 +253,7 @@ export function MontarAno() {
           )}
         </div>
       )}
-      {feito && (
-        <div className="aviso-flutuante">
-          <Aviso tipo="sucesso" titulo={feito.texto} acao={<Botao variante="secundario" onClick={desfazer}>Desfazer</Botao>} aoFechar={() => setFeito(null)} />
-        </div>
-      )}
+      {feito && <AvisoDesfazer feito={feito} mudar={setFeito} titulo={feito.texto} desfazer={async () => { await dados.desfazerEquipe(feito.antes); await atualizarEstado(); }} />}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Aviso, Botao } from '../../design-system/componentes';
+import { Aviso, Botao, Seletor } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { textoDoErro } from '../../core/erros';
@@ -11,6 +11,8 @@ import { lerChave, type ChaveGoogle } from '../../core/google/chave';
 import { lerPlanilhaGoogle } from '../../core/google/planilhas';
 import { CONFIG } from '../../core/dados/base';
 import { doGrupo, NOME_PARTICIPANTE, type Comparacao, type LinhaHistorico, type ModeloHistorico, type ResumoImportacao, type SlugGrupo } from '../../core/dados/tipos';
+import { plural } from '../../core/plural';
+import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import { ImportacoesFeitas } from '../pessoas/Importar';
 import { CampoLinkPlanilha, CopiarEmail } from '../pessoas/LinkPlanilha';
 import { acharPessoas, cabecalhoModelo, candidatos, chaveParecido, lerHistorico, modelosDoGrupo, montarLinhas, podeCriarFicha, type Achado, type Leitura, type LinhaLida, type Modelo } from './regras';
@@ -98,10 +100,9 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
   return (
     <div className="tela importar" ref={topo}>
       <Link to="../importar" relative="path" className="voltar"><Icone nome="voltar" />Importar planilha</Link>
-      <div>
-        <h1 className="titulo-1" style={{ margin: 0 }}>Importar histórico</h1>
-        <p className="apoio">Planilhas de anos anteriores {doGrupo(grupo)}, já organizadas. Daqui para frente, as inscrições entram pelos formulários. Tudo acontece neste aparelho.</p>
-      </div>
+      <CabecalhoPagina titulo="Importar histórico">
+        Planilhas de anos anteriores {doGrupo(grupo)}, já organizadas. Daqui para frente, as inscrições entram pelos formulários. Tudo acontece neste aparelho.
+      </CabecalhoPagina>
       {erro && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>}
       {ocupado && <p className="carregando" role="status">{ocupado}</p>}
 
@@ -110,9 +111,9 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
           {resultado.desfeitaEm
             ? <Aviso tipo="info" titulo="Importação desfeita">Tudo voltou a como estava antes.</Aviso>
             : <Aviso tipo="sucesso" titulo="Histórico importado">
-              {resultado.atualizadas + resultado.criadas} {resultado.atualizadas + resultado.criadas === 1 ? 'linha entrou' : 'linhas entraram'}
-              {resultado.criadas ? ` (${resultado.criadas} ${resultado.criadas === 1 ? 'ficha nova' : 'fichas novas'})` : ''}
-              {resultado.ignoradas ? `. ${resultado.ignoradas} ${resultado.ignoradas === 1 ? 'ficou' : 'ficaram'} de fora` : ''}.
+              {plural(resultado.atualizadas + resultado.criadas, 'linha entrou', 'linhas entraram')}
+              {resultado.criadas ? ` (${plural(resultado.criadas, 'ficha nova', 'fichas novas')})` : ''}
+              {resultado.ignoradas ? `. ${plural(resultado.ignoradas, 'ficou', 'ficaram')} de fora` : ''}.
             </Aviso>}
           <div className="formulario__acoes">
             {!resultado.desfeitaEm && <Botao variante="secundario" icone="voltar" onClick={() => desfazer(resultado.id)}>Desfazer importação</Botao>}
@@ -124,12 +125,8 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
       {!resultado && !lida && !ocupado && (
         <>
           <section className="cartao">
-            <label className="fnl-campo" htmlFor="ano-historico">
-              <span className="fnl-campo__rotulo">Ano das planilhas</span>
-              <select id="ano-historico" className="fnl-campo__entrada" value={anoHist} onChange={(e) => setAnoHist(Number(e.target.value))}>
-                {opcoesAno.map((a) => <option key={a} value={a}>{a}</option>)}
-              </select>
-            </label>
+            <Seletor id="ano-historico" rotulo="Ano das planilhas" valor={String(anoHist)} aoMudar={(v) => setAnoHist(Number(v))}
+              opcoes={opcoesAno.map((a) => [String(a), String(a)])} />
             <h2 className="titulo-3" style={{ margin: 0 }}>Primeiro: as pessoas {doGrupo(grupo)} em {anoHist}</h2>
             <p className="apoio">
               {pessoas == null ? 'Contando…' : naTurma
@@ -273,7 +270,7 @@ function Conferir({ lida, grupo, modelo, ano, prontas, recusados, setRecusados, 
   return (
     <>
       <Aviso tipo="info" titulo={`${lida.arquivo} · ${modelo.titulo} de ${ano}`}>
-        Colunas usadas: {usadas.join(', ')}{encontros ? ` e ${encontros} ${encontros === 1 ? 'encontro' : 'encontros'}` : ''}.
+        Colunas usadas: {usadas.join(', ')}{encontros ? ` e ${plural(encontros, 'encontro', 'encontros')}` : ''}.
         {ignoradas.length > 0 && ` Ficaram de fora: ${ignoradas.join(', ')}.`}
       </Aviso>
 
@@ -285,11 +282,11 @@ function Conferir({ lida, grupo, modelo, ano, prontas, recusados, setRecusados, 
       )}
 
       <section className="cartao">
-        <h2 className="titulo-3" style={{ margin: 0 }}>{prontas.length} {prontas.length === 1 ? 'linha pronta' : 'linhas prontas'} para entrar</h2>
+        <h2 className="titulo-3" style={{ margin: 0 }}>{plural(prontas.length, 'linha pronta', 'linhas prontas')} para entrar</h2>
         <ul className="lista-passos">
           <li>{comConteudo.filter((x) => x.a.tipo === 'certo' && !x.a.pessoaId.startsWith('nova:')).length} com a pessoa achada pelo nome</li>
           {parecidas.size > 0 && <li>{parecidas.size} com nome parecido: confira abaixo</li>}
-          {novas.size > 0 && <li>{novas.size} {novas.size === 1 ? 'pessoa ainda não está' : 'pessoas ainda não estão'} no app e {novas.size === 1 ? 'ganha uma ficha nova' : 'ganham fichas novas'}</li>}
+          {novas.size > 0 && <li>{plural(novas.size, 'pessoa ainda não está', 'pessoas ainda não estão')} no app e {novas.size === 1 ? 'ganha uma ficha nova' : 'ganham fichas novas'}</li>}
           {fora.length > 0 && <li>{fora.length} de fora: não achei a pessoa</li>}
           {vazias > 0 && <li>{vazias} sem nada para importar (em branco ou com um valor que não deu para ler)</li>}
           {marcas.length > 0 && <li>Nos encontros: {conta('presente')} presenças, {conta('falta')} faltas, {conta('justificada')} justificadas e {conta('atraso')} atrasos</li>}
@@ -338,13 +335,13 @@ function Conferir({ lida, grupo, modelo, ano, prontas, recusados, setRecusados, 
       )}
 
       {avisos.length > 0 && (
-        <Aviso tipo="atencao" titulo={`${avisos.length} ${avisos.length === 1 ? 'valor não entendido' : 'valores não entendidos'}`}>
+        <Aviso tipo="atencao" titulo={plural(avisos.length, 'valor não entendido', 'valores não entendidos')}>
           Esses valores ficam de fora. {avisos.slice(0, 8).join(' ')}{avisos.length > 8 ? ` E mais ${avisos.length - 8}.` : ''}
         </Aviso>
       )}
 
       <div className="formulario__acoes">
-        <Botao largo onClick={aoImportar} disabled={prontas.length === 0 || semNomeDeRetiro}>Importar {prontas.length} {prontas.length === 1 ? 'linha' : 'linhas'}</Botao>
+        <Botao largo onClick={aoImportar} disabled={prontas.length === 0 || semNomeDeRetiro}>Importar {plural(prontas.length, 'linha', 'linhas')}</Botao>
         <Botao variante="discreto" onClick={aoVoltar}>Escolher outra planilha</Botao>
       </div>
     </>
@@ -395,13 +392,8 @@ function DiasDeRetiro({ encontros, retiros, setRetiros }: {
           </button>
         </div>
       ))}
-      <label className="fnl-campo" htmlFor="dia-retiro">
-        <span className="fnl-campo__rotulo">Marcar um dia como retiro</span>
-        <select id="dia-retiro" className="fnl-campo__entrada" value="" onChange={(e) => marcar(e.target.value)}>
-          <option value="">Escolher o dia…</option>
-          {encontros.filter((e) => !(e.data in retiros)).map((e) => <option key={e.data} value={e.data}>{rotulo(e)}</option>)}
-        </select>
-      </label>
+      <Seletor id="dia-retiro" rotulo="Marcar um dia como retiro" valor="" aoMudar={marcar}
+        opcoes={[['', 'Escolher o dia…'], ...encontros.filter((e) => !(e.data in retiros)).map((e): [string, string] => [e.data, rotulo(e)])]} />
     </section>
   );
 }

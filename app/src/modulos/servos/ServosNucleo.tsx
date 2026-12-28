@@ -1,36 +1,25 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Carregando, CartaoNumero, EstadoVazio, EtiquetaGrupo, Filtros, Seletor } from '../../design-system/componentes';
+import { Carregando, CartaoNumero, EstadoVazio, EtiquetaGrupo, Filtros, Seletor, CampoBusca } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { useBusca } from '../../core/useBusca';
 import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import {
   GRUPOS, NOME_PAPEL, NOME_RECOMENDACAO, nomeDoGrupo,
-  type PapelEquipe, type Recomendacao, type ServicoNoGrupo, type ServoResumo, type SlugGrupo,
+  type Recomendacao, type ServoResumo,
 } from '../../core/dados/tipos';
+import { filtrarServos, INICIAL, servicoPassa, type FiltrosServos } from './regras';
 
-interface Filtros { busca: string; grupo: 'todos' | SlugGrupo; ministerio: string; papel: 'todos' | PapelEquipe; variosGrupos: boolean }
-const INICIAL: Filtros = { busca: '', grupo: 'todos', ministerio: 'todos', papel: 'todos', variosGrupos: false };
-
-const semAcento = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const CLASSE_REC: Record<Recomendacao | 'sem', string> = {
   continuar: 'presente', trocar_grupo: 'justificada', trocar_ministerio: 'justificada', pausar: 'atraso', sem: 'pendente',
 };
-
-/** O serviço (num grupo) passa nos filtros de grupo, ministério e papel? */
-function servicoPassa(s: ServicoNoGrupo, f: Filtros): boolean {
-  if (f.grupo !== 'todos' && s.grupo !== f.grupo) return false;
-  if (f.ministerio !== 'todos' && !s.ministerios.includes(f.ministerio)) return false;
-  if (f.papel !== 'todos' && s.papel !== f.papel) return false;
-  return true;
-}
 
 /** Núcleo: todos os servos do ano, com filtros, segmentações e avaliações. */
 export function ServosNucleo() {
   const { dados, versao, ano } = useApp();
   const [servos, setServos] = useState<ServoResumo[] | null>(null);
-  const [f, setF] = useState<Filtros>(INICIAL);
+  const [f, setF] = useState<FiltrosServos>(INICIAL);
   const [aberto, setAberto] = useState<string | null>(null);
   const { falhou, buscar } = useBusca();
   useEffect(() => { setServos(null); return buscar(dados.servosDoAno(ano), setServos); }, [buscar, dados, versao, ano]);
@@ -40,13 +29,7 @@ export function ServosNucleo() {
     [servos],
   );
 
-  const filtrados = useMemo(() => {
-    const busca = semAcento(f.busca.trim());
-    return (servos ?? []).filter((s) =>
-      (!busca || semAcento(s.nome).includes(busca)) &&
-      (!f.variosGrupos || s.servicos.length > 1) &&
-      s.servicos.some((x) => servicoPassa(x, f)));
-  }, [servos, f]);
+  const filtrados = useMemo(() => filtrarServos(servos ?? [], f), [servos, f]);
 
   if (!servos) return <Carregando falhou={falhou} oQue="os servos" />;
 
@@ -59,7 +42,7 @@ export function ServosNucleo() {
   const coordenacoes = filtrados.filter((s) => s.servicos.some((x) => x.papel !== 'servo')).length;
   const varios = filtrados.filter((s) => s.servicos.length > 1).length;
   const mudou = JSON.stringify(f) !== JSON.stringify(INICIAL);
-  const set = <K extends keyof Filtros>(k: K, v: Filtros[K]) => setF((x) => ({ ...x, [k]: v }));
+  const set = <K extends keyof FiltrosServos>(k: K, v: FiltrosServos[K]) => setF((x) => ({ ...x, [k]: v }));
 
   return (
     <div className="tela">
@@ -78,15 +61,12 @@ export function ServosNucleo() {
 
       <Filtros resumo={[f.busca.trim() && `busca “${f.busca.trim()}”`, f.grupo !== 'todos' && GRUPOS.find((g) => g.slug === f.grupo)?.nome, f.ministerio !== 'todos' && f.ministerio, f.papel !== 'todos' && NOME_PAPEL[f.papel], f.variosGrupos && 'mais de um grupo']}
         aoLimpar={mudou ? () => setF(INICIAL) : undefined}>
-        <label className="fnl-campo filtros__busca" htmlFor="busca-servo">
-          <span className="fnl-campo__rotulo">Buscar pelo nome</span>
-          <input id="busca-servo" className="fnl-campo__entrada" type="search" value={f.busca} onChange={(e) => set('busca', e.target.value)} placeholder="Ex.: Ana" />
-        </label>
-        <Seletor id="f-grupo" rotulo="Grupo" valor={f.grupo} aoMudar={(v) => set('grupo', v as Filtros['grupo'])}
+        <CampoBusca id="busca-servo" valor={f.busca} aoMudar={(v) => set('busca', v)} exemplo="Ex.: Ana" />
+        <Seletor id="f-grupo" rotulo="Grupo" valor={f.grupo} aoMudar={(v) => set('grupo', v as FiltrosServos['grupo'])}
           opcoes={[['todos', 'Todos os grupos'], ...GRUPOS.map((g) => [g.slug, g.nome] as [string, string])]} />
         <Seletor id="f-ministerio" rotulo="Ministério" valor={f.ministerio} aoMudar={(v) => set('ministerio', v)}
           opcoes={[['todos', 'Todos os ministérios'], ...ministerios.map((m) => [m, m] as [string, string])]} />
-        <Seletor id="f-papel" rotulo="Papel" valor={f.papel} aoMudar={(v) => set('papel', v as Filtros['papel'])}
+        <Seletor id="f-papel" rotulo="Papel" valor={f.papel} aoMudar={(v) => set('papel', v as FiltrosServos['papel'])}
           opcoes={[['todos', 'Todos os papéis'], ['coord_geral', NOME_PAPEL.coord_geral], ['coord_ministerio', NOME_PAPEL.coord_ministerio], ['servo', NOME_PAPEL.servo]]} />
         <label className="filtros__marcar" htmlFor="f-varios">
           <input id="f-varios" type="checkbox" checked={f.variosGrupos} onChange={(e) => set('variosGrupos', e.target.checked)} />

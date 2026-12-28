@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAvisoTemporario } from '../../design-system/avisoTemporario';
-import { Aviso, AvisoDesfazer, Botao, Carregando, EstadoVazio, Filtros, Seletor } from '../../design-system/componentes';
+import { Aviso, AvisoDesfazer, Botao, Carregando, EstadoVazio, Filtros, Seletor, CampoBusca } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { useBusca } from '../../core/useBusca';
@@ -11,6 +11,7 @@ import { gerarCsv } from '../../core/importacao/planilha';
 import { buscaCombina } from '../../core/importacao/texto';
 import { NOME_PARTICIPANTE, doGrupo, type PessoaLista, type SlugGrupo } from '../../core/dados/tipos';
 import { podeEditarPessoas, podeVerContatos } from '../../core/permissoes/perfis';
+import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import type { ListaEscolhida } from '../carometro/regras';
 import { semelhantes } from './semelhantes';
 import { formatarData, formatarTelefone, formatarIdade } from './formato';
@@ -111,10 +112,9 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
 
   return (
     <div className="tela">
-      <div>
-        <h1 className="titulo-1" style={{ margin: 0 }}>Pessoas</h1>
-        <p className="apoio">{turma.varios}, equipe e quem foi aos retiros {doGrupo(grupo)} em {ano}. Toque num nome para ver a ficha.</p>
-      </div>
+      <CabecalhoPagina titulo="Pessoas">
+        {turma.varios}, equipe e quem foi aos retiros {doGrupo(grupo)} em {ano}. Toque num nome para ver a ficha.
+      </CabecalhoPagina>
 
       {editar && (
         <div className="linha-botoes">
@@ -156,12 +156,8 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
       <Filtros acao={editar && <Link to="nova" className="fnl-btn fnl-btn--principal"><Icone nome="mais" />Nova pessoa</Link>}
         resumo={[f.busca.trim() && `busca “${f.busca.trim()}”`, f.vinculo !== INICIAL.vinculo && { todos: '', turma: turma.varios, equipe: 'Equipe (servos)', retiro: 'Em retiros do ano' }[f.vinculo], f.situacao !== INICIAL.situacao && (f.situacao === 'sairam' ? 'Só quem saiu' : 'Todas as situações'), f.anoEscolar !== INICIAL.anoEscolar && f.anoEscolar, f.casa !== INICIAL.casa && f.casa]}
         aoLimpar={mudou ? () => setF(INICIAL) : undefined}>
-        <label className="fnl-campo filtros__busca" htmlFor="busca-pessoa">
-          <span className="fnl-campo__rotulo">Buscar pelo nome</span>
-          <input id="busca-pessoa" className="fnl-campo__entrada" type="search" value={f.busca} onChange={(e) => set('busca', e.target.value)}
-            placeholder="Ex.: Ana Souza" autoComplete="off" />
-          <span className="fnl-campo__ajuda">Pode digitar só o começo ou com erro: “gabriella” acha “Gabriela”.</span>
-        </label>
+        <CampoBusca id="busca-pessoa" valor={f.busca} aoMudar={(v) => set('busca', v)} exemplo="Ex.: Ana Souza"
+          ajuda="Pode digitar só o começo ou com erro: “gabriella” acha “Gabriela”." />
           <Seletor id="f-vinculo" rotulo="Quem" valor={f.vinculo} aoMudar={(v) => set('vinculo', v as Filtros['vinculo'])}
             opcoes={[['todos', 'Todo mundo'], ['turma', turma.varios], ['equipe', 'Equipe (servos)'], ['retiro', 'Em retiros do ano']]} />
           <Seletor id="f-situacao" rotulo="Situação" valor={f.situacao} aoMudar={(v) => set('situacao', v as Filtros['situacao'])}

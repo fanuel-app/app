@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Aviso, Botao, EstadoVazio } from '../../design-system/componentes';
+import { Aviso, Botao, EstadoVazio, Seletor } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { textoDoErro } from '../../core/erros';
@@ -11,6 +11,8 @@ import { esquecerChave, guardarChave, lerChave, prepararChave, type ChaveGoogle 
 import { esquecerToken, lerPlanilhaGoogle } from '../../core/google/planilhas';
 import { lerLinkPlanilha } from '../../core/importacao/linkGoogle';
 import type { Planilha } from '../../core/importacao/planilha';
+import { plural } from '../../core/plural';
+import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import { MOTIVO } from './analise';
 import { assinatura, mapearColunas, rotuloCampo, TEXTO_COLUNAS, type CampoFicha } from './campos';
 import { ColunasPlanilha } from './ColunasPlanilha';
@@ -45,10 +47,9 @@ export function Planilhas({ grupo }: { grupo: SlugGrupo }) {
   return (
     <div className="tela">
       <Link to=".." relative="path" className="voltar"><Icone nome="voltar" />Pessoas</Link>
-      <div>
-        <h1 className="titulo-1" style={{ margin: 0 }}>Planilhas conectadas</h1>
-        <p className="apoio">O app lê as respostas novas ao abrir e a cada 5 minutos, enquanto estiver aberto. Ele nunca muda a planilha.</p>
-      </div>
+      <CabecalhoPagina titulo="Planilhas conectadas">
+        O app lê as respostas novas ao abrir e a cada 5 minutos, enquanto estiver aberto. Ele nunca muda a planilha.
+      </CabecalhoPagina>
       {erro && <div className="aviso-flutuante"><Aviso tipo="erro" titulo="Não deu certo" aoFechar={() => setErro(null)}>{erro}</Aviso></div>}
       {chave === undefined ? <p className="carregando">Carregando…</p> : chave === null ? <LigarGoogle aoLigar={setChave} /> : (
         <>
@@ -73,8 +74,8 @@ export function Planilhas({ grupo }: { grupo: SlugGrupo }) {
               </p>
             </div>
             {e?.erro && <Aviso tipo="erro" titulo="Não consegui atualizar">{e.erro}</Aviso>}
-            {r && r.semNome > 0 && <p className="apoio">{r.semNome} {r.semNome === 1 ? 'resposta está sem nome completo e ficou' : 'respostas estão sem nome completo e ficaram'} de fora.</p>}
-            {r && r.avisos > 0 && <p className="apoio">{r.avisos} {r.avisos === 1 ? 'resposta tinha' : 'respostas tinham'} algum campo que não deu para ler (por exemplo, CPF errado).</p>}
+            {r && r.semNome > 0 && <p className="apoio">{plural(r.semNome, 'resposta está sem nome completo e ficou', 'respostas estão sem nome completo e ficaram')} de fora.</p>}
+            {r && r.avisos > 0 && <p className="apoio">{plural(r.avisos, 'resposta tinha', 'respostas tinham')} algum campo que não deu para ler (por exemplo, CPF errado).</p>}
             {r && r.repetidas.length > 0 && (
               <Aviso tipo="atencao" titulo={r.repetidas.length === 1 ? 'Uma pessoa respondeu mais de uma vez' : `${r.repetidas.length} pessoas responderam mais de uma vez`}>
                 {r.repetidas.slice(0, 15).join(', ')}{r.repetidas.length > 15 ? ` e mais ${r.repetidas.length - 15}` : ''}. No app fica uma ficha só. Confira o pagamento e as vagas na planilha.
@@ -189,21 +190,14 @@ function Conectar({ grupo, chave, aoConectar, aoCancelar }: { grupo: SlugGrupo; 
       )}
       {erro && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>}
       <CampoLinkPlanilha valor={link} aoMudar={setLink} desabilitado={!!lida} ajuda="Abra a aba com as respostas e copie o endereço lá do alto." />
-      <label className="fnl-campo" htmlFor="ano-planilha">
-        <span className="fnl-campo__rotulo">Ano</span>
-        <select id="ano-planilha" className="fnl-campo__entrada" value={anoDestino} onChange={(e) => { setAnoDestino(Number(e.target.value)); setDestino('turma'); }}>
-          {anosDeDestino(anos, ano).map((a) => <option key={a} value={a}>{a}</option>)}
-        </select>
-        <span className="fnl-campo__ajuda">Nas inscrições, escolha o ano da turma nova.</span>
-      </label>
-      <label className="fnl-campo" htmlFor="destino-planilha">
-        <span className="fnl-campo__rotulo">Para onde vão as respostas</span>
-        <select id="destino-planilha" className="fnl-campo__entrada" value={destino} onChange={(e) => setDestino(e.target.value)}>
-          <option value="turma">{NOME_PARTICIPANTE[grupo].varios} de {anoDestino}</option>
-          <option value="servos">Servos {doGrupo(grupo)} em {anoDestino} (equipe)</option>
-          {retiros.map((r) => [['participante', 'participantes'], ['servo', 'servos']].map(([t, n]) => <option key={r.id + t} value={`${r.id}|${t}`}>Retiro {r.nome} {anoDestino}: {n}</option>))}
-        </select>
-      </label>
+      <Seletor id="ano-planilha" rotulo="Ano" valor={String(anoDestino)} aoMudar={(v) => { setAnoDestino(Number(v)); setDestino('turma'); }}
+        opcoes={anosDeDestino(anos, ano).map((a) => [String(a), String(a)])} ajuda="Nas inscrições, escolha o ano da turma nova." />
+      <Seletor id="destino-planilha" rotulo="Para onde vão as respostas" valor={destino} aoMudar={setDestino}
+        opcoes={[
+          ['turma', `${NOME_PARTICIPANTE[grupo].varios} de ${anoDestino}`],
+          ['servos', `Servos ${doGrupo(grupo)} em ${anoDestino} (equipe)`],
+          ...retiros.flatMap((r): [string, string][] => [[`${r.id}|participante`, `Retiro ${r.nome} ${anoDestino}: participantes`], [`${r.id}|servo`, `Retiro ${r.nome} ${anoDestino}: servos`]]),
+        ]} />
       {lida && (
         <>
           <p className="apoio"><strong>{lida.nome}</strong> · {lida.planilha.linhas.length} respostas. Confira para onde vai cada coluna. {TEXTO_COLUNAS}</p>
@@ -239,7 +233,7 @@ function Conferir({ conexao, pendentes, aoSalvar }: { conexao: PlanilhaConectada
   };
   return (
     <>
-      <Aviso tipo="atencao" titulo={`${pendentes.length} ${pendentes.length === 1 ? 'resposta espera' : 'respostas esperam'} você conferir`}>Elas ainda não entraram no app.</Aviso>
+      <Aviso tipo="atencao" titulo={`${plural(pendentes.length, 'resposta espera', 'respostas esperam')} você conferir`}>Elas ainda não entraram no app.</Aviso>
       {erro && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>}
       <ul className="repetidas">
         {pendentes.slice(0, 30).map((p) => {
@@ -271,7 +265,7 @@ function Conferir({ conexao, pendentes, aoSalvar }: { conexao: PlanilhaConectada
         })}
       </ul>
       {pendentes.length > 30 && <p className="apoio">Mostrando as 30 primeiras. As outras aparecem depois de salvar.</p>}
-      <Botao disabled={!prontas.length || salvando} onClick={salvar} className="importar__baixar">{salvando ? 'Salvando…' : `Salvar ${prontas.length} ${prontas.length === 1 ? 'resposta conferida' : 'respostas conferidas'}`}</Botao>
+      <Botao disabled={!prontas.length || salvando} onClick={salvar} className="importar__baixar">{salvando ? 'Salvando…' : `Salvar ${plural(prontas.length, 'resposta conferida', 'respostas conferidas')}`}</Botao>
     </>
   );
 }

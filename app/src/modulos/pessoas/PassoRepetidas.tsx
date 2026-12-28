@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Aviso, Botao } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import type { DecisaoLinha } from '../../core/dados/tipos';
+import { plural } from '../../core/plural';
 import { MOTIVO, ehDuvida, type Analise } from './analise';
 import { formatarData } from './formato';
 
@@ -69,7 +70,7 @@ export function PassoRepetidas({ analise, decisoes, setDecisoes, aoVoltar, aoCon
 
       {confira.length > 0 ? (
         <>
-          <Aviso tipo="atencao" titulo={`Confira ${confira.length === 1 ? '1 pessoa' : `${confira.length} pessoas`}`}>
+          <Aviso tipo="atencao" titulo={`Confira ${plural(confira.length, 'pessoa', 'pessoas')}`}>
             O nome ou o CPF bate com alguém que já está no app, mas não temos certeza. Se você não mudar nada, entra como ficha nova.
           </Aviso>
           <ul className="repetidas">{confira.map(cartao)}</ul>
@@ -82,7 +83,7 @@ export function PassoRepetidas({ analise, decisoes, setDecisoes, aoVoltar, aoCon
         <section className="cartao">
           <button type="button" className="abrir" aria-expanded={verCertas} onClick={() => setVerCertas(!verCertas)}>
             <Icone nome="seta" className={`lista-servos__seta${verCertas ? ' lista-servos__seta--aberta' : ''}`} />
-            {certas.length} {certas.length === 1 ? 'pessoa já está' : 'pessoas já estão'} no app (mesmo CPF ou mesmo nome e nascimento)
+            {plural(certas.length, 'pessoa já está', 'pessoas já estão')} no app (mesmo CPF ou mesmo nome e nascimento)
           </button>
           {verCertas && <ul className="repetidas">{certas.map(cartao)}</ul>}
         </section>
@@ -94,7 +95,7 @@ export function PassoRepetidas({ analise, decisoes, setDecisoes, aoVoltar, aoCon
             <Icone nome="seta" className={`lista-servos__seta${verAvisos ? ' lista-servos__seta--aberta' : ''}`} />
             Avisos: {[
               semNome.length && `${semNome.length} sem nome`,
-              repetidas.length && `${repetidas.length} ${repetidas.length === 1 ? 'resposta repetida' : 'respostas repetidas'}`,
+              repetidas.length && plural(repetidas.length, 'resposta repetida', 'respostas repetidas'),
               comAvisos.length && `${comAvisos.length} com algum campo que não deu para ler`,
             ].filter(Boolean).join(' · ')}
           </button>

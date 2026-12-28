@@ -1,16 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Aviso, CartaoNumero, EstadoVazio } from '../../design-system/componentes';
+import { Aviso, CartaoNumero, EstadoVazio, Seletor } from '../../design-system/componentes';
 import { dataEscrita, porcentagem } from '../../core/datas';
 import { BarrasDeitadas, CartaoGrafico, Colunas, type PontoGrafico } from '../../design-system/graficos';
 import { useApp } from '../../core/contexto';
 import { doGrupo, type DadosPainel, type SlugGrupo } from '../../core/dados/tipos';
 import { acompanhamento, faixaDe, faixasDe, precisaContato } from '../faltas/regras';
 import type { PainelFaltas } from '../../core/dados/tipos';
+import { plural } from '../../core/plural';
+import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import { bairros, filtrar, idades, media, motivos, presencaPorDivisao, presencaPorEncontro, recente, retiros, saidasPorMes, turma, type Item } from './regras';
 
 const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-const pessoas = (n: number) => `${n} ${n === 1 ? 'pessoa' : 'pessoas'}`;
+const pessoas = (n: number) => plural(n, 'pessoa', 'pessoas');
 /** Um teto "redondo" para o eixo. */
 const teto = (m: number) => { const passo = m <= 10 ? 2 : m <= 50 ? 10 : m <= 100 ? 20 : m <= 250 ? 50 : 100; return { max: Math.max(passo, Math.ceil((m * 1.1) / passo) * passo), passo }; };
 const parte = (v: number, total: number) => (total ? `${v} (${Math.round((v / total) * 100)}%)` : String(v));
@@ -33,7 +35,7 @@ export function Painel({ grupo }: { grupo: SlugGrupo }) {
   if (erro) return <Aviso tipo="erro" titulo="Não consegui abrir o painel">Recarregue a página.</Aviso>;
   if (!d || !f || !faltas) return <p className="carregando">Carregando…</p>;
   const cab = (
-    <div><h1 className="titulo-1" style={{ margin: 0 }}>Painel {doGrupo(grupo)}</h1><p className="apoio">Os números de {ano}.</p></div>
+    <CabecalhoPagina titulo={`Painel ${doGrupo(grupo)}`}>Os números de {ano}.</CabecalhoPagina>
   );
   if (d.pessoas.length === 0) return <div className="tela">{cab}<EstadoVazio icone="painel" titulo={`Ninguém na turma de ${ano}`} acao={<Link to={`/g/${grupo}/pessoas`} className="fnl-btn fnl-btn--secundario">Ir para Pessoas</Link>}>Quando a turma for cadastrada, os números aparecem aqui.</EstadoVazio></div>;
 
@@ -72,10 +74,8 @@ export function Painel({ grupo }: { grupo: SlugGrupo }) {
     <div className="tela painel" style={{ ['--serie' as string]: `var(--grupo-${grupo})` }}>
       {cab}
       {listas.length > 1 && (
-        <label className="fnl-campo" htmlFor="painel-divisao"><span className="fnl-campo__rotulo">{nomePor}</span>
-          <select id="painel-divisao" className="fnl-campo__entrada" value={listas.includes(divisao) ? divisao : ''} onChange={(e) => setDivisao(e.target.value)}>
-            <option value="">A turma toda</option>{listas.map((l) => <option key={l} value={l}>{l}</option>)}
-          </select></label>
+        <Seletor id="painel-divisao" rotulo={nomePor} valor={listas.includes(divisao) ? divisao : ''} aoMudar={setDivisao}
+          opcoes={[['', 'A turma toda'], ...listas.map((l): [string, string] => [l, l])]} />
       )}
       <section className="grade-numeros" aria-label="Resumo">
         <CartaoNumero rotulo={t.crismaram && t.crismaram === t.atual ? 'Crismaram' : 'Turma atual'} valor={String(t.atual)} contexto={`entraram ${t.entraram} · saíram ${t.sairam}`} />

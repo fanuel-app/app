@@ -5,6 +5,8 @@ import { Aviso, AvisoDesfazer, Botao, EstadoVazio } from '../../design-system/co
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { NOME_PARTICIPANTE, type Atribuicao, type FaltasPessoa, type PainelFaltas, type ServoSecretaria, type SlugGrupo } from '../../core/dados/tipos';
+import { plural } from '../../core/plural';
+import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import { dividir, servosDaLista } from './regras';
 
 /** Divide a turma entre os servos da secretaria, uma casa de cada vez. */
@@ -34,10 +36,9 @@ export function Distribuir({ grupo }: { grupo: SlugGrupo }) {
   return (
     <div className="tela">
       {voltar}
-      <div>
-        <h1 className="titulo-1" style={{ margin: 0 }}>Distribuir {nome}</h1>
-        <p className="apoio">{sem ? `${sem} de ${painel.pessoas.length} ainda sem ninguém acompanhando.` : `Todos os ${painel.pessoas.length} têm alguém acompanhando.`} Escolha os servos de cada lista e o app divide por igual.</p>
-      </div>
+      <CabecalhoPagina titulo={`Distribuir ${nome}`}>
+        {sem ? `${sem} de ${painel.pessoas.length} ainda sem ninguém acompanhando.` : `Todos os ${painel.pessoas.length} têm alguém acompanhando.`} Escolha os servos de cada lista e o app divide por igual.
+      </CabecalhoPagina>
       {erro && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>}
       {feito && <AvisoDesfazer feito={feito} mudar={setFeito} titulo={feito.texto} desfazer={async () => { await dados.atribuir(grupo, ano, feito.antes); await carregar(); }} />}
       {listas.map((l) => (
@@ -57,13 +58,13 @@ function Lista({ nome, pessoas, todos, servos, aoAplicar }: { nome: string; pess
   const sem = pessoas.filter((p) => !p.servoId).length;
   const fazer = (refazer: boolean) => {
     const itens = dividir(pessoas, todos, escolhidos, refazer);
-    void aoAplicar(itens, `${nome}: ${itens.length} ${itens.length === 1 ? 'pessoa distribuída' : 'pessoas distribuídas'}`);
+    void aoAplicar(itens, `${nome}: ${plural(itens.length, 'pessoa distribuída', 'pessoas distribuídas')}`);
   };
   const mudaria = escolhidos.length > 0 && dividir(pessoas, todos, escolhidos, true).length > 0;
   return (
     <section className="cartao">
       <h2 className="titulo-3 distribuir__titulo">{cor && <span className="fnl-casa__cor" style={{ background: `var(--${cor})` }} aria-hidden="true" />}{nome}</h2>
-      <p className="apoio">{pessoas.length} {pessoas.length === 1 ? 'pessoa' : 'pessoas'} · {sem ? `${sem} sem ninguém` : 'todas com alguém'}</p>
+      <p className="apoio">{plural(pessoas.length, 'pessoa', 'pessoas')} · {sem ? `${sem} sem ninguém` : 'todas com alguém'}</p>
       <div className="opcoes" role="group" aria-label={`Servos de ${nome}`}>
         {servos.map((s) => {
           const on = escolhidos.includes(s.id);

@@ -6,6 +6,7 @@ import { hojeIso, idadeEm } from '../../core/datas';
 import { useApp } from '../../core/contexto';
 import { NOME_PARTICIPANTE, doGrupo, type PessoaEntrada, type SlugGrupo } from '../../core/dados/tipos';
 import { CONFIG } from '../../core/dados/base';
+import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import { arrumarNome, lerCpf, lerDriveId, lerTelefone } from './campos';
 import { validarPessoa, type ErrosPessoa } from './schemas';
 import { formatarIdade, formatarTelefone, linkDrive } from './formato';
@@ -117,10 +118,9 @@ export function FormularioPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoa
   return (
     <form className="tela formulario" onSubmit={salvar} noValidate>
       <Link to=".." relative="path" className="voltar"><Icone nome="voltar" />{pessoaId ? 'Ficha' : 'Pessoas'}</Link>
-      <div>
-        <h1 className="titulo-1" style={{ margin: 0 }}>{pessoaId ? 'Editar ficha' : 'Nova pessoa'}</h1>
-        {!pessoaId && <p className="apoio">A pessoa entra como {NOME_PARTICIPANTE[grupo].um.toLowerCase()} {doGrupo(grupo)} em {ano}. Só o nome é obrigatório.</p>}
-      </div>
+      <CabecalhoPagina titulo={pessoaId ? 'Editar ficha' : 'Nova pessoa'}>
+        {!pessoaId && <>A pessoa entra como {NOME_PARTICIPANTE[grupo].um.toLowerCase()} {doGrupo(grupo)} em {ano}. Só o nome é obrigatório.</>}
+      </CabecalhoPagina>
       {Object.keys(erros).length > 0 && <Aviso tipo="erro" titulo="Falta arrumar alguns campos">Eles estão marcados em vermelho.</Aviso>}
 
       <fieldset className="cartao formulario__parte">

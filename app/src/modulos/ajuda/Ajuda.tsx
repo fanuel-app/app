@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { EstadoVazio } from '../../design-system/componentes';
+import { EstadoVazio, CampoBusca } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { ARTIGOS, SECOES, artigoPorSlug, urlDaImagem } from './artigos';
@@ -38,11 +38,7 @@ export function Ajuda() {
         </Link>
       )}
 
-      <label className="fnl-campo" htmlFor="busca-ajuda">
-        <span className="fnl-campo__rotulo">Buscar na ajuda</span>
-        <input id="busca-ajuda" className="fnl-campo__entrada" type="search" value={busca} onChange={(e) => setBusca(e.target.value)}
-          placeholder="Ex.: importar, faltas, irmãos" autoComplete="off" />
-      </label>
+      <CampoBusca id="busca-ajuda" rotulo="Buscar na ajuda" valor={busca} aoMudar={setBusca} exemplo="Ex.: importar, faltas, irmãos" />
 
       {secoes.length === 0 && (
         <EstadoVazio icone="ajuda" titulo="Nenhum artigo encontrado">Tente outra palavra, como “planilha” ou “ficha”.</EstadoVazio>

@@ -63,6 +63,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 - **Ficha da pessoa, correção:** se não der para salvar, o que você escreveu continua no formulário. Antes, sumia tudo.
 - **Desfazer:** se não der certo, o próprio aviso diz e o botão continua ali para tentar de novo. Desfazer uma importação não fica mais parado em "Desfazendo…".
 - **Aviso quando uma mudança não é salva** em **Repetidas e irmãos**, em **Quem acompanha** (Faltas), ao **Começar** o ano novo e nas planilhas conectadas.
+- **Busca que aceita erro de digitação** também em **Núcleo › Servos**, em **Montar a equipe** e em **Buscar no resultado** dos filtros: "gabriella" acha "Gabriela".
 - **Apagar dados deste aparelho** agora esquece também o seu nome, o "quem sou" de Meus crismandos e a busca aberta em Filtros.
 - **Correção:** depois de **Apagar dados deste aparelho**, o app não deixava importar planilhas. Agora deixa, e o seletor de ano não fica mais em branco.
 - **Não existe mais o perfil Servo.** Entram no app a secretaria e as coordenações. Quem serve continua aparecendo na equipe.
@@ -113,6 +114,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 - `Conferencia`, `AdicionarIrmao`, `LinhaFaltas`, `InicioNucleo` e `Planilhas` avisam quando a gravação falha.
 - `core/nomesNoAparelho.ts`: chaves do navegador que guardam nomes, e `esquecerNomes` no "Apagar tudo".
 - Documentação em dia com o código: README, roadmap (stack, estrutura e próximos passos), operação, skills `design-system` e `nova-funcionalidade`, e README nos seis módulos que não tinham.
+- Menos código repetido nas telas: `plural` (`core/plural.ts`), `CampoBusca` e `Seletor` com texto de ajuda (`componentes.tsx`); `CabecalhoPagina` e `AvisoDesfazer` em mais telas; filtros de Servos em `modulos/servos/regras.ts`.
 - Sai `email` de `ResponsavelEntrada`, `PessoaComparavel`, schema, `CampoFicha` e `semelhantes.ts`. A coluna `responsaveis.email` fica no banco, sem uso; **editar uma ficha deixa o e-mail antigo só na linha apagada (soft delete)**.
 - Checagem em todo pull request para a `main` (`.github/workflows/checar-pr.yml`): `npm ci`, `npx tsc -b`, `npx eslint src`, `npm test` e `npm run build` em `app/`, com Node 22. O resultado aparece no próprio PR. Não publica nada e não usa segredos. Como ler: [docs/operacao/publicar.md](operacao/publicar.md#checagem-no-pull-request).
 - Dependências atualizadas por segurança (`npm audit`): `zod` 3 → 4.6.7, `react-router-dom` 6 → 7.18.6 e `@faker-js/faker` 9 → 10.6.0, sem mudar código. Ficam pendentes `cross-spawn` (só no eslint e no build; a correção 7.1.x saiu há menos de 2 semanas) e `glob`/`minimatch` (dentro de `workbox-build`, do `vite-plugin-pwa`, sem versão corrigida). Os dois rodam só na máquina de quem desenvolve, não no app publicado.

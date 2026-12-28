@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAvisoTemporario } from '../../design-system/avisoTemporario';
-import { Aviso, AvisoDesfazer, Botao, EstadoVazio, Filtros } from '../../design-system/componentes';
+import { Aviso, AvisoDesfazer, Botao, EstadoVazio, Filtros, CampoBusca, Seletor } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { buscaCombina } from '../../core/importacao/texto';
@@ -61,23 +61,16 @@ export function Faltas({ grupo }: { grupo: SlugGrupo }) {
       </div>
       <Filtros resumo={[quem === 'contatar' ? 'Quem falta contatar' : 'Todos', divisao !== 'todas' && divisao, servo !== 'todos' && (servo === 'nenhum' ? 'sem acompanhante' : servos.find((x) => x.id === servo)?.nome), busca.trim() && `busca “${busca.trim()}”`]}
         aoLimpar={busca || divisao !== 'todas' || servo !== 'todos' || quem !== 'contatar' ? () => { setBusca(''); setDivisao('todas'); setServo('todos'); setQuem('contatar'); } : undefined}>
-        <label className="fnl-campo filtros__busca" htmlFor="busca-faltas"><span className="fnl-campo__rotulo">Buscar pelo nome</span>
-          <input id="busca-faltas" type="search" className="fnl-campo__entrada" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Ex.: Ana Souza" autoComplete="off" /></label>
-        <label className="fnl-campo" htmlFor="quem-faltas"><span className="fnl-campo__rotulo">Mostrar</span>
-          <select id="quem-faltas" className="fnl-campo__entrada" value={quem} onChange={(e) => setQuem(e.target.value as 'todos')}>
-            <option value="contatar">Quem falta contatar</option><option value="todos">Todos</option>
-          </select></label>
+        <CampoBusca id="busca-faltas" valor={busca} aoMudar={setBusca} exemplo="Ex.: Ana Souza" />
+        <Seletor id="quem-faltas" rotulo="Mostrar" valor={quem} aoMudar={(v) => setQuem(v as 'todos')}
+          opcoes={[['contatar', 'Quem falta contatar'], ['todos', 'Todos']]} />
         {divisoes.length > 1 && (
-          <label className="fnl-campo" htmlFor="div-faltas"><span className="fnl-campo__rotulo">{nomePor}</span>
-            <select id="div-faltas" className="fnl-campo__entrada" value={divisao} onChange={(e) => setDivisao(e.target.value)}>
-              <option value="todas">Todas</option>{divisoes.map((d) => <option key={d} value={d}>{d}</option>)}
-            </select></label>
+          <Seletor id="div-faltas" rotulo={nomePor} valor={divisao} aoMudar={setDivisao}
+            opcoes={[['todas', 'Todas'], ...divisoes.map((d): [string, string] => [d, d])]} />
         )}
         {servos.length > 0 && (
-          <label className="fnl-campo" htmlFor="servo-faltas"><span className="fnl-campo__rotulo">Quem acompanha</span>
-            <select id="servo-faltas" className="fnl-campo__entrada" value={servo} onChange={(e) => setServo(e.target.value)}>
-              <option value="todos">Todos</option><option value="nenhum">Ninguém</option>{servos.map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}
-            </select></label>
+          <Seletor id="servo-faltas" rotulo="Quem acompanha" valor={servo} aoMudar={setServo}
+            opcoes={[['todos', 'Todos'], ['nenhum', 'Ninguém'], ...servos.map((x): [string, string] => [x.id, x.nome])]} />
         )}
 </Filtros>
 

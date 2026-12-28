@@ -1,17 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAvisoTemporario } from '../../design-system/avisoTemporario';
-import { Aviso, Botao, EstadoVazio, EtiquetaGrupo } from '../../design-system/componentes';
+import { Aviso, Botao, EstadoVazio, EtiquetaGrupo, CampoBusca } from '../../design-system/componentes';
 import { useApp } from '../../core/contexto';
 import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import { baixarArquivo } from '../../core/arquivos';
 import { hojeIso } from '../../core/datas';
 import { CHAVE_FILTRO_ATUAL } from '../../core/nomesNoAparelho';
 import { gerarCsv } from '../../core/importacao/planilha';
-import { normalizar } from '../../core/importacao/texto';
+import { buscaCombina, normalizar } from '../../core/importacao/texto';
 import type { ListaEscolhida } from '../carometro/regras';
 import { formatarTelefone } from '../pessoas/formato';
 import { nomeDoGrupo, type Condicao, type ModoFiltro, type PessoaFiltrada, type RetiroInfo } from '../../core/dados/tipos';
+import { plural } from '../../core/plural';
 import { carregarFiltrosSalvos, descreverFiltro, filtrosProntos, type FiltroSalvo } from './condicoes';
 import { LinhaCondicao } from './LinhaCondicao';
 
@@ -95,11 +96,7 @@ export function FiltrosProntos() {
     });
   };
 
-  const visiveis = useMemo(() => {
-    if (!resultado) return [];
-    const b = normalizar(busca.trim());
-    return b ? resultado.filter((p) => normalizar(p.nome).includes(b)) : resultado;
-  }, [resultado, busca]);
+  const visiveis = useMemo(() => (resultado ?? []).filter((p) => buscaCombina(busca, normalizar(p.nome))), [resultado, busca]);
   const nomeArquivo = (escolhido?.nome ?? 'filtro').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const baixar = () => {
     const linhas = visiveis.map((p) => [p.nome, p.idade, p.anoCrisma, formatarTelefone(p.telefone), p.gruposNoAno.map(nomeDoGrupo).join(', ')]);
@@ -109,7 +106,7 @@ export function FiltrosProntos() {
     const texto = visiveis.map((p) => [p.nome, formatarTelefone(p.telefone)].filter(Boolean).join(' · ')).join('\n');
     try {
       await navigator.clipboard.writeText(texto);
-      setAviso({ texto: `Copiado: ${visiveis.length} ${visiveis.length === 1 ? 'pessoa' : 'pessoas'}, com nome e celular. Cole no WhatsApp ou numa planilha.` });
+      setAviso({ texto: `Copiado: ${plural(visiveis.length, 'pessoa', 'pessoas')}, com nome e celular. Cole no WhatsApp ou numa planilha.` });
     } catch { setErro('Não consegui copiar. Use "Baixar planilha".'); }
   };
 
@@ -201,11 +198,8 @@ export function FiltrosProntos() {
                 <Botao variante="discreto" icone="baixar" onClick={baixar}>Baixar planilha</Botao>
               </div>
             </div>
-            <label className="fnl-campo" htmlFor="busca-resultado">
-              <span className="fnl-campo__rotulo">Buscar no resultado</span>
-              <input id="busca-resultado" type="search" className="fnl-campo__entrada" value={busca} placeholder="Nome ou parte do nome"
-                onChange={(e) => setAtual((a) => ({ ...a, busca: e.target.value }))} />
-            </label>
+            <CampoBusca id="busca-resultado" rotulo="Buscar no resultado" valor={busca} exemplo="Nome ou parte do nome"
+              aoMudar={(v) => setAtual((a) => ({ ...a, busca: v }))} />
             {visiveis.length === 0 && <p className="apoio">Ninguém com esse nome no resultado.</p>}
             {visiveis.length > 200 && <Aviso tipo="info" titulo={`Mostrando as primeiras 200 de ${visiveis.length}`}>Busque pelo nome ou adicione uma condição. A planilha e o "Copiar" levam todas.</Aviso>}
             <ul className="lista-servos">

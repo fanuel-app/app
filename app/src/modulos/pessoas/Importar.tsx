@@ -8,6 +8,8 @@ import { baixarArquivo } from '../../core/arquivos';
 import { lerArquivo, type Planilha } from '../../core/importacao/planilha';
 import { temInscricoes } from '../../core/dados/base';
 import { doGrupo, ErroAmigavel, type DecisaoLinha, type ResumoImportacao, type SlugGrupo } from '../../core/dados/tipos';
+import { plural } from '../../core/plural';
+import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import { assinatura, mapearColunas, TEXTO_COLUNAS, type CampoFicha } from './campos';
 import { confirmarProntas } from '../inscricoes/carregar';
 import { triar, type Triagem } from '../inscricoes/triagem';
@@ -136,10 +138,9 @@ export function Importar({ grupo }: { grupo: SlugGrupo }) {
   return (
     <div className="tela importar" ref={topo}>
       <Link to=".." relative="path" className="voltar"><Icone nome="voltar" />Pessoas</Link>
-      <div>
-        <h1 className="titulo-1" style={{ margin: 0 }}>Importar planilha</h1>
-        <p className="apoio">Respostas de um formulário de inscrição {doGrupo(grupo)}: no grupo, num retiro ou de servos. Tudo acontece neste aparelho: a planilha não é enviada para lugar nenhum.</p>
-      </div>
+      <CabecalhoPagina titulo="Importar planilha">
+        Respostas de um formulário de inscrição {doGrupo(grupo)}: no grupo, num retiro ou de servos. Tudo acontece neste aparelho: a planilha não é enviada para lugar nenhum.
+      </CabecalhoPagina>
 
       {passo !== 'pronto' && (
         <ol className="passos" aria-label="Passos da importação">
@@ -193,7 +194,7 @@ export function Importar({ grupo }: { grupo: SlugGrupo }) {
           <Aviso tipo={lembrado ? 'sucesso' : 'info'} titulo={lembrado
             ? 'Usamos as mesmas escolhas da última importação desta planilha'
             : `Reconhecemos ${Object.values(mapa).filter((c) => c !== 'ignorar' && c !== 'resposta').length} de ${planilha.cabecalhos.length} colunas`}>
-            {arquivo} · {planilha.linhas.length} {planilha.linhas.length === 1 ? 'resposta' : 'respostas'}. Confira para onde vai cada coluna. {TEXTO_COLUNAS}
+            {arquivo} · {plural(planilha.linhas.length, 'resposta', 'respostas')}. Confira para onde vai cada coluna. {TEXTO_COLUNAS}
           </Aviso>
           <ColunasPlanilha planilha={planilha} mapa={mapa} aoMudar={setMapa} tipo={destino.tipo} />
           <div className="formulario__acoes">
@@ -234,8 +235,8 @@ export function Importar({ grupo }: { grupo: SlugGrupo }) {
             <Aviso tipo="info" titulo="Importação desfeita">As fichas criadas foram apagadas e as atualizadas voltaram como estavam.</Aviso>
           ) : (
             <Aviso tipo="sucesso" titulo="Importação concluída">
-              {resultado.criadas} {resultado.criadas === 1 ? 'ficha nova' : 'fichas novas'}, {resultado.atualizadas} {resultado.atualizadas === 1 ? 'atualizada' : 'atualizadas'}
-              {resultado.ignoradas ? ` e ${resultado.ignoradas} ${resultado.ignoradas === 1 ? 'linha ficou' : 'linhas ficaram'} de fora` : ''}.
+              {plural(resultado.criadas, 'ficha nova', 'fichas novas')}, {plural(resultado.atualizadas, 'atualizada', 'atualizadas')}
+              {resultado.ignoradas ? ` e ${plural(resultado.ignoradas, 'linha ficou', 'linhas ficaram')} de fora` : ''}.
               {resultado.esperando > 0 && <> {resultado.esperando === 1 ? 'Uma espera' : `${resultado.esperando} esperam`} você em <Link to={`/g/${grupo}/inscricoes`}>Inscrições</Link>.</>}
             </Aviso>
           )}
@@ -262,7 +263,7 @@ export function ImportacoesFeitas({ feitas, aoDesfazer }: { feitas: ResumoImport
             <div>
               <span className="importacoes__arquivo">{i.arquivo}</span>
               <span className="apoio">
-                {new Date(i.feitaEm + 'Z').toLocaleDateString('pt-BR')} · {descreverImportacao(i)} · {i.criadas} {i.criadas === 1 ? 'nova' : 'novas'}, {i.atualizadas} {i.atualizadas === 1 ? 'atualizada' : 'atualizadas'}{i.esperando ? `, ${i.esperando} para conferir` : ''}
+                {new Date(i.feitaEm + 'Z').toLocaleDateString('pt-BR')} · {descreverImportacao(i)} · {plural(i.criadas, 'nova', 'novas')}, {plural(i.atualizadas, 'atualizada', 'atualizadas')}{i.esperando ? `, ${i.esperando} para conferir` : ''}
                 {i.desfeitaEm ? ' · desfeita' : ''}
               </span>
             </div>

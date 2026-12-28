@@ -8,6 +8,7 @@ import { useApp } from '../../core/contexto';
 import { useBusca } from '../../core/useBusca';
 import { nomeDoGrupo, temChamada, type ResumoGrupo, type SlugGrupo } from '../../core/dados/tipos';
 import { podeEditarPessoas, podeFazerChamada, podeVerFaltas, podeVerInscricoes } from '../../core/permissoes/perfis';
+import { plural } from '../../core/plural';
 
 
 export function InicioGrupo({ grupo }: { grupo: SlugGrupo }) {
@@ -36,7 +37,7 @@ export function InicioGrupo({ grupo }: { grupo: SlugGrupo }) {
         </section>
       )}
       {aConferir > 0 && (
-        <Aviso tipo="atencao" titulo={aConferir === 1 ? '1 inscrição para conferir' : `${aConferir} inscrições para conferir`} acao={<Link to={`/g/${grupo}/inscricoes`} className="fnl-btn fnl-btn--secundario">Conferir</Link>} />
+        <Aviso tipo="atencao" titulo={plural(aConferir, 'inscrição para conferir', 'inscrições para conferir')} acao={<Link to={`/g/${grupo}/inscricoes`} className="fnl-btn fnl-btn--secundario">Conferir</Link>} />
       )}
       {temTurma ? (
         <section className="grade-numeros" aria-label={`Números da ${nomeDoGrupo(grupo)} ${r.ano}`}>

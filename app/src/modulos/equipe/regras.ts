@@ -1,5 +1,5 @@
 // Regras da aba Equipe: agrupar por ministério, contar e escolher quem vem marcado ao trazer o ano anterior.
-import { normalizar } from '../../core/importacao/texto';
+import { buscaCombina, normalizar } from '../../core/importacao/texto';
 import { type CandidatoEquipe, type PessoaMontagem, type SlugGrupo, type EquipeDoGrupo, type LinhaEquipe, type MembroEquipe, type MinisterioEquipe, type PapelEquipe } from '../../core/dados/tipos';
 
 /** Roda uma mudança na equipe; mostra o "Desfazer" se algo mudou. Devolve se deu certo. */
@@ -35,7 +35,7 @@ export type Lista = 'serviram' | 'novos' | 'filtro';
 /**
  * Filtros da tela Montar o ano. A pessoa aparece se está em pelo menos uma das `listas` escolhidas.
  * "Serviram" não repete os servos novos (líderes de célula que só serviram nas células), que têm a lista deles.
- * `doFiltro`: ids de quem atende às condições do novo filtro. `busca` já vem sem acento.
+ * `doFiltro`: ids de quem atende às condições do novo filtro.
  */
 export function filtrarMontagem(
   pessoas: PessoaMontagem[],
@@ -48,7 +48,7 @@ export function filtrarMontagem(
   return pessoas.filter((p) =>
     naLista(p) &&
     (!f.soSemEquipe || p.agora.length === 0) &&
-    (!f.busca || normalizar(p.nome).includes(f.busca)));
+    buscaCombina(f.busca, normalizar(p.nome)));
 }
 
 /**
