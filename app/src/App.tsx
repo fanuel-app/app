@@ -3,7 +3,7 @@ import { Aviso } from './design-system/componentes';
 import { useApp } from './core/contexto';
 import { Moldura } from './core/layout/Moldura';
 import { GRUPOS, type SlugGrupo } from './core/dados/tipos';
-import { ehNucleo, grupoInicial, podeEditarPessoas, podeFazerChamada, podeFazerOrcamento, podeVerEquipe, podeVerInscricoes, podeVerFaltas, podeVerFinanceiro, podeVerGrupo } from './core/permissoes/perfis';
+import { ehNucleo, grupoInicial, podeEditarPessoas, podeFazerChamada, podeFazerOrcamento, podeVerEquipe, podeMontarSalinhas, podeVerInscricoes, podeVerFaltas, podeVerFinanceiro, podeVerGrupo } from './core/permissoes/perfis';
 import { TelaEntrada } from './modulos/entrada/TelaEntrada';
 import { InicioGrupo } from './modulos/inicio/InicioGrupo';
 import { InicioNucleo } from './modulos/inicio/InicioNucleo';
@@ -17,6 +17,7 @@ import { MeusCrismandos } from './modulos/crismandos/MeusCrismandos';
 import { Distribuir } from './modulos/crismandos/Distribuir';
 import { Painel } from './modulos/painel/Painel';
 import { Inscricoes } from './modulos/inscricoes/Inscricoes';
+import { SoSalinhas } from './modulos/salinhas/SoSalinhas';
 import { Faltas } from './modulos/faltas/Faltas';
 import { Encontros } from './modulos/chamada/Encontros';
 import { FazerChamada } from './modulos/chamada/FazerChamada';
@@ -35,7 +36,7 @@ import { MontarAno } from './modulos/equipe/MontarAno';
 const ehGrupo = (s?: string): s is SlugGrupo => GRUPOS.some((g) => g.slug === s);
 
 /** Rota de grupo: confere o perfil e monta a moldura com a faixa do grupo. */
-type PaginaGrupo = 'inicio' | 'carometro' | 'pessoas' | 'conferir' | 'pessoa' | 'pessoa-nova' | 'pessoa-editar' | 'importar' | 'historico' | 'planilhas' | 'chamada' | 'fazer-chamada' | 'faltas' | 'painel' | 'crismandos' | 'distribuir' | 'equipe' | 'inscricoes' | 'financeiro' | 'orcamento' | 'retiros';
+type PaginaGrupo = 'inicio' | 'carometro' | 'pessoas' | 'conferir' | 'pessoa' | 'pessoa-nova' | 'pessoa-editar' | 'importar' | 'historico' | 'planilhas' | 'chamada' | 'fazer-chamada' | 'faltas' | 'painel' | 'crismandos' | 'distribuir' | 'equipe' | 'inscricoes' | 'salinhas' | 'financeiro' | 'orcamento' | 'retiros';
 const SO_QUEM_EDITA_PESSOAS: PaginaGrupo[] = ['pessoa-nova', 'pessoa-editar', 'importar', 'historico', 'planilhas', 'conferir'];
 
 function RotaGrupo({ pagina }: { pagina: PaginaGrupo }) {
@@ -48,6 +49,7 @@ function RotaGrupo({ pagina }: { pagina: PaginaGrupo }) {
   if ((pagina === 'chamada' || pagina === 'fazer-chamada') && !podeFazerChamada(perfil, grupo)) return <Navigate to={`/g/${grupo}`} replace />;
   if ((pagina === 'faltas' || pagina === 'painel' || pagina === 'crismandos' || pagina === 'distribuir') && !podeVerFaltas(perfil, grupo)) return <Navigate to={`/g/${grupo}`} replace />;
   if (pagina === 'inscricoes' && !podeVerInscricoes(perfil, grupo)) return <Navigate to={`/g/${grupo}`} replace />;
+  if (pagina === 'salinhas' && !podeMontarSalinhas(perfil, grupo)) return <Navigate to={`/g/${grupo}`} replace />;
   if (pagina === 'equipe' && !podeVerEquipe(perfil)) return <Navigate to={`/g/${grupo}`} replace />;
   if (pagina === 'financeiro' && !podeVerFinanceiro(perfil, grupo)) return <Navigate to={`/g/${grupo}`} replace />;
   if (pagina === 'orcamento' && !podeFazerOrcamento(perfil, grupo)) return <Navigate to={`/g/${grupo}`} replace />;
@@ -70,7 +72,7 @@ function RotaGrupo({ pagina }: { pagina: PaginaGrupo }) {
       {pagina === 'distribuir' && <Distribuir grupo={grupo} />}
       {pagina === 'painel' && <Painel grupo={grupo} />}
       {pagina === 'faltas' && <Faltas grupo={grupo} />}
-      {pagina === 'inscricoes' && <Inscricoes grupo={grupo} />}
+      {(pagina === 'inscricoes' || pagina === 'salinhas') && (podeVerInscricoes(perfil, grupo) ? <Inscricoes grupo={grupo} /> : <SoSalinhas grupo={grupo} />)}
       {pagina === 'fazer-chamada' && <FazerChamada key={evento} grupo={grupo} eventoId={evento!} />}
       {pagina === 'financeiro' && <EmBreve titulo="Financeiro" versao="C5" icone="dinheiro">Os orçamentos de todos os ministérios num lugar só: previsto × gasto por ministério, entradas × saídas, saldo e reembolsos pendentes. A coordenação geral aprova cada orçamento.</EmBreve>}
       {pagina === 'orcamento' && <EmBreve titulo="Orçamento" versao="C5" icone="dinheiro">O orçamento do seu ministério: itens previstos, gastos com comprovante e PIX para reembolso. Ele é enviado para a coordenação geral aprovar.</EmBreve>}
@@ -125,6 +127,7 @@ const router = createHashRouter([
   { path: '/g/:grupo/crismandos/distribuir', element: <RotaGrupo pagina="distribuir" /> },
   { path: '/g/:grupo/painel', element: <RotaGrupo pagina="painel" /> },
   { path: '/g/:grupo/inscricoes', element: <RotaGrupo pagina="inscricoes" /> },
+  { path: '/g/:grupo/inscricoes/salinhas', element: <RotaGrupo pagina="salinhas" /> },
   { path: '/g/:grupo/faltas', element: <RotaGrupo pagina="faltas" /> },
   { path: '/g/:grupo/equipe', element: <RotaGrupo pagina="equipe" /> },
   { path: '/g/:grupo/financeiro', element: <RotaGrupo pagina="financeiro" /> },

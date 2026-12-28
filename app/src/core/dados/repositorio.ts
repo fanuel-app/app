@@ -3,7 +3,7 @@ import type {
   Atribuicao, FotoAjuste, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, NovoEncontro, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, FiltroSalvo, ModoFiltro, PessoaParecida,
   ResumoGrupo, ResumoImportacao, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo,
   AlvoInscricao, AnotacaoInscricao, DecisaoInscricao, InscricaoPronta, InscricoesDoAno, NaoAceitaPorIdade, RegraInscricao, VoltaInscricoes,
-  CandidatoEquipe, EquipeDoGrupo, LinhaEquipe, NovoMembro, PapelEquipe, PessoaMontagem, PessoaParaEquipe, ResumoEquipe,
+  CandidatoEquipe, EquipeDoGrupo, LinhaEquipe, NovoMembro, PapelEquipe, PessoaMontagem, PessoaParaEquipe, ResumoEquipe, Grupinho, LugarNaSalinha, AnotacaoSalinha, SalinhasDoAno, VoltaSalinha,
 } from './tipos';
 
 /** Todas as tabelas, linha por linha ("Exportar tudo" / "Importar tudo"). */
@@ -80,6 +80,22 @@ export interface RepositorioDados {
   desfazerImportacao(importacaoId: string): Promise<void>;
   /** Histórico (planilhas antigas em modelo fixo): salinhas e células, saídas, presenças ou retiros. Desfaz como as outras. */
   importarHistorico(pedido: PedidoHistorico): Promise<ResumoImportacao>;
+
+  // ---------- Salinhas ----------
+  salinhas(grupo: SlugGrupo, ano: number): Promise<SalinhasDoAno>;
+  criarSalinhas(grupo: SlugGrupo, ano: number, nomes: string[]): Promise<string[]>;
+  renomearSalinha(id: string, nome: string): Promise<void>;
+  ajustarSalinha(id: string, ajuste: { vagas?: number | null; maisVelhos?: boolean }): Promise<void>;
+  apagarSalinha(id: string): Promise<VoltaSalinha>;
+  restaurarSalinha(volta: VoltaSalinha): Promise<void>;
+  /** Cria (sem `id`) ou muda um grupinho. Devolve o id. */
+  salvarGrupinho(grupo: SlugGrupo, ano: number, g: Omit<Grupinho, 'id'> & { id?: string }): Promise<string>;
+  apagarGrupinho(id: string): Promise<void>;
+  restaurarGrupinho(id: string): Promise<void>;
+  /** O que a salinha mostra da observação. Devolve como estava (Desfazer). */
+  anotarParaSalinha(pessoaId: string, anotacao: AnotacaoSalinha): Promise<AnotacaoSalinha>;
+  /** Põe (ou tira) pessoas das salinhas; devolve como estava, para o Desfazer. */
+  porNaSalinha(grupo: SlugGrupo, ano: number, itens: LugarNaSalinha[]): Promise<LugarNaSalinha[]>;
 
   // ---------- Chamada (P2) ----------
   /** Encontros do ano (e retiros, se contam como encontro), do mais novo para o mais antigo. */

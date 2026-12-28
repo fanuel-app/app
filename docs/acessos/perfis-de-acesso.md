@@ -7,7 +7,7 @@
 |---|---|---|
 | **Coordenação geral do grupo** (faz parte do **Núcleo**) | 2 ou 3 pessoas por grupo, no ano | Tudo do seu grupo (incluindo convidar, remover e mudar o papel dos servos) **e** as páginas do Núcleo: todos os grupos, Servos (com avaliações) e Filtros prontos. Entra direto no próprio grupo; o Núcleo fica no menu |
 | **Coordenação geral do Fanuel** (faz parte do **Núcleo**) | Quem coordena o Fanuel inteiro, sem um grupo específico | As páginas do Núcleo e todos os grupos. Entra direto no Núcleo |
-| **Coordenação de outros ministérios** (ex.: células): **a confirmar** se vai ter acesso | Quem coordena um ministério | No desenho atual: ver o grupo, sem contatos, e fazer o orçamento do ministério. Não aparece na escolha de perfil do protótipo |
+| **Coordenação de outros ministérios** (ex.: células): **a confirmar** se vai ter acesso | Quem coordena um ministério | No desenho atual: ver o grupo, sem contatos, e fazer o orçamento do ministério. Não aparece na escolha de perfil do protótipo, menos a Acolhida da Crisma (salinhas) |
 | **Secretaria** | Servos da secretaria do grupo (todos ou só a coordenação dela: a confirmar) | Pessoas, contatos, importação e retiros do próprio grupo. **Não vê a aba Equipe.** Na Crisma, também chamada, faltas, meus crismandos, painel e inscrições |
 | **Manutenção técnica** | Quem mantém o sistema | Ver a saúde técnica (tamanho do banco, backups, erros). Não é um cargo do grupo |
 
@@ -23,7 +23,7 @@
 
 **Filtros (histórico de todos os grupos):** Núcleo. Mostram nome, idade, ano do Crisma e onde a pessoa serve; abrem a ficha. **Copiar nomes e celulares** e **Baixar planilha** levam o celular (o Núcleo já vê os contatos). Os filtros criados pelo Núcleo valem para todo o Núcleo: qualquer coordenação geral cria, muda e apaga (com Desfazer).
 
-**Pessoas:** todos do grupo veem a lista e a ficha. Celular, endereço, CPF, sacramentos, contatos dos responsáveis, observações e respostas da inscrição: coordenações gerais e secretaria. Histórico em todos os grupos: todos os perfis que entram no app. Criar, editar, apagar e importar (inclusive **Importar histórico**): todas as coordenações gerais (o Núcleo), em qualquer grupo, e a secretaria do grupo. **Marcar que saiu** (e **Voltar para a turma**): só a secretaria da Crisma, na ficha de quem é crismando no ano; a coordenação geral do grupo e a do Fanuel veem o aviso de quem saiu, sem os botões.
+**Pessoas:** todos do grupo veem a lista e a ficha. Celular, endereço, CPF, sacramentos, contatos dos responsáveis, observações e respostas da inscrição: coordenações gerais e secretaria (a Acolhida também lê as observações, ver **Salinhas**). Histórico em todos os grupos: todos os perfis que entram no app. Criar, editar, apagar e importar (inclusive **Importar histórico**): todas as coordenações gerais (o Núcleo), em qualquer grupo, e a secretaria do grupo. **Marcar que saiu** (e **Voltar para a turma**): só a secretaria da Crisma, na ficha de quem é crismando no ano; a coordenação geral do grupo e a do Fanuel veem o aviso de quem saiu, sem os botões.
 
 **Foto na ficha:** igual ao carômetro. Todos do grupo veem, mas **a foto só aparece para quem tem acesso à pasta de fotos no Drive**; para os outros, aparecem as iniciais. Colocar, trocar, remover ou ajustar o enquadramento: quem pode editar a ficha.
 
@@ -36,6 +36,8 @@
 **Painel da turma:** secretaria e coordenação geral do grupo, e coordenação geral do Fanuel.
 
 **Inscrições** (hoje só na Crisma): a secretaria e a coordenação geral do grupo, e a coordenação geral do Fanuel. Essas três veem, decidem, mudam a regra de idade, convidam e apagam de vez. Os demais não veem a tela.
+
+**Salinhas** (aba de Inscrições, hoje só na Crisma): Secretaria, Acolhida, coordenação geral do grupo e do Fanuel criam, escolhem catequistas e apoio (entre os nomes da equipe do ano), dividem e movem. A Acolhida não vê as inscrições nem os contatos. Na ficha de quem participa ou serve no grupo no ano, ela lê as **observações** (podem falar de saúde). Quem monta as salinhas lê as observações dos crismandos, que aparecem em cada salinha como vieram do formulário, a não ser que alguém encurte o texto ou escolha não mostrar. Elas não saem na lista impressa.
 
 **Planilhas conectadas e histórico pelo link:** quem edita as pessoas do grupo, no aparelho que tem a chave do Google. A chave lê todas as planilhas compartilhadas com ela, então fica só em aparelhos de confiança.
 

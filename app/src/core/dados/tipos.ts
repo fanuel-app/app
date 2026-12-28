@@ -43,6 +43,8 @@ export interface ConfigGrupo {
   paroquia?: string;
   limite_faltas?: number;
   chamada_por?: 'casa' | 'salinha' | 'celula' | 'turma';
+  /** Ministérios que, além da coordenação geral, montam as salinhas. */
+  salinhas_montadas_por?: string[];
   retiro_conta_como_encontro?: boolean;
   alertas_faltas?: { seguidas?: number; faixas?: number[] };
   modulos?: string[];
@@ -548,3 +550,25 @@ export interface ResumoEquipe { grupo: SlugGrupo; servos: number; semMinisterio:
 
 /** Erro com texto já pronto para a pessoa ler (as telas mostram a mensagem como está). */
 export class ErroAmigavel extends Error {}
+
+// ---------- Salinhas ----------
+export interface CrismandoSalinha { id: string; nome: string; nomeBusca: string; idade: number | null; genero: 'feminino' | 'masculino' | null; escola: string | null; salinhaId: string | null; observacao: string | null; naSalinha: string | null; ajustada: boolean }
+/** `vagas` nulo: fica com uma parte igual do que sobrar. `maisVelhos`: recebe os crismandos de mais idade (uma por ano). */
+export interface Salinha { id: string; nome: string; vagas: number | null; maisVelhos: boolean }
+export interface SalinhasDoAno {
+  salinhas: Salinha[];
+  /** Turma do ano sem quem saiu. */
+  crismandos: CrismandoSalinha[];
+  /** Quem da equipe está em cada salinha. */
+  servos: { pessoaId: string; nome: string; salinhaId: string; funcao: 'catequista' | 'apoio' }[];
+  /** Equipe do ano, de onde saem os catequistas. `catequese`: está no ministério Catequese. */
+  equipe: { pessoaId: string; nome: string; catequese: boolean }[];
+  nomesAnoAnterior: string[];
+  grupinhos: Grupinho[];
+}
+/** Regra para algumas pessoas na divisão: na mesma salinha, cada uma numa salinha, ou de duas em duas. */
+export interface Grupinho { id: string; regra: 'juntos' | 'separar' | 'duplas'; pessoas: string[] }
+export interface LugarNaSalinha { pessoaId: string; salinhaId: string | null; funcao: 'catequista' | 'crismando' | 'apoio' }
+/** O que a salinha mostra da observação. Sem ajuste, é a própria resposta; ajustada e sem texto, não mostra. */
+export interface AnotacaoSalinha { texto: string | null; ajustada: boolean }
+export interface VoltaSalinha { salinhaId: string; membros: string[] }

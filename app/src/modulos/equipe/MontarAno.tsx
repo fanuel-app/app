@@ -6,6 +6,7 @@ import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { textoDoErro } from '../../core/erros';
 import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
+import { NomeDaPessoa } from '../../core/layout/NomeDaPessoa';
 import { podeEditarEquipe } from '../../core/permissoes/perfis';
 import {
   GRUPOS, NOME_PAPEL, NOME_RECOMENDACAO, nomeDoGrupo,
@@ -262,8 +263,7 @@ function Linha({ p, ano, rotulo }: { p: PessoaMontagem; ano: number; rotulo: str
   const recomendacoes = p.antes.filter((a) => a.recomendacao && a.recomendacao !== 'continuar');
   return (
     <span className="equipe__pessoa montar__pessoa">
-      <Link className="fnl-chamada__nome montar__nome" to={`/g/${p.agora[0]?.grupo ?? p.antes[0]?.grupo ?? 'crisma'}/pessoas/${p.pessoaId}`}
-        state={{ voltar: { para: '/nucleo/montar', rotulo } }} aria-label={`Ver a ficha de ${p.nome}`}>{p.nome}</Link>
+      <NomeDaPessoa grupo={p.agora[0]?.grupo ?? p.antes[0]?.grupo ?? 'crisma'} pessoaId={p.pessoaId} nome={p.nome} voltar={{ para: '/nucleo/montar', rotulo }} />
       <span className="fnl-chamada__apoio">{p.idade != null ? `${p.idade} anos` : 'Idade não informada'}</span>
       <span className="montar__antes">
         <span className="fnl-chamada__apoio">{ano - 1}:</span>

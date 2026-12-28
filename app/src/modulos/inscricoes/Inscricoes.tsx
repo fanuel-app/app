@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAvisoTemporario } from '../../design-system/avisoTemporario';
 import { Aviso, Botao, EstadoVazio, Filtros } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
-import { doGrupo, ErroAmigavel, type NaoAceitaPorIdade, type SlugGrupo, type VoltaInscricoes } from '../../core/dados/tipos';
+import { temSalinhas } from '../../core/dados/base';
+import { doGrupo, ErroAmigavel, type NaoAceitaPorIdade, type SalinhasDoAno, type SlugGrupo, type VoltaInscricoes } from '../../core/dados/tipos';
 import { buscaCombina, normalizar } from '../../core/importacao/texto';
+import { Salinhas } from '../salinhas/Salinhas';
 import { conferencia, confirmarProntas, type Conferencia } from './carregar';
 import { LinhaInscricao } from './LinhaInscricao';
 import { ParaConvidar } from './ParaConvidar';
@@ -13,9 +15,9 @@ import { RegraIdade } from './RegraIdade';
 import { NOME_GRUPO, grupoDoProblema, quemConvidar, type GrupoMotivo, type Lista } from './regras';
 import './inscricoes.css';
 
-type Aba = Lista | 'convidar';
+type Aba = Lista | 'convidar' | 'salinhas';
 const ABAS: { chave: Aba; nome: string }[] = [
-  { chave: 'conferir', nome: 'Para conferir' }, { chave: 'confirmadas', nome: 'Confirmadas' }, { chave: 'nao_aceitas', nome: 'Não aceitas' }, { chave: 'convidar', nome: 'Para convidar' },
+  { chave: 'conferir', nome: 'Para conferir' }, { chave: 'confirmadas', nome: 'Confirmadas' }, { chave: 'nao_aceitas', nome: 'Não aceitas' }, { chave: 'convidar', nome: 'Convidar' }, { chave: 'salinhas', nome: 'Salinhas' },
 ];
 const POR_PAGINA = 30;
 
@@ -24,8 +26,12 @@ export type Fazer = (texto: string, acao: () => Promise<VoltaInscricoes>) => Pro
 
 export function Inscricoes({ grupo }: { grupo: SlugGrupo }) {
   const { dados, ano, versao, atualizarEstado } = useApp();
-  const [c, setC] = useState<(Conferencia & { chave: string; naoAceitasAntes: NaoAceitaPorIdade[] }) | null>(null);
-  const [aba, setAba] = useState<Aba>('conferir');
+  const [c, setC] = useState<(Conferencia & { chave: string; naoAceitasAntes: NaoAceitaPorIdade[]; salinhas: SalinhasDoAno | null }) | null>(null);
+  // Salinhas tem endereço próprio: voltar da ficha ou do carômetro cai nela de novo.
+  const emSalinhas = useLocation().pathname.endsWith('/salinhas') && temSalinhas(grupo);
+  const navegar = useNavigate();
+  const [abaLista, setAbaLista] = useState<Exclude<Aba, 'salinhas'>>('conferir');
+  const aba: Aba = emSalinhas ? 'salinhas' : abaLista;
   const [busca, setBusca] = useState('');
   const [motivo, setMotivo] = useState<GrupoMotivo | 'todos'>('todos');
   const [mostrar, setMostrar] = useState(POR_PAGINA);
@@ -35,8 +41,8 @@ export function Inscricoes({ grupo }: { grupo: SlugGrupo }) {
   const chave = `${grupo}-${ano}`;
 
   const carregar = useCallback(async () => {
-    const [conf, naoAceitasAntes] = await Promise.all([conferencia(dados, grupo, ano), dados.naoAceitasPorIdade(grupo, ano)]);
-    setC({ ...conf, naoAceitasAntes, chave: `${grupo}-${ano}` });
+    const [conf, naoAceitasAntes, salinhas] = await Promise.all([conferencia(dados, grupo, ano), dados.naoAceitasPorIdade(grupo, ano), temSalinhas(grupo) ? dados.salinhas(grupo, ano) : null]);
+    setC({ ...conf, naoAceitasAntes, salinhas, chave: `${grupo}-${ano}` });
   }, [dados, grupo, ano]);
   useEffect(() => { void carregar(); }, [carregar, versao]);
   useEffect(() => { setFeito(null); setAberta(null); setErro(null); setMostrar(POR_PAGINA); }, [chave, setFeito]);
@@ -68,42 +74,56 @@ export function Inscricoes({ grupo }: { grupo: SlugGrupo }) {
   if (!c || c.chave !== chave) return <p className="carregando">Carregando…</p>;
 
   const convites = quemConvidar(c.naoAceitasAntes, c.regra, c.inscricoes);
-  const conta = (a: Aba) => (a === 'convidar' ? convites?.filter((x) => !x.enviadoEm).length ?? 0 : c.itens.filter((x) => x.lista === a).length);
-  const daAba = aba === 'convidar' ? [] : c.itens.filter((x) => x.lista === aba);
+  const divididas = !!c.salinhas?.salinhas.length && c.salinhas.crismandos.length > 0 && c.salinhas.crismandos.every((x) => x.salinhaId);
+  const conta = (a: Aba) => (a === 'convidar' ? convites?.filter((x) => !x.enviadoEm && !x.inscrito).length ?? 0 : c.itens.filter((x) => x.lista === a).length);
+  const atencao = (a: Aba) => a === 'conferir' && conta(a) > 0;
+  const daAba = aba === 'convidar' || aba === 'salinhas' ? [] : c.itens.filter((x) => x.lista === aba);
   const visiveis = daAba
     .filter((x) => buscaCombina(busca, normalizar(x.inscricao.dados.nome)))
     .filter((x) => aba !== 'conferir' || motivo === 'todos' || x.problemas.some((p) => grupoDoProblema(p) === motivo))
     .sort((a, b) => a.inscricao.dados.nome.localeCompare(b.inscricao.dados.nome, 'pt-BR'));
   // Com um filtro ligado, o botão fica à vista mesmo em lista curta, para dar para tirar ou trocar.
   const mostrarFiltros = daAba.length > 8 || busca !== '' || (aba === 'conferir' && motivo !== 'todos');
-  const trocarAba = (a: Aba) => { setAba(a); setAberta(null); setMostrar(POR_PAGINA); };
+  const trocarAba = (a: Aba) => {
+    if (a !== 'salinhas') setAbaLista(a);
+    if ((a === 'salinhas') !== emSalinhas) navegar(a === 'salinhas' ? `/g/${grupo}/inscricoes/salinhas` : `/g/${grupo}/inscricoes`, { replace: true });
+    setAberta(null); setMostrar(POR_PAGINA);
+  };
 
   return (
     <div className="tela inscricoes">
       <div>
         <h1 className="titulo-1" style={{ margin: 0 }}>Inscrições</h1>
-        <p className="apoio">Quem se inscreveu para a turma {doGrupo(grupo)} {ano}. Sem problema, entra direto na turma. Com problema, espera alguém conferir aqui.</p>
-        <Link to={`/g/${grupo}/pessoas/planilhas`} className="voltar"><Icone nome="trocar" />Planilha das inscrições</Link>
+        {emSalinhas ? <p className="apoio">Os subgrupos da catequese {doGrupo(grupo)} em {ano}: nomes, catequistas e crismandos.</p> : (
+          <>
+            <p className="apoio">Quem se inscreveu para a turma {doGrupo(grupo)} {ano}. Sem problema, entra direto na turma. Com problema, espera alguém conferir aqui.</p>
+            <Link to={`/g/${grupo}/pessoas/planilhas`} className="voltar"><Icone nome="trocar" />Planilha das inscrições</Link>
+          </>
+        )}
       </div>
 
-      {feito && (
+      {feito && !emSalinhas && (
         <div className="aviso-flutuante">
           <Aviso tipo="sucesso" titulo={feito.texto} acao={<Botao variante="secundario" onClick={desfazer}>Desfazer</Botao>} aoFechar={() => setFeito(null)} />
         </div>
       )}
-      {erro && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>}
+      {erro && !emSalinhas && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>}
 
-      <RegraIdade key={chave} grupo={grupo} conferencia={c} fazer={fazer} />
+      {!emSalinhas && <RegraIdade key={chave} grupo={grupo} conferencia={c} fazer={fazer} />}
 
-      <div className="faixas" role="group" aria-label="Listas de inscrições">
-        {ABAS.map((a) => (
-          <button key={a.chave} type="button" className={`faixas__item${aba === a.chave ? ' faixas__item--ativa' : ''}${a.chave === 'conferir' && conta(a.chave) ? ' faixas__item--atencao' : ''}`} aria-pressed={aba === a.chave} onClick={() => trocarAba(a.chave)}>
-            <span className="faixas__nome">{a.nome}</span><span className="faixas__valor">{conta(a.chave)}</span>
+      <div className={`faixas${c.salinhas ? ' faixas--cinco' : ''}`} role="group" aria-label="Listas de inscrições">
+        {ABAS.filter((a) => a.chave !== 'salinhas' || c.salinhas).map((a) => (
+          <button key={a.chave} type="button" className={`faixas__item${aba === a.chave ? ' faixas__item--ativa' : ''}${atencao(a.chave) ? ' faixas__item--atencao' : ''}${a.chave === 'salinhas' ? ` faixas__item--${divididas ? 'pronto' : 'falta'}` : ''}`} aria-pressed={aba === a.chave} onClick={() => trocarAba(a.chave)}>
+            {a.chave === 'salinhas'
+              ? <><Icone nome={divididas ? 'check' : 'alerta'} /><span className="faixas__situacao">Salinhas {divididas ? 'divididas' : 'não divididas'}</span></>
+              : <><span className="faixas__nome">{a.chave === 'convidar' ? `Convidar para ${ano}` : a.nome}</span><span className="faixas__valor">{conta(a.chave)}</span></>}
           </button>
         ))}
       </div>
 
-      {aba === 'convidar' ? (
+      {aba === 'salinhas' ? (
+        c.salinhas && <Salinhas grupo={grupo} info={c.salinhas} />
+      ) : aba === 'convidar' ? (
         <ParaConvidar grupo={grupo} convites={convites} temNaoAceitas={c.naoAceitasAntes.length > 0} aoMarcar={async (id, dia) => { await dados.marcarConvite(id, ano, dia); await atualizarEstado(); }} />
       ) : (
         <>

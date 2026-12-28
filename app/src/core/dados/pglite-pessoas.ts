@@ -8,7 +8,7 @@ import { vazio } from '../../modulos/pessoas/comparar';
 import { mesclar } from '../../modulos/pessoas/mesclar';
 import { NAO_ACEITA, guardarEsperando, naoFoiAceita } from './pglite-inscricoes';
 import { statusDeFalta } from './base';
-import { normalizar, semelhancaNomes } from '../importacao/texto';
+import { normalizar, observacaoRelevante, semelhancaNomes } from '../importacao/texto';
 import {
   ErroAmigavel, TURMA_DO_GRUPO, temChamada,
   type FotoAjuste, type PessoaCarometro, type Comparacao, type PessoaComparavel, type TipoConferencia, type Ficha, type ItemHistorico, type PedidoImportacao, type PessoaEntrada, type PessoaLista, type PessoaParecida,
@@ -248,7 +248,7 @@ export async function ficha(db: Banco, pessoaId: string, ano: number, grupo: Slu
     paroquia: fixa.rows[0]?.paroquia ?? x.paroquia, paroquiaFixa: !!fixa.rows[0],
     batizado: logico(x.batizado), batismoParoquia: x.batismo_paroquia,
     primeiraComunhao: logico(x.primeira_comunhao), comunhaoParoquia: x.primeira_comunhao_paroquia,
-    observacoes: x.observacoes, fotoDriveId: x.foto_drive_id,
+    observacoes: observacaoRelevante(x.observacoes), fotoDriveId: x.foto_drive_id,
     fotoAjuste: x.foto_zoom == null ? null : { zoom: Number(x.foto_zoom), x: Number(x.foto_x), y: Number(x.foto_y) },
     cpf: x.cpf, responsaveis: resp.rows, consentimentos: cons.rows,
     inscricoes: insc.rows,

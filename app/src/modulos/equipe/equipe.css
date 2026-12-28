@@ -12,11 +12,12 @@
 .equipe__mais svg { width: 22px; height: 22px; }
 .equipe__opcoes { display: grid; gap: var(--space-2); width: 100%; padding-bottom: var(--space-2); }
 .equipe__opcoes .opcoes__item svg { width: 18px; height: 18px; }
-.equipe__escolha { display: flex; align-items: center; gap: var(--space-3); flex: 1 1 auto; min-width: 0; min-height: var(--toque-minimo); cursor: pointer; }
+.equipe__escolha { display: flex; align-items: center; gap: var(--space-3); flex: 1 1 auto; min-width: 0; min-height: var(--toque-minimo); }
+label.equipe__escolha { cursor: pointer; }
+.equipe__marcar { display: flex; align-items: center; min-width: var(--toque-minimo); min-height: var(--toque-minimo); cursor: pointer; }
 .equipe__escolha input { width: 22px; height: 22px; accent-color: var(--fanuel-azul); flex: none; margin: 0; }
 .equipe__pessoa { display: grid; min-width: 0; gap: 2px; }
 .equipe__recomendacao { color: var(--ink); font-weight: 600; }
-.equipe__ficha { display: inline-flex; align-items: center; min-height: var(--toque-minimo); padding: 0 var(--space-2); color: var(--fanuel-azul); font: 600 15px/20px var(--font-ui); text-decoration: none; flex: none; }
 .equipe__barra { position: sticky; top: var(--space-2); z-index: 5; gap: var(--space-3); box-shadow: var(--shadow-overlay); }
 .equipe__barra-topo { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .equipe__barra-campos { display: grid; gap: var(--space-3); }
@@ -33,7 +34,6 @@ button.voltar { background: none; border: 0; padding: 0; cursor: pointer; }
 /* Montar o ano: onde serviu (cor do grupo) e círculos para pôr nas equipes do ano novo. */
 .montar__linha { flex-wrap: wrap; }
 .montar__pessoa { flex: 1 1 200px; }
-.montar__nome { color: var(--fanuel-azul); text-decoration: underline; text-underline-offset: 3px; justify-self: start; }
 .montar__antes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
 .montar__onde { display: inline-flex; align-items: center; gap: var(--space-1); font: 400 14px/20px var(--font-ui); color: var(--ink); }
 .montar__onde::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--cor, var(--ink-muted)); flex: none; }

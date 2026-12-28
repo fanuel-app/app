@@ -44,7 +44,7 @@ Quem ainda não tem ficha: crie antes em **Pessoas › Nova pessoa**. Quem entro
 
 - Quem serve em dois ministérios aparece nos dois. Marque a pessoa e use **Incluir também em…**; ela continua no ministério em que estava.
 - **Tirar da equipe de 2027** tira a pessoa do ano, de todos os ministérios. A ficha e os anos passados ficam.
-- **Ficha** abre a ficha da pessoa.
+- Tocar no nome abre a ficha da pessoa. Para escolher alguém, toque no quadradinho.
 
 ## Cuidar dos ministérios
 

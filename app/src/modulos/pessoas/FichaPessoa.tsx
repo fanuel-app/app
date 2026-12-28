@@ -5,7 +5,7 @@ import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { useBusca } from '../../core/useBusca';
 import { NOME_PARTICIPANTE, nomeDoGrupo, type Ficha, type PessoaComparavel, type SlugGrupo } from '../../core/dados/tipos';
-import { podeEditarPessoas, podeVerContatos } from '../../core/permissoes/perfis';
+import { podeEditarPessoas, podeVerContatos, podeVerObservacoes } from '../../core/permissoes/perfis';
 import { formatarData, formatarIdade, formatarTelefone, linkWhatsapp, mascararCpf } from './formato';
 import { SaidaTurma } from './SaidaTurma';
 import { semelhantes } from './semelhantes';
@@ -53,6 +53,8 @@ export function FichaPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoaId: s
   const resumo = resumoCaminhada(historico);
   const iniciais = ficha.nome.split(' ').filter(Boolean).map((p) => p[0]).filter((_, i, a) => i === 0 || i === a.length - 1).join('').toUpperCase();
   const papel = papelNoAno(historico, grupo, ano);
+  // A Acolhida lê as observações só de quem participa ou serve no grupo neste ano.
+  const observacoes = podeVerObservacoes(perfil, grupo) && (contatos || !!papel);
   const nomePapel = papel && (papel.tipo === 'turma' && papel.descricao === 'Participante' ? NOME_PARTICIPANTE[grupo].um : papel.descricao);
   // Parte do grupo no ano (hoje, só a Crisma tem): saída da turma, salinha, célula, presença e sacramentos.
   const doGrupo = !!(ficha.turma || ficha.casa || ficha.salinha || ficha.celula || ficha.presenca);
@@ -121,7 +123,7 @@ export function FichaPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoaId: s
         <div className="ficha-secoes">
           <p className="sobretitulo">Mais informações</p>
           <Secao id="dados" titulo="Dados pessoais"
-            resumo={[contatos && ficha.observacoes && 'Tem observação', contatos ? 'Nascimento, celular, CPF' : 'Nascimento'].filter(Boolean).join(' · ')}>
+            resumo={[observacoes && ficha.observacoes && 'Tem observação', contatos ? 'Nascimento, celular, CPF' : 'Nascimento'].filter(Boolean).join(' · ')}>
             <dl className="ficha-dados">
               <Dado rotulo="Nascimento">{ficha.dataNascimento ? `${formatarData(ficha.dataNascimento)}${ficha.idade != null ? ` (${formatarIdade(ficha.idade)})` : ''}` : null}</Dado>
               {contatos && <Dado rotulo="Celular">{ficha.telefone && <Telefone t={ficha.telefone} />}</Dado>}
@@ -132,9 +134,9 @@ export function FichaPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoaId: s
                 </Dado>
               )}
               {!doGrupo && ficha.paroquia && <Dado rotulo="Paróquia">{ficha.paroquia}</Dado>}
-              {contatos && <Dado rotulo="Observações">{ficha.observacoes}</Dado>}
+              {observacoes && <Dado rotulo="Observações">{ficha.observacoes}</Dado>}
             </dl>
-            {!contatos && <p className="apoio">Celular, CPF, sacramentos, observações e respostas da inscrição aparecem só para as coordenações gerais e a secretaria.</p>}
+            {!contatos && <p className="apoio">Celular, CPF, sacramentos{observacoes ? '' : ', observações'} e respostas da inscrição aparecem só para as coordenações gerais e a secretaria.</p>}
           </Secao>
 
           <Secao id="familia" titulo="Família"

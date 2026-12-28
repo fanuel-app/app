@@ -291,9 +291,10 @@ export function ladoALado(a: PessoaEntrada, b: PessoaEntrada): { campo: keyof Pe
 
 // ---------------- Para convidar ----------------
 
-export interface Convite { id: string; dados: PessoaEntrada; idade: number; enviadoEm: string | null }
+export interface Convite { id: string; dados: PessoaEntrada; idade: number; enviadoEm: string | null; inscrito: boolean }
 
-/** Quem não foi aceito no ano anterior por ser novo demais, já cabe na regra deste ano e ainda não se inscreveu. Sem regra: null. */
+/** Quem não foi aceito no ano anterior por ser novo demais e já cabe na regra deste ano. `inscrito` marca quem já se inscreveu
+ * (antes ou depois do convite); esses vão para o fim. Sem regra: null. */
 export function quemConvidar(naoAceitas: NaoAceitaPorIdade[], regra: RegraInscricao | null, inscricoes: Inscricao[]): Convite[] | null {
   if (!regraConfere(regra)) return null;
   const candidatos = naoAceitas.map((n): Inscricao => ({
@@ -306,9 +307,9 @@ export function quemConvidar(naoAceitas: NaoAceitaPorIdade[], regra: RegraInscri
     .filter(({ a, b }) => convidados.has(a.id) !== convidados.has(b.id)).flatMap(({ a, b }) => [a.id, b.id]));
   return naoAceitas.flatMap((n) => {
     const idade = idadeEm(n.dados.dataNascimento, regra.idadeCompletaAte);
-    if (idade == null || jaVeio.has(n.id) || problemaDeIdade(n.dados.dataNascimento, regra)) return [];
-    return [{ id: n.id, dados: n.dados, idade, enviadoEm: n.conviteEnviadoEm }];
-  });
+    if (idade == null || problemaDeIdade(n.dados.dataNascimento, regra)) return [];
+    return [{ id: n.id, dados: n.dados, idade, enviadoEm: n.conviteEnviadoEm, inscrito: jaVeio.has(n.id) }];
+  }).sort((a, b) => Number(a.inscrito) - Number(b.inscrito));
 }
 
 const primeiroNome = (n: string) => n.trim().split(/\s+/)[0];

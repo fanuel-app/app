@@ -3,14 +3,14 @@ titulo: Como encontrar uma pessoa
 perfis: [coord_ministerio, coord_geral, nucleo]
 telas: [/g/:grupo/pessoas, /g/:grupo/pessoas/:pessoa]
 video: "não tem"
-atualizado_em: 2026-12-18
+atualizado_em: 2026-12-28
 ---
 
 # Como encontrar uma pessoa
 
 **Para que serve:** achar alguém do grupo e ver a ficha.
 
-**Quem pode fazer:** todos. Celular, CPF, sacramentos e observações aparecem só para a coordenação geral e a secretaria.
+**Quem pode fazer:** todos. Celular, CPF e sacramentos aparecem só para a coordenação geral e a secretaria. As observações aparecem também para a Acolhida, de quem participa ou serve no grupo.
 
 ## Passo a passo
 

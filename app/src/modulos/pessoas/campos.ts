@@ -1,6 +1,6 @@
 // Como as colunas de uma planilha (respostas de Google Form) viram campos da ficha.
 // O app reconhece sozinho os nomes mais comuns; a pessoa confere no passo 2 da importação.
-import { digitos, normalizar } from '../../core/importacao/texto';
+import { digitos, normalizar, observacaoRelevante } from '../../core/importacao/texto';
 import type { CampoConferido, DadoNaoLido, PessoaEntrada, RespostaInscricao, ResponsavelEntrada, TipoFormulario } from '../../core/dados/tipos';
 import { cpfValido, validarPessoa } from './schemas';
 
@@ -260,7 +260,9 @@ export function converterLinha(valores: string[], cabecalhos: string[], mapa: Re
     d.fotoDriveId = lerDriveId(v.foto);
     if (!d.fotoDriveId) avisos.push('O link da foto não é do Google Drive. A ficha entra sem foto.');
   }
-  for (const k of ['escola', 'bairro', 'rua', 'paroquia', 'observacoes', 'batismoParoquia', 'comunhaoParoquia'] as const) if (v[k]) d[k] = v[k];
+  for (const k of ['escola', 'bairro', 'rua', 'paroquia', 'batismoParoquia', 'comunhaoParoquia'] as const) if (v[k]) d[k] = v[k];
+  const observacoes = observacaoRelevante(v.observacoes);
+  if (observacoes) d.observacoes = observacoes;
   if (v.sacramentos) {
     const s = lerSacramentos(v.sacramentos);
     if (s) Object.assign(d, s);

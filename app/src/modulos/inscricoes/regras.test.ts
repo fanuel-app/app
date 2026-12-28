@@ -138,15 +138,16 @@ describe('repetidas', () => {
 describe('para convidar', () => {
   const mae = { nome: 'Rute Inventada', telefone: '31900001111' };
   const antes = (id: string, dados: Partial<PessoaEntrada>) => ({ id, dados: { ...PESSOA, ...dados }, conviteEnviadoEm: null });
-  it('só quem já cabe na regra nova e ainda não se inscreveu', () => {
+  it('só quem já cabe na regra nova; quem já se inscreveu vem marcado, no fim', () => {
     const lista = [
+      antes('ja_veio', { nome: 'Dora Inventada Paz', dataNascimento: '2013-02-01' }),
       antes('cabe', { nome: 'Ari Inventado Dias', dataNascimento: '2013-03-01' }),
       antes('ainda_novo', { nome: 'Bia Inventada Reis', dataNascimento: '2014-03-01' }),
       antes('passou', { nome: 'Ciro Inventado Melo', dataNascimento: '2000-03-01' }),
-      antes('ja_veio', { nome: 'Dora Inventada Paz', dataNascimento: '2013-02-01' }),
     ];
     const inscritas = [inscricao({ nome: 'Dora Inventada Paz', dataNascimento: '2013-02-01' })];
-    expect(quemConvidar(lista, REGRA, inscritas)!.map((c) => [c.id, c.idade])).toEqual([['cabe', 14]]);
+    expect(quemConvidar(lista, REGRA, inscritas)!.map((c) => [c.id, c.idade])).toEqual([['cabe', 14], ['ja_veio', 14]]);
+    expect(quemConvidar(lista, REGRA, inscritas)!.map((c) => c.inscrito)).toEqual([false, true]);
     expect(quemConvidar(lista, null, inscritas)).toBeNull();
   });
   it('a mensagem vai para o responsável, se houver', () => {

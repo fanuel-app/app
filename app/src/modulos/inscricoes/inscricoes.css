@@ -8,3 +8,6 @@
 .inscricoes__diferente td { font-weight: 700; }
 .inscricoes__regra { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
 .inscricoes__convite { padding-top: var(--space-3); }
+
+.inscricoes__inscrito { display: flex; align-items: center; gap: var(--space-2); min-height: var(--toque-minimo); margin: 0; color: var(--success); font: 600 16px/22px var(--font-ui); }
+.inscricoes__inscrito svg { width: 20px; height: 20px; }
