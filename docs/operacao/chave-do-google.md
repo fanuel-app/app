@@ -9,7 +9,7 @@ Use a conta do Fanuel ou da Crisma. Se criar em outra, inclua a conta do Fanuel 
 3. Em **IAM e administrador › Contas de serviço**, crie uma conta (ex.: `planilhas`). **Não dê nenhum papel a ela.**
 4. Abra a conta, vá em **Chaves › Adicionar chave › Criar nova chave › JSON**. O arquivo é baixado.
 5. Em cada planilha, toque em **Compartilhar** e inclua o e-mail da conta como **Leitor**. Só as planilhas necessárias, nunca a pasta inteira.
-6. No app, em **Pessoas › Planilhas conectadas**, escolha o arquivo. Depois apague-o da pasta Downloads e esvazie a lixeira.
+6. No app, em **Dados › Abrir planilhas**, escolha o arquivo. Depois apague-o da pasta Downloads e esvazie a lixeira.
 
 Se aparecer que a criação de chaves está bloqueada, é uma regra da organização do Google: peça a quem administra a conta ou crie o projeto numa conta sem organização.
 

@@ -80,6 +80,18 @@ describe('editar pessoas', () => {
   });
 });
 
+describe('Dados', () => {
+  it('coordenações gerais e coordenação da secretaria do próprio grupo; servos da secretaria e outros ministérios não', async () => {
+    const { podeUsarDados, podeVerDados } = await import('./perfis');
+    expect(podeUsarDados({ tipo: 'coord_geral', grupo: 'crisma' }, 'perse')).toBe(true);
+    expect(podeUsarDados({ tipo: 'coord_geral_fanuel' }, 'goff')).toBe(true);
+    expect(podeUsarDados({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'secretaria' }, 'crisma')).toBe(true);
+    expect(podeUsarDados({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'secretaria' }, 'perse')).toBe(false);
+    expect(podeVerDados({ tipo: 'servo_ministerio', grupo: 'crisma', ministerio: 'secretaria' })).toBe(false);
+    expect(podeVerDados({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'acolhida' })).toBe(false);
+  });
+});
+
 describe('marcar que saiu', () => {
   it('só a secretaria da Crisma', async () => {
     const { podeMarcarSaida } = await import('./perfis');

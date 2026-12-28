@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { RepositorioPGliteLocal } from '../../core/dados/pglite-local';
 import { gerarDatasetFicticio } from '../../core/dados/seed-ficticio';
-import { lerCsv, montar } from '../../core/importacao/planilha';
+import { lerCsv } from '../../core/importacao/csv.teste';
+import { montar } from '../../core/importacao/planilha';
 import { converterLinha, mapearColunas } from './campos';
-import { gerarPlanilhaExemplo } from './exemplo';
+import { gerarPlanilhaExemplo } from './exemplo.teste';
 
 describe('importação de ponta a ponta (dados fictícios)', () => {
   it('planilha de exemplo: reconhece as colunas, acha quem já existe e separa as linhas com problema', async () => {

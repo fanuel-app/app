@@ -10,7 +10,7 @@ import { hojeIso } from '../../core/datas';
 import { gerarCsv } from '../../core/importacao/planilha';
 import { buscaCombina, normalizar } from '../../core/importacao/texto';
 import { NOME_PARTICIPANTE, doGrupo, ehParticipante, type PessoaLista, type SlugGrupo } from '../../core/dados/tipos';
-import { podeEditarPessoas, podeVerContatos, podeVerEquipe } from '../../core/permissoes/perfis';
+import { podeEditarPessoas, podeUsarDados, podeVerContatos, podeVerEquipe } from '../../core/permissoes/perfis';
 import { GradeFotos, OpcoesDeFoto } from '../carometro/GradeFotos';
 import { nomeRecorte, NOME_SEPARACAO, secoes, separacoesPossiveis, type Separacao } from '../carometro/regras';
 import { useFotos } from '../carometro/useFotos';
@@ -88,6 +88,7 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
 
   if (!perfil) return null;
   const editar = podeEditarPessoas(perfil, grupo);
+  const usaDados = podeUsarDados(perfil, grupo);
   const contatos = podeVerContatos(perfil);
   const turma = NOME_PARTICIPANTE[grupo];
   const set = <K extends keyof Filtros>(k: K, valor: Filtros[K]) => setF((x) => ({ ...x, [k]: valor }));
@@ -199,8 +200,8 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
         <Carregando falhou={falhou} oQue="as pessoas" />
       ) : pessoas.length === 0 ? (
         <EstadoVazio icone="pessoas" titulo={`Ninguém ${doGrupo(grupo)} em ${ano} ainda`}
-          acao={editar ? <Link to="/dados" className="fnl-btn fnl-btn--principal">Ir para Dados</Link> : undefined}>
-          {editar ? 'Importe as respostas do formulário de inscrição em Dados ou cadastre as pessoas uma a uma.' : 'Quando a coordenação cadastrar as pessoas, elas aparecem aqui.'}
+          acao={usaDados ? <Link to={`/dados?grupo=${grupo}`} className="fnl-btn fnl-btn--principal">Ir para Dados</Link> : undefined}>
+          {usaDados ? 'Conecte a planilha das inscrições em Dados ou cadastre as pessoas uma a uma.' : editar ? 'Cadastre as pessoas uma a uma. A planilha quem traz é a coordenação.' : 'Quando a coordenação cadastrar as pessoas, elas aparecem aqui.'}
         </EstadoVazio>
       ) : (
         <>
@@ -210,7 +211,6 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
               <MaisOpcoes>
                 {fotos && filtradas.length > 0 && <OpcoesDeFoto v={v} podeAjustar={editar && comFoto > 0} />}
                 {filtradas.length > 0 && <button type="button" onClick={baixar}><Icone nome="baixar" />Baixar planilha</button>}
-                {editar && <Link to="planilhas"><Icone nome="trocar" />Planilhas conectadas</Link>}
                 {editar && <Link to="conferir"><Icone nome="pessoas" />Repetidas e irmãos</Link>}
               </MaisOpcoes>
             )}

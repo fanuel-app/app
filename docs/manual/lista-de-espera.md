@@ -37,7 +37,7 @@ Desistiu? Toque em **Tirar da lista**. Errou? Toque em **Desfazer**.
 
 ## Conectar a planilha
 
-1. Abra **Inscrições** e toque em **Planilha**. Você vai para **Planilhas conectadas**.
+1. Abra **Dados** e toque em **Conectar planilha** (ou **Abrir planilhas**, se já houver alguma). Isso é com a coordenação geral ou a coordenação da secretaria.
 2. Toque em **Conectar planilha**.
 3. No Google Planilhas, abra a aba da lista de espera, copie o endereço e cole em **Link da planilha**.
 4. Em **Para onde vão as respostas**, escolha **Lista de espera** do ano.

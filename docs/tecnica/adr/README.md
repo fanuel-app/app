@@ -9,11 +9,12 @@ Cada decisão importante vira um arquivo numerado. As ADRs não são apagadas: s
 | [0003](0003-pglite-no-navegador.md) | PGlite como banco local do protótipo | aceita |
 | [0012](0012-inscricoes-conferidas-antes-da-turma.md) | Inscrições conferidas antes da turma; "apagar de vez" como exceção ao soft delete | aceita |
 | [0013](0013-lista-de-espera-da-turma.md) | Lista de espera da turma, fora das inscrições | aceita |
+| [0014](0014-planilhas-so-pelo-link.md) | Planilhas entram só pelo link do Google | aceita |
 | [0011](0011-edicao-simultanea-realtime-e-conflito.md) | Edição simultânea na fase B: Realtime onde importa + aviso de conflito | aceita |
 | [0010](0010-manual-dentro-do-app.md) | Manual de uso dentro do app, lido dos próprios arquivos do repositório | aceita |
 | [0009](0009-tipos-de-formulario-e-historico.md) | Tipo de formulário na importação e histórico em modelos fixos | aceita |
 | [0008](0008-carometro-como-pagina-do-app.md) | Carômetro como página do app, sem Apps Script | aceita |
 | [0007](0007-planilhas-conectadas-com-conta-de-servico.md) | Planilhas conectadas com conta de serviço do Google | aceita |
 | [0006](0006-importar-pelo-link-da-planilha.md) | Importar pelo link da planilha, sem abrir a planilha | substituída pela 0007 |
-| [0005](0005-leitura-de-planilhas-sem-biblioteca.md) | Ler planilhas sem biblioteca externa | aceita |
+| [0005](0005-leitura-de-planilhas-sem-biblioteca.md) | Ler planilhas sem biblioteca externa | substituída pela 0014 |
 | [0004](0004-interface-sem-framework-de-css.md) | CSS do design system e rotas por hash (ajusta a 0001) | aceita |

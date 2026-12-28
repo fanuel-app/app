@@ -96,11 +96,18 @@ export function podeVerObservacoes(p: Perfil, grupo: SlugGrupo): boolean {
 const ehSecretaria = (p: Perfil) => (p.tipo === 'coord_ministerio' || p.tipo === 'servo_ministerio') && p.ministerio === 'secretaria';
 const ehSecretariaDo = (p: Perfil, grupo: SlugGrupo) => ehSecretaria(p) && p.tipo !== 'coord_geral_fanuel' && p.grupo === grupo;
 
-/** Criar, editar e apagar fichas, importar e conectar planilhas: todas as coordenações gerais (o Núcleo), em qualquer grupo,
+/** Criar, editar e apagar fichas e conferir repetidas: todas as coordenações gerais (o Núcleo), em qualquer grupo,
  *  e a secretaria do próprio grupo. */
 export function podeEditarPessoas(p: Perfil, grupo: SlugGrupo): boolean {
   return ehNucleo(p) || ehSecretariaDo(p, grupo);
 }
+
+/** A tela Dados (importar arquivo, histórico, planilhas conectadas, cópia do app e apagar) do grupo:
+ *  as coordenações gerais, em qualquer grupo, e a coordenação da secretaria do próprio grupo. Os servos da secretaria não entram. */
+export function podeUsarDados(p: Perfil, grupo: SlugGrupo): boolean {
+  return ehNucleo(p) || (p.tipo === 'coord_ministerio' && ehSecretariaDo(p, grupo));
+}
+export const podeVerDados = (p: Perfil) => GRUPOS.some((g) => podeUsarDados(p, g.slug));
 
 /** Marcar que saiu da turma (e voltar): só a secretaria do grupo, e só onde a turma é matrícula da Crisma. */
 export function podeMarcarSaida(p: Perfil, grupo: SlugGrupo): boolean {

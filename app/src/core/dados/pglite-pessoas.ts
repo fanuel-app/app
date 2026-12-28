@@ -573,12 +573,8 @@ export async function importar(db: PGlite, pedido: PedidoImportacao): Promise<Re
     const id = crypto.randomUUID();
     const grupoId = await idDoGrupo(tx, pedido.grupo);
     const anoId = await idDoAno(tx, pedido.ano);
-    const tipo = pedido.tipo ?? (pedido.retiro || pedido.retiroNovo ? 'retiro' : 'turma');
-    // Retiro novo: criado agora; o "Desfazer" apaga junto com a primeira linha importada.
-    const doRetiro: Criado[] = [];
-    const retiro = pedido.retiroNovo
-      ? { eventoId: await acharOuCriarRetiro(tx, grupoId, anoId, pedido.retiroNovo.nome, pedido.retiroNovo.data, doRetiro), tipo: pedido.retiroNovo.tipo }
-      : pedido.retiro ?? null;
+    const tipo = pedido.tipo ?? (pedido.retiro ? 'retiro' : 'turma');
+    const retiro = pedido.retiro ?? null;
     if (tipo === 'retiro' && !retiro) throw new ErroAmigavel('Escolha o retiro.');
     const eventoId = tipo === 'retiro' ? retiro!.eventoId : null;
     const vincular = (pessoaId: string) => (tipo === 'retiro' ? porNoRetiro(tx, pessoaId, retiro!.eventoId, retiro!.tipo)
@@ -598,7 +594,7 @@ export async function importar(db: PGlite, pedido: PedidoImportacao): Promise<Re
         for (const outra of l.diferentesDe ?? []) await conferirPar(tx, f.id, outra, 'pessoas_diferentes');
         await gravarRespostas(tx, f.id, grupoId, anoId, eventoId, l.respostas ?? [], f.criados, []);
         criadas++;
-        itens.push([crypto.randomUUID(), id, l.linha, f.id, 'criada', null, JSON.stringify([...f.criados, ...doRetiro.splice(0)])]);
+        itens.push([crypto.randomUUID(), id, l.linha, f.id, 'criada', null, JSON.stringify(f.criados)]);
       } else {
         const pessoaId = l.decisao.pessoaId;
         const mesclada = mesclar(await entradaAtual(tx, pessoaId), l.dados);
@@ -611,7 +607,7 @@ export async function importar(db: PGlite, pedido: PedidoImportacao): Promise<Re
         antes.respostasApagadas = [];
         await gravarRespostas(tx, pessoaId, grupoId, anoId, eventoId, l.respostas ?? [], criados, antes.respostasApagadas);
         atualizadas++;
-        itens.push([crypto.randomUUID(), id, l.linha, pessoaId, 'atualizada', JSON.stringify(antes), JSON.stringify([...criados, ...doRetiro.splice(0)])]);
+        itens.push([crypto.randomUUID(), id, l.linha, pessoaId, 'atualizada', JSON.stringify(antes), JSON.stringify(criados)]);
       }
     }
     for (const n of pedido.esperam ?? []) {

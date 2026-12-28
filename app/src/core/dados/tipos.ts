@@ -329,8 +329,6 @@ export interface PedidoImportacao {
   tipo?: TipoFormulario;
   /** Inscrição num retiro em vez da turma. */
   retiro?: { eventoId: string; tipo: 'participante' | 'servo' } | null;
-  /** Retiro que ainda não está no app: é criado junto com a importação (e apagado se ela for desfeita). */
-  retiroNovo?: { nome: string; data: string; tipo: 'participante' | 'servo' } | null;
   /** Veio de uma planilha conectada: marca estas respostas como tratadas na mesma operação. */
   conexao?: { id: string; impressoes: string[] };
   /** Inscrições com problema: ficam em Inscrições até alguém conferir, sem ficha e fora da turma. */
@@ -352,7 +350,11 @@ export interface PlanilhaConectada {
   /** As respostas que já tinham entrado foram relidas, para achar dados errados (Inscrições). */
   inscricoesConferidas: boolean;
 }
-export type NovaConexao = Omit<PlanilhaConectada, 'id' | 'retiro' | 'sincronizadaEm' | 'inscricoesConferidas'> & { retiro: PedidoImportacao['retiro'] };
+export type NovaConexao = Omit<PlanilhaConectada, 'id' | 'retiro' | 'sincronizadaEm' | 'inscricoesConferidas'> & {
+  retiro: PedidoImportacao['retiro'];
+  /** Retiro que ainda não está no app: é criado ao conectar. */
+  retiroNovo?: { nome: string; data: string; tipo: 'participante' | 'servo' } | null;
+};
 
 export interface PessoaParecida {
   pessoaId: string;

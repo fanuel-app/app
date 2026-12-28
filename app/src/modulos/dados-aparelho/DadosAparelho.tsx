@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Aviso, Botao, CartaoNumero, Seletor } from '../../design-system/componentes';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Aviso, Botao, Seletor } from '../../design-system/componentes';
+import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { baixarArquivo } from '../../core/arquivos';
 import { hojeIso } from '../../core/datas';
 import { esquecerChave } from '../../core/google/chave';
 import { esquecerToken } from '../../core/google/planilhas';
 import { textoDoErro } from '../../core/erros';
+import { plural } from '../../core/plural';
+import { esperasConectadas } from '../inscricoes/atualizarEspera';
 import { esquecerNomes } from '../../core/nomesNoAparelho';
 import { lerCopia } from '../../core/dados/copia';
-import { podeEditarPessoas } from '../../core/permissoes/perfis';
+import { podeUsarDados } from '../../core/permissoes/perfis';
 import { GRUPOS, doGrupo, type SlugGrupo } from '../../core/dados/tipos';
 import type { Copia } from '../../core/dados/repositorio';
 
@@ -23,7 +26,7 @@ function lembrarQueApagou(apagou: boolean) {
 
 type Retorno = { tipo: 'sucesso' | 'erro'; titulo: string } | null;
 
-/** Dados guardados neste aparelho (modo demonstração). */
+/** Dados: o único lugar de planilhas, cópia do app e limpeza (modo demonstração). */
 export function DadosAparelho() {
   const { dados, estado, atualizarEstado } = useApp();
   const [ocupado, setOcupado] = useState(false);
@@ -69,25 +72,17 @@ export function DadosAparelho() {
   return (
     <div className="tela" ref={topo}>
       <div>
-        <h1 className="titulo-1" style={{ margin: 0 }}>Dados deste aparelho</h1>
-        <p className="apoio">No protótipo, tudo fica guardado só neste navegador. Outra pessoa, em outro computador, não vê o que você mudou aqui.</p>
+        <h1 className="titulo-1" style={{ margin: 0 }}>Dados</h1>
+        <p className="apoio">No protótipo, tudo fica guardado só neste navegador.</p>
       </div>
       {retorno && <Aviso tipo={retorno.tipo} titulo={retorno.titulo} />}
-      <ImportarPlanilha />
-      <section className="grade-numeros">
-        <CartaoNumero rotulo="Pessoas" valor={(estado?.pessoas ?? 0).toLocaleString('pt-BR')} contexto="neste aparelho" />
-        <CartaoNumero rotulo="Presenças" valor={(estado?.presencas ?? 0).toLocaleString('pt-BR')} contexto="registradas" />
-      </section>
+      <PlanilhasDoGrupo />
       <section className="cartao">
-        <h2 className="titulo-3" style={{ margin: 0 }}>Dados fictícios</h2>
-        <p className="apoio">Pessoas inventadas, no tamanho real da Crisma, para testar e demonstrar. Carregar de novo substitui tudo o que está neste aparelho.</p>
-        <Botao variante="secundario" disabled={ocupado} onClick={() => executar(async () => { await dados.carregarFicticios(); lembrarQueApagou(false); }, 'Dados fictícios carregados')}>
-          {ocupado ? 'Carregando…' : 'Carregar dados fictícios'}
-        </Botao>
-      </section>
-      <section className="cartao">
-        <h2 className="titulo-3" style={{ margin: 0 }}>Levar para outro aparelho</h2>
-        <p className="apoio">“Exportar tudo” baixa um arquivo com todos os dados deste aparelho. No outro computador, abra o app e use “Importar tudo” com esse arquivo.</p>
+        <h2 className="titulo-3" style={{ margin: 0 }}>Cópia do app</h2>
+        <p className="apoio">
+          {(estado?.pessoas ?? 0).toLocaleString('pt-BR')} pessoas e {(estado?.presencas ?? 0).toLocaleString('pt-BR')} presenças neste aparelho.
+          Para levar para outro computador, use “Exportar tudo” aqui e “Importar tudo” lá.
+        </p>
         <Aviso tipo="atencao" titulo="O arquivo tem dados pessoais">
           Guarde num lugar só seu (pendrive ou Drive com acesso restrito). Não mande em grupos e nunca coloque no GitHub.
         </Aviso>
@@ -113,39 +108,66 @@ export function DadosAparelho() {
           </>
         )}
       </section>
-      <section className="cartao">
-        <h2 className="titulo-3" style={{ margin: 0 }}>Apagar tudo</h2>
-        <p className="apoio">Remove todas as pessoas, presenças, planilhas conectadas, o seu nome e a chave do Google deste aparelho. Não dá para desfazer.</p>
-        {!confirmarApagar ? (
-          <Botao variante="perigo" disabled={ocupado} onClick={() => setConfirmarApagar(true)}>Apagar dados deste aparelho</Botao>
-        ) : (
-          <div className="linha-botoes">
-            <Botao variante="perigo" disabled={ocupado} onClick={() => executar(async () => { lembrarQueApagou(true); await dados.apagarTudo(); esquecerNomes(); await esquecerChave(); esquecerToken(); }, 'Dados apagados deste aparelho')}>Sim, apagar tudo</Botao>
-            <Botao variante="discreto" onClick={() => setConfirmarApagar(false)}>Cancelar</Botao>
-          </div>
-        )}
-      </section>
+      <details className="cartao dados-limpeza">
+        <summary>Testes e limpeza</summary>
+        <div className="dados-limpeza__corpo">
+          <h2 className="titulo-3" style={{ margin: 0 }}>Dados fictícios</h2>
+          <p className="apoio">Pessoas inventadas, no tamanho real da Crisma, para testar e demonstrar. Carregar de novo substitui tudo o que está neste aparelho.</p>
+          <Botao variante="secundario" disabled={ocupado} onClick={() => executar(async () => { await dados.carregarFicticios(); lembrarQueApagou(false); }, 'Dados fictícios carregados')}>
+            {ocupado ? 'Carregando…' : 'Carregar dados fictícios'}
+          </Botao>
+          <h2 className="titulo-3" style={{ margin: 0 }}>Apagar tudo</h2>
+          <p className="apoio">Remove todas as pessoas, presenças, planilhas conectadas, o seu nome e a chave do Google deste aparelho. Não dá para desfazer.</p>
+          {!confirmarApagar ? (
+            <Botao variante="perigo" disabled={ocupado} onClick={() => setConfirmarApagar(true)}>Apagar dados deste aparelho</Botao>
+          ) : (
+            <div className="linha-botoes">
+              <Botao variante="perigo" disabled={ocupado} onClick={() => executar(async () => { lembrarQueApagou(true); await dados.apagarTudo(); esquecerNomes(); await esquecerChave(); esquecerToken(); }, 'Dados apagados deste aparelho')}>Sim, apagar tudo</Botao>
+              <Botao variante="discreto" onClick={() => setConfirmarApagar(false)}>Cancelar</Botao>
+            </div>
+          )}
+        </div>
+      </details>
     </div>
   );
 }
 
-/** Atalho para importar planilha, para quem edita as fichas. Quem edita mais de um grupo escolhe qual. */
-function ImportarPlanilha() {
-  const { perfil } = useApp();
-  const grupos = perfil ? GRUPOS.filter((g) => podeEditarPessoas(perfil, g.slug)) : [];
+/** As planilhas de um grupo: conectadas e histórico. Quem usa Dados em mais de um grupo escolhe qual. */
+function PlanilhasDoGrupo() {
+  const { dados, perfil, anos, versao } = useApp();
+  const [busca, setBusca] = useSearchParams();
+  const grupos = perfil ? GRUPOS.filter((g) => podeUsarDados(perfil, g.slug)) : [];
   const proprio = perfil && perfil.tipo !== 'coord_geral_fanuel' ? perfil.grupo : null;
-  const [escolhido, setEscolhido] = useState<SlugGrupo | null>(proprio);
-  const grupo = grupos.find((g) => g.slug === escolhido) ?? grupos[0];
+  const pedido = busca.get('grupo') ?? proprio;
+  const grupo = grupos.find((g) => g.slug === pedido) ?? grupos[0];
+  const slug: SlugGrupo | undefined = grupo?.slug;
+  const [conectadas, setConectadas] = useState<number | null>(null);
+  useEffect(() => {
+    if (!slug) return;
+    let vale = true;
+    setConectadas(null);
+    Promise.all([dados.planilhasConectadas(slug), esperasConectadas(dados, slug, anos)])
+      .then(([lista, esperas]) => { if (vale) setConectadas(lista.length + esperas.length); }, console.error);
+    return () => { vale = false; };
+  }, [dados, slug, anos, versao]);
   if (!grupo) return null;
   return (
-    <section className="cartao">
-      <h2 className="titulo-3" style={{ margin: 0 }}>Importar planilha</h2>
-      <p className="apoio">Traga para a lista de participantes {doGrupo(grupo.slug)} as respostas de um formulário.</p>
+    <>
       {grupos.length > 1 && (
-        <Seletor id="grupo-importar" rotulo="Grupo" valor={grupo.slug} aoMudar={(v) => setEscolhido(v as SlugGrupo)}
+        <Seletor id="grupo-dados" rotulo="Grupo" valor={grupo.slug} aoMudar={(v) => setBusca({ grupo: v }, { replace: true })}
           opcoes={grupos.map((g) => [g.slug, g.nome])} />
       )}
-      <Link to={`/g/${grupo.slug}/pessoas/importar`} className="fnl-btn fnl-btn--principal">Importar planilha</Link>
-    </section>
+      <section className="cartao">
+        <h2 className="titulo-3" style={{ margin: 0 }}>Planilhas</h2>
+        <p className="apoio">
+          {conectadas === null ? 'Contando…' : conectadas === 0 ? `Nenhuma planilha ${doGrupo(grupo.slug)} conectada ainda.`
+            : `${plural(conectadas, 'planilha conectada', 'planilhas conectadas')} ${doGrupo(grupo.slug)}.`}
+        </p>
+        <div className="linha-botoes">
+          <Link to={`/dados/${grupo.slug}/planilhas`} className="fnl-btn fnl-btn--principal"><Icone nome="trocar" />{conectadas ? 'Abrir planilhas' : 'Conectar planilha'}</Link>
+          <Link to={`/dados/${grupo.slug}/historico`} className="fnl-btn fnl-btn--secundario">Trazer histórico</Link>
+        </div>
+      </section>
+    </>
   );
 }

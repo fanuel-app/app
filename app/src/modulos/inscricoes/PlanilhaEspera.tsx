@@ -5,11 +5,8 @@ import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { textoDoErro } from '../../core/erros';
 import type { SlugGrupo } from '../../core/dados/tipos';
-import type { ConfigEspera } from '../../core/dados/tipos-espera';
 import { formatarData } from '../pessoas/formato';
-import { atualizarEspera } from './atualizarEspera';
-
-export type EsperaConectada = ConfigEspera & { ano: number };
+import { atualizarEspera, type EsperaConectada } from './atualizarEspera';
 
 /** A lista de espera em Planilhas conectadas. */
 export function PlanilhaEspera({ grupo, espera, temChave, aoMudar }: { grupo: SlugGrupo; espera: EsperaConectada; temChave: boolean; aoMudar: () => Promise<void> }) {

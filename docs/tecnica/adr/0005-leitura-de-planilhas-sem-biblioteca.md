@@ -1,7 +1,7 @@
 # ADR-0005: Ler planilhas sem biblioteca externa
 
 - **Data:** 2026-11-29
-- **Status:** aceita
+- **Status:** substituída pela [ADR-0014](0014-planilhas-so-pelo-link.md) (o app não lê mais arquivos)
 - **Decidido por:** manutenção técnica
 
 ## Contexto

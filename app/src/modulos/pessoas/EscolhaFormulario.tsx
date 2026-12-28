@@ -1,17 +1,19 @@
 import { useApp } from '../../core/contexto';
 import { anosDeDestino } from '../../core/anos';
-import { NOME_PARTICIPANTE, doGrupo, type RetiroInfo, type SlugGrupo, type TipoFormulario } from '../../core/dados/tipos';
+import { temInscricoes } from '../../core/dados/base';
+import { NOME_PARTICIPANTE, doGrupo, type RetiroInfo, type SlugGrupo } from '../../core/dados/tipos';
 import { Seletor } from '../../design-system/componentes';
 import { MODELO_RETIRO } from './modelo-retiro';
 import type { Destino } from './destino';
 
-/** Primeiro passo da importação: que formulário é este e para onde vão as respostas. */
+/** Ao conectar uma planilha: que formulário é este e para onde vão as respostas. */
 export function EscolhaFormulario({ grupo, destino, aoMudar, retiros }: { grupo: SlugGrupo; destino: Destino; aoMudar: (d: Destino) => void; retiros: RetiroInfo[] }) {
   const { ano, anos } = useApp();
   const d = destino;
   const mudar = (x: Partial<Destino>) => aoMudar({ ...d, ...x });
-  const tipos: [TipoFormulario, string, string][] = [
+  const tipos: [Destino['tipo'], string, string][] = [
     ['turma', `Inscrição ${doGrupo(grupo)}`, `Cada resposta vira uma ficha e entra como ${NOME_PARTICIPANTE[grupo].um.toLowerCase()} no ano escolhido.`],
+    ...(temInscricoes(grupo) ? [['espera', 'Lista de espera', 'Quem aguarda vaga na turma. Ninguém entra na turma nem ganha ficha.'] as [Destino['tipo'], string, string]] : []),
     ['retiro', 'Inscrição num retiro', 'Cada resposta vira uma ficha (ou completa a que já existe) e entra no retiro.'],
     ['servos', 'Inscrição de servos', 'Cada resposta entra na equipe do ano, como servo. O ministério fica para definir depois.'],
   ];
