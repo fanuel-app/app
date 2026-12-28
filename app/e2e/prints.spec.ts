@@ -271,11 +271,11 @@ test('prints do manual', async ({ page }) => {
   await abrir(page, '/g/crisma/painel');
   await recorte(page, 'ver-o-painel-1', page.getByRole('button', { name: 'Fechar painel' }), cartaoCom(page, 'Meninas e meninos'));
   await page.getByRole('button', { name: 'Presença', exact: true }).click();
-  const colunas = page.locator('.colunas-g').first();
-  await colunas.scrollIntoViewIfNeeded();
-  await colunas.locator('.colunas-g__col').nth(4).click();
-  await recorte(page, 'ver-o-painel-2', colunas.locator('xpath=ancestor::*[contains(@class,"cartao")][1]'));
-  const tabela = page.locator('details.grafico__tabela').first();
+  // Pelo nome do cartão: logo após o toque, a seção Turma (com o gráfico de Idade) ainda pode estar na tela.
+  const presenca = page.getByRole('region', { name: 'Presença por encontro' });
+  await presenca.locator('.colunas-g__col').nth(4).click();
+  await recorte(page, 'ver-o-painel-2', presenca);
+  const tabela = presenca.locator('details.grafico__tabela');
   await tabela.locator('summary').click();
   await recorte(page, 'ver-o-painel-3', tabela);
   await tabela.locator('summary').click();
