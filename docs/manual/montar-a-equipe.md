@@ -76,4 +76,4 @@ Quem ainda não tem ficha: na mesma tela, toque em **criar a ficha do servo**. A
 
 ## Veja também
 - [Como cadastrar ou editar uma ficha](cadastrar-ou-editar-ficha.md)
-- [Como importar uma planilha](importar-planilha.md) (inscrição de servos)
+- [Como conectar uma planilha](conectar-planilha.md) (inscrição de servos)

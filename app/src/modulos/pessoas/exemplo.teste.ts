@@ -1,6 +1,6 @@
-// Planilha de EXEMPLO para testar a importação, no formato de um Google Form de inscrição.
+// Só para os testes: planilha inventada, no formato de um Google Form de inscrição.
 // Todos os dados são inventados (faker). Algumas linhas repetem pessoas que já estão no app
-// (com CPF, com nome e nascimento, e com um erro de digitação) para mostrar o passo "mesma pessoa".
+// (com CPF, com nome e nascimento, e com um erro de digitação), para o passo "mesma pessoa".
 import { fakerPT_BR as faker } from '@faker-js/faker';
 import { gerarCsv } from '../../core/importacao/planilha';
 import { cpfFicticio } from '../../core/dados/seed-ficticio';

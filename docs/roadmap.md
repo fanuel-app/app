@@ -135,7 +135,7 @@ FASE C: EXPANSÃO (demais módulos)
   - **Rotas:** `react-router-dom` com hash, por causa do Pages ([ADR-0004](tecnica/adr/0004-interface-sem-framework-de-css.md)).
   - **Dados:** PGlite no navegador ([ADR-0003](tecnica/adr/0003-pglite-no-navegador.md)). As telas buscam pela interface `RepositorioDados`, sem biblioteca de consultas.
   - **Formulários:** React puro + Zod (o mesmo schema valida o formulário e a importação).
-  - **Planilhas:** leitor próprio de CSV e XLSX, sem biblioteca ([ADR-0005](tecnica/adr/0005-leitura-de-planilhas-sem-biblioteca.md)).
+  - **Planilhas:** só pelo link do Google ([ADR-0014](tecnica/adr/0014-planilhas-so-pelo-link.md)); o app não lê arquivos.
   - **Datas e gráficos:** código próprio (`core/datas.ts`, `design-system/graficos.tsx`).
 - **UI / design system:** CSS próprio com **design tokens** (CSS variables) e componentes React em `design-system/componentes.tsx`, sem Tailwind nem shadcn/ui. O catálogo é o artefato **Design System Fanuel** ([ADR-0004](tecnica/adr/0004-interface-sem-framework-de-css.md)).
 - **Backend (fase B):** Supabase (Postgres + Auth + RLS), migrations com a Supabase CLI e tipos gerados.

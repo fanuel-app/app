@@ -10,13 +10,13 @@ atualizado_em: 2026-12-28
 
 **Para que serve:** passar os dados do protótipo de um computador para outro.
 
-**Quem pode fazer:** todos, no protótipo.
+**Quem pode fazer:** as coordenações gerais e a coordenação da secretaria, que são quem vê **Dados**. A cópia leva os dados de todos os grupos deste aparelho.
 
 ## Passo a passo
 
 1. Abra **Dados** e toque em **Exportar tudo**.
 
-![O quadro Levar para outro aparelho, com Exportar tudo em destaque](img/levar-dados-para-outro-aparelho-1.jpg)
+![O quadro Cópia do app, com Exportar tudo em destaque](img/levar-dados-para-outro-aparelho-1.jpg)
 
 2. Leve o arquivo num lugar só seu. Ele tem dados pessoais: não mande em grupos.
 3. No outro computador, abra **Dados**, toque em **Importar tudo** e escolha o arquivo.

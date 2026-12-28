@@ -1,14 +1,14 @@
 ---
 titulo: Modelo de formulário de retiro
 perfis: [coord_geral, coord_ministerio]
-telas: [/g/:grupo/pessoas/importar]
+telas: [/dados/:grupo/planilhas]
 video: "não tem"
 atualizado_em: 2026-12-07
 ---
 
 # Modelo de formulário de retiro
 
-**Para que serve:** um formulário de inscrição igual para os retiros de todos os grupos. Com estas perguntas, o app reconhece cada coluna sozinho na hora de importar.
+**Para que serve:** um formulário de inscrição igual para os retiros de todos os grupos. Com estas perguntas, o app reconhece cada coluna sozinho ao conectar a planilha.
 
 **Quem usa:** quem cria o Google Forms do retiro (coordenação do grupo ou do retiro).
 

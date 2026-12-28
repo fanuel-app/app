@@ -14,8 +14,8 @@ Todos. Onde fica a turma de cada grupo é configuração: `TURMA_DO_GRUPO` em `c
 | `/g/:grupo/pessoas` (**Participantes**: só quem passa em `ehParticipante`; quem serve fica em Servos; `?ver=fotos` mostra o carômetro) | `Pessoas.tsx` | todos do grupo e o Núcleo | `encontrar-uma-pessoa.md` |
 | `/g/:grupo/pessoas/:pessoa` | `FichaPessoa.tsx` | todos do grupo e o Núcleo | `encontrar-uma-pessoa.md` |
 | `/g/:grupo/pessoas/nova`, `/:pessoa/editar` | `FormularioPessoa.tsx` | quem edita | `cadastrar-ou-editar-ficha.md` |
-| `/g/:grupo/pessoas/importar` | `Importar.tsx` (+ `EscolhaFormulario.tsx`), aberta pelo cartão **Importar planilha** de Dados (`modulos/dados-aparelho/`) | quem edita | `importar-planilha.md`, `modelo-formulario-retiro.md` |
-| `/g/:grupo/pessoas/planilhas` | `Planilhas.tsx` | quem edita | `conectar-planilha.md` |
+| `/dados/:grupo/historico/turma` | `TrazerTurma.tsx` (turma de um ano anterior, lida uma vez pelo link), aberta por **Trazer histórico** | `podeUsarDados` | `importar-historico.md` |
+| `/dados/:grupo/planilhas` | `Planilhas.tsx`, aberta por Dados | `podeUsarDados` | `conectar-planilha.md`, `modelo-formulario-retiro.md` |
 
 ## Dados
 Tabelas `pessoas`, `pessoas_documentos`, `responsaveis`, `consentimentos`, `crisma_matriculas`, `grupo_participantes`, `importacoes`, `importacao_itens` ([modelo](../../../../docs/tecnica/dados/modelo.md)). Migration `20261129000001_importacoes.sql`. Implementação em `core/dados/pglite-pessoas.ts`. Leitura de CSV e XLSX em `core/importacao/planilha.ts` ([ADR-0005](../../../../docs/tecnica/adr/0005-leitura-de-planilhas-sem-biblioteca.md)).
@@ -72,6 +72,5 @@ Na turma de um grupo com a tela [Inscrições](../inscricoes/README.md), as resp
 ## Pendências
 - **A validar:** conta de serviço e planilha reais.
 - Avisar quando uma linha some da planilha. Pagamento, camisa, restrição alimentar, vagas e lista de espera do retiro (C1).
-- **A validar:** .xlsx baixado do Google Planilhas e do Excel (o teste usa um arquivo montado no próprio teste).
 - Baixar em .xlsx (hoje, CSV). Testes Playwright e prints automáticos.
 - Marcar que saiu, com data e motivo (P2). Lixeira de fichas apagadas (fase B).

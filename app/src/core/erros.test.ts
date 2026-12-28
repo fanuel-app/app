@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { prepararChave } from './google/chave';
-import { lerArquivo } from './importacao/planilha';
+import { montar } from './importacao/planilha';
 import { RepositorioPGliteLocal } from './dados/pglite-local';
 import { ErroAmigavel } from './dados/tipos';
 import { textoDoErro } from './erros';
@@ -17,7 +17,7 @@ describe('texto de erro na tela', () => {
     expect(textoDoErro('x')).toMatch(/Não consegui salvar/);
   });
 
-  it('as explicações da leitura de arquivos, do Google e dos dados continuam chegando à tela', async () => {
+  it('as explicações da leitura de planilhas, do Google e dos dados continuam chegando à tela', async () => {
     const repo = new RepositorioPGliteLocal();
     await repo.iniciar();
     const encontro = { tipo: 'encontro', grupo: 'crisma', ano: 2026, data: '2026-03-01', formato: 'pregacao', nome: 'Encontro de domingo', conteudo: null } as const;
@@ -29,8 +29,7 @@ describe('texto de erro na tela', () => {
       [repo.apagarData(id), /já tem chamada/],
       [repo.voltarParaTurma(crypto.randomUUID(), 'crisma', 2026), /não está na turma/],
       [repo.desfazerImportacao(crypto.randomUUID()), /Importação não encontrada/],
-      [lerArquivo(new File([''], 'vazia.csv')), /está vazia/],
-      [lerArquivo(new File(['x'], 'antiga.xls')), /salve como .xlsx ou .csv/],
+      [Promise.resolve().then(() => montar([])), /está vazia/],
       [prepararChave('isto não é uma chave'), /não é a chave do Google/],
     ];
     for (const [p, texto] of casos) expect(textoDoErro(await falha(p), 'genérica')).toMatch(texto);

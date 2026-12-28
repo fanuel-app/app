@@ -70,7 +70,7 @@ No **Núcleo**, use **Filtros**: escolha um filtro e toque em **Ver no carômetr
 ## De onde vêm as fotos
 
 - A foto vem do Form de inscrição: a pessoa envia a foto, e o Google guarda numa pasta do Drive.
-- Ao importar ou conectar a planilha, o app reconhece a coluna da foto sozinho.
+- Ao conectar a planilha, o app reconhece a coluna da foto sozinho.
 - Também dá para colocar, trocar ou tirar a foto na ficha, em **Editar ficha**. Veja [Como cadastrar ou editar uma ficha](cadastrar-ou-editar-ficha.md).
 - O app não guarda a foto. Ele mostra a foto que está no Drive, usando a conta do Google que está aberta no navegador.
 

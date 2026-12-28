@@ -68,18 +68,6 @@ async function recortar(page: Page, nome: string, partes: Locator[], alturaMaxim
   await page.evaluate(() => document.querySelectorAll<HTMLElement>('[data-destaque]').forEach((el) => { el.style.outline = ''; el.style.outlineOffset = ''; delete el.dataset.destaque; }));
 }
 
-/** Planilha inventada, no formato de um Google Forms de inscrição. Só existe na memória do teste. */
-function planilhaInventada(repetido: string) {
-  const linhas = [
-    ['Carimbo de data/hora', 'Nome completo do crismando', 'Data de nascimento', 'Celular do crismando (com DDD)', 'Nome do responsável 1', 'Celular do responsável 1', 'Autorizo o uso dos meus dados (LGPD)'],
-    ['01/12/2026 19:02', 'Bianca Ferraz Lopes', '14/03/2011', '(31) 98811-2201', 'Renata Ferraz', '(31) 98811-2200', 'Sim'],
-    ['01/12/2026 19:40', 'Davi Moura Teixeira', '02/08/2011', '(31) 98822-3302', 'Paulo Teixeira', '(31) 98822-3300', 'Sim'],
-    ['02/12/2026 08:15', 'Helena Prado Campos', '25/11/2010', '(31) 98833-4403', 'Sílvia Prado', '(31) 98833-4400', 'Sim'],
-    ['02/12/2026 21:30', repetido, '', '(31) 98844-5504', '', '', 'Sim'],
-  ];
-  return linhas.map((l) => l.map((c) => `"${c}"`).join(',')).join('\n');
-}
-
 test('prints do manual', async ({ page }) => {
   await page.clock.install({ time: VESPERA });
   // Nos prints: aviso de demonstração fechado, sem a barra de baixo e com o topo parado (não cobre o recorte).
@@ -169,43 +157,12 @@ test('prints do manual', async ({ page }) => {
   await recorte(page, 'ver-o-carometro-1', page.locator('.filtros-caixa__barra'), cartaoCom(page, 'Separar fotos por'));
   await recorte(page, 'ver-o-carometro-2', page.locator('.carometro__indice'), page.locator('.carometro__cartao').nth(5));
 
-  // ---------- Como importar uma planilha ----------
-  await abrir(page, '/g/crisma/pessoas');
-  const existente = (await page.locator('.lista-pessoas a strong, .lista-pessoas a .lista-servos__pessoa > :first-child').first().innerText()).trim();
-  await abrir(page, '/g/crisma/pessoas/importar');
-  await recorte(page, 'importar-planilha-1', cartaoCom(page, 'Que formulário é este?'));
-  // O arquivo nasce dentro da página, como se a pessoa o escolhesse.
-  await page.locator('input[type=file]').evaluate((el: HTMLInputElement, texto) => {
-    const dt = new DataTransfer();
-    dt.items.add(new File([texto], 'inscricoes-crisma-2027.csv', { type: 'text/csv' }));
-    el.files = dt.files;
-    el.dispatchEvent(new Event('change', { bubbles: true }));
-  }, planilhaInventada(existente));
-  await pronta(page);
-  const continuar = page.getByRole('button', { name: 'Continuar' });
-  await destacar(continuar);
-  await recorte(page, 'importar-planilha-2', page.locator('.colunas'), continuar);
-  await continuar.click();
-  await pronta(page);
-  await recorte(page, 'importar-planilha-3', page.locator('.repetidas, .repetida__nome').first(), page.getByRole('button', { name: 'Continuar' }));
-  await page.getByRole('button', { name: 'Continuar' }).click();
-  await pronta(page);
-  const importarAgora = page.getByRole('button', { name: 'Importar agora' });
-  await destacar(importarAgora);
-  await recorte(page, 'importar-planilha-4', page.locator('.resumo-importacao').first(), importarAgora);
-  await importarAgora.click();
-  await pronta(page);
-  const desfazer = page.getByRole('button', { name: 'Desfazer importação' });
-  await recorte(page, 'importar-planilha-5', page.getByRole('status').first(), desfazer);
-  await desfazer.click();
-  await pronta(page);
-
   // ---------- Como conectar uma planilha ----------
-  await abrir(page, '/g/crisma/pessoas/planilhas');
+  await abrir(page, '/dados/crisma/planilhas');
   await recorte(page, 'conectar-planilha-1', cartaoCom(page, 'Ligar o Google neste aparelho'));
 
   // ---------- Como importar o histórico ----------
-  await abrir(page, '/g/crisma/pessoas/historico');
+  await abrir(page, '/dados/crisma/historico');
   await recorte(page, 'importar-historico-1', cartaoCom(page, 'Ano das planilhas'));
   await recorte(page, 'importar-historico-2', page.locator('fieldset.repetida__opcoes'));
 
@@ -271,11 +228,11 @@ test('prints do manual', async ({ page }) => {
   await abrir(page, '/g/crisma/painel');
   await recorte(page, 'ver-o-painel-1', page.getByRole('button', { name: 'Fechar painel' }), cartaoCom(page, 'Meninas e meninos'));
   await page.getByRole('button', { name: 'Presença', exact: true }).click();
-  const colunas = page.locator('.colunas-g').first();
-  await colunas.scrollIntoViewIfNeeded();
-  await colunas.locator('.colunas-g__col').nth(4).click();
-  await recorte(page, 'ver-o-painel-2', colunas.locator('xpath=ancestor::*[contains(@class,"cartao")][1]'));
-  const tabela = page.locator('details.grafico__tabela').first();
+  // Pelo nome do cartão: logo após o toque, a seção Turma (com o gráfico de Idade) ainda pode estar na tela.
+  const presenca = page.getByRole('region', { name: 'Presença por encontro' });
+  await presenca.locator('.colunas-g__col').nth(4).click();
+  await recorte(page, 'ver-o-painel-2', presenca);
+  const tabela = presenca.locator('details.grafico__tabela');
   await tabela.locator('summary').click();
   await recorte(page, 'ver-o-painel-3', tabela);
   await tabela.locator('summary').click();
@@ -365,7 +322,7 @@ test('prints do manual', async ({ page }) => {
   // ---------- Como levar os dados para outro aparelho ----------
   await abrir(page, '/dados');
   await destacar(page.getByRole('button', { name: 'Exportar tudo' }));
-  await recorte(page, 'levar-dados-para-outro-aparelho-1', cartaoCom(page, 'Levar para outro aparelho'));
+  await recorte(page, 'levar-dados-para-outro-aparelho-1', cartaoCom(page, 'Cópia do app'));
 
   // Por último: abre o ano de 2027 neste navegador, o que muda o ano mostrado nas outras telas.
   // ---------- Como montar o ano novo ----------

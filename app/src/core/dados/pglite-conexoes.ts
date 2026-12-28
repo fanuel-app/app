@@ -1,5 +1,5 @@
 // Planilhas do Google conectadas, no adaptador local. Guarda o que acompanhar, nunca a chave do Google.
-import { idDoAno, idDoGrupo, type Banco } from './pglite-pessoas';
+import { acharOuCriarRetiro, idDoAno, idDoGrupo, type Banco } from './pglite-pessoas';
 import type { NovaConexao, PlanilhaConectada, SlugGrupo } from './tipos';
 
 export async function planilhasConectadas(db: Banco, grupo: SlugGrupo): Promise<PlanilhaConectada[]> {
@@ -14,9 +14,13 @@ export async function planilhasConectadas(db: Banco, grupo: SlugGrupo): Promise<
 
 export async function conectarPlanilha(db: Banco, c: NovaConexao): Promise<string> {
   const id = crypto.randomUUID();
+  const [grupoId, anoId] = [await idDoGrupo(db, c.grupo), await idDoAno(db, c.ano)];
+  const retiro = c.retiroNovo
+    ? { eventoId: await acharOuCriarRetiro(db, grupoId, anoId, c.retiroNovo.nome, c.retiroNovo.data, []), tipo: c.retiroNovo.tipo }
+    : c.retiro;
   await db.query(
     `insert into planilhas_conectadas (id, grupo_id, ano_id, destino, evento_id, tipo_inscricao, nome, google_id, aba_gid, mapeamento) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
-    [id, await idDoGrupo(db, c.grupo), await idDoAno(db, c.ano), c.tipo, c.retiro?.eventoId ?? null, c.retiro?.tipo ?? 'participante', c.nome, c.googleId, c.gid, JSON.stringify(c.mapeamento)]);
+    [id, grupoId, anoId, c.tipo, retiro?.eventoId ?? null, retiro?.tipo ?? 'participante', c.nome, c.googleId, c.gid, JSON.stringify(c.mapeamento)]);
   return id;
 }
 

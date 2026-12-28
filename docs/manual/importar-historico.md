@@ -1,20 +1,20 @@
 ---
-titulo: Como importar o histórico (anos anteriores)
+titulo: Como trazer o histórico (anos anteriores)
 perfis: [coord_geral, coord_ministerio]
-telas: [/g/:grupo/pessoas/historico]
+telas: [/dados/:grupo/historico, /dados/:grupo/historico/turma]
 video: "não tem"
 atualizado_em: 2026-12-28
 ---
 
-# Como importar o histórico (anos anteriores)
+# Como trazer o histórico (anos anteriores)
 
-**Para que serve:** trazer para o app as planilhas antigas, já organizadas (não de formulário): salinhas e células, quem saiu e quem crismou, presenças e retiros passados. Daqui para frente, as inscrições entram pelos formulários ([Como importar uma planilha](importar-planilha.md)).
+**Para que serve:** trazer para o app as planilhas antigas, já organizadas (não de formulário): salinhas e células, quem saiu e quem crismou, presenças e retiros passados. Daqui para frente, as inscrições entram pelos formulários ([Como conectar uma planilha](conectar-planilha.md)).
 
-**Quem pode fazer:** todas as coordenações gerais (o Núcleo), em qualquer grupo, e a secretaria do grupo.
+**Quem pode fazer:** as coordenações gerais (o Núcleo), em qualquer grupo, e a coordenação da secretaria, no próprio grupo.
 
 ## Antes: os modelos
 
-Cada tipo de informação tem um modelo. As planilhas da Crisma (base, saíram, chamada e celebração) servem **como estão**: pode ter um título em cima, e o que o app não usa fica de fora. Para as outras, em **Importar histórico**, escolha o modelo e toque em **Baixar a planilha modelo**: ela vem com pessoas inventadas, para você ver o formato. Copie e cole os seus dados nas colunas certas.
+Cada tipo de informação tem um modelo. As planilhas da Crisma (base, saíram, chamada e celebração) servem **como estão**: pode ter um título em cima, e o que o app não usa fica de fora. Para as outras, em **Trazer histórico**, escolha o modelo e toque em **Baixar a planilha modelo**: ela vem com pessoas inventadas, para você ver o formato. Copie e cole os seus dados nas colunas certas.
 
 | Modelo | Colunas | Grupos |
 |---|---|---|
@@ -29,13 +29,13 @@ A **Data de nascimento** não é obrigatória, mas ajuda o app a achar a pessoa 
 
 ## Passo a passo
 
-1. Abra **Dados › Importar planilha** e, lá embaixo, toque em **Importar histórico**.
+1. Abra **Dados** e toque em **Trazer histórico**.
 2. Escolha o **Ano das planilhas**.
-3. **Primeiro, as pessoas da turma daquele ano.** Se o app ainda não tem a turma, toque em **Importar a turma de 2025** (por exemplo) e importe a lista como numa inscrição: uma linha por pessoa, com nome e o que mais tiver.
+3. **Primeiro, as pessoas da turma daquele ano.** Se o app ainda não tem a turma, toque em **Trazer a turma de 2025** (por exemplo), cole o link da lista (uma linha por pessoa, com nome e o que mais tiver) e toque em **Ler planilha**. Confira as colunas, responda os casos de **Parece ser a mesma pessoa?** e toque em **Importar agora**.
 
-![O ano das planilhas e o botão Importar a turma de 2025](img/importar-historico-1.jpg)
+![O ano das planilhas e o botão Trazer a turma de 2025](img/importar-historico-1.jpg)
 
-4. Volte para **Importar histórico**, escolha o modelo e toque em **Escolher a planilha**. Ou use o link (veja abaixo).
+4. Volte para **Trazer histórico**, escolha o modelo, cole o link da planilha e toque em **Ler planilha** (veja abaixo).
 
 ![A escolha do modelo de planilha](img/importar-historico-2.jpg)
 
@@ -51,16 +51,16 @@ A **Data de nascimento** não é obrigatória, mas ajuda o app a achar a pessoa 
 
 **Pronto!** Aparece quantas linhas entraram. Importar a mesma planilha de novo não repete nada: só entra o que faltou.
 
-## Usar o link em vez do arquivo
+## O link da planilha
 
-Se a planilha é do Google, não precisa baixar. Isso funciona no aparelho que tem a chave do Google ([Como conectar uma planilha](conectar-planilha.md)).
+A planilha precisa ser uma planilha do Google, e o aparelho precisa da chave do Google ([Como conectar uma planilha](conectar-planilha.md)).
 
-1. Em **Ou use o link da planilha**, toque em **Copiar e-mail**.
+1. Toque em **Copiar e-mail**.
 2. Na planilha do Google, toque em **Compartilhar**, cole o e-mail e escolha **Leitor**.
-3. Abra a aba que você quer importar e copie o endereço lá do alto.
+3. Abra a aba que você quer trazer e copie o endereço lá do alto.
 4. No app, cole em **Link da planilha** e toque em **Ler planilha**.
 
-Daí é igual: confira o resumo e toque em **Importar**. O app lê a planilha só essa vez. O que mudar nela depois não entra sozinho.
+O app lê a planilha só essa vez. O que mudar nela depois não entra sozinho.
 
 ## Bom saber
 
@@ -76,7 +76,7 @@ Daí é igual: confira o resumo e toque em **Importar**. O app lê a planilha s�
 
 ## Como desfazer
 
-Toque em **Desfazer importação**, ou depois, em **Importar histórico › Importações feitas › Desfazer**. Tudo volta a como estava: salinhas e células anteriores, situação na turma, e os encontros, retiros e fichas que a importação criou somem.
+Toque em **Desfazer importação**, ou depois, em **Trazer histórico › Importações feitas › Desfazer**. Uma turma trazida por engano se desfaz em **Planilhas conectadas › Importações feitas**. Tudo volta a como estava: salinhas e células anteriores, situação na turma, e os encontros, retiros e fichas que a importação criou somem.
 
 ## Deu algo errado?
 

@@ -3,7 +3,7 @@ import { Aviso } from './design-system/componentes';
 import { useApp } from './core/contexto';
 import { Moldura } from './core/layout/Moldura';
 import { GRUPOS, soServos, type SlugGrupo } from './core/dados/tipos';
-import { ehNucleo, grupoInicial, podeEditarPessoas, podeFazerChamada, podeDistribuir, podeFazerOrcamento, podeVerEquipe, podeEditarEquipe, podeMontarSalinhas, podeVerInscricoes, podeVerPresenca, podeVerFinanceiro, podeVerGrupo } from './core/permissoes/perfis';
+import { ehNucleo, grupoInicial, podeEditarPessoas, podeUsarDados, podeVerDados, podeFazerChamada, podeDistribuir, podeFazerOrcamento, podeVerEquipe, podeEditarEquipe, podeMontarSalinhas, podeVerInscricoes, podeVerPresenca, podeVerFinanceiro, podeVerGrupo } from './core/permissoes/perfis';
 import { TelaEntrada } from './modulos/entrada/TelaEntrada';
 import { InicioGrupo } from './modulos/inicio/InicioGrupo';
 import { InicioNucleo } from './modulos/inicio/InicioNucleo';
@@ -26,7 +26,7 @@ import { FichaPessoa } from './modulos/pessoas/FichaPessoa';
 import { FormularioPessoa } from './modulos/pessoas/FormularioPessoa';
 import { Planilhas } from './modulos/pessoas/Planilhas';
 import { useSincronizacaoAutomatica } from './modulos/pessoas/estadoSync';
-import { Importar } from './modulos/pessoas/Importar';
+import { TrazerTurma } from './modulos/pessoas/TrazerTurma';
 import { Conferencia } from './modulos/pessoas/Conferencia';
 import { Carometro } from './modulos/carometro/Carometro';
 import { Historico } from './modulos/historico/Historico';
@@ -36,10 +36,12 @@ import { MontarAno } from './modulos/equipe/MontarAno';
 const ehGrupo = (s?: string): s is SlugGrupo => GRUPOS.some((g) => g.slug === s);
 
 /** Rota de grupo: confere o perfil e monta a moldura com a faixa do grupo. */
-type PaginaGrupo = 'inicio' | 'cronograma' | 'retiro' | 'carometro' | 'pessoas' | 'conferir' | 'pessoa' | 'pessoa-nova' | 'pessoa-editar' | 'importar' | 'historico' | 'planilhas' | 'chamada' | 'fazer-chamada' | 'faltas' | 'painel' | 'distribuir' | 'equipe' | 'servo-novo' | 'inscricoes' | 'salinhas' | 'financeiro' | 'orcamento' | 'retiros';
+type PaginaGrupo = 'inicio' | 'cronograma' | 'retiro' | 'carometro' | 'pessoas' | 'conferir' | 'pessoa' | 'pessoa-nova' | 'pessoa-editar' | 'turma' | 'historico' | 'planilhas' | 'chamada' | 'fazer-chamada' | 'faltas' | 'painel' | 'distribuir' | 'equipe' | 'servo-novo' | 'inscricoes' | 'salinhas' | 'financeiro' | 'orcamento' | 'retiros';
 /** A aba Chamada: os encontros, a chamada de um deles, as faltas e a divisão entre a secretaria. */
 const ABA_CHAMADA: PaginaGrupo[] = ['chamada', 'fazer-chamada', 'faltas', 'distribuir'];
-const SO_QUEM_EDITA_PESSOAS: PaginaGrupo[] = ['pessoa-nova', 'pessoa-editar', 'importar', 'historico', 'planilhas', 'conferir'];
+const SO_QUEM_EDITA_PESSOAS: PaginaGrupo[] = ['pessoa-nova', 'pessoa-editar', 'conferir'];
+/** As telas de um grupo que fazem parte de Dados. */
+const DE_DADOS: PaginaGrupo[] = ['turma', 'historico', 'planilhas'];
 
 /** Nos grupos que por enquanto só têm Servos, estas telas levam para lá. As de ficha e importação continuam, porque também são dos servos. */
 const FORA_DOS_SO_SERVOS: PaginaGrupo[] = ['inicio', 'cronograma', 'pessoas', 'carometro', 'retiros', 'retiro', 'financeiro', 'orcamento'];
@@ -62,6 +64,7 @@ function RotaGrupo({ pagina }: { pagina: PaginaGrupo }) {
   if (pagina === 'financeiro' && !podeVerFinanceiro(perfil, grupo)) return <Navigate to={`/g/${grupo}`} replace />;
   if (pagina === 'orcamento' && !podeFazerOrcamento(perfil, grupo)) return <Navigate to={`/g/${grupo}`} replace />;
   if (SO_QUEM_EDITA_PESSOAS.includes(pagina) && !podeEditarPessoas(perfil, grupo)) return <Navigate to={`/g/${grupo}/pessoas`} replace />;
+  if (DE_DADOS.includes(pagina) && !podeUsarDados(perfil, grupo)) return <Navigate to={`/g/${grupo}`} replace />;
   // O painel mora no Início; o endereço antigo leva para lá, já aberto.
   if (pagina === 'painel') return <Navigate to={`/g/${grupo}?painel=turma`} replace />;
   // O carômetro do grupo mora em Participantes.
@@ -79,7 +82,7 @@ function RotaGrupo({ pagina }: { pagina: PaginaGrupo }) {
       {pagina === 'pessoa-editar' && <FormularioPessoa key={pessoa} grupo={grupo} pessoaId={pessoa!} />}
       {pagina === 'planilhas' && <Planilhas grupo={grupo} />}
       {pagina === 'conferir' && <Conferencia grupo={grupo} />}
-      {pagina === 'importar' && <Importar grupo={grupo} />}
+      {pagina === 'turma' && <TrazerTurma grupo={grupo} />}
       {pagina === 'historico' && <Historico grupo={grupo} />}
       {pagina === 'chamada' && <Encontros grupo={grupo} />}
       {pagina === 'distribuir' && <Distribuir grupo={grupo} />}
@@ -106,6 +109,12 @@ function SoNucleo({ children }: { children: React.ReactNode }) {
   return <Moldura grupo={null}>{children}</Moldura>;
 }
 
+function SoDados() {
+  const { perfil } = useApp();
+  if (!perfil || !podeVerDados(perfil)) return <Navigate to="/" replace />;
+  return <Moldura grupo={null}><DadosAparelho /></Moldura>;
+}
+
 function Comum({ children }: { children: React.ReactNode }) {
   const { perfil } = useApp();
   if (!perfil) return <Navigate to="/" replace />;
@@ -124,7 +133,7 @@ const router = createHashRouter([
   { path: '/nucleo/montar', element: <SoNucleo><MontarAno /></SoNucleo> },
   { path: '/nucleo/filtros', element: <SoNucleo><FiltrosProntos /></SoNucleo> },
   { path: '/nucleo/carometro', element: <SoNucleo><Carometro /></SoNucleo> },
-  { path: '/dados', element: <Comum><DadosAparelho /></Comum> },
+  { path: '/dados', element: <SoDados /> },
   { path: '/ajuda', element: <Comum><Ajuda /></Comum> },
   { path: '/ajuda/:artigo', element: <Comum><ArtigoAjuda /></Comum> },
   { path: '/g/:grupo', element: <RotaGrupo pagina="inicio" /> },
@@ -134,9 +143,9 @@ const router = createHashRouter([
   { path: '/g/:grupo/pessoas', element: <RotaGrupo pagina="pessoas" /> },
   { path: '/g/:grupo/carometro', element: <RotaGrupo pagina="carometro" /> },
   { path: '/g/:grupo/pessoas/nova', element: <RotaGrupo pagina="pessoa-nova" /> },
-  { path: '/g/:grupo/pessoas/importar', element: <RotaGrupo pagina="importar" /> },
-  { path: '/g/:grupo/pessoas/historico', element: <RotaGrupo pagina="historico" /> },
-  { path: '/g/:grupo/pessoas/planilhas', element: <RotaGrupo pagina="planilhas" /> },
+  { path: '/dados/:grupo/historico/turma', element: <RotaGrupo pagina="turma" /> },
+  { path: '/dados/:grupo/historico', element: <RotaGrupo pagina="historico" /> },
+  { path: '/dados/:grupo/planilhas', element: <RotaGrupo pagina="planilhas" /> },
   { path: '/g/:grupo/pessoas/conferir', element: <RotaGrupo pagina="conferir" /> },
   { path: '/g/:grupo/pessoas/:pessoa', element: <RotaGrupo pagina="pessoa" /> },
   { path: '/g/:grupo/pessoas/:pessoa/editar', element: <RotaGrupo pagina="pessoa-editar" /> },

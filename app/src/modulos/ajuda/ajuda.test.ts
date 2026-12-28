@@ -56,7 +56,7 @@ describe('artigos do manual na Ajuda', () => {
   it('a busca aceita sem acento, com erro de digitação e palavras do texto', () => {
     const achados = (b: string) => ARTIGOS.filter((a) => buscarArtigo(a, b)).map((a) => a.slug);
     expect(achados('irmaos')).toContain('repetidas-e-irmaos');
-    expect(achados('planilia')).toContain('importar-planilha');
+    expect(achados('planilia')).toContain('conectar-planilha');
     expect(achados('intercâmbio')).toContain('marcar-que-saiu');
     expect(achados('xyzw')).toEqual([]);
   });
@@ -66,7 +66,7 @@ describe('artigos do manual na Ajuda', () => {
     expect(serveParaPerfil(chamada, { tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'secretaria' })).toBe(true);
     expect(serveParaPerfil(chamada, { tipo: 'coord_ministerio', grupo: 'perse', ministerio: 'secretaria' })).toBe(false);
     expect(serveParaPerfil(chamada, { tipo: 'coord_geral', grupo: 'crisma' })).toBe(false);
-    const importar = ARTIGOS.find((a) => a.slug === 'importar-planilha')!;
+    const importar = ARTIGOS.find((a) => a.slug === 'conectar-planilha')!;
     expect(serveParaPerfil(importar, { tipo: 'coord_geral_fanuel' })).toBe(true);
     expect(serveParaPerfil(importar, null)).toBe(true);
   });
@@ -94,7 +94,7 @@ describe('Markdown dos artigos', () => {
   });
 
   it('links: artigo vira página da Ajuda; arquivo interno do projeto vira só texto', () => {
-    expect(destinoDoLink('importar-planilha.md')).toEqual({ tipo: 'artigo', slug: 'importar-planilha' });
+    expect(destinoDoLink('conectar-planilha.md')).toEqual({ tipo: 'artigo', slug: 'conectar-planilha' });
     expect(destinoDoLink('../operacao/chave-do-google.md')).toEqual({ tipo: 'nenhum' });
     expect(destinoDoLink('https://console.cloud.google.com')).toMatchObject({ tipo: 'site' });
   });

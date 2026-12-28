@@ -27,10 +27,9 @@ A página **Ajuda** do app mostra estes artigos, nesta ordem e com estes título
 - [Como usar os filtros](usar-os-filtros.md)
 
 ### Planilhas e formulários
-- [Como importar uma planilha](importar-planilha.md)
 - [Como conectar uma planilha](conectar-planilha.md)
 - [Modelo de formulário de retiro](modelo-formulario-retiro.md)
-- [Como importar o histórico (anos anteriores)](importar-historico.md)
+- [Como trazer o histórico (anos anteriores)](importar-historico.md)
 
 ### Crisma
 - [Como conferir as inscrições](conferir-inscricoes.md)

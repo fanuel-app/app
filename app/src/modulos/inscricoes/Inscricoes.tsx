@@ -5,6 +5,7 @@ import { Aviso, Botao, EstadoVazio, Filtros } from '../../design-system/componen
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { temSalinhas } from '../../core/dados/base';
+import { podeUsarDados } from '../../core/permissoes/perfis';
 import { ErroAmigavel, type NaoAceitaPorIdade, type SalinhasDoAno, type SlugGrupo, type VoltaInscricoes } from '../../core/dados/tipos';
 import { buscaCombina, normalizar } from '../../core/importacao/texto';
 import { Salinhas } from '../salinhas/Salinhas';
@@ -28,7 +29,7 @@ const POR_PAGINA = 30;
 export type Fazer = (texto: string, acao: () => Promise<VoltaInscricoes>) => Promise<void>;
 
 export function Inscricoes({ grupo }: { grupo: SlugGrupo }) {
-  const { dados, ano, versao, atualizarEstado } = useApp();
+  const { dados, perfil, ano, versao, atualizarEstado } = useApp();
   const [c, setC] = useState<(Conferencia & { chave: string; naoAceitasAntes: NaoAceitaPorIdade[]; salinhas: SalinhasDoAno | null; espera: Espera }) | null>(null);
   // Salinhas tem endereço próprio: voltar da ficha ou do carômetro cai nela de novo.
   const emSalinhas = useLocation().pathname.endsWith('/salinhas') && temSalinhas(grupo);
@@ -101,7 +102,6 @@ export function Inscricoes({ grupo }: { grupo: SlugGrupo }) {
     <div className="tela inscricoes">
       <div className="pessoas-topo">
         <h1 className="titulo-1" style={{ margin: 0 }}>Inscrições</h1>
-        {!emSalinhas && <Link to={`/g/${grupo}/pessoas/planilhas`} className="voltar" aria-label="Planilha das inscrições"><Icone nome="trocar" />Planilha</Link>}
       </div>
 
       {feito && !emSalinhas && (
@@ -150,7 +150,7 @@ export function Inscricoes({ grupo }: { grupo: SlugGrupo }) {
             daAba.length > 0
               ? <EstadoVazio icone="busca" titulo="Ninguém com esses filtros" acao={<Botao variante="secundario" onClick={() => { setBusca(''); setMotivo('todos'); }}>Ver todos</Botao>} />
               : aba === 'conferir' ? <EstadoVazio icone="check" titulo="Nada para conferir">Quando uma inscrição tiver algum problema, ela aparece aqui.</EstadoVazio>
-                : aba === 'confirmadas' ? <EstadoVazio icone="pessoas" titulo="Ninguém confirmado ainda" acao={<Link to={`/g/${grupo}/pessoas/planilhas`} className="fnl-btn fnl-btn--secundario">Conectar a planilha</Link>}>As inscrições chegam pela planilha.</EstadoVazio>
+                : aba === 'confirmadas' ? <EstadoVazio icone="pessoas" titulo="Ninguém confirmado ainda" acao={perfil && podeUsarDados(perfil, grupo) ? <Link to={`/dados/${grupo}/planilhas`} className="fnl-btn fnl-btn--secundario">Conectar a planilha</Link> : undefined}>As inscrições chegam pela planilha.</EstadoVazio>
                   : <EstadoVazio icone="check" titulo="Ninguém ficou de fora">Quem não for aceito aparece aqui, com o motivo.</EstadoVazio>
           ) : (
             <ul className="lista-servos lista-pessoas">

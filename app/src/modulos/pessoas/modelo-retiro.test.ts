@@ -18,7 +18,7 @@ describe('modelo de formulário de retiro', () => {
     expect(mapearColunas(['É batizado?'], null, 'turma')['É batizado?']).toBe('batizado');
   });
 
-  it('importa uma resposta inventada num retiro novo, criado junto, e desfaz tudo', async () => {
+  it('conecta a um retiro novo, criado junto, importa uma resposta inventada e desfaz', async () => {
     const m = mapearColunas(cab, null, 'retiro');
     const valores = ['x', 'Pessoa Inventada Retiro', '', '01/02/2010', '(31) 90000-1111', '', 'Feminino', 'Centro', '', 'Persê', '', 'Nenhuma', 'Mãe Inventada', 'Mãe', '31900002222', '', '', 'Sim', 'Não', ''];
     const l = converterLinha(valores, cab, m, 2);
@@ -27,15 +27,19 @@ describe('modelo de formulário de retiro', () => {
 
     const repo = new RepositorioPGliteLocal();
     await repo.iniciar();
-    const r = await repo.importar({
-      grupo: 'perse', ano: 2027, arquivo: 'x', assinatura: 'x', mapeamento: {}, tipo: 'retiro',
+    await repo.conectarPlanilha({
+      grupo: 'perse', ano: 2027, nome: 'x', googleId: 'x', gid: 0, mapeamento: {}, tipo: 'retiro', retiro: null,
       retiroNovo: { nome: 'Retiro Inventado', data: '2027-04-10', tipo: 'participante' },
+    });
+    const eventoId = (await repo.planilhasConectadas('perse'))[0].retiro!.eventoId;
+    const r = await repo.importar({
+      grupo: 'perse', ano: 2027, arquivo: 'x', assinatura: 'x', mapeamento: {}, tipo: 'retiro', retiro: { eventoId, tipo: 'participante' },
       linhas: [{ linha: 2, dados: l.dados, decisao: { tipo: 'nova' }, respostas: l.respostas }],
     });
     expect(r).toMatchObject({ tipo: 'retiro', retiro: 'Retiro Inventado', criadas: 1 });
     expect((await repo.retiros()).find((x) => x.nome === 'Retiro Inventado')).toMatchObject({ participantes: 1, ano: 2027 });
     await repo.desfazerImportacao(r.id);
-    expect((await repo.retiros()).find((x) => x.nome === 'Retiro Inventado')).toBeUndefined();
+    expect((await repo.retiros()).find((x) => x.nome === 'Retiro Inventado')).toMatchObject({ participantes: 0 });
   }, 120_000);
 
   it('inscrição de servos põe a pessoa na equipe do ano, sem ministério', async () => {
