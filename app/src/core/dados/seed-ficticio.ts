@@ -56,7 +56,7 @@ export function gerarDatasetFicticio(op: OpcoesSeed = {}): Dataset {
   const d: Dataset = {
     grupos: [], anos: [], ministerios: [], pessoas: [], pessoas_documentos: [], responsaveis: [], consentimentos: [],
     equipe_membros: [], crisma_matriculas: [], casas: [], casa_membros: [], salinhas: [], salinha_membros: [],
-    celulas: [], celula_membros: [], eventos: [], presencas: [], avaliacoes_servo: [], participacoes: [],
+    celulas: [], celula_membros: [], eventos: [], presencas: [], avaliacoes_servo: [], participacoes: [], inscricao_respostas: [],
   };
 
   const anoId = uuid();
@@ -235,6 +235,7 @@ export function gerarDatasetFicticio(op: OpcoesSeed = {}): Dataset {
   }
   inscricoesFicticias(d, ano, grupoId.crisma, anoId);
   esperaFicticia(d, ano, grupoId.crisma, anoId);
+  saudeNosRetiros(d);
   return d;
 }
 
@@ -312,6 +313,20 @@ const RETIROS_POR_GRUPO: Record<SlugGrupo, { serie: string; nome: string; mes: s
 
 /** Primeiro ano com dados no app. */
 const PRIMEIRO_ANO = 2025;
+
+/** A pergunta de saúde do formulário de retiro, respondida por parte dos inscritos. Por último, para não mudar o sorteio do resto. */
+function saudeNosRetiros(d: Dataset): void {
+  const RESPOSTAS = ['Não', 'Alergia a amendoim', 'nenhuma', 'Intolerância à lactose', 'Remédio para asma', 'Não tem', 'Alergia a dipirona'];
+  const evento = new Map(d.eventos.map((e) => [e.id, e]));
+  d.participacoes.filter((p) => p.tipo === 'participante').forEach((p, i) => {
+    const e = evento.get(p.evento_id);
+    if (i % 4 || !e) return;
+    d.inscricao_respostas.push({
+      id: uuid(), pessoa_id: p.pessoa_id, grupo_id: e.grupo_id, ano_id: e.ano_id, evento_id: e.id, campo: null,
+      pergunta: 'Alergia, restrição alimentar ou remédio de uso contínuo', resposta: RESPOSTAS[(i / 4) % RESPOSTAS.length],
+    });
+  });
+}
 
 interface CtxHistorico {
   ano: number; hoje: Date; anoId: string; grupoId: Record<string, string>;

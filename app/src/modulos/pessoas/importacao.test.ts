@@ -77,7 +77,7 @@ describe('importação de ponta a ponta (dados fictícios)', () => {
     const id = (await repo.pessoasDoGrupo('crisma', 2027)).find((x) => x.nome === nome)!.id;
     expect(await anoEscolar()).toBe('9º ano');
     expect((await repo.ficha(id, 2027, 'crisma'))!.inscricoes).toEqual([{ titulo: 'Inscrição · Crisma 2027', respostas: respostas('9º ano') }]);
-    expect((await repo.exportarTudo()).tabelas.inscricao_respostas).toHaveLength(2);
+    expect((await repo.exportarTudo()).tabelas.inscricao_respostas.filter((x) => x.pessoa_id === id)).toHaveLength(2);
 
     const r2 = await repo.importar(pedido({ tipo: 'atualizar', pessoaId: id }, '1º ano do ensino médio'));
     expect(await anoEscolar()).toBe('1º ano do ensino médio');

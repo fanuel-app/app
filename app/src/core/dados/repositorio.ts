@@ -1,7 +1,7 @@
 import type {
   Comparacao, TipoConferencia,
   Atribuicao, FotoAjuste, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, DataDoCronograma, NovaData, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, FiltroSalvo, ModoFiltro, PessoaParecida,
-  ResumoGrupo, ResumoImportacao, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo,
+  ResumoGrupo, ResumoImportacao, RetiroComInscritos, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo, StatusInscricaoRetiro,
   AlvoInscricao, AnotacaoInscricao, DecisaoInscricao, InscricaoPronta, InscricoesDoAno, NaoAceitaPorIdade, RegraInscricao, VoltaInscricoes,
   CandidatoEquipe, EquipeDoGrupo, LinhaEquipe, NovoMembro, PapelEquipe, PessoaMontagem, PessoaParaEquipe, ResumoEquipe, Grupinho, LugarNaSalinha, AnotacaoSalinha, SalinhasDoAno, VoltaSalinha,
 } from './tipos';
@@ -33,6 +33,10 @@ export interface RepositorioDados {
   servosDoAno(ano?: number): Promise<ServoResumo[]>;
   /** Retiros de todos os grupos e anos (para montar filtros). */
   retiros(): Promise<RetiroInfo[]>;
+  /** Um retiro, com quem se inscreveu e, onde há turma fixa, quem falta. Null se não existe ou foi apagado. */
+  retiro(id: string): Promise<RetiroComInscritos | null>;
+  /** Inscreve ou cancela (`null` tira a inscrição). Devolve como estava: passe de volta para desfazer. */
+  mudarInscricaoNoRetiro(eventoId: string, pessoaId: string, status: StatusInscricaoRetiro | null): Promise<StatusInscricaoRetiro | null>;
   /** Anos com dados (mais recente primeiro). */
   anos(): Promise<number[]>;
   /** Pessoas que atendem todas as condições (ou pelo menos uma, com `modo = 'alguma'`). `ano`: ano escolhido no app, para `gruposNoAno`; sem ano = o ano ativo. */

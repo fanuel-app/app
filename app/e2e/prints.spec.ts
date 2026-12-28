@@ -461,4 +461,23 @@ test('prints do manual', async ({ page }) => {
   await page.getByRole('button', { name: 'Não vai ter encontro' }).click();
   await destacar(page.getByRole('button', { name: 'Salvar data' }));
   await recorte(page, 'usar-o-cronograma-3', page.locator('form').filter({ has: page.getByRole('button', { name: 'Salvar data' }) }));
+
+  // ---------- Como ver quem vai a um retiro ----------
+  await page.clock.setSystemTime(new Date('2026-07-10T09:30:00-03:00')); // entre os dois retiros da Crisma
+  await abrir(page, '/g/crisma/retiros');
+  await page.getByLabel('Ano', { exact: true }).selectOption('2026');
+  await pronta(page);
+  await destacar(page.locator('.retiros__proximo'));
+  await recorte(page, 'ver-um-retiro-1', page.getByRole('heading', { name: 'Retiros', level: 1 }), page.locator('.retiros__passados'));
+  await page.locator('.retiros__proximo').click();
+  await pronta(page);
+  const inscrito = page.locator('.retiros__pessoas > li').filter({ hasText: 'alergia, restrição ou remédio' }).first();
+  await inscrito.getByRole('button').first().click();
+  await destacar(inscrito.getByRole('link', { name: /^WhatsApp do responsável/ }));
+  await recorte(page, 'ver-um-retiro-2', inscrito);
+  await page.getByRole('button', { name: /^Sem inscrição/ }).click();
+  const falta = page.locator('.retiros__pessoas > li').first();
+  await falta.getByRole('button').first().click();
+  await destacar(page.locator('.chave-vista'), falta.getByRole('link', { name: /^WhatsApp do responsável/ }));
+  await recorte(page, 'ver-um-retiro-3', page.locator('.chave-vista'), falta);
 });

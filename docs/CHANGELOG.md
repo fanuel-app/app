@@ -9,6 +9,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 ## [Não lançado]
 
 ### Para quem usa
+- **Página do retiro:** em **Retiros**, toque num retiro para ver quem se inscreveu. O próximo aparece em destaque, e os que já passaram ficam recolhidos. Tocar no nome mostra celular, responsáveis e saúde (alergia, restrição ou remédio), que a **Acolhida** também vê. Na Crisma, **Sem inscrição** mostra quem da turma falta se inscrever, com a mensagem do WhatsApp pronta para o **responsável** ou para o **participante**.
 - **Salinhas mais enxuta:** **Nova salinha**, **Imprimir listas** e **Ver no carômetro** ficam em **Mais opções**. **Trocar alguém de salinha**, tamanhos, grupinhos e **Dividir de novo** ficam em **Ajustar a divisão**.
 - **Inscrições mais enxuta:** os cartões ficaram baixos, só com o nome e o número. A regra de idade virou uma linha, com um lápis para mudar.
 - **Lista de espera (Crisma):** em **Inscrições**, o quadro **Lista de espera** mostra quem aguarda vaga, na ordem em que respondeu, e diz quantas pessoas dá para chamar, pelo total de vagas. Dá para chamar pelo WhatsApp, já com o link do formulário, **marcar que chamei** e **tirar da lista**, com **Desfazer**. Quem desiste antes de começar é marcado com **Desistiu**: a vaga volta e o app conta as desistências. A mensagem de chamada pode ser reescrita em **Ajustes da lista**. A planilha da espera é conectada em **Planilhas conectadas**, como as outras.
@@ -116,6 +117,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 - Abas "Financeiro" (coordenação geral) e "Orçamento" (coordenação de ministério) como "em breve".
 
 ### Técnico
+- Retiros: `PaginaRetiro` (`/g/:grupo/retiros/:evento`) e `pglite-retiros.ts`. `retiro()` devolve inscritos e, onde a turma é matrícula, `semInscricao`; `mudarInscricaoNoRetiro` guarda `cancelado` e devolve o estado anterior. A contagem de `retiros()` deixou de incluir canceladas, fichas apagadas e quem não foi aceito. `periodo` em `datas.ts`.
 - `Salinhas.tsx`: `ajustar` guarda se a divisão está aberta; sem escolha, abre enquanto falta alguém.
 - Inscrições: `faixas--compactas` (`index.css`) mostra os cartões, três por linha no celular; aba nova entra só em `ABAS`.
 - `.linha-botoes` (`index.css`): botões lado a lado com menos espaço entre eles e menos margem interna, no app inteiro. A altura de toque não muda.

@@ -4,7 +4,7 @@ import { PGlite, type Transaction } from '@electric-sql/pglite';
 import type { Copia, RepositorioDados } from './repositorio';
 import type {
   Atribuicao, FotoAjuste, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, DataDoCronograma, NovaData, ConfigGrupo, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, FiltroSalvo, ModoFiltro, PessoaParecida,
-  ResumoGrupo, ResumoImportacao, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo,
+  ResumoGrupo, ResumoImportacao, RetiroComInscritos, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo, StatusInscricaoRetiro,
   AlvoInscricao, AnotacaoInscricao, DecisaoInscricao, InscricaoPronta, InscricoesDoAno, NaoAceitaPorIdade, RegraInscricao, VoltaInscricoes,
   CandidatoEquipe, EquipeDoGrupo, LinhaEquipe, NovoMembro, PapelEquipe, PessoaMontagem, PessoaParaEquipe, ResumoEquipe,
 } from './tipos';
@@ -21,6 +21,7 @@ import * as inscricoes from './pglite-inscricoes';
 import * as equipe from './pglite-equipe';
 import * as chamadas from './pglite-chamada';
 import * as datas from './pglite-cronograma';
+import * as retiros from './pglite-retiros';
 import { hojeIso } from '../datas';
 import * as conexoes from './pglite-conexoes';
 import * as espera from './pglite-espera';
@@ -210,17 +211,10 @@ export class RepositorioPGliteLocal implements RepositorioDados {
     return r.rows[0]?.servos ?? [];
   }
 
-  async retiros(): Promise<RetiroInfo[]> {
-    const r = await this.pg.query<RetiroInfo>(
-      `select e.id, g.slug || ':' || e.serie || ':' || a.ano as chave, g.slug as grupo, e.serie, e.nome, a.ano, to_char(e.data_inicio, 'YYYY-MM-DD') as data,
-              (select count(*) from participacoes p where p.evento_id = e.id and p.tipo = 'participante' and p.deleted_at is null)::int as participantes,
-              (select count(*) from participacoes p where p.evento_id = e.id and p.tipo = 'servo' and coalesce(p.funcao, '') <> 'Intercessão' and p.deleted_at is null)::int as servos,
-              (select count(*) from participacoes p where p.evento_id = e.id and p.tipo = 'servo' and p.funcao = 'Intercessão' and p.deleted_at is null)::int as intercessores
-       from eventos e join grupos g on g.id = e.grupo_id join anos a on a.id = e.ano_id
-       where e.tipo = 'retiro' and e.serie is not null and e.deleted_at is null
-       order by a.ano desc, e.data_inicio`,
-    );
-    return r.rows;
+  retiros(): Promise<RetiroInfo[]> { return retiros.retiros(this.pg); }
+  retiro(id: string): Promise<RetiroComInscritos | null> { return retiros.retiro(this.pg, id); }
+  mudarInscricaoNoRetiro(eventoId: string, pessoaId: string, status: StatusInscricaoRetiro | null): Promise<StatusInscricaoRetiro | null> {
+    return retiros.mudarInscricaoNoRetiro(this.pg, eventoId, pessoaId, status);
   }
 
   async anos(): Promise<number[]> {
