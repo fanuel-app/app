@@ -312,7 +312,7 @@ export function quemConvidar(naoAceitas: NaoAceitaPorIdade[], regra: RegraInscri
   }).sort((a, b) => Number(a.inscrito) - Number(b.inscrito));
 }
 
-const primeiroNome = (n: string) => n.trim().split(/\s+/)[0];
+export const primeiroNome = (n: string) => n.trim().split(/\s+/)[0];
 
 /** Mensagem pronta para o WhatsApp. A pessoa confere, cola o link do formulário e envia. */
 export function mensagemConvite(d: PessoaEntrada, grupo: string, ano: number): string {

@@ -5,7 +5,7 @@ import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { nomeDoGrupo, type MotivoRecusa, type PessoaEntrada, type SlugGrupo } from '../../core/dados/tipos';
 import { mesclar } from '../pessoas/mesclar';
-import { formatarData, formatarIdade, formatarTelefone, linkWhatsapp } from '../pessoas/formato';
+import { formatarData, formatarIdade, linkWhatsapp } from '../pessoas/formato';
 import type { Conferencia } from './carregar';
 import { CorrigirDados } from './CorrigirDados';
 import type { Fazer } from './Inscricoes';
@@ -52,10 +52,10 @@ function Detalhe({ item, grupo, conferencia, fazer, aoApagar }: { item: ItemInsc
 
   return (
     <div className="lista-servos__detalhe">
-      {lista === 'conferir' && problemas.length > 0 && (
+      {lista === 'conferir' && problemas.length > 1 && (
         <ul className="inscricoes__problemas">{problemas.map((p, n) => <li key={n}>{textoProblema(p)}</li>)}</ul>
       )}
-      {lista === 'nao_aceitas' && <p className="apoio">{NOME_MOTIVO[i.motivo ?? 'outro']}{i.motivoTexto ? `: ${i.motivoTexto}` : ''}. Não conta na turma, na chamada, nas faltas, no painel nem no carômetro.</p>}
+      {lista === 'nao_aceitas' && i.motivoTexto && <p className="apoio">{i.motivoTexto}</p>}
       <dl className="lista-servos__avaliacao">
         {(['dataNascimento', 'telefone', 'responsaveis'] as const).map((campo) => valorEscrito(i.dados, campo) && (
           <div key={campo} className="inscricoes__dado">
@@ -106,15 +106,16 @@ function Detalhe({ item, grupo, conferencia, fazer, aoApagar }: { item: ItemInsc
               <Botao onClick={() => fazer(`${nome}:`, () => dados.entrarNaTurma(grupo, ano, [{ id: i.id!, fichaId: item.fichaId }]))}>Pôr na turma</Botao>
             )}
             {lista === 'conferir' && problemas.length > 0 && !duvida && (
-              <Botao icone="check" onClick={() => fazer(`${nome}: aceita como exceção.`, () => dados.decidirInscricao(grupo, ano, alvo, { tipo: 'aceitar' }))}>Aceitar como exceção</Botao>
+              <Botao onClick={() => fazer(`${nome}: aceita como exceção.`, () => dados.decidirInscricao(grupo, ano, alvo, { tipo: 'aceitar' }))}>Aceitar como exceção</Botao>
             )}
-            {lista === 'conferir' && <Botao variante="secundario" icone="editar" onClick={() => setPainel('corrigir')}>Corrigir dados</Botao>}
             {lista === 'conferir' && contato && contato.telefone.length === 11 && (
               <a className="fnl-btn fnl-btn--secundario" target="_blank" rel="noreferrer"
-                href={`${linkWhatsapp(contato.telefone)}?text=${encodeURIComponent(mensagemConferir(i.dados, nomeDoGrupo(grupo), ano))}`}>
-                WhatsApp {contato.responsavel ? 'do responsável' : ''}
+                href={`${linkWhatsapp(contato.telefone)}?text=${encodeURIComponent(mensagemConferir(i.dados, nomeDoGrupo(grupo), ano))}`}
+                aria-label={`WhatsApp de ${contato.nome}${contato.responsavel ? ', responsável' : ''}`}>
+                WhatsApp
               </a>
             )}
+            {lista === 'conferir' && <Botao variante="secundario" onClick={() => setPainel('corrigir')}>Corrigir dados</Botao>}
             {lista !== 'nao_aceitas' && <Botao variante="discreto" onClick={() => setPainel('recusar')}>Não aceitar</Botao>}
             {lista === 'nao_aceitas' && (
               <>
@@ -124,7 +125,6 @@ function Detalhe({ item, grupo, conferencia, fazer, aoApagar }: { item: ItemInsc
             )}
             {i.naTurma && <Link to={`/g/${grupo}/pessoas/${i.pessoaId}`} className="fnl-btn fnl-btn--discreto">Ver ficha</Link>}
           </div>
-          {lista === 'conferir' && contato && <p className="apoio">{contato.responsavel ? `Responsável: ${contato.nome}, ` : 'Celular: '}{formatarTelefone(contato.telefone)}</p>}
         </>
       )}
     </div>

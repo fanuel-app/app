@@ -5,7 +5,7 @@ import { Aviso, Botao, EstadoVazio, Filtros } from '../../design-system/componen
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { temSalinhas } from '../../core/dados/base';
-import { doGrupo, ErroAmigavel, type NaoAceitaPorIdade, type SalinhasDoAno, type SlugGrupo, type VoltaInscricoes } from '../../core/dados/tipos';
+import { ErroAmigavel, type NaoAceitaPorIdade, type SalinhasDoAno, type SlugGrupo, type VoltaInscricoes } from '../../core/dados/tipos';
 import { buscaCombina, normalizar } from '../../core/importacao/texto';
 import { Salinhas } from '../salinhas/Salinhas';
 import { conferencia, confirmarProntas, type Conferencia } from './carregar';
@@ -74,7 +74,8 @@ export function Inscricoes({ grupo }: { grupo: SlugGrupo }) {
   if (!c || c.chave !== chave) return <p className="carregando">Carregando…</p>;
 
   const convites = quemConvidar(c.naoAceitasAntes, c.regra, c.inscricoes);
-  const divididas = !!c.salinhas?.salinhas.length && c.salinhas.crismandos.length > 0 && c.salinhas.crismandos.every((x) => x.salinhaId);
+  const semSalinha = c.salinhas?.crismandos.filter((x) => !x.salinhaId).length ?? 0;
+  const divididas = !!c.salinhas?.salinhas.length && c.salinhas.crismandos.length > 0 && semSalinha === 0;
   const conta = (a: Aba) => (a === 'convidar' ? convites?.filter((x) => !x.enviadoEm && !x.inscrito).length ?? 0 : c.itens.filter((x) => x.lista === a).length);
   const atencao = (a: Aba) => a === 'conferir' && conta(a) > 0;
   const daAba = aba === 'convidar' || aba === 'salinhas' ? [] : c.itens.filter((x) => x.lista === aba);
@@ -92,14 +93,9 @@ export function Inscricoes({ grupo }: { grupo: SlugGrupo }) {
 
   return (
     <div className="tela inscricoes">
-      <div>
+      <div className="pessoas-topo">
         <h1 className="titulo-1" style={{ margin: 0 }}>Inscrições</h1>
-        {emSalinhas ? <p className="apoio">Os subgrupos da catequese {doGrupo(grupo)} em {ano}: nomes, catequistas e crismandos.</p> : (
-          <>
-            <p className="apoio">Quem se inscreveu para a turma {doGrupo(grupo)} {ano}. Sem problema, entra direto na turma. Com problema, espera alguém conferir aqui.</p>
-            <Link to={`/g/${grupo}/pessoas/planilhas`} className="voltar"><Icone nome="trocar" />Planilha das inscrições</Link>
-          </>
-        )}
+        {!emSalinhas && <Link to={`/g/${grupo}/pessoas/planilhas`} className="voltar" aria-label="Planilha das inscrições"><Icone nome="trocar" />Planilha</Link>}
       </div>
 
       {feito && !emSalinhas && (
@@ -111,12 +107,12 @@ export function Inscricoes({ grupo }: { grupo: SlugGrupo }) {
 
       {!emSalinhas && <RegraIdade key={chave} grupo={grupo} conferencia={c} fazer={fazer} />}
 
-      <div className={`faixas${c.salinhas ? ' faixas--cinco' : ''}`} role="group" aria-label="Listas de inscrições">
+      <div className="faixas faixas--compactas" role="group" aria-label="Listas de inscrições">
         {ABAS.filter((a) => a.chave !== 'salinhas' || c.salinhas).map((a) => (
-          <button key={a.chave} type="button" className={`faixas__item${aba === a.chave ? ' faixas__item--ativa' : ''}${atencao(a.chave) ? ' faixas__item--atencao' : ''}${a.chave === 'salinhas' ? ` faixas__item--${divididas ? 'pronto' : 'falta'}` : ''}`} aria-pressed={aba === a.chave} onClick={() => trocarAba(a.chave)}>
-            {a.chave === 'salinhas'
-              ? <><Icone nome={divididas ? 'check' : 'alerta'} /><span className="faixas__situacao">Salinhas {divididas ? 'divididas' : 'não divididas'}</span></>
-              : <><span className="faixas__nome">{a.chave === 'convidar' ? `Convidar para ${ano}` : a.nome}</span><span className="faixas__valor">{conta(a.chave)}</span></>}
+          <button key={a.chave} type="button" className={`faixas__item${aba === a.chave ? ' faixas__item--ativa' : ''}${atencao(a.chave) ? ' faixas__item--atencao' : ''}${a.chave === 'salinhas' ? ` faixas__item--${divididas ? 'pronto' : 'falta'}` : ''}`} aria-pressed={aba === a.chave} onClick={() => trocarAba(a.chave)}
+            aria-label={a.chave === 'salinhas' ? `Salinhas ${divididas ? 'divididas' : 'não divididas'}` : undefined}>
+            <span className="faixas__nome">{a.nome}</span>
+            <span className="faixas__valor">{a.chave !== 'salinhas' ? conta(a.chave) : <><Icone nome={divididas ? 'check' : 'alerta'} />{semSalinha > 0 && semSalinha}</>}</span>
           </button>
         ))}
       </div>

@@ -9,6 +9,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 ## [Não lançado]
 
 ### Para quem usa
+- **Inscrições mais enxuta:** os cartões ficaram baixos, só com o nome e o número. A regra de idade virou uma linha, com um lápis para mudar.
 - **Cronograma:** aba nova em Persê, Crisma, Goff e Master, logo depois de **Início**, com as datas do ano por mês: encontros, retiros, celebrações, ações e reuniões. Os encontros já vêm prontos, no dia de cada grupo (Persê na terça, Master na quarta, Goff na quinta e Crisma no domingo): a coordenação só põe o tema e quem conduz, ou marca **Não vai ter encontro**, para um feriado ou para as férias. Quando o encontro cai num feriado nacional ou de Belo Horizonte, no Carnaval ou na Páscoa, aparece um aviso, e o grupo decide se vai ter. Na Crisma, o aviso vale também para a sexta e a segunda. Todos do grupo veem; só a coordenação geral do grupo e a do Fanuel criam, mudam e apagam. O próximo encontro aparece em destaque, e o que passou fica na aba **Já passaram**. O **Início** mostra a próxima data e abre o Cronograma.
 - **Chamada:** os encontros agora vêm do **Cronograma**. A **Chamada** mostra o de hoje e os que já passaram.
 - **Chamada e Faltas numa aba só:** em **Chamada**, toque em **Encontros** ou em **Faltas**. A aba é só da secretaria da Crisma; as coordenações continuam vendo os números no **Início** e no painel.
@@ -113,6 +114,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 - Abas "Financeiro" (coordenação geral) e "Orçamento" (coordenação de ministério) como "em breve".
 
 ### Técnico
+- Inscrições: `faixas--compactas` (`index.css`) mostra os cartões, três por linha no celular; aba nova entra só em `ABAS`.
 - `.linha-botoes` (`index.css`): botões lado a lado com menos espaço entre eles e menos margem interna, no app inteiro. A altura de toque não muda.
 - Faltas vai para `/chamada/faltas`, com `CabecalhoChamada`; o módulo `crismandos` saiu e `Distribuir` e `dividir` passaram para `faltas`. `podeFazerChamada` vale para a aba inteira; `podeVerFaltas` virou `podeVerPresenca` (painel e aviso de saída). Nenhuma tabela mudou. Perfil novo `servo_ministerio` (secretaria) e `podeDistribuir`.
 - Salinhas: módulo `modulos/salinhas`, `core/dados/pglite-salinhas.ts` e rota `/g/:grupo/inscricoes/salinhas`. Migration `20261228000001_salinhas_tamanho.sql` (`vagas`, `mais_velhos`) e `20261228000002_salinhas_resumo.sql` (`pessoas.salinha_resumo`, `salinha_obs_lida`) e `20261228000003_salinhas_apoio.sql` (função `apoio`), `20261228000004_salinha_grupinhos.sql` (tabelas `salinha_grupinhos` e `salinha_grupinho_pessoas`). Regra `podeVerObservacoes`.

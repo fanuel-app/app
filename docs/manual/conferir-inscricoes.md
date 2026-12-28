@@ -16,7 +16,7 @@ atualizado_em: 2026-12-28
 ## Antes de começar: a regra de idade
 
 1. Abra **Inscrições** (no celular, em **Mais**).
-2. No quadro **Regra de idade**, toque em **Mudar regra** (ou **Escrever a regra**).
+2. Toque no lápis ao lado da regra, logo abaixo do título. Se o ano ainda não tem regra, toque em **Escrever a regra** ou em **Conferir a regra**.
 3. Escreva a **Idade mínima**, a **Idade máxima** e o dia em **Idade completa até**. O que ficar em branco não é conferido.
 4. Leia o aviso do que vai mudar e toque em **Salvar regra**.
 
@@ -26,7 +26,7 @@ No ano novo, o app mostra a regra do ano anterior para você conferir. Ela só v
 
 ## Conferir quem está esperando
 
-1. Em **Para conferir**, toque no nome. Embaixo de cada nome está o motivo.
+1. No cartão **Para conferir**, toque no nome. Embaixo de cada nome está o motivo.
 
 ![As listas e os nomes para conferir, cada um com o motivo](img/conferir-inscricoes-2.jpg)
 
@@ -34,7 +34,7 @@ No ano novo, o app mostra a regra do ano anterior para você conferir. Ela só v
    - **Corrigir dados:** arrume o que veio errado e toque em **Salvar correção**.
    - **Aceitar como exceção:** a pessoa entra na turma assim mesmo.
    - **Não aceitar:** escolha o motivo. Nada é apagado.
-   - **WhatsApp do responsável:** abre a conversa com a mensagem começada. Você confere e envia.
+   - **WhatsApp:** abre a conversa com o responsável (ou com a pessoa, se não houver responsável), com a mensagem começada. Você confere e envia.
 
 ![Uma inscrição aberta com os botões do que dá para fazer](img/conferir-inscricoes-3.jpg)
 
@@ -54,9 +54,9 @@ Fica em **Não aceitas**, com o motivo e o dia. Não conta na turma, na chamada,
 ## Convidar no ano seguinte
 
 1. Salve a regra de idade do ano novo.
-2. Em **Convidar para** o ano (por exemplo, **Convidar para 2027**), aparecem os que eram novos demais e agora já podem.
+2. No cartão **Convidar**, aparecem os que eram novos demais e agora já podem.
 3. Toque em **WhatsApp**, cole o link do formulário e envie.
-4. Toque em **Marcar convite enviado**.
+4. Toque em **Marcar enviado**.
 
 Quando a inscrição da pessoa chega pela planilha, o app a reconhece e mostra **Já se inscreveu**, em verde, mesmo que ela tenha se inscrito antes do convite. Se os dados vierem muito diferentes do ano passado, o app pode não reconhecer: confira em **Para conferir** ou **Confirmadas**.
 
