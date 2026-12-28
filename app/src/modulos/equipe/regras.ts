@@ -1,12 +1,9 @@
 // Regras da aba Equipe: agrupar por ministério, contar e escolher quem vem marcado ao trazer o ano anterior.
 import { normalizar } from '../../core/importacao/texto';
-import { ErroAmigavel, type CandidatoEquipe, type PessoaMontagem, type SlugGrupo, type EquipeDoGrupo, type LinhaEquipe, type MembroEquipe, type MinisterioEquipe, type PapelEquipe } from '../../core/dados/tipos';
+import { type CandidatoEquipe, type PessoaMontagem, type SlugGrupo, type EquipeDoGrupo, type LinhaEquipe, type MembroEquipe, type MinisterioEquipe, type PapelEquipe } from '../../core/dados/tipos';
 
 /** Roda uma mudança na equipe; mostra o "Desfazer" se algo mudou. Devolve se deu certo. */
 export type Executar = (acao: () => Promise<LinhaEquipe[]>, texto: string) => Promise<boolean>;
-
-/** Texto de erro para a tela: as mensagens nossas já são simples; qualquer outra vira uma frase genérica. */
-export const textoDoErro = (e: unknown) => (e instanceof ErroAmigavel ? e.message : 'Não consegui salvar. Nada mudou; tente de novo.');
 
 export const PAPEIS_ESCOLHA: PapelEquipe[] = ['servo', 'coord_ministerio', 'coord_geral'];
 

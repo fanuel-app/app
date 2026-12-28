@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { EstadoVazio, EtiquetaGrupo } from '../../design-system/componentes';
+import { Carregando, EstadoVazio, EtiquetaGrupo } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { Link } from 'react-router-dom';
 import { podeEditarPessoas } from '../../core/permissoes/perfis';
 import { dataEscrita, hojeIso } from '../../core/datas';
 import { useApp } from '../../core/contexto';
+import { useBusca } from '../../core/useBusca';
 import { doGrupo, GRUPOS_COM_RETIRO, nomeDoGrupo, type RetiroInfo, type SlugGrupo } from '../../core/dados/tipos';
 
 
@@ -16,8 +17,9 @@ export function Retiros({ grupo }: { grupo: SlugGrupo }) {
   const { dados, versao, ano, perfil } = useApp();
   const editar = !!perfil && podeEditarPessoas(perfil, grupo);
   const [retiros, setRetiros] = useState<RetiroInfo[] | null>(null);
-  useEffect(() => { dados.retiros().then(setRetiros); }, [dados, versao]);
-  if (!retiros) return <p className="carregando">Carregando…</p>;
+  const { falhou, buscar } = useBusca();
+  useEffect(() => buscar(dados.retiros(), setRetiros), [buscar, dados, versao]);
+  if (falhou || !retiros) return <Carregando falhou={falhou} oQue="os retiros" />;
 
   const ehInter = grupo === 'inter';
   const doAno = retiros

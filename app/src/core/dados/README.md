@@ -20,6 +20,7 @@
 - Uma tabela ou coluna nova entra por **migration nova** em `db/migrations/` (skill `migration-sql`), nunca editando uma antiga.
 - O app reconhece a migration aplicada **pelo nome do arquivo**. Se um arquivo que já rodou em algum aparelho mudar de nome, registre o nome antigo em `NOMES_ANTIGOS` (`pglite-local.ts`).
 - Uma operação nova entra primeiro na interface e depois no adaptador. Na fase B, também no adaptador Supabase.
+- Mensagem para a pessoa ler é `ErroAmigavel`; as telas mostram com `textoDoErro` (`core/erros.ts`), que troca qualquer outro erro por uma frase simples.
 - Os dados fictícios nunca usam pessoas reais.
 
 ## Fase B

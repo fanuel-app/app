@@ -28,7 +28,7 @@ Sem tabela nova: `equipe_membros` (uma linha por pessoa e ministério) e `minist
 6. Papéis aceitos aqui: `coord_geral`, `coord_ministerio`, `servo`. `coord_geral_fanuel` não é mexido por esta tela.
 7. Começar o ano (`comecarAno`) fica na página **Núcleo** e vale para todos os grupos. `passoDoAno`: o aviso de começar o ano seguinte aparece só em dezembro; o atalho para montar, depois de começar e até o Núcleo tocar em **Equipes finalizadas** (`anos.montagem_concluida_em`, migration `20261210000001`; **Reabrir** desfaz). A tela também abre por **Servos › Todos os grupos**.
 8. Servo novo pelo caminho do servo (`novo` em `montagemDoAno`): foi líder de célula no ano anterior (`celula_membros.funcao = 'conduz'`; na tela, "líder de célula") e não serviu em ministério que não seja Células. A lista "Serviram" não repete essas pessoas (`filtrarMontagem`).
-9. Mensagens de erro do app são `ErroAmigavel` (texto pronto para a pessoa); qualquer outro erro vira uma frase genérica.
+9. Mensagens de erro do app são `ErroAmigavel` (texto pronto para a pessoa); qualquer outro erro vira uma frase genérica (`textoDoErro`, em `core/erros.ts`).
 
 ## Testes
 `regras.test.ts` (agrupar, contar, quem vem marcado, filtros da montagem), `core/dados/pglite-equipe.test.ts` (SQL de verdade no PGlite) e `core/permissoes/perfis.test.ts`.

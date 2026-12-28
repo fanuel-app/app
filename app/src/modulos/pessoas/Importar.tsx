@@ -3,10 +3,11 @@ import { Link, useLocation } from 'react-router-dom';
 import { Aviso, Botao } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
+import { textoDoErro } from '../../core/erros';
 import { baixarArquivo } from '../../core/arquivos';
 import { lerArquivo, type Planilha } from '../../core/importacao/planilha';
 import { temInscricoes } from '../../core/dados/base';
-import { doGrupo, type DecisaoLinha, type ResumoImportacao, type SlugGrupo } from '../../core/dados/tipos';
+import { doGrupo, ErroAmigavel, type DecisaoLinha, type ResumoImportacao, type SlugGrupo } from '../../core/dados/tipos';
 import { assinatura, mapearColunas, TEXTO_COLUNAS, type CampoFicha } from './campos';
 import { confirmarProntas } from '../inscricoes/carregar';
 import { triar, type Triagem } from '../inscricoes/triagem';
@@ -56,7 +57,7 @@ export function Importar({ grupo }: { grupo: SlugGrupo }) {
     setOcupado('Lendo a planilha…');
     try {
       const p = await lerArquivo(f);
-      if (p.linhas.length === 0) throw new Error('A planilha só tem o cabeçalho, sem nenhuma resposta.');
+      if (p.linhas.length === 0) throw new ErroAmigavel('A planilha só tem o cabeçalho, sem nenhuma resposta.');
       const salvo = await dados.mapeamentoLembrado(assinatura(p.cabecalhos));
       setArquivo(f.name);
       setPlanilha(p);
@@ -64,7 +65,7 @@ export function Importar({ grupo }: { grupo: SlugGrupo }) {
       setLembrado(!!salvo);
       setPasso('colunas');
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Não consegui ler este arquivo.');
+      setErro(textoDoErro(e, 'Não consegui ler este arquivo. Baixe a planilha de novo em .xlsx ou .csv e tente outra vez.'));
     } finally {
       setOcupado(null);
     }

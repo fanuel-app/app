@@ -53,7 +53,7 @@ export function FormularioPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoa
         resp: [r(0), r(1)],
       });
       setSegundo(x.responsaveis.length > 1);
-    });
+    }).catch((e: unknown) => { console.error(e); setFalhou('Não consegui abrir a ficha. Recarregue a página.'); });
   }, [dados, pessoaId, ano, grupo]);
 
   if (falhou) return <Aviso tipo="erro" titulo="Algo deu errado">{falhou}</Aviso>;

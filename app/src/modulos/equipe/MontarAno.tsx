@@ -4,6 +4,7 @@ import { useAvisoTemporario } from '../../design-system/avisoTemporario';
 import { Aviso, Botao, EstadoVazio, EtiquetaGrupo, Filtros, Seletor } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
+import { textoDoErro } from '../../core/erros';
 import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
 import { normalizar } from '../../core/importacao/texto';
 import { podeEditarEquipe } from '../../core/permissoes/perfis';
@@ -13,7 +14,7 @@ import {
 } from '../../core/dados/tipos';
 import { LinhaCondicao } from '../filtros/LinhaCondicao';
 import { carregarFiltrosSalvos, descreverFiltro, type FiltroSalvo } from '../filtros/condicoes';
-import { filtrarMontagem, textoDoErro, type Lista } from './regras';
+import { filtrarMontagem, type Lista } from './regras';
 import './equipe.css';
 
 const LISTAS: [Lista, string][] = [['serviram', 'Serviram no ano passado'], ['novos', 'Novos: líderes de célula']];

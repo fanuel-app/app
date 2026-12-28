@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Aviso, Botao } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
+import { textoDoErro } from '../../core/erros';
 import { baixarArquivo } from '../../core/arquivos';
 import { gerarCsv, lerArquivo, type Planilha } from '../../core/importacao/planilha';
 import { lerLinkPlanilha } from '../../core/importacao/linkGoogle';
@@ -53,7 +54,7 @@ export function Historico({ grupo }: { grupo: SlugGrupo }) {
       setAberta({ arquivo: nome, planilha });
       setRecusados(new Set()); setDeQuem(undefined); setRetiros({});
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Não consegui ler esta planilha.');
+      setErro(textoDoErro(e, 'Não consegui ler esta planilha. Baixe de novo em .xlsx ou .csv e tente outra vez.'));
     } finally { setOcupado(null); }
   };
 

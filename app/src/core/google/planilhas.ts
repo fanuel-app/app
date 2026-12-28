@@ -1,4 +1,5 @@
 // Leitura de planilhas do Google com a conta de serviço. Só leitura: o escopo não permite escrever.
+import { ErroAmigavel } from '../dados/tipos';
 import { montar, type Planilha } from '../importacao/planilha';
 import type { ChaveGoogle } from './chave';
 
@@ -6,7 +7,7 @@ const TOKEN = 'https://oauth2.googleapis.com/token'; // fixo de propósito: não
 const ESCOPO = 'https://www.googleapis.com/auth/spreadsheets.readonly';
 
 /** `temporario`: vale tentar de novo sozinho (sem internet, Google ocupado). */
-class ErroGoogle extends Error {
+class ErroGoogle extends ErroAmigavel {
   temporario: boolean;
   constructor(m: string, temporario = false) { super(m); this.temporario = temporario; }
 }

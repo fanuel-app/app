@@ -4,7 +4,7 @@
 // Nos grupos com a tela Inscrições, as respostas da turma passam pela triagem e esperam lá (inscricoes/triagem.ts).
 import { temInscricoes } from '../../core/dados/base';
 import type { RepositorioDados } from '../../core/dados/repositorio';
-import type { LinhaImportacao, NovaInscricao, PessoaEntrada, PessoaParecida, PlanilhaConectada, RespostaInscricao } from '../../core/dados/tipos';
+import { ErroAmigavel, type LinhaImportacao, type NovaInscricao, type PessoaEntrada, type PessoaParecida, type PlanilhaConectada, type RespostaInscricao } from '../../core/dados/tipos';
 import type { Planilha } from '../../core/importacao/planilha';
 import { confirmarProntas, type RepoInscricoes } from '../inscricoes/carregar';
 import { reler, triar } from '../inscricoes/triagem';
@@ -57,7 +57,7 @@ async function sincronizarInscricoes(dados: RepoSync, c: PlanilhaConectada, plan
 export async function sincronizar(dados: RepoSync, c: PlanilhaConectada, ler: Leitor): Promise<ResultadoSync> {
   const { planilha } = await ler(c.googleId, c.gid);
   const faltando = Object.entries(c.mapeamento).filter(([k, v]) => v !== 'ignorar' && !planilha.cabecalhos.includes(k)).map(([k]) => k);
-  if (faltando.length) throw new Error(`As colunas da planilha mudaram. Não achei: ${faltando.join(', ')}. Desconecte e conecte de novo para conferir as colunas.`);
+  if (faltando.length) throw new ErroAmigavel(`As colunas da planilha mudaram. Não achei: ${faltando.join(', ')}. Desconecte e conecte de novo para conferir as colunas.`);
 
   const tratadas = await dados.respostasTratadas(c.id);
   const impressoes = await Promise.all(planilha.linhas.map((l) => impressaoDe(l, planilha.cabecalhos, c.mapeamento)));

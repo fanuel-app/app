@@ -34,6 +34,12 @@ export function Aviso({ tipo, titulo, children, acao, aoFechar }: { tipo: TipoAv
   );
 }
 
+/** Espera dos dados da tela. Se a busca falhou (`useBusca`), diz o que fazer. `oQue`: "as pessoas", "a ficha". */
+export function Carregando({ falhou, oQue }: { falhou: boolean; oQue: string }) {
+  if (falhou) return <Aviso tipo="erro" titulo={`Não consegui abrir ${oQue}`}>Recarregue a página.</Aviso>;
+  return <p className="carregando">Carregando…</p>;
+}
+
 export function EstadoVazio({ icone, titulo, children, acao }: { icone: NomeIcone; titulo: string; children?: ReactNode; acao?: ReactNode }) {
   return (
     <div className="fnl-vazio">

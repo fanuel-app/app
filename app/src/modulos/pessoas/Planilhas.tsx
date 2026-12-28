@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Aviso, Botao, EstadoVazio } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
+import { textoDoErro } from '../../core/erros';
 import { anosDeDestino } from '../../core/anos';
 import { temInscricoes } from '../../core/dados/base';
 import { NOME_PARTICIPANTE, doGrupo, type PlanilhaConectada, type RetiroInfo, type SlugGrupo, type TipoFormulario } from '../../core/dados/tipos';
@@ -19,7 +20,7 @@ import { formatarData, formatarTelefone } from './formato';
 import type { Diferenca } from './comparar';
 import { resolverPendentes, type Escolha, type Pendente } from './sincronizar';
 
-const msg = (e: unknown) => (e instanceof Error ? e.message : 'Não deu certo. Tente de novo.');
+const msg = (e: unknown) => textoDoErro(e, 'Não deu certo. Tente de novo.');
 
 /** Planilhas do Google conectadas: liga a chave, conecta pelo link, atualiza e confere as dúvidas. */
 export function Planilhas({ grupo }: { grupo: SlugGrupo }) {
