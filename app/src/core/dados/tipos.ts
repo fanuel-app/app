@@ -105,8 +105,26 @@ export interface ServoResumo {
 
 // ---------- Filtros por histórico ("caminho do servo") ----------
 export interface RetiroInfo {
-  id: string; chave: string; grupo: SlugGrupo; serie: string; nome: string; ano: number; data: string;
+  id: string; chave: string; grupo: SlugGrupo; serie: string; nome: string; ano: number; data: string; dataFim: string | null;
   participantes: number; servos: number; intercessores: number;
+}
+
+export type StatusInscricaoRetiro = 'inscrito' | 'confirmado' | 'lista_espera' | 'cancelado';
+/** Quem se inscreveu num retiro, ou é da turma e ainda não se inscreveu. */
+export interface PessoaNoRetiro {
+  id: string; nome: string; nomeBusca: string; idade: number | null; telefone: string | null;
+  responsaveis: ResponsavelEntrada[];
+  observacoes: string | null;
+  /** O que respondeu na inscrição deste retiro. */
+  respostas: RespostaInscricao[];
+  /** Tinha se inscrito e cancelou. */
+  cancelou: boolean;
+}
+export interface RetiroComInscritos {
+  id: string; grupo: SlugGrupo; ano: number; nome: string; data: string; dataFim: string | null;
+  inscritos: PessoaNoRetiro[];
+  /** Quem é da turma e não se inscreveu. Null nos grupos sem turma fixa. */
+  semInscricao: PessoaNoRetiro[] | null;
 }
 
 /** Grupos que têm retiros próprios. A Inter não tem retiro próprio: intercede nos retiros de todos. */
