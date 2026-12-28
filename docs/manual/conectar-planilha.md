@@ -1,7 +1,7 @@
 ---
 titulo: Como conectar uma planilha
 perfis: [coord_geral, coord_ministerio]
-telas: [/g/:grupo/pessoas/planilhas, /g/:grupo/retiros]
+telas: [/g/:grupo/pessoas/planilhas]
 video: "não tem"
 atualizado_em: 2026-12-18
 ---

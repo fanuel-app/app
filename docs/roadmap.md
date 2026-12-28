@@ -328,11 +328,14 @@ O histórico completo da pessoa, entre todos os grupos, fica visível só para a
 
 ### FASE C: Expansão
 - **C1: Retiros e eventos (todos os grupos)**: a aba "Retiros" já existe no protótipo **para todos os perfis** (lista do ano com data, participantes, servos e intercessão). O que vem a seguir entra nessa aba.
-  - inscrições importadas (já existe: importar ou conectar a planilha do retiro, com o modelo de formulário de retiro), vagas, lista de espera e pagamento simples;
+  - inscrições importadas (já existe: importar ou conectar a planilha do retiro, com o modelo de formulário de retiro), vagas e lista de espera;
+  - **feito (2026-12-28): página do retiro com Participantes** (inscritos, saúde e, na Crisma, quem falta se inscrever);
+  - **próximo passo: pagamento.** Fora do app por enquanto. A coordenação vê grande ganho em conferir os comprovantes anexados, se houver um jeito **sem custo** (a validar). Um comprovante não prova que o dinheiro caiu: isso só o extrato mostra;
   - equipe do retiro e participação da Inter;
   - check-in no celular.
   - **pedidos da coordenação da Crisma (2026-12-28), ainda sem desenho aprovado.** Tocar num retiro abre a página dele, com partes que mudam conforme o perfil:
-    - **equipe:** coordenação geral, coordenação da secretaria e Acolhida; servos convidados (de fora do grupo) separados por função; escalas de limpeza e de intercessão;
+    - **equipe:** coordenação geral, coordenação da secretaria e Acolhida; servos convidados (de fora do grupo) separados por função (cozinha, intercessão, pregação, limpeza e reforço em qualquer ministério); uma pessoa pode ter várias funções, ex.: catequista e pai de família (pede tabela nova); escalas de limpeza e de intercessão;
+    - **retiro de servos:** o primeiro do ano, vai ficar no Núcleo (depois);
     - **famílias:** separar os participantes em famílias;
     - **cronograma do retiro**, com um ou mais dias (o Goff tem um retiro de 4 dias por ano, que começa na quinta à noite);
     - **credenciamento:** exportar para uma planilha e trazer de volta a planilha preenchida;

@@ -17,6 +17,9 @@ A página **Ajuda** do app mostra estes artigos, nesta ordem e com estes título
 ### Cronograma
 - [Como usar o cronograma](usar-o-cronograma.md)
 
+### Retiros
+- [Como ver quem vai a um retiro](ver-um-retiro.md)
+
 ### Servos
 - [Como montar o ano novo (todos os grupos)](montar-o-ano.md)
 - [Como montar a equipe e os ministérios do ano](montar-a-equipe.md)
