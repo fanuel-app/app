@@ -216,9 +216,13 @@ button { font: inherit; }
 .ficha-foto { width: 80px; height: 100px; border-radius: var(--radius-md); }
 .ficha-topo { grid-template-columns: auto minmax(0, 1fr); }
 .ficha-topo__idade { margin: calc(-1 * var(--space-1)) 0 0; font: 500 18px/24px var(--font-ui); color: var(--ink-muted); }
+/* Sempre numa linha: papel comprido demais (vários ministérios) termina em “…”; inteiro, está na Caminhada. */
+.ficha-topo .fnl-ficha__corpo { grid-template-columns: minmax(0, 1fr); }
+.ficha-topo .fnl-grupo { display: block; max-width: 100%; line-height: 32px; overflow: hidden; text-overflow: ellipsis; }
 .ficha-topo__acoes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .ficha-topo__acoes .fnl-btn { flex: 1 1 auto; }
-@media (min-width: 900px) { .ficha-topo { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; } .ficha-topo__acoes { grid-column: auto; } .ficha-topo__acoes .fnl-btn { flex: none; } }
+/* Sem espaço ao lado do nome, os botões descem; o nome e a etiqueta não se espremem. */
+@media (min-width: 900px) { .ficha-topo { display: flex; flex-wrap: wrap; align-items: center; } .ficha-topo .fnl-ficha__corpo { flex: 1 1 320px; } .ficha-topo__acoes .fnl-btn { flex: none; } }
 /* Ficha: Caminhada no Fanuel em destaque; no PC, as outras partes numa coluna ao lado. */
 .ficha-colunas { display: grid; gap: var(--space-4); align-items: start; }
 @media (min-width: 1100px) { .ficha-colunas { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); } }
@@ -421,7 +425,9 @@ button { font: inherit; }
 .barras-g__trilho { grid-column: 1 / -1; height: 10px; }
 .barras-g__trilho span { display: block; height: 100%; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--serie); }
 .painel__nomes { margin: 0 0 var(--space-3); padding: 0; list-style: none; columns: 2 160px; font: 400 14px/20px var(--font-ui); }
-.painel__nomes a { display: block; padding: 6px 0; color: var(--fanuel-azul); }
+.painel__nomes a { display: block; padding: 6px 0; color: inherit; text-decoration: none; }
+/* Nome que abre a ficha: igual a um nome comum; a área de toque é maior que a letra. */
+.nome-pessoa { justify-self: start; max-width: 100%; margin-block: -10px; padding-block: 10px; color: inherit; text-decoration: none; }
 .fnl-kpi__contexto a { color: var(--fanuel-azul); font-weight: 600; }
 
 /* ---------- Carômetro ---------- */

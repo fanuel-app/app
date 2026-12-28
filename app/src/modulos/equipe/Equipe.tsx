@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useAvisoTemporario } from '../../design-system/avisoTemporario';
 import { Aviso, AvisoDesfazer, Botao, CartaoNumero, EstadoVazio } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { textoDoErro } from '../../core/erros';
 import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
+import { NomeDaPessoa } from '../../core/layout/NomeDaPessoa';
 import { podeEditarEquipe } from '../../core/permissoes/perfis';
 import { NOME_PAPEL, nomeDoGrupo, type EquipeDoGrupo, type LinhaEquipe, type PapelEquipe, type SlugGrupo } from '../../core/dados/tipos';
 import { plural } from '../../core/plural';
@@ -147,13 +147,10 @@ export function Equipe({ grupo }: { grupo: SlugGrupo }) {
                 <ul className="equipe__lista">
                   {s.membros.map((m) => (
                     <li key={m.id} className="equipe__linha">
-                      {pode ? (
-                        <label className="equipe__escolha">
-                          <input type="checkbox" checked={marcados.includes(m.id)} onChange={() => aoMarcar(m.id)} />
-                          <Pessoa m={m} />
-                        </label>
-                      ) : <div className="equipe__escolha"><Pessoa m={m} /></div>}
-                      <Link className="equipe__ficha" to={`/g/${grupo}/pessoas/${m.pessoaId}`} state={{ voltar: { para: `/g/${grupo}/equipe`, rotulo: 'Equipe' } }} aria-label={`Ver a ficha de ${m.nome}`}>Ficha</Link>
+                      <div className="equipe__escolha">
+                        {pode && <label className="equipe__marcar"><input type="checkbox" aria-label={`Escolher ${m.nome}`} checked={marcados.includes(m.id)} onChange={() => aoMarcar(m.id)} /></label>}
+                        <Pessoa grupo={grupo} m={m} />
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -167,10 +164,10 @@ export function Equipe({ grupo }: { grupo: SlugGrupo }) {
   );
 }
 
-function Pessoa({ m }: { m: { nome: string; idade: number | null; papel: PapelEquipe } }) {
+function Pessoa({ grupo, m }: { grupo: SlugGrupo; m: { pessoaId: string; nome: string; idade: number | null; papel: PapelEquipe } }) {
   return (
     <span className="equipe__pessoa">
-      <span className="fnl-chamada__nome">{m.nome}</span>
+      <NomeDaPessoa grupo={grupo} pessoaId={m.pessoaId} nome={m.nome} voltar={{ para: `/g/${grupo}/equipe`, rotulo: 'Equipe' }} />
       <span className="fnl-chamada__apoio">{m.idade != null ? `${m.idade} anos` : 'Idade não informada'}{m.papel !== 'servo' ? ` · ${NOME_PAPEL[m.papel]}` : ''}</span>
     </span>
   );

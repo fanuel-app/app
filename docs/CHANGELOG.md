@@ -10,6 +10,8 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 
 ### Para quem usa
 - Na ficha, a observação só aparece quando diz alguma coisa: respostas como "não", "não tem" ou "." do formulário ficam de fora.
+- **O nome abre a ficha:** em **Salinhas**, em **Equipe** e ao montar a equipe do ano, toque no nome da pessoa. O link **Ficha** saiu.
+- **Ficha:** a etiqueta do grupo e do papel ("Crisma 2026 · Crismando") fica sempre numa linha só.
 - **Convites:** quem já se inscreveu continua na lista, marcado como **Já se inscreveu**, mesmo que tenha se inscrito antes do convite.
 - **Tela Pessoas mais limpa:** **Nova pessoa** fica ao lado de **Buscar e filtrar**, e **Planilhas conectadas** e **Repetidas e irmãos** viraram links pequenos logo abaixo do título.
 - **Importar planilha agora fica em Dados:** quem edita fichas encontra o botão em **Dados**. No celular, **Dados** passa a aparecer em **Mais** também dentro dos grupos.
