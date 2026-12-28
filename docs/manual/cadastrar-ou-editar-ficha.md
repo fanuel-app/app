@@ -14,7 +14,7 @@ atualizado_em: 2026-12-28
 
 ## Passo a passo
 
-1. Abra **Pessoas** e toque em **Nova pessoa**. Para corrigir, abra a ficha e toque em **Editar ficha**.
+1. Abra **Participantes** e toque em **Nova pessoa**. Para corrigir, abra a ficha e toque em **Editar ficha**.
 
 ![O botão Nova pessoa, em destaque](img/cadastrar-ou-editar-ficha-1.jpg)
 

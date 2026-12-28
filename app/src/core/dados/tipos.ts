@@ -22,8 +22,6 @@ const MODULOS_DO_GRUPO: Record<SlugGrupo, ('chamada' | 'pessoas' | 'equipe')[]> 
   acorda: ['equipe'],
 };
 export const temChamada = (g: SlugGrupo) => MODULOS_DO_GRUPO[g].includes('chamada');
-/** Aba Retiros: em todos os grupos com retiro e na Inter (que intercede em todos). O Acorda tem ações, não retiros. */
-export const temRetiros = (g: SlugGrupo) => g !== 'acorda';
 /** Só a aba Servos: sem Início, Cronograma, Participantes nem Retiros. */
 export const soServos = (g: SlugGrupo) => !MODULOS_DO_GRUPO[g].includes('pessoas');
 
@@ -188,14 +186,18 @@ export interface PessoaEntrada {
   consentimentoImagem?: boolean | null;
 }
 
-/** "turma" = crismando (Crisma) ou participante (outros grupos); "equipe" = servo; "retiro" = foi a um retiro do grupo. */
-export type Vinculo = 'turma' | 'equipe' | 'retiro';
+/** "turma" = crismando (Crisma) ou inscrito no grupo (outros); "equipe" = servo; "retiro" = participou de um retiro do grupo; "celula" = participa de uma célula do grupo (fora da Crisma). */
+export type Vinculo = 'turma' | 'equipe' | 'retiro' | 'celula';
+/** Participante do grupo no ano: onde a turma é matrícula (Crisma), só ela; nos outros grupos, também quem foi a retiro ou está em célula. */
+export const ehParticipante = (p: { vinculos: Vinculo[] }, grupo: SlugGrupo) =>
+  p.vinculos.includes('turma') || (TURMA_DO_GRUPO[grupo] === 'participantes' && (p.vinculos.includes('retiro') || p.vinculos.includes('celula')));
 
 /** Uma linha da lista de Pessoas de um grupo num ano. */
 export interface PessoaLista {
   id: string;
   nome: string;
   nomeBusca: string;
+  apelido: string | null;
   idade: number | null;
   telefone: string | null;
   vinculos: Vinculo[];
@@ -203,7 +205,6 @@ export interface PessoaLista {
   situacao: 'ativo' | 'saiu' | 'crismado' | null;
   saida: { data: string | null; motivo: string | null } | null;
   ministerios: string[];
-  casa: { nome: string; cor: string; subdivisao: string | null } | null;
   /** Ano escolar respondido na inscrição deste grupo e ano. */
   anoEscolar: string | null;
 }
@@ -221,7 +222,6 @@ export interface PessoaCarometro {
   fotoAjuste: FotoAjuste | null;
   vinculos: Vinculo[];
   situacao: PessoaLista['situacao'];
-  casa: { nome: string; cor: string } | null;
   salinha: string | null;
   celula: string | null;
   /** Ministérios em que serve no ano (inclusive a coordenação). */
@@ -553,7 +553,7 @@ export interface LinhaEquipe { id: string; ministerioId: string | null; papel: P
 /** Quem serviu no ano anterior e pode vir para a equipe deste ano. */
 export interface CandidatoEquipe { pessoaId: string; nome: string; linhas: { ministerioId: string | null; papel: PapelEquipe }[]; recomendacao: Recomendacao | null }
 export interface PessoaParaEquipe { id: string; nome: string; idade: number | null }
-/** Onde a pessoa serviu no ano anterior (um item por grupo; o ministério fica na aba Equipe do grupo). */
+/** Onde a pessoa serviu no ano anterior (um item por grupo; o ministério fica na aba Servos do grupo). */
 export interface ServicoAnterior { grupo: SlugGrupo; papel: PapelEquipe; recomendacao: Recomendacao | null }
 /** Uma pessoa na tela de montar o ano: o que fez no ano anterior e onde já está no ano que está sendo montado. */
 export interface PessoaMontagem {

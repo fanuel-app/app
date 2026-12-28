@@ -42,7 +42,7 @@ export function FichaPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoaId: s
   if (falhou || ficha === undefined) return <Carregando falhou={falhou} oQue="a ficha" />;
   if (ficha === null) {
     return (
-      <EstadoVazio icone="pessoas" titulo="Ficha não encontrada" acao={<Link to=".." relative="path" className="fnl-btn fnl-btn--secundario">Voltar para Pessoas</Link>}>
+      <EstadoVazio icone="pessoas" titulo="Ficha não encontrada" acao={<Link to=".." relative="path" className="fnl-btn fnl-btn--secundario">Voltar para Participantes</Link>}>
         Ela pode ter sido apagada.
       </EstadoVazio>
     );
@@ -72,7 +72,7 @@ export function FichaPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoaId: s
     <div className="tela">
       {voltar
         ? <Link to={voltar.para} className="voltar"><Icone nome="voltar" />{voltar.rotulo}</Link>
-        : <Link to=".." relative="path" className="voltar"><Icone nome="voltar" />Pessoas</Link>}
+        : <Link to=".." relative="path" className="voltar"><Icone nome="voltar" />Participantes</Link>}
 
       <section className="fnl-ficha ficha-topo" style={{ ['--grupo' as string]: `var(--grupo-${grupo})` }}>
         <FotoDrive key={ficha.fotoDriveId} driveId={ficha.fotoDriveId} ajuste={ficha.fotoAjuste} className="ficha-foto" reserva={<div className="fnl-ficha__inicial" aria-hidden="true">{iniciais}</div>} />

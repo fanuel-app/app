@@ -1,67 +1,81 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAvisoTemporario } from '../../design-system/avisoTemporario';
-import { Aviso, AvisoDesfazer, Botao, Carregando, EstadoVazio, Filtros, Seletor, CampoBusca } from '../../design-system/componentes';
+import { Aviso, AvisoDesfazer, Botao, Carregando, ChaveVista, EstadoVazio, Filtros, MaisOpcoes, Seletor, CampoBusca } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { useBusca } from '../../core/useBusca';
 import { baixarArquivo } from '../../core/arquivos';
 import { hojeIso } from '../../core/datas';
 import { gerarCsv } from '../../core/importacao/planilha';
-import { buscaCombina } from '../../core/importacao/texto';
-import { NOME_PARTICIPANTE, doGrupo, type PessoaLista, type SlugGrupo } from '../../core/dados/tipos';
-import { podeEditarPessoas, podeVerContatos } from '../../core/permissoes/perfis';
-import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
-import type { ListaEscolhida } from '../carometro/regras';
+import { buscaCombina, normalizar } from '../../core/importacao/texto';
+import { NOME_PARTICIPANTE, doGrupo, ehParticipante, type PessoaLista, type SlugGrupo } from '../../core/dados/tipos';
+import { podeEditarPessoas, podeVerContatos, podeVerEquipe } from '../../core/permissoes/perfis';
+import { GradeFotos, OpcoesDeFoto } from '../carometro/GradeFotos';
+import { nomeRecorte, NOME_SEPARACAO, secoes, separacoesPossiveis, type Separacao } from '../carometro/regras';
+import { useFotos } from '../carometro/useFotos';
 import { semelhantes } from './semelhantes';
 import { formatarData, formatarTelefone, formatarIdade } from './formato';
 
-interface Filtros { busca: string; vinculo: 'todos' | 'turma' | 'equipe' | 'retiro'; situacao: 'atuais' | 'sairam' | 'todas'; casa: string; anoEscolar: string }
-const INICIAL: Filtros = { busca: '', vinculo: 'todos', situacao: 'atuais', casa: 'todas', anoEscolar: 'todos' };
+interface Filtros { busca: string; situacao: 'atuais' | 'sairam' | 'todas'; anoEscolar: string }
+const INICIAL: Filtros = { busca: '', situacao: 'atuais', anoEscolar: 'todos' };
 interface Visao { nome: string; filtros: Omit<Filtros, 'busca'> }
 
 const POR_PAGINA = 100;
 const chaveVisoes = (g: SlugGrupo) => `fanuel.visoesPessoas.${g}`;
 function lerVisoes(g: SlugGrupo): Visao[] {
-  try { return JSON.parse(localStorage.getItem(chaveVisoes(g)) ?? '[]') as Visao[]; } catch { return []; }
+  try {
+    const salvas = JSON.parse(localStorage.getItem(chaveVisoes(g)) ?? '[]') as { nome: string; filtros: Partial<Visao['filtros']> & { vinculo?: string } }[];
+    // Visões antigas podiam guardar a casa e quem aparecia (equipe, retiros), que não são mais filtro.
+    return salvas.filter((v) => v.filtros.vinculo !== 'equipe' && v.filtros.vinculo !== 'retiro')
+      .map(({ nome, filtros: { situacao = INICIAL.situacao, anoEscolar = INICIAL.anoEscolar } }) => ({ nome, filtros: { situacao, anoEscolar } }))
+      .filter((v) => v.filtros.situacao !== INICIAL.situacao || v.filtros.anoEscolar !== INICIAL.anoEscolar);
+  } catch { return []; }
 }
 function gravarVisoes(g: SlugGrupo, v: Visao[]) {
   try { localStorage.setItem(chaveVisoes(g), JSON.stringify(v)); } catch { /* sem armazenamento: vale só nesta visita */ }
 }
 
-const nomeCasa = (c: NonNullable<PessoaLista['casa']>) => `${c.nome}${c.subdivisao ? ` · ${c.subdivisao === 'claro' ? 'Claro' : 'Escuro'}` : ''}`;
-
 function passa(p: PessoaLista, f: Filtros): boolean {
-  if (f.vinculo !== 'todos' && !p.vinculos.includes(f.vinculo)) return false;
   if (f.situacao === 'atuais' && p.situacao === 'saiu') return false;
   if (f.situacao === 'sairam' && p.situacao !== 'saiu') return false;
-  if (f.casa !== 'todas' && (!p.casa || nomeCasa(p.casa) !== f.casa)) return false;
   if (f.anoEscolar !== 'todos' && p.anoEscolar !== f.anoEscolar) return false;
-  return buscaCombina(f.busca, p.nomeBusca);
+  return buscaCombina(f.busca, `${p.nomeBusca} ${normalizar(p.apelido ?? '')}`.trim());
 }
 
-/** Pessoas do grupo no ano: turma, equipe e quem está nos retiros. Busca tolerante, filtros e visões salvas. */
+/**
+ * Tela Participantes: só quem participa do grupo no ano (`ehParticipante`), em lista ou em fotos (o carômetro do grupo).
+ * A busca e os filtros valem para os dois jeitos de ver. Quem serve fica em Servos.
+ */
 export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
   const { dados, versao, ano, perfil, atualizarEstado } = useApp();
   const navegar = useNavigate();
   const local = useLocation();
   const [pessoas, setPessoas] = useState<PessoaLista[] | null>(null);
   const [f, setF] = useState<Filtros>(INICIAL);
+  const v = useFotos(grupo);
+  const { fotos } = v;
   const [mostrar, setMostrar] = useState(POR_PAGINA);
   const [visoes, setVisoes] = useState<Visao[]>(() => lerVisoes(grupo));
   const [nomeVisao, setNomeVisao] = useState<string | null>(null);
   const [apagada, setApagada] = useAvisoTemporario((local.state as { apagada?: { id: string; nome: string } } | null)?.apagada);
 
   const { falhou, buscar } = useBusca();
-  useEffect(() => { setPessoas(null); return buscar(dados.pessoasDoGrupo(grupo, ano), setPessoas); }, [buscar, dados, versao, grupo, ano]);
+  useEffect(() => { setPessoas(null); return buscar(dados.pessoasDoGrupo(grupo, ano), (l) => setPessoas(l.filter((p) => ehParticipante(p, grupo)))); }, [buscar, dados, versao, grupo, ano]);
   useEffect(() => { setMostrar(POR_PAGINA); }, [f]);
 
-  const casas = useMemo(() => [...new Set((pessoas ?? []).flatMap((p) => (p.casa ? [nomeCasa(p.casa)] : [])))].sort(), [pessoas]);
   const anosEscolares = useMemo(() => [...new Set((pessoas ?? []).flatMap((p) => (p.anoEscolar ? [p.anoEscolar] : [])))]
     .sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true })), [pessoas]);
   const filtradas = useMemo(() => (pessoas ?? []).filter((p) => passa(p, f)), [pessoas, f]);
   // Total sem a busca: "3 pessoas de 684" compara com o que os filtros mostram, não com todo mundo.
   const semBusca = useMemo(() => (pessoas ?? []).filter((p) => passa(p, { ...f, busca: '' })).length, [pessoas, f]);
+
+  // Fotos: as mesmas pessoas da lista, com o que o carômetro precisa.
+  const cartoes = useMemo(() => { const ids = new Set(filtradas.map((p) => p.id)); return (v.pessoas ?? []).filter((p) => ids.has(p.id)); }, [v.pessoas, filtradas]);
+  const [separar, setSeparar] = useState<Separacao | null>(null);
+  const possiveis = useMemo(() => separacoesPossiveis(cartoes), [cartoes]);
+  const por = separar && possiveis.includes(separar) ? separar : possiveis[0];
+  const lista = useMemo(() => secoes(cartoes, por), [cartoes, por]);
 
   const podeConferir = !!perfil && podeEditarPessoas(perfil, grupo);
   const [repetidas, setRepetidas] = useState(0);
@@ -76,9 +90,13 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
   const editar = podeEditarPessoas(perfil, grupo);
   const contatos = podeVerContatos(perfil);
   const turma = NOME_PARTICIPANTE[grupo];
-  const set = <K extends keyof Filtros>(k: K, v: Filtros[K]) => setF((x) => ({ ...x, [k]: v }));
-  const ativos = (['vinculo', 'situacao', 'casa', 'anoEscolar'] as const).filter((k) => f[k] !== INICIAL[k]).length;
+  const set = <K extends keyof Filtros>(k: K, valor: Filtros[K]) => setF((x) => ({ ...x, [k]: valor }));
+  const ativos = (['situacao', 'anoEscolar'] as const).filter((k) => f[k] !== INICIAL[k]).length;
   const mudou = JSON.stringify(f) !== JSON.stringify(INICIAL);
+
+  const comFoto = cartoes.filter((p) => p.fotoDriveId).length;
+  const modoAjuste = fotos && v.ajustando && editar && comFoto > 0;
+  const recorte = [turma.varios, f.situacao === 'sairam' && 'só quem saiu', f.anoEscolar !== 'todos' && f.anoEscolar, nomeRecorte(por)].filter(Boolean).join(' · ');
 
   const fecharApagada = () => { setApagada(null); navegar('.', { replace: true, state: null }); };
 
@@ -93,35 +111,29 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
     if (!nome) return;
     const { busca: _busca, ...filtros } = f;
     void _busca;
-    const nova = [...visoes.filter((v) => v.nome !== nome), { nome, filtros }];
+    const nova = [...visoes.filter((x) => x.nome !== nome), { nome, filtros }];
     setVisoes(nova); gravarVisoes(grupo, nova); setNomeVisao(null);
   };
   const apagarVisao = (nome: string) => {
-    const nova = visoes.filter((v) => v.nome !== nome);
+    const nova = visoes.filter((x) => x.nome !== nome);
     setVisoes(nova); gravarVisoes(grupo, nova);
   };
 
   const baixar = () => {
-    const cab = ['Nome', 'Idade', 'Ano escolar', 'Situação', 'Saiu em', ...(contatos ? ['Motivo da saída'] : []), 'Equipe', 'Casa', ...(contatos ? ['Celular'] : [])];
+    const cab = ['Nome', 'Idade', 'Ano escolar', 'Situação', 'Saiu em', ...(contatos ? ['Motivo da saída'] : []), ...(contatos ? ['Celular'] : [])];
     const linhas = filtradas.map((p) => [
-      p.nome, p.idade, p.anoEscolar, p.situacao === 'saiu' ? 'Saiu' : p.situacao === 'crismado' ? 'Crismou' : p.vinculos.includes('turma') ? turma.um : '', formatarData(p.saida?.data), ...(contatos ? [p.saida?.motivo] : []),
-      p.ministerios.join(', ') || (p.vinculos.includes('equipe') ? 'Equipe' : ''), p.casa ? nomeCasa(p.casa) : '', ...(contatos ? [formatarTelefone(p.telefone)] : []),
+      p.nome, p.idade, p.anoEscolar, p.situacao === 'saiu' ? 'Saiu' : p.situacao === 'crismado' ? 'Crismou' : turma.um, formatarData(p.saida?.data), ...(contatos ? [p.saida?.motivo] : []),
+      ...(contatos ? [formatarTelefone(p.telefone)] : []),
     ]);
-    baixarArquivo(`pessoas-${grupo}-${ano}-${hojeIso()}.csv`, gerarCsv(cab, linhas), 'text/csv;charset=utf-8');
+    baixarArquivo(`participantes-${grupo}-${ano}-${hojeIso()}.csv`, gerarCsv(cab, linhas), 'text/csv;charset=utf-8');
   };
 
   return (
-    <div className="tela">
-      <CabecalhoPagina titulo="Pessoas">
-        {turma.varios}, equipe e quem foi aos retiros {doGrupo(grupo)} em {ano}. Toque num nome para ver a ficha.
-      </CabecalhoPagina>
-
-      {editar && (
-        <div className="linha-botoes">
-          <Link to="planilhas" className="voltar"><Icone nome="trocar" />Planilhas conectadas</Link>
-          <Link to="conferir" className="voltar"><Icone nome="pessoas" />Repetidas e irmãos</Link>
-        </div>
-      )}
+    <div className={fotos ? 'tela carometro' : 'tela'}>
+      <div className="pessoas-topo">
+        <h1 className="titulo-1" style={{ margin: 0 }}>Participantes</h1>
+        {editar && <Link to="nova" className="fnl-btn fnl-btn--principal"><Icone nome="mais" />Nova pessoa</Link>}
+      </div>
 
       {apagada && (
         <AvisoDesfazer feito={apagada} mudar={(x) => (x ? setApagada(x) : fecharApagada())} titulo={`A ficha de ${apagada.nome} foi apagada`} desfazer={desfazerApagar}>
@@ -153,22 +165,18 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
         </div>
       )}
 
-      <Filtros acao={editar && <Link to="nova" className="fnl-btn fnl-btn--principal"><Icone nome="mais" />Nova pessoa</Link>}
-        resumo={[f.busca.trim() && `busca “${f.busca.trim()}”`, f.vinculo !== INICIAL.vinculo && { todos: '', turma: turma.varios, equipe: 'Equipe (servos)', retiro: 'Em retiros do ano' }[f.vinculo], f.situacao !== INICIAL.situacao && (f.situacao === 'sairam' ? 'Só quem saiu' : 'Todas as situações'), f.anoEscolar !== INICIAL.anoEscolar && f.anoEscolar, f.casa !== INICIAL.casa && f.casa]}
+      <Filtros acao={<ChaveVista rotulo="Jeito de ver" opcoes={[['lista', 'Lista'], ['fotos', 'Fotos']]} valor={fotos ? 'fotos' : 'lista'} aoMudar={v.verComo} />}
+        resumo={[f.busca.trim() && `busca “${f.busca.trim()}”`, f.situacao !== INICIAL.situacao && (f.situacao === 'sairam' ? 'Só quem saiu' : 'Todas as situações'), f.anoEscolar !== INICIAL.anoEscolar && f.anoEscolar]}
         aoLimpar={mudou ? () => setF(INICIAL) : undefined}>
         <CampoBusca id="busca-pessoa" valor={f.busca} aoMudar={(v) => set('busca', v)} exemplo="Ex.: Ana Souza"
           ajuda="Pode digitar só o começo ou com erro: “gabriella” acha “Gabriela”." />
-          <Seletor id="f-vinculo" rotulo="Quem" valor={f.vinculo} aoMudar={(v) => set('vinculo', v as Filtros['vinculo'])}
-            opcoes={[['todos', 'Todo mundo'], ['turma', turma.varios], ['equipe', 'Equipe (servos)'], ['retiro', 'Em retiros do ano']]} />
-          <Seletor id="f-situacao" rotulo="Situação" valor={f.situacao} aoMudar={(v) => set('situacao', v as Filtros['situacao'])}
-            opcoes={[['atuais', 'Sem quem saiu'], ['sairam', 'Só quem saiu'], ['todas', 'Todas']]} />
+          {pessoas?.some((p) => p.situacao === 'saiu') && <Seletor id="f-situacao" rotulo="Situação" valor={f.situacao} aoMudar={(v) => set('situacao', v as Filtros['situacao'])}
+            opcoes={[['atuais', 'Sem quem saiu'], ['sairam', 'Só quem saiu'], ['todas', 'Todas']]} />}
           {anosEscolares.length > 0 && (
             <Seletor id="f-ano-escolar" rotulo="Ano escolar" valor={f.anoEscolar} aoMudar={(v) => set('anoEscolar', v)}
               opcoes={[['todos', 'Todos os anos escolares'], ...anosEscolares.map((a) => [a, a] as [string, string])]} />
           )}
-          {casas.length > 0 && (
-            <Seletor id="f-casa" rotulo="Casa" valor={f.casa} aoMudar={(v) => set('casa', v)} opcoes={[['todas', 'Todas as casas'], ...casas.map((c) => [c, c] as [string, string])]} />
-          )}
+          {fotos && <Seletor id="f-separar" rotulo="Separar fotos por" valor={por} aoMudar={(v) => setSeparar(v as Separacao)} opcoes={possiveis.map((x) => [x, NOME_SEPARACAO[x]])} />}
         <div className="linha-botoes">
           {ativos > 0 && nomeVisao === null && <button type="button" className="fnl-btn fnl-btn--discreto" onClick={() => setNomeVisao('')}>Salvar esta visão</button>}
         </div>
@@ -176,7 +184,7 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
           <form className="visoes__salvar" onSubmit={(e) => { e.preventDefault(); salvarVisao(); }}>
             <label className="fnl-campo" htmlFor="nome-visao">
               <span className="fnl-campo__rotulo">Nome da visão</span>
-              <input id="nome-visao" className="fnl-campo__entrada" value={nomeVisao} onChange={(e) => setNomeVisao(e.target.value)} placeholder="Ex.: Casa Cruz sem quem saiu" autoFocus />
+              <input id="nome-visao" className="fnl-campo__entrada" value={nomeVisao} onChange={(e) => setNomeVisao(e.target.value)} placeholder="Ex.: Crismandos do 1º ano" autoFocus />
               <span className="fnl-campo__ajuda">Fica salva só neste aparelho.</span>
             </label>
             <div className="linha-botoes">
@@ -197,16 +205,27 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
       ) : (
         <>
           <div className="pessoas-contagem">
-            <p className="apoio" role="status"><strong>{filtradas.length}</strong> {filtradas.length === 1 ? 'pessoa' : 'pessoas'}{f.busca.trim() ? ` de ${semBusca}` : ''}</p>
-            {filtradas.length > 0 && <Botao variante="discreto" icone="equipe" className="pessoas-baixar"
-              onClick={() => navegar(`/g/${grupo}/carometro`, { state: { ids: filtradas.map((p) => p.id), origem: 'Pessoas', por: f.vinculo === 'equipe' ? 'ministerio' : undefined } satisfies ListaEscolhida })}>Ver no carômetro</Botao>}
-            {filtradas.length > 0 && <Botao variante="discreto" icone="baixar" onClick={baixar}>Baixar planilha</Botao>}
+            <p className="apoio" role="status"><strong>{filtradas.length}</strong> {filtradas.length === 1 ? 'pessoa' : 'pessoas'}{f.busca.trim() ? ` de ${semBusca}` : ''}{fotos && filtradas.length > 0 && `, ${nomeRecorte(por)}`}</p>
+            {modoAjuste ? <Botao variante="secundario" onClick={() => v.setAjustando(false)}>Terminar ajustes</Botao> : (editar || filtradas.length > 0) && (
+              <MaisOpcoes>
+                {fotos && filtradas.length > 0 && <OpcoesDeFoto v={v} podeAjustar={editar && comFoto > 0} />}
+                {filtradas.length > 0 && <button type="button" onClick={baixar}><Icone nome="baixar" />Baixar planilha</button>}
+                {editar && <Link to="planilhas"><Icone nome="trocar" />Planilhas conectadas</Link>}
+                {editar && <Link to="conferir"><Icone nome="pessoas" />Repetidas e irmãos</Link>}
+              </MaisOpcoes>
+            )}
           </div>
+          {v.preparando && <p className="apoio nao-imprimir" role="status">Preparando as fotos…</p>}
           {filtradas.length === 0 ? (
             <EstadoVazio icone="busca" titulo="Ninguém encontrado" acao={<Botao variante="secundario" onClick={() => setF(INICIAL)}>Limpar busca e filtros</Botao>}>
-              Confira o nome ou tire algum filtro.
+              Confira o nome ou tire algum filtro.{podeVerEquipe(perfil, grupo) && <> Quem serve fica em <Link to={`/g/${grupo}/equipe`}>Servos</Link>.</>}
             </EstadoVazio>
-          ) : (
+          ) : fotos ? (v.pessoas ? (
+            <>
+              <p className="apoio nao-imprimir">{comFoto} com foto. Quem não tem acesso à pasta de fotos no Drive vê só a inicial.</p>
+              <GradeFotos grupo={grupo} ano={ano} lista={lista} recorte={recorte} ajustando={modoAjuste} />
+            </>
+          ) : <Carregando falhou={v.falhou} oQue="as fotos" />) : (
             <ul className="lista-servos lista-pessoas" aria-label={`${filtradas.length} pessoas`}>
               {filtradas.slice(0, mostrar).map((p) => (
                 <li key={p.id}>
@@ -214,8 +233,7 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
                     <span className="lista-servos__pessoa">
                       <span className="fnl-chamada__nome">{p.nome}</span>
                       <span className="fnl-chamada__apoio">
-                        {descricao(p, turma.um, contatos)}
-                        {p.casa && <span className="lista-pessoas__casa">{' · '}<span className="fnl-casa__cor" style={{ background: `var(--${p.casa.cor})` }} aria-hidden="true" />{nomeCasa(p.casa)}</span>}
+                        {descricao(p, contatos)}
                       </span>
                     </span>
                     <Icone nome="seta" className="lista-servos__seta" />
@@ -224,7 +242,7 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
               ))}
             </ul>
           )}
-          {filtradas.length > mostrar && (
+          {!fotos && filtradas.length > mostrar && (
             <Botao variante="secundario" onClick={() => setMostrar((m) => m + POR_PAGINA)}>Mostrar mais ({filtradas.length - mostrar})</Botao>
           )}
         </>
@@ -234,15 +252,15 @@ export function Pessoas({ grupo }: { grupo: SlugGrupo }) {
 }
 
 /** O motivo da saída pode ser pessoal: só para quem vê contatos. */
-function descricao(p: PessoaLista, umDaTurma: string, verMotivo: boolean): string {
+function descricao(p: PessoaLista, verMotivo: boolean): string {
   const partes: string[] = [];
   if (p.idade != null) partes.push(formatarIdade(p.idade));
   if (p.anoEscolar) partes.push(p.anoEscolar);
   if (p.situacao === 'saiu') partes.push(`Saiu${p.saida?.data ? ` em ${formatarData(p.saida.data)}` : ''}${verMotivo && p.saida?.motivo ? ` (${p.saida.motivo})` : ''}`);
   else if (p.situacao === 'crismado') partes.push('Crismou');
-  else if (p.vinculos.includes('turma')) partes.push(umDaTurma);
-  if (p.vinculos.includes('equipe')) partes.push(p.ministerios.length ? `Servo · ${p.ministerios.join(', ')}` : 'Equipe');
-  else if (!p.vinculos.includes('turma') && p.vinculos.includes('retiro')) partes.push('Retiro');
+  if (p.vinculos.includes('equipe')) partes.push(p.ministerios.length ? `Servo · ${p.ministerios.join(', ')}` : 'Servo');
+  if (p.vinculos.includes('retiro') && !p.vinculos.includes('turma')) partes.push('Retiro');
+  if (p.vinculos.includes('celula')) partes.push('Célula');
   return partes.join(' · ');
 }
 

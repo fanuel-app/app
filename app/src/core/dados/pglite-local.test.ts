@@ -1,3 +1,4 @@
+import { ehParticipante } from './tipos';
 import { describe, expect, it } from 'vitest';
 import { RepositorioPGliteLocal } from './pglite-local';
 import { cpfFicticio, gerarDatasetFicticio } from './seed-ficticio';
@@ -77,7 +78,6 @@ describe('pessoas e importação (P1)', () => {
     expect(lista.filter((p) => p.vinculos.includes('turma'))).toHaveLength(653);
     expect(lista.filter((p) => p.situacao === 'saiu')).toHaveLength(109);
     expect(lista.some((p) => p.vinculos.includes('equipe') && p.ministerios.length > 0)).toBe(true);
-    expect(lista.some((p) => p.casa)).toBe(true);
 
     // Ficha com responsáveis, histórico e presença
     const crismando = lista.find((p) => p.situacao === 'ativo')!;
@@ -95,6 +95,11 @@ describe('pessoas e importação (P1)', () => {
     expect(f2.apelido).toBe('Teste');
     expect(f2.cpf).toBeNull();
     expect(f2.responsaveis.map((r) => r.nome)).toEqual(['Responsável Fictício']);
+    // Servo novo: entra na equipe, sem ministério, e não vira participante
+    const servo = await repo.criarPessoa({ nome: 'Servo Teste Fictício' }, 'perse', 2026, 'servo');
+    const doServo = (await repo.pessoasDoGrupo('perse', 2026)).find((p) => p.id === servo)!;
+    expect([doServo.vinculos, ehParticipante(doServo, 'perse')]).toEqual([['equipe'], false]);
+    await repo.apagarPessoa(servo);
     await repo.apagarPessoa(id);
     expect(await repo.ficha(id, 2026, 'perse')).toBeNull();
     await repo.restaurarPessoa(id);

@@ -25,11 +25,16 @@ describe('perfis', () => {
     expect(podeVerContatos({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'secretaria' })).toBe(true);
     expect(podeVerContatos({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'celulas' })).toBe(false);
   });
-  it('equipe: o Núcleo vê, a secretaria não; só a coordenação do próprio grupo (e a do Fanuel) altera', () => {
+  it('servos: o Núcleo e a Acolhida do grupo veem, a secretaria não; só a coordenação do próprio grupo (e a do Fanuel) altera', () => {
     const secretaria = { tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'secretaria' } as const;
     const crisma = { tipo: 'coord_geral', grupo: 'crisma' } as const;
-    expect(podeVerEquipe(secretaria)).toBe(false);
-    expect(podeVerEquipe(crisma)).toBe(true);
+    const acolhida = { tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'acolhida' } as const;
+    expect(podeVerEquipe(secretaria, 'crisma')).toBe(false);
+    expect(podeVerEquipe(crisma, 'crisma')).toBe(true);
+    expect([podeVerEquipe(acolhida, 'crisma'), podeVerEquipe(acolhida, 'perse'), podeEditarEquipe(acolhida, 'crisma')]).toEqual([true, false, false]);
+    // Inter e Acorda: Servos só para a coordenação
+    expect(podeVerEquipe({ ...acolhida, grupo: 'inter' }, 'inter')).toBe(false);
+    expect(podeVerEquipe(crisma, 'inter')).toBe(true);
     expect(podeEditarEquipe(secretaria, 'crisma')).toBe(false);
     expect(podeEditarEquipe(crisma, 'crisma')).toBe(true);
     expect(podeEditarEquipe(crisma, 'perse')).toBe(false);

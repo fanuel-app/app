@@ -140,7 +140,7 @@ function ImportarPlanilha() {
   return (
     <section className="cartao">
       <h2 className="titulo-3" style={{ margin: 0 }}>Importar planilha</h2>
-      <p className="apoio">Traga para a lista de Pessoas {doGrupo(grupo.slug)} as respostas de um formulário.</p>
+      <p className="apoio">Traga para a lista de participantes {doGrupo(grupo.slug)} as respostas de um formulário.</p>
       {grupos.length > 1 && (
         <Seletor id="grupo-importar" rotulo="Grupo" valor={grupo.slug} aoMudar={(v) => setEscolhido(v as SlugGrupo)}
           opcoes={grupos.map((g) => [g.slug, g.nome])} />

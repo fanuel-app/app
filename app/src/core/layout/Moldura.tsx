@@ -4,14 +4,14 @@ import { useRegisterSW } from 'virtual:pwa-register/react';
 import { Aviso, Botao, CabecalhoGrupo, SeletorAno, TopoApp } from '../../design-system/componentes';
 import { Icone, type NomeIcone } from '../../design-system/icones';
 import { useApp } from '../contexto';
-import { nomeDoGrupo, temRetiros, type SlugGrupo } from '../dados/tipos';
+import { nomeDoGrupo, soServos, type SlugGrupo } from '../dados/tipos';
 import { ARTIGOS } from '../../modulos/ajuda/artigos';
 import { artigoDaTela } from '../../modulos/ajuda/manual';
-import { ehNucleo, papelNoGrupo, podeFazerChamada, podeFazerOrcamento, podeMontarSalinhas, podeVerEquipe, podeVerPresenca, podeVerInscricoes, podeVerFinanceiro, rotuloPerfil, type Perfil } from '../permissoes/perfis';
+import { ehNucleo, papelNoGrupo, podeFazerChamada, podeFazerOrcamento, podeMontarSalinhas, podeVerEquipe, podeVerInscricoes, podeVerFinanceiro, rotuloPerfil, type Perfil } from '../permissoes/perfis';
 
 interface ItemMenu { para: string; rotulo: string; icone: NomeIcone }
 
-/** Início do grupo e do Núcleo só ficam marcados na própria página; os outros itens também nas subpáginas (ex.: a ficha em Pessoas). */
+/** Início do grupo e do Núcleo só ficam marcados na própria página; os outros itens também nas subpáginas (ex.: a ficha em Participantes). */
 const exato = (para: string) => /^\/g\/[a-z]+$/.test(para) || para === '/nucleo';
 
 function itensDoMenu(grupo: SlugGrupo | null, perfil: Perfil | null): ItemMenu[] {
@@ -19,9 +19,9 @@ function itensDoMenu(grupo: SlugGrupo | null, perfil: Perfil | null): ItemMenu[]
   if (!grupo) {
     // Páginas do Núcleo. Quem coordena um grupo tem um atalho de volta para ele.
     const itens: ItemMenu[] = [];
+    if (nucleo) itens.push({ para: '/nucleo', rotulo: 'Núcleo', icone: 'fnl' });
     if (perfil && perfil.tipo !== 'coord_geral_fanuel') itens.push({ para: `/g/${perfil.grupo}`, rotulo: nomeDoGrupo(perfil.grupo), icone: 'voltar' });
     if (nucleo) {
-      itens.push({ para: '/nucleo', rotulo: 'Núcleo', icone: 'fnl' });
       itens.push({ para: '/nucleo/servos', rotulo: 'Servos', icone: 'cruz' });
       itens.push({ para: '/nucleo/filtros', rotulo: 'Filtros', icone: 'listaLupa' });
     }
@@ -29,24 +29,25 @@ function itensDoMenu(grupo: SlugGrupo | null, perfil: Perfil | null): ItemMenu[]
     itens.push({ para: '/ajuda', rotulo: 'Ajuda', icone: 'ajuda' });
     return itens;
   }
-  const itens: ItemMenu[] = [
+  // Para as coordenações gerais, o Núcleo vem antes de tudo.
+  const itens: ItemMenu[] = nucleo ? [{ para: '/nucleo', rotulo: 'Núcleo', icone: 'fnl' }] : [];
+  const servos: ItemMenu[] = perfil && podeVerEquipe(perfil, grupo) ? [{ para: `/g/${grupo}/equipe`, rotulo: 'Servos', icone: 'cruz' }] : [];
+  if (soServos(grupo)) return [...itens, ...servos];
+  itens.push(
     { para: `/g/${grupo}`, rotulo: 'Início', icone: 'inicio' },
     { para: `/g/${grupo}/cronograma`, rotulo: 'Cronograma', icone: 'calendario' },
-  ];
-  // Retiros: para todos os perfis do grupo.
-  if (temRetiros(grupo)) itens.push({ para: `/g/${grupo}/retiros`, rotulo: 'Retiros', icone: 'chama' });
-  itens.push({ para: `/g/${grupo}/pessoas`, rotulo: 'Pessoas', icone: 'pessoas' });
+    { para: `/g/${grupo}/pessoas`, rotulo: 'Participantes', icone: 'pessoas' },
+  );
+  // A barra do celular mostra os quatro primeiros: a Chamada fica nela para quem a faz.
   if (perfil && podeFazerChamada(perfil, grupo)) itens.push({ para: `/g/${grupo}/chamada`, rotulo: 'Chamada', icone: 'check' });
+  // Retiros: para todos os perfis do grupo.
+  itens.push({ para: `/g/${grupo}/retiros`, rotulo: 'Retiros', icone: 'chama' });
   if (perfil && podeVerInscricoes(perfil, grupo)) itens.push({ para: `/g/${grupo}/inscricoes`, rotulo: 'Inscrições', icone: 'prancheta' });
   // Quem monta salinhas mas não vê as inscrições (Acolhida) entra direto nelas.
   else if (perfil && podeMontarSalinhas(perfil, grupo)) itens.push({ para: `/g/${grupo}/inscricoes/salinhas`, rotulo: 'Salinhas', icone: 'prancheta' });
-  if (perfil && podeVerPresenca(perfil, grupo)) itens.push({ para: `/g/${grupo}/painel`, rotulo: 'Painel', icone: 'painel' });
-  itens.push({ para: `/g/${grupo}/carometro`, rotulo: 'Carômetro', icone: 'equipe' });
-  if (perfil && podeVerEquipe(perfil)) itens.push({ para: `/g/${grupo}/equipe`, rotulo: 'Equipe', icone: 'cracha' });
   if (perfil && podeVerFinanceiro(perfil, grupo)) itens.push({ para: `/g/${grupo}/financeiro`, rotulo: 'Financeiro', icone: 'dinheiro' });
   if (perfil && podeFazerOrcamento(perfil, grupo)) itens.push({ para: `/g/${grupo}/orcamento`, rotulo: 'Orçamento', icone: 'dinheiro' });
-  if (nucleo) itens.push({ para: '/nucleo', rotulo: 'Núcleo', icone: 'fnl' });
-  return itens;
+  return [...itens, ...servos];
 }
 
 /** Estrutura comum das telas: topo do Fanuel, faixa do grupo, conteúdo e navegação. */

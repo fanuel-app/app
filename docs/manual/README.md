@@ -8,7 +8,7 @@ Template: [../templates/artigo-manual.md](../templates/artigo-manual.md). Os pri
 
 A página **Ajuda** do app mostra estes artigos, nesta ordem e com estes títulos de seção. Artigo novo entra aqui.
 
-### Pessoas
+### Participantes
 - [Como encontrar uma pessoa](encontrar-uma-pessoa.md)
 - [Como cadastrar ou editar uma ficha](cadastrar-ou-editar-ficha.md)
 - [Como conferir repetidas e irmãos](repetidas-e-irmaos.md)
@@ -17,7 +17,7 @@ A página **Ajuda** do app mostra estes artigos, nesta ordem e com estes título
 ### Cronograma
 - [Como usar o cronograma](usar-o-cronograma.md)
 
-### Equipe
+### Servos
 - [Como montar o ano novo (todos os grupos)](montar-o-ano.md)
 - [Como montar a equipe e os ministérios do ano](montar-a-equipe.md)
 - [Como usar os filtros](usar-os-filtros.md)

@@ -193,7 +193,7 @@ export function FiltrosProntos() {
                 {busca.trim() ? `${visiveis.length} de ${resultado.length}` : resultado.length} {resultado.length === 1 ? 'pessoa' : 'pessoas'}
               </h2>
               <div className="linha-botoes">
-                <Botao variante="discreto" icone="equipe" onClick={() => navegar('/nucleo/carometro', { state: { ids: visiveis.map((p) => p.pessoaId), origem: 'Filtros' } satisfies ListaEscolhida })}>Ver no carômetro</Botao>
+                <Botao variante="discreto" icone="equipe" onClick={() => navegar('/nucleo/carometro', { state: { ids: visiveis.map((p) => p.pessoaId) } satisfies ListaEscolhida })}>Ver no carômetro</Botao>
                 <Botao variante="discreto" icone="copiar" onClick={copiar}>Copiar nomes e celulares</Botao>
                 <Botao variante="discreto" icone="baixar" onClick={baixar}>Baixar planilha</Botao>
               </div>

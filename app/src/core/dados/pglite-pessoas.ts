@@ -71,34 +71,34 @@ export async function pessoasDoGrupo(db: Banco, grupo: SlugGrupo, ano: number): 
      ),
      retiro as (
        select distinct pa.pessoa_id from participacoes pa join eventos e on e.id = pa.evento_id
-       where e.grupo_id = (select id from g) and e.ano_id = (select id from a) and e.tipo = 'retiro'
+       where e.grupo_id = (select id from g) and e.ano_id = (select id from a) and e.tipo = 'retiro' and pa.tipo = 'participante'
          and pa.deleted_at is null and coalesce(pa.status_inscricao, '') <> 'cancelado' and not ${NAO_ACEITA('pa.pessoa_id', '(select id from g)', '(select id from a)')}
      ),
-     ids as (select pessoa_id from turma union select pessoa_id from equipe union select pessoa_id from retiro),
+     celula as (
+       select distinct m.pessoa_id from celula_membros m join celulas c on c.id = m.celula_id join ministerios mi on mi.id = c.ministerio_id
+       where $3 = 'participantes' and mi.grupo_id = (select id from g) and c.ano_id = (select id from a) and m.funcao = 'participante'
+         and m.saiu_em is null and m.deleted_at is null and c.deleted_at is null
+     ),
+     ids as (select pessoa_id from turma union select pessoa_id from equipe union select pessoa_id from retiro union select pessoa_id from celula),
      escolar as (
        select distinct on (ir.pessoa_id) ir.pessoa_id, ir.resposta
        from inscricao_respostas ir
        where ir.grupo_id = (select id from g) and ir.ano_id = (select id from a) and ir.campo = 'ano_escolar' and ir.deleted_at is null
        order by ir.pessoa_id, ir.evento_id nulls first, ir.created_at desc
-     ),
-     casa as (
-       select distinct on (cmb.pessoa_id) cmb.pessoa_id, c.nome, c.cor, c.subdivisao
-       from casa_membros cmb join casas c on c.id = cmb.casa_id
-       where c.grupo_id = (select id from g) and c.ano_id = (select id from a) and cmb.deleted_at is null
      )
-     select p.id, p.nome, p.nome_busca as "nomeBusca", to_char(p.data_nascimento, 'YYYY-MM-DD') as nasc, p.telefone,
+     select p.id, p.nome, p.nome_busca as "nomeBusca", p.apelido, to_char(p.data_nascimento, 'YYYY-MM-DD') as nasc, p.telefone,
        array_remove(array[
          case when t.pessoa_id is not null then 'turma' end,
          case when e.pessoa_id is not null then 'equipe' end,
-         case when r.pessoa_id is not null then 'retiro' end], null) as vinculos,
+         case when r.pessoa_id is not null then 'retiro' end,
+         case when ce.pessoa_id is not null then 'celula' end], null) as vinculos,
        t.situacao, case when t.situacao = 'saiu' then json_build_object('data', to_char(t.data_saida, 'YYYY-MM-DD'), 'motivo', t.motivo_saida) end as saida, coalesce(e.ministerios, '{}') as ministerios,
-       case when c.pessoa_id is null then null else json_build_object('nome', c.nome, 'cor', c.cor, 'subdivisao', c.subdivisao) end as casa,
        es.resposta as "anoEscolar"
      from ids join pessoas p on p.id = ids.pessoa_id
      left join (select distinct on (pessoa_id) * from turma) t on t.pessoa_id = p.id
      left join equipe e on e.pessoa_id = p.id
      left join retiro r on r.pessoa_id = p.id
-     left join casa c on c.pessoa_id = p.id
+     left join celula ce on ce.pessoa_id = p.id
      left join escolar es on es.pessoa_id = p.id
      where p.deleted_at is null
      order by p.nome_busca`,
@@ -109,18 +109,15 @@ export async function pessoasDoGrupo(db: Banco, grupo: SlugGrupo, ano: number): 
 
 // ---------------- Carômetro ----------------
 
-type Detalhe = { id: string; nome: string; nomeBusca: string; apelido: string | null; foto: string | null; ajuste: FotoAjuste | null; casa: { nome: string; cor: string } | null; salinha: string | null; celula: string | null; ministerios: string[] };
+type Detalhe = { id: string; nome: string; nomeBusca: string; apelido: string | null; foto: string | null; ajuste: FotoAjuste | null; salinha: string | null; celula: string | null; ministerios: string[] };
 
-/** Apelido, foto, casa, salinha, célula e ministérios no ano. `grupo` null = em qualquer grupo (carômetro do Núcleo). */
+/** Apelido, foto, salinha, célula e ministérios no ano. `grupo` null = em qualquer grupo (carômetro do Núcleo). */
 async function detalhesCarometro(db: Banco, ids: string[], ano: number, grupo: SlugGrupo | null): Promise<Map<string, Detalhe>> {
   if (!ids.length) return new Map();
   const r = await db.query<Detalhe>(
     `with a as (select id from anos where ano = $2), g as (select id from grupos where slug = $3)
      select p.id, p.nome, p.nome_busca as "nomeBusca", p.apelido, p.foto_drive_id as foto,
        case when p.foto_zoom is null then null else json_build_object('zoom', p.foto_zoom, 'x', p.foto_x, 'y', p.foto_y) end as ajuste,
-       (select json_build_object('nome', c.nome, 'cor', c.cor) from casa_membros m join casas c on c.id = m.casa_id
-         where m.pessoa_id = p.id and ($3::text is null or c.grupo_id = (select id from g)) and c.ano_id = (select id from a) and m.deleted_at is null and c.deleted_at is null
-         order by c.nome limit 1) as casa,
        (select s.nome from salinha_membros m join salinhas s on s.id = m.salinha_id
          where m.pessoa_id = p.id and ($3::text is null or s.grupo_id = (select id from g)) and s.ano_id = (select id from a) and m.deleted_at is null and s.deleted_at is null
          order by s.nome limit 1) as salinha,
@@ -138,7 +135,7 @@ async function detalhesCarometro(db: Banco, ids: string[], ano: number, grupo: S
 
 const cartao = (d: Detalhe, vinculos: PessoaCarometro['vinculos'], situacao: PessoaCarometro['situacao']): PessoaCarometro => ({
   id: d.id, nome: d.nome, nomeBusca: d.nomeBusca, apelido: d.apelido, fotoDriveId: d.foto, fotoAjuste: d.ajuste, vinculos, situacao,
-  casa: d.casa, salinha: d.salinha, celula: d.celula, ministerios: d.ministerios,
+  salinha: d.salinha, celula: d.celula, ministerios: d.ministerios,
 });
 
 export async function carometro(db: Banco, grupo: SlugGrupo, ano: number): Promise<PessoaCarometro[]> {
@@ -466,10 +463,12 @@ export async function aplicarAtualizacao(db: Banco, pessoaId: string, d: PessoaE
   return { antes, criados };
 }
 
-export async function criarPessoa(db: PGlite, d: PessoaEntrada, grupo: SlugGrupo, ano: number): Promise<string> {
+/** `como`: a ficha nova entra como participante ou como servo, ainda sem ministério. */
+export async function criarPessoa(db: PGlite, d: PessoaEntrada, grupo: SlugGrupo, ano: number, como: 'participante' | 'servo' = 'participante'): Promise<string> {
   return db.transaction(async (tx) => {
     const { id } = await inserirFicha(tx, d, 'manual');
-    await porNaTurma(tx, id, grupo, ano);
+    if (como === 'participante') await porNaTurma(tx, id, grupo, ano);
+    else await tx.query(`insert into equipe_membros (id, pessoa_id, grupo_id, ano_id, papel) values ($1, $2, $3, $4, 'servo')`, [crypto.randomUUID(), id, await idDoGrupo(tx, grupo), await idDoAno(tx, ano)]);
     return id;
   });
 }

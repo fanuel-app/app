@@ -15,7 +15,7 @@ atualizado_em: 2026-12-10
 
 ## Passo a passo
 
-1. Abra a ficha da pessoa, em **Pessoas**.
+1. Abra a ficha da pessoa, em **Participantes**.
 2. Em **Mais informações**, toque em **Crisma 2026** e depois em **Marcar que saiu**.
 
 ![A parte Crisma 2026 da ficha aberta, com o botão Marcar que saiu em destaque](img/marcar-que-saiu-1.jpg)
@@ -30,7 +30,7 @@ atualizado_em: 2026-12-10
 
 ![A parte Crisma 2026 depois: Saiu da turma, com o botão Voltar para a turma](img/marcar-que-saiu-3.jpg)
 
-**Pronto!** A pessoa sai da chamada e das faltas. Para ver quem saiu, use **Situação: Só quem saiu**, em **Pessoas**.
+**Pronto!** A pessoa sai da chamada e das faltas. Para ver quem saiu, use **Situação: Só quem saiu**, em **Participantes**.
 
 No intercâmbio, a parte **Crisma 2026** da ficha mostra **Tinha 2 faltas até o dia em que saiu** (com o número dela). Mesmo fechada, ela já avisa que a pessoa saiu.
 

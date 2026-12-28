@@ -219,11 +219,10 @@ button { font: inherit; }
 .visoes__salvar { display: grid; gap: var(--space-3); }
 
 .pessoas-contagem { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.pessoas-baixar { margin-left: auto; }
+.pessoas-topo { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.pessoas-topo .fnl-btn { flex: none; padding-inline: var(--space-3); white-space: nowrap; }
 .resultado-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-2); }
 .lista-pessoas .lista-servos__linha { text-decoration: none; }
-.lista-pessoas__casa { white-space: nowrap; }
-.lista-pessoas__casa .fnl-casa__cor { display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: 0; }
 
 .ficha-topo { max-width: none; }
 .ficha-foto { width: 80px; height: 100px; border-radius: var(--radius-md); }
@@ -453,7 +452,7 @@ button { font: inherit; }
 .carometro__acoes { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-left: auto; }
 .carometro__capa { display: none; }
 .carometro__secao { display: grid; gap: var(--space-3); scroll-margin-top: 72px; }
-.carometro__titulo { margin: 0; display: flex; gap: var(--space-2); align-items: baseline; padding-bottom: var(--space-2); border-bottom: 4px solid var(--cor-secao, var(--border-strong)); font: 700 20px/28px var(--font-ui); }
+.carometro__titulo { margin: 0; display: flex; gap: var(--space-2); align-items: baseline; padding-bottom: var(--space-2); border-bottom: 4px solid var(--border-strong); font: 700 20px/28px var(--font-ui); }
 .carometro__grade { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
 .carometro__cartao { display: grid; gap: 2px; text-align: center; color: var(--ink); text-decoration: none; border-radius: var(--radius-md); }
 .carometro__cartao:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }

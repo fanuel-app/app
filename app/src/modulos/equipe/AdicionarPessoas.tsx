@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Botao, Seletor, CampoBusca } from '../../design-system/componentes';
 import { useApp } from '../../core/contexto';
 import { NOME_PAPEL, type EquipeDoGrupo, type PapelEquipe, type PessoaParaEquipe, type SlugGrupo } from '../../core/dados/tipos';
@@ -32,7 +33,7 @@ export function AdicionarPessoas({ grupo, ano, equipe, executar, aoTerminar }: {
   return (
     <>
       <CabecalhoPagina titulo={`Adicionar pessoas à equipe de ${ano}`}>
-        Procure pelo nome. Aparecem pessoas de todos os grupos que ainda não estão na equipe. Quem não tem ficha ainda: crie a ficha em Pessoas.
+        Procure pelo nome. Aparecem pessoas de todos os grupos que ainda não estão na equipe. Quem não tem ficha ainda: <Link to={`/g/${grupo}/equipe/nova`}>criar a ficha do servo</Link>.
       </CabecalhoPagina>
       <section className="cartao">
         <CampoBusca id="equipe-busca" valor={texto} aoMudar={setTexto} exemplo="Ex.: Ana" />

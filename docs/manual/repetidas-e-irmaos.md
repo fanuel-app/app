@@ -14,9 +14,9 @@ atualizado_em: 2026-12-18
 
 ## Passo a passo
 
-1. Abra **Pessoas** e toque em **Repetidas e irmãos**. Quando há fichas parecidas, aparece também um aviso com o botão **Conferir**.
+1. Abra **Participantes** e toque em **Mais opções › Repetidas e irmãos**. Quando há fichas parecidas, aparece também um aviso com o botão **Conferir**.
 
-![O botão Repetidas e irmãos, em destaque](img/repetidas-e-irmaos-1.jpg)
+![Mais opções aberto, com Repetidas e irmãos em destaque](img/repetidas-e-irmaos-1.jpg)
 
 2. Em **Podem ser a mesma pessoa**, toque em cada nome para comparar as fichas.
    - É a mesma pessoa: abra a ficha que está sobrando e toque em **Apagar ficha**.

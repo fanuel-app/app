@@ -1,20 +1,28 @@
 ---
 titulo: Como montar a equipe e os ministérios do ano
-perfis: [coord_geral, nucleo]
-telas: [/g/:grupo/equipe]
+perfis: [coord_ministerio, coord_geral, nucleo]
+telas: [/g/:grupo/equipe, /g/:grupo/equipe/nova]
 video: "não tem"
-atualizado_em: 2026-12-09
+atualizado_em: 2026-12-28
 ---
 
 # Como montar a equipe e os ministérios do ano
 
 **Para que serve:** montar a equipe de servos de um grupo no ano, distribuir cada um num ministério e cuidar da lista de ministérios. É o que se faz no começo do ano.
 
-**Quem pode fazer:** a coordenação geral do grupo (só o próprio grupo) e a coordenação geral do Fanuel. As outras coordenações gerais veem a equipe, mas não mudam. A secretaria não vê esta aba.
+**Quem pode fazer:** a coordenação geral do grupo (só o próprio grupo) e a coordenação geral do Fanuel. As outras coordenações gerais e a Acolhida do grupo veem os servos, mas não mudam. A secretaria não vê esta aba.
+
+## Ver os servos
+
+Abra **Servos** no menu do grupo (no celular, em **Mais**). A lista vem separada por ministério.
+
+- **Buscar e filtrar** acha alguém pelo nome ou mostra um ministério só.
+- **Fotos** mostra as mesmas pessoas em fotos (o carômetro dos servos).
+- **Mais opções** tem **Baixar planilha** e, em **Fotos**, **Imprimir carômetro**.
 
 ## Começar a equipe do ano
 
-1. No menu do grupo, abra **Equipe** e escolha o ano novo no seletor de ano. Se ele ainda não aparece, o Núcleo começa o ano em dezembro, com o aviso **Planejar 2027** da página **Núcleo** (veja [Como montar o ano novo](montar-o-ano.md)).
+1. No menu do grupo, abra **Servos** (no celular, em **Mais**) e escolha o ano novo no seletor de ano. Se ele ainda não aparece, o Núcleo começa o ano em dezembro, com o aviso **Planejar 2027** da página **Núcleo** (veja [Como montar o ano novo](montar-o-ano.md)).
 2. Com a equipe vazia, toque em **Trazer a equipe de 2026**.
 
 ![A equipe do ano ainda vazia e o botão para trazer a do ano anterior](img/montar-a-equipe-1.jpg)
@@ -28,12 +36,12 @@ atualizado_em: 2026-12-09
 
 ## Adicionar quem é novo
 
-1. Toque em **Adicionar pessoas** e escreva o nome. Aparecem pessoas de todos os grupos que ainda não estão na equipe.
+1. Toque em **Adicionar** e escreva o nome. Aparecem pessoas de todos os grupos que ainda não estão na equipe.
 2. Marque as pessoas, escolha o **Ministério** e o **Papel**, e toque em **Adicionar à equipe**.
 
 ![Busca de pessoas, com ministério e papel](img/montar-a-equipe-3.jpg)
 
-Quem ainda não tem ficha: crie antes em **Pessoas › Nova pessoa**. Quem entrou pela inscrição de servos já está na equipe, em **Sem ministério**.
+Quem ainda não tem ficha: na mesma tela, toque em **criar a ficha do servo**. A pessoa entra na equipe, em **Sem ministério**, e não aparece em **Participantes**. Quem entrou pela inscrição de servos já está na equipe, em **Sem ministério**.
 
 ## Distribuir e mudar
 
@@ -48,7 +56,7 @@ Quem ainda não tem ficha: crie antes em **Pessoas › Nova pessoa**. Quem entro
 
 ## Cuidar dos ministérios
 
-1. Toque em **Ministérios do grupo**.
+1. Toque em **Mais opções › Ministérios do grupo**.
 2. **Criar um ministério**: escreva o nome e toque em **Criar ministério**.
 3. Para mudar um ministério, toque nos **três pontinhos** ao lado dele:
    - **Mudar nome**: muda também nos anos passados.
@@ -64,7 +72,7 @@ Quem ainda não tem ficha: crie antes em **Pessoas › Nova pessoa**. Quem entro
 |---|---|
 | "Ainda há 3 pessoas neste ministério em 2027" | Marque essas pessoas, mude para outro ministério e encerre de novo. |
 | "Já existe um ministério com esse nome." | Use outro nome, ou reabra o que estava encerrado. |
-| "Ninguém para trazer de 2026" | A equipe do ano passado não foi cadastrada, ou todo mundo já está na deste ano. Use **Adicionar pessoas**. |
+| "Ninguém para trazer de 2026" | A equipe do ano passado não foi cadastrada, ou todo mundo já está na deste ano. Use **Adicionar**. |
 
 ## Veja também
 - [Como cadastrar ou editar uma ficha](cadastrar-ou-editar-ficha.md)

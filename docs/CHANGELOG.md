@@ -15,22 +15,27 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 - **Meus crismandos saiu do menu, por enquanto:** o controle fica em **Faltas**, onde dá para filtrar por **Quem acompanha** e distribuir os crismandos.
 - **Distribuir é só da coordenação da secretaria:** os servos da secretaria veem quem acompanha cada pessoa, mas não mudam. Na escolha de perfil há agora **Coordenação da secretaria** e **Secretaria**.
 - **Topo do grupo no celular:** **trocar perfil** não fica mais por baixo do seletor de ano.
+- **Inter e Acorda:** por enquanto, só a aba **Servos**, para as coordenações gerais.
 - **Quem vai pregar:** ao criar um encontro, há um campo para o tema e outro para quem vai pregar. Os dois aparecem em destaque no **Início** e também na **Chamada**.
+- **Participantes (antes Pessoas):** a tela mudou de nome e fica no começo do menu. Ela mostra só quem participa: na Crisma, os crismandos; nos outros grupos, quem se inscreveu, foi a um retiro ou está em célula. **Baixar planilha**, **Planilhas conectadas** e **Repetidas e irmãos** ficam em **Mais opções**, e a busca acha também pelo apelido.
+- **Núcleo em primeiro no menu**, antes de Início, para as coordenações gerais, com “FNL” (letras no estilo do brasão) como ícone.
+- **Servos (antes Equipe):** a aba de cada grupo mudou de nome, ganhou busca, fotos e planilha, e agora a Acolhida do grupo também vê. Dá para criar a ficha de um servo novo sem que ele vire participante.
+- **Carômetro dentro de Participantes e de Servos:** toque em **Fotos** para ver as mesmas pessoas em fotos, com os mesmos filtros. **Imprimir carômetro** e **Ajustar fotos** ficam em **Mais opções**. O item **Carômetro** saiu do menu.
+- **Casa só na chamada:** a casa saiu do painel, das listas e filtros de **Participantes** e **Faltas**, da planilha baixada em **Participantes** e do **Carômetro**.
 - Na ficha, a observação só aparece quando diz alguma coisa: respostas como "não", "não tem" ou "." do formulário ficam de fora.
 - **Montar salinhas (Crisma):** em **Inscrições**, a aba **Salinhas** cria as salinhas do ano (dá para trazer os nomes do ano passado), escolhe os catequistas e **sorteia os crismandos**, com um tamanho para cada salinha e uma **dos mais velhos**, equilibrando meninos e meninas, idades e escolas e separando irmãos. Dá para trocar alguém de salinha buscando pelo nome, e o app sugere quem pode vir no lugar. Depois dá para mover à mão, imprimir as listas (uma folha por salinha) e ver se ainda falta alguém (o botão fica vermelho, **Salinhas não divididas**, ou verde, **Salinhas divididas**), sempre com **Desfazer**. Montam a **Secretaria**, a **Acolhida** (que tem **Salinhas** no menu, sem ver as inscrições) e a coordenação geral. Na escolha de perfil há o novo **Acolhida · Crisma**.
 - **Grupinhos nas salinhas:** diga quem precisa **ficar junto**, quem precisa ficar **separado** e quais grupos de amigos vão **em duplas**. A divisão e as sugestões de troca respeitam, e o app avisa quando um fica fora da regra.
-- **O nome abre a ficha:** em **Salinhas**, em **Equipe** e ao montar a equipe do ano, toque no nome da pessoa. O link **Ficha** saiu.
+- **O nome abre a ficha:** em **Salinhas**, em **Servos** e ao montar a equipe do ano, toque no nome da pessoa. O link **Ficha** saiu.
 - **Ficha:** a etiqueta do grupo e do papel ("Crisma 2026 · Crismando") fica sempre numa linha só.
 - **Convites:** quem já se inscreveu continua na lista, marcado como **Já se inscreveu**, mesmo que tenha se inscrito antes do convite.
 - **Observações e apoio nas salinhas:** cada salinha mostra a observação dos seus crismandos como veio do formulário; dá para encurtar o texto ou não mostrar. Os outros servos da equipe podem entrar numa salinha como **apoio**. A **Acolhida** passa a ler as observações na ficha de quem participa ou serve no grupo.
-- **Tela Pessoas mais limpa:** **Nova pessoa** fica ao lado de **Buscar e filtrar**, e **Planilhas conectadas** e **Repetidas e irmãos** viraram links pequenos logo abaixo do título.
 - **Importar planilha agora fica em Dados:** quem edita fichas encontra o botão em **Dados**. No celular, **Dados** passa a aparecer em **Mais** também dentro dos grupos.
 - **Capa no carômetro impresso:** a primeira folha vem na cor do grupo, com o nome, o ano e o que está escolhido.
 - **Fotos maiores na impressão:** em pé, são 3 fileiras de 3 fotos por folha.
 - **Imprimir sem descer a tela:** o botão **Imprimir carômetro** carrega todas as fotos antes.
 - **Busca e filtros iguais em todas as telas:** ficam atrás do botão **Buscar e filtrar**; fechado, ele mostra o que está ligado, com **Limpar filtros**. Em **Inscrições**, a busca agora pode ser mudada em qualquer lista.
 - **Ajustar as fotos:** no **Carômetro**, em **Ajustar fotos**, ou na ficha, em **Ajustar foto**, quem edita fichas pode aproximar e arrastar a foto até o rosto ficar no meio. O arquivo no Drive não muda.
-- **Casa por último:** o **Carômetro** agora abre separado por **Salinha**, e **Casa** é a última opção em **Separar por** e nos filtros de **Pessoas**.
+- **Carômetro por salinha:** abre separado por **Salinha**.
 - **Carômetro mais limpo:** a busca e os filtros viraram o botão **Buscar e filtrar**.
 - **Impressão do carômetro:** correção para as fotos saírem todas do mesmo tamanho, mesmo quando são em pé ou deitadas.
 - **Avisos de "Desfazer":** agora todos têm um **X** para fechar e somem sozinhos depois de 12 segundos.

@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { RepositorioPGliteLocal } from '../../core/dados/pglite-local';
 import { gerarDatasetFicticio } from '../../core/dados/seed-ficticio';
 import type { PessoaCarometro } from '../../core/dados/tipos';
-import { arrastar, comZoom, enderecoFoto, larguraMiniatura, quemAparece, SEM_AJUSTE, secoes, separacoesPossiveis } from './regras';
+import { arrastar, comZoom, enderecoFoto, larguraMiniatura, SEM_AJUSTE, secoes, separacoesPossiveis } from './regras';
 
 const pessoa = (nome: string, extra: Partial<PessoaCarometro> = {}): PessoaCarometro => ({
   id: nome, nome, nomeBusca: nome.toLowerCase(), apelido: null, fotoDriveId: null, fotoAjuste: null, vinculos: ['turma'], situacao: 'ativo',
-  casa: null, salinha: null, celula: null, ministerios: [], ...extra,
+  salinha: null, celula: null, ministerios: [], ...extra,
 });
 
 describe('regras do carômetro', () => {
@@ -20,23 +20,15 @@ describe('regras do carômetro', () => {
     expect([1, 1.5, 3].map(larguraMiniatura)).toEqual([320, 640, 1280]);
   });
 
-  it('turma sem quem saiu, equipe, ou os dois; quem só foi ao retiro não entra', () => {
-    const ps = [pessoa('Ana'), pessoa('Bia', { situacao: 'saiu' }), pessoa('Caio', { vinculos: ['equipe'], situacao: null }), pessoa('Duda', { vinculos: ['retiro'], situacao: null })];
-    expect(quemAparece(ps, 'turma').map((p) => p.nome)).toEqual(['Ana']);
-    expect(quemAparece(ps, 'equipe').map((p) => p.nome)).toEqual(['Caio']);
-    expect(quemAparece(ps, 'todos').map((p) => p.nome)).toEqual(['Ana', 'Caio']);
-  });
-
-  it('separa por casa em ordem, com "Sem casa" no fim e nomes em ordem alfabética', () => {
+  it('separa por salinha em ordem, com "Sem salinha" no fim e nomes em ordem alfabética', () => {
     const ps = [
-      pessoa('Zeca', { casa: { nome: 'Casa Verde', cor: 'casa-verde' } }), pessoa('Lia'),
-      pessoa('Ana', { casa: { nome: 'Casa Verde', cor: 'casa-verde' } }), pessoa('Rui', { casa: { nome: 'Casa Amarela', cor: 'casa-amarelo' } }),
+      pessoa('Zeca', { salinha: 'Salinha Verde' }), pessoa('Lia'),
+      pessoa('Ana', { salinha: 'Salinha Verde' }), pessoa('Rui', { salinha: 'Salinha Amarela' }),
     ];
-    const s = secoes(ps, 'casa');
-    expect(s.map((x) => x.titulo)).toEqual(['Casa Amarela', 'Casa Verde', 'Sem casa']);
+    const s = secoes(ps, 'salinha');
+    expect(s.map((x) => x.titulo)).toEqual(['Salinha Amarela', 'Salinha Verde', 'Sem salinha']);
     expect(s[1].pessoas.map((p) => p.nome)).toEqual(['Ana', 'Zeca']);
-    expect(s[1].cor).toBe('casa-verde');
-    expect(separacoesPossiveis(ps)).toEqual(['alfabetica', 'casa']);
+    expect(separacoesPossiveis(ps)).toEqual(['salinha', 'alfabetica']);
     expect(secoes(ps, 'alfabetica').map((x) => x.titulo)).toEqual(['A', 'L', 'R', 'Z']);
   });
 
@@ -45,6 +37,10 @@ describe('regras do carômetro', () => {
     const s = secoes(ps, 'ministerio');
     expect(s.map((x) => [x.titulo, x.pessoas.map((p) => p.nome)])).toEqual([['Acolhida', ['Ana']], ['Música', ['Ana', 'Bia']], ['Sem ministério', ['Caio']]]);
     expect(new Set(s.map((x) => x.chave)).size).toBe(3);
+  });
+
+  it('dois papéis no mesmo ministério: aparece uma vez só', () => {
+    expect(secoes([pessoa('Ana', { ministerios: ['Células', 'Células'] })], 'ministerio').map((x) => x.pessoas.length)).toEqual([1]);
   });
 
   it('células em ordem numérica', () => {
@@ -58,7 +54,7 @@ describe('regras do carômetro', () => {
 });
 
 describe('carômetro no repositório local', () => {
-  it('traz a turma e a equipe com casa, salinha, célula, apelido e foto', async () => {
+  it('traz a turma e a equipe com salinha, célula, apelido e foto', async () => {
     const repo = new RepositorioPGliteLocal();
     await repo.iniciar();
     await repo.carregarDataset(gerarDatasetFicticio({ hoje: new Date('2026-11-28T12:00:00') }));
@@ -66,7 +62,6 @@ describe('carômetro no repositório local', () => {
     expect(separacoesPossiveis(c)[0]).toBe('salinha');
     expect(c).toHaveLength((await repo.pessoasDoGrupo('crisma', 2026)).length);
     const ativo = c.find((p) => p.situacao === 'ativo')!;
-    expect(ativo.casa?.cor).toMatch(/^casa-/);
     expect(ativo.salinha).not.toBeNull();
     expect(ativo.celula).toMatch(/^Célula \d+/);
 
@@ -91,7 +86,7 @@ describe('carômetro no repositório local', () => {
     expect(servo).toBeDefined();
     const lista = await repo.carometroDePessoas([servo.id, ativo.id], 2026);
     expect(lista.map((p) => p.id).sort()).toEqual([servo.id, ativo.id].sort());
-    expect(lista.find((p) => p.id === ativo.id)!.casa?.cor).toMatch(/^casa-/);
+    expect(lista.find((p) => p.id === ativo.id)!.salinha).toBe(ativo.salinha);
     expect(lista.find((p) => p.id === servo.id)!.ministerios.length).toBeGreaterThan(0);
   }, 60_000);
 });

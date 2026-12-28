@@ -29,7 +29,7 @@ export function Conferencia({ grupo }: { grupo: SlugGrupo }) {
 
   return (
     <div className="tela">
-      <Link to=".." relative="path" className="voltar"><Icone nome="voltar" />Pessoas</Link>
+      <Link to=".." relative="path" className="voltar"><Icone nome="voltar" />Participantes</Link>
       <CabecalhoPagina titulo="Repetidas e irmãos">
         O app compara as fichas e aponta o que merece uma olhada em {ano}. Nada muda sozinho.
       </CabecalhoPagina>

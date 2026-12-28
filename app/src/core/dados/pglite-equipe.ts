@@ -1,4 +1,4 @@
-// Equipe do ano e ministérios de cada grupo, no adaptador local (usada pela aba Equipe).
+// Equipe do ano e ministérios de cada grupo, no adaptador local (usada pela aba Servos).
 // Nada é apagado de verdade: encerrar ministério e tirar da equipe preenchem deleted_at, e toda mudança devolve como estava (Desfazer).
 import type { PGlite } from '@electric-sql/pglite';
 import { normalizar } from '../importacao/texto';

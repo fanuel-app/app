@@ -87,7 +87,7 @@ export function FazerChamada({ grupo, eventoId }: { grupo: SlugGrupo; eventoId: 
   if (c === undefined) return <p className="carregando">Carregando…</p>;
   if (c === null || c.grupo !== grupo) return <div className="tela">{voltar}<EstadoVazio icone="calendario" titulo="Encontro não encontrado">Ele pode ter sido apagado.</EstadoVazio></div>;
   if (c.data > hojeIso()) return <div className="tela">{voltar}<EstadoVazio icone="calendario" titulo="A chamada abre no dia do encontro">{dataEscrita(c.data, 'longo')}</EstadoVazio></div>;
-  if (c.pessoas.length === 0) return <div className="tela">{voltar}<EstadoVazio icone="pessoas" titulo="Ninguém na turma ainda" acao={<Link to={`/g/${grupo}/pessoas`} className="fnl-btn fnl-btn--secundario">Ir para Pessoas</Link>}>Cadastre ou importe a turma de {c.ano} para fazer a chamada.</EstadoVazio></div>;
+  if (c.pessoas.length === 0) return <div className="tela">{voltar}<EstadoVazio icone="pessoas" titulo="Ninguém na turma ainda" acao={<Link to={`/g/${grupo}/pessoas`} className="fnl-btn fnl-btn--secundario">Ir para Participantes</Link>}>Cadastre ou importe a turma de {c.ano} para fazer a chamada.</EstadoVazio></div>;
 
   const r = resumir(daDivisao);
   const total = resumir(c.pessoas);

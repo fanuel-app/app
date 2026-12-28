@@ -11,7 +11,7 @@ Todos. Onde fica a turma de cada grupo é configuração: `TURMA_DO_GRUPO` em `c
 ## Telas
 | Rota | Tela | Perfis que acessam | Artigo do manual |
 |---|---|---|---|
-| `/g/:grupo/pessoas` | `Pessoas.tsx` | todos do grupo e o Núcleo | `encontrar-uma-pessoa.md` |
+| `/g/:grupo/pessoas` (**Participantes**: só quem passa em `ehParticipante`; quem serve fica em Servos; `?ver=fotos` mostra o carômetro) | `Pessoas.tsx` | todos do grupo e o Núcleo | `encontrar-uma-pessoa.md` |
 | `/g/:grupo/pessoas/:pessoa` | `FichaPessoa.tsx` | todos do grupo e o Núcleo | `encontrar-uma-pessoa.md` |
 | `/g/:grupo/pessoas/nova`, `/:pessoa/editar` | `FormularioPessoa.tsx` | quem edita | `cadastrar-ou-editar-ficha.md` |
 | `/g/:grupo/pessoas/importar` | `Importar.tsx` (+ `EscolhaFormulario.tsx`), aberta pelo cartão **Importar planilha** de Dados (`modulos/dados-aparelho/`) | quem edita | `importar-planilha.md`, `modelo-formulario-retiro.md` |
@@ -28,7 +28,7 @@ Tabelas `pessoas`, `pessoas_documentos`, `responsaveis`, `consentimentos`, `cris
 | Secretaria | próprio grupo | sim | todos os grupos | no próprio grupo | só a da Crisma |
 | Outras coordenações de ministério | próprio grupo | não | todos os grupos | não | não |
 
-`podeEditarPessoas` e `podeMarcarSaida` em `core/permissoes/perfis.ts`. `podeVerFaltas` (faltas e aviso de saída) não acompanha a edição: continua com a coordenação geral do próprio grupo, a do Fanuel e a secretaria.
+`podeEditarPessoas` e `podeMarcarSaida` em `core/permissoes/perfis.ts`. `podeVerPresenca` (painel e aviso de saída) não acompanha a edição: continua com a coordenação geral do próprio grupo, a do Fanuel e a secretaria.
 
 A ficha é aberta pelo id. Na fase B, a RLS precisa impedir abrir a ficha de alguém de outro grupo pelo endereço.
 

@@ -46,7 +46,7 @@ export function Planilhas({ grupo }: { grupo: SlugGrupo }) {
 
   return (
     <div className="tela">
-      <Link to=".." relative="path" className="voltar"><Icone nome="voltar" />Pessoas</Link>
+      <Link to=".." relative="path" className="voltar"><Icone nome="voltar" />Participantes</Link>
       <CabecalhoPagina titulo="Planilhas conectadas">
         O app lê as respostas novas ao abrir e a cada 5 minutos, enquanto estiver aberto. Ele nunca muda a planilha.
       </CabecalhoPagina>

@@ -8,7 +8,7 @@ import type {
   AlvoInscricao, AnotacaoInscricao, DecisaoInscricao, InscricaoPronta, InscricoesDoAno, NaoAceitaPorIdade, RegraInscricao, VoltaInscricoes,
   CandidatoEquipe, EquipeDoGrupo, LinhaEquipe, NovoMembro, PapelEquipe, PessoaMontagem, PessoaParaEquipe, ResumoEquipe,
 } from './tipos';
-import { ErroAmigavel, TURMA_DO_GRUPO, type AnotacaoSalinha, type Grupinho, type LugarNaSalinha, type SalinhasDoAno, type VoltaSalinha,
+import { ErroAmigavel, TURMA_DO_GRUPO, ehParticipante, type AnotacaoSalinha, type Grupinho, type LugarNaSalinha, type SalinhasDoAno, type VoltaSalinha,
 } from './tipos';
 import type { Comparacao, TipoConferencia } from './tipos';
 import { garantirBase, statusDeFalta } from './base';
@@ -173,6 +173,8 @@ export class RepositorioPGliteLocal implements RepositorioDados {
       [grupoId, ano.id, hojeIso()],
     );
     const x = r.rows[0];
+    // Fora da Crisma, participante é também quem foi a retiro ou está em célula: a mesma conta da tela Participantes.
+    if (TURMA_DO_GRUPO[grupo] === 'participantes') x.ativos = (await this.pessoasDoGrupo(grupo, ano.ano)).filter((p) => ehParticipante(p, grupo) && p.situacao !== 'saiu').length;
     return {
       grupo, ano: ano.ano, participantesAtivos: x.ativos, sairam: x.sairam, servos: x.servos,
       presencaMediaRecente: x.media, emRisco: x.risco, proximaData: p.rows[0] ?? null,
@@ -326,7 +328,7 @@ export class RepositorioPGliteLocal implements RepositorioDados {
   carometro(grupo: SlugGrupo, ano: number): Promise<PessoaCarometro[]> { return pessoas.carometro(this.pg, grupo, ano); }
   carometroDePessoas(ids: string[], ano: number): Promise<PessoaCarometro[]> { return pessoas.carometroDePessoas(this.pg, ids, ano); }
   ficha(pessoaId: string, ano: number, grupo: SlugGrupo): Promise<Ficha | null> { return pessoas.ficha(this.pg, pessoaId, ano, grupo); }
-  criarPessoa(dados: PessoaEntrada, grupo: SlugGrupo, ano: number): Promise<string> { return pessoas.criarPessoa(this.pg, dados, grupo, ano); }
+  criarPessoa(dados: PessoaEntrada, grupo: SlugGrupo, ano: number, como?: 'participante' | 'servo'): Promise<string> { return pessoas.criarPessoa(this.pg, dados, grupo, ano, como); }
   atualizarPessoa(pessoaId: string, dados: PessoaEntrada): Promise<void> { return pessoas.atualizarPessoa(this.pg, pessoaId, dados); }
   ajustarFoto(pessoaId: string, ajuste: FotoAjuste | null): Promise<void> { return pessoas.ajustarFoto(this.pg, pessoaId, ajuste); }
   apagarPessoa(pessoaId: string): Promise<void> { return pessoas.apagarPessoa(this.pg, pessoaId, true); }

@@ -28,7 +28,7 @@ export function TrazerEquipe({ grupo, ano, equipe, executar, aoTerminar }: { gru
 
   if (lista.length === 0) {
     return (
-      <EstadoVazio icone="cracha" titulo={`Ninguém para trazer de ${ano - 1}`}>
+      <EstadoVazio icone="cruz" titulo={`Ninguém para trazer de ${ano - 1}`}>
         Ou a equipe de {ano - 1} não foi cadastrada, ou todo mundo dela já está na equipe de {ano}.
       </EstadoVazio>
     );

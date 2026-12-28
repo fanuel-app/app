@@ -2,7 +2,7 @@
 // Fase A: o perfil é só simulado pelo "Ver como". Esconder um botão NÃO é segurança:
 // na fase B a regra real fica no banco (RLS). Aqui decidimos apenas o que a tela mostra.
 import { CONFIG, temInscricoes, temSalinhas } from '../dados/base';
-import { GRUPOS, TURMA_DO_GRUPO, nomeDoGrupo, temChamada, type SlugGrupo } from '../dados/tipos';
+import { GRUPOS, TURMA_DO_GRUPO, nomeDoGrupo, soServos, temChamada, type SlugGrupo } from '../dados/tipos';
 
 // O Núcleo = todas as coordenações gerais dos grupos + o coordenador geral do Fanuel.
 // Por isso não existe um perfil "Núcleo" separado: quem é coordenação geral de um grupo já é do Núcleo.
@@ -124,9 +124,9 @@ export function podeMontarSalinhas(p: Perfil, grupo: SlugGrupo): boolean {
   return p.grupo === grupo && (p.tipo === 'coord_geral' || !!CONFIG[grupo].salinhas_montadas_por?.includes(p.ministerio));
 }
 
-/** Ver a aba Equipe (a lista dos servos): só o Núcleo. A secretaria e as outras coordenações não veem. */
-export function podeVerEquipe(p: Perfil): boolean {
-  return ehNucleo(p);
+/** Ver a aba Servos: as coordenações gerais (o Núcleo) e a Acolhida do próprio grupo (menos na Inter e no Acorda). A secretaria e as outras coordenações não veem. */
+export function podeVerEquipe(p: Perfil, grupo: SlugGrupo): boolean {
+  return ehNucleo(p) || (!soServos(grupo) && p.tipo === 'coord_ministerio' && p.ministerio === 'acolhida' && p.grupo === grupo);
 }
 /** Montar a equipe e os ministérios do grupo: coordenação geral do próprio grupo e coordenação geral do Fanuel. As outras coordenações gerais só veem. */
 export function podeEditarEquipe(p: Perfil, grupo: SlugGrupo): boolean {

@@ -14,7 +14,7 @@ atualizado_em: 2026-12-18
 
 ## Passo a passo
 
-1. Abra **Pessoas** e toque em **Planilhas conectadas**.
+1. Abra **Participantes** e toque em **Mais opções › Planilhas conectadas**.
 
 ![O quadro Ligar o Google neste aparelho](img/conectar-planilha-1.jpg)
 

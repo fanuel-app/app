@@ -6,7 +6,7 @@
 Mostrar os retiros do grupo no ano, com data, participantes, servos e intercessão. Por enquanto só mostra.
 
 ## Grupos que usam
-Todos. A **Inter** vê os retiros de todos os grupos (`GRUPOS_COM_RETIRO`), com quantos servos dela intercederam em cada um.
+Persê, Crisma, Goff e Master. A **Inter** está por enquanto só com a aba Servos (`soServos`); a tela já sabe mostrar para ela os retiros de todos os grupos (`GRUPOS_COM_RETIRO`), com quantos servos dela intercederam em cada um.
 
 ## Telas
 | Rota | Tela | Perfis que acessam | Artigo do manual |

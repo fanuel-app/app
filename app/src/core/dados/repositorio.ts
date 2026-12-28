@@ -46,14 +46,14 @@ export interface RepositorioDados {
   // ---------- Pessoas (P1) ----------
   /** Pessoas ligadas ao grupo no ano: turma (crismandos/participantes), equipe e quem foi aos retiros. */
   pessoasDoGrupo(grupo: SlugGrupo, ano: number): Promise<PessoaLista[]>;
-  /** Carômetro do grupo no ano: as mesmas pessoas da lista, com foto, apelido, casa, salinha e célula. */
+  /** Carômetro do grupo no ano: as mesmas pessoas da lista, com foto, apelido, salinha e célula. */
   carometro(grupo: SlugGrupo, ano: number): Promise<PessoaCarometro[]>;
-  /** Carômetro de pessoas escolhidas (ex.: Filtros do Núcleo), com casa, salinha, célula e ministérios de qualquer grupo no ano. */
+  /** Carômetro de pessoas escolhidas (ex.: Filtros do Núcleo), com salinha, célula e ministérios de qualquer grupo no ano. */
   carometroDePessoas(ids: string[], ano: number): Promise<PessoaCarometro[]>;
   /** A ficha completa. `ano` escolhe casa, salinha, célula e presença. Null se não existe ou foi apagada. */
   ficha(pessoaId: string, ano: number, grupo: SlugGrupo): Promise<Ficha | null>;
   /** Cria uma ficha (e põe a pessoa na turma do grupo no ano). Devolve o id. */
-  criarPessoa(dados: PessoaEntrada, grupo: SlugGrupo, ano: number): Promise<string>;
+  criarPessoa(dados: PessoaEntrada, grupo: SlugGrupo, ano: number, como?: 'participante' | 'servo'): Promise<string>;
   atualizarPessoa(pessoaId: string, dados: PessoaEntrada): Promise<void>;
   /** Apaga a ficha (soft delete). `restaurarPessoa` desfaz. */
   /** Enquadramento da foto (zoom e posição). `null` volta à foto como veio. */
