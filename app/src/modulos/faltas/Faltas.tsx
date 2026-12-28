@@ -4,8 +4,10 @@ import { useAvisoTemporario } from '../../design-system/avisoTemporario';
 import { Aviso, AvisoDesfazer, Botao, EstadoVazio, Filtros, CampoBusca, Seletor } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
+import { podeDistribuir } from '../../core/permissoes/perfis';
 import { buscaCombina } from '../../core/importacao/texto';
-import { NOME_PARTICIPANTE, doGrupo, type PainelFaltas, type ServoSecretaria, type SlugGrupo } from '../../core/dados/tipos';
+import { NOME_PARTICIPANTE, type PainelFaltas, type ServoSecretaria, type SlugGrupo } from '../../core/dados/tipos';
+import { CabecalhoChamada } from '../chamada/CabecalhoChamada';
 import { LinhaFaltas } from './LinhaFaltas';
 import { acompanhamento, faixaDe, faixasDe, precisaContato } from './regras';
 
@@ -13,11 +15,11 @@ const POR_PAGINA = 50;
 
 /** Faixas de faltas da turma e o acompanhamento de cada pessoa. */
 export function Faltas({ grupo }: { grupo: SlugGrupo }) {
-  const { dados, versao, ano } = useApp();
+  const { dados, versao, ano, perfil } = useApp();
+  const distribui = !!perfil && podeDistribuir(perfil, grupo);
   const [painel, setPainel] = useState<PainelFaltas | null>(null);
   const [erro, setErro] = useState(false);
   const [faixa, setFaixa] = useState<string | null>(null);
-  const [divisao, setDivisao] = useState('todas');
   const [quem, setQuem] = useState<'contatar' | 'todos'>('contatar');
   const [busca, setBusca] = useState('');
   const [aberta, setAberta] = useState<string | null>(null);
@@ -27,29 +29,23 @@ export function Faltas({ grupo }: { grupo: SlugGrupo }) {
   const [servo, setServo] = useState('todos');
   const carregar = useCallback(() => Promise.all([dados.faltas(grupo, ano), dados.secretaria(grupo, ano)]).then(([p, sv]) => { setPainel(p); setServos(sv); setErro(false); }, () => setErro(true)), [dados, grupo, ano]);
   useEffect(() => { void carregar(); }, [carregar, versao]);
-  useEffect(() => { setMostrar(POR_PAGINA); }, [faixa, divisao, servo, quem, busca]);
+  useEffect(() => { setMostrar(POR_PAGINA); }, [faixa, servo, quem, busca]);
 
   const faixas = useMemo(() => (painel ? faixasDe(painel.faixas, painel.seguidas) : []), [painel]);
   const linhas = useMemo(() => (painel?.pessoas ?? []).map((p) => ({ p, faixa: faixaDe(p, faixas), a: acompanhamento(p) })).filter((x) => x.faixa), [painel, faixas]);
-  const divisoes = useMemo(() => [...new Set(linhas.map((x) => x.p.divisao))].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true })), [linhas]);
-  const naDivisao = linhas.filter((x) => (divisao === 'todas' || x.p.divisao === divisao) && (servo === 'todos' || (servo === 'nenhum' ? !x.p.servoId : x.p.servoId === servo)));
-  const visiveis = naDivisao.filter((x) => (!faixa || x.faixa!.chave === faixa) && (quem === 'todos' || precisaContato(x.a) || x.p.id === aberta) && buscaCombina(busca, x.p.nomeBusca));
+  const doServo = linhas.filter((x) => servo === 'todos' || (servo === 'nenhum' ? !x.p.servoId : x.p.servoId === servo));
+  const visiveis = doServo.filter((x) => (!faixa || x.faixa!.chave === faixa) && (quem === 'todos' || precisaContato(x.a) || x.p.id === aberta) && buscaCombina(busca, x.p.nomeBusca));
 
   if (erro) return <Aviso tipo="erro" titulo="Não consegui abrir as faltas">Recarregue a página.</Aviso>;
   if (!painel) return <p className="carregando">Carregando…</p>;
-  const nomePor = { casa: 'Casa', salinha: 'Salinha', celula: 'Célula', turma: 'Turma' }[painel.por];
 
   return (
     <div className="tela">
-      <div>
-        <h1 className="titulo-1" style={{ margin: 0 }}>Faltas</h1>
-        <p className="apoio">Quem {doGrupo(grupo)} {ano} chegou a uma faixa de faltas. Cada pessoa aparece só na mais grave.</p>
-        <Link to={`/g/${grupo}/crismandos/distribuir`} className="voltar"><Icone nome="trocar" />Distribuir {NOME_PARTICIPANTE[grupo].varios.toLowerCase()} entre a secretaria</Link>
-      </div>
+      <CabecalhoChamada grupo={grupo} vista="faltas" />
       {feito && <AvisoDesfazer feito={feito} mudar={setFeito} titulo={feito.texto} desfazer={async () => { await feito.desfazer(); await carregar(); }} />}
       <div className="faixas" role="group" aria-label="Faixas de faltas">
         {faixas.map((f) => {
-          const daqui = naDivisao.filter((x) => x.faixa!.chave === f.chave);
+          const daqui = doServo.filter((x) => x.faixa!.chave === f.chave);
           const falta = daqui.filter((x) => precisaContato(x.a)).length;
           return (
             <button key={f.chave} type="button" className={`faixas__item faixas__item--${f.nivel}${faixa === f.chave ? ' faixas__item--ativa' : ''}`} aria-pressed={faixa === f.chave} onClick={() => setFaixa(faixa === f.chave ? null : f.chave)}>
@@ -59,30 +55,27 @@ export function Faltas({ grupo }: { grupo: SlugGrupo }) {
           );
         })}
       </div>
-      <Filtros resumo={[quem === 'contatar' ? 'Quem falta contatar' : 'Todos', divisao !== 'todas' && divisao, servo !== 'todos' && (servo === 'nenhum' ? 'sem acompanhante' : servos.find((x) => x.id === servo)?.nome), busca.trim() && `busca “${busca.trim()}”`]}
-        aoLimpar={busca || divisao !== 'todas' || servo !== 'todos' || quem !== 'contatar' ? () => { setBusca(''); setDivisao('todas'); setServo('todos'); setQuem('contatar'); } : undefined}>
+      <Filtros resumo={[quem === 'contatar' ? 'Quem falta contatar' : 'Todos', servo !== 'todos' && (servo === 'nenhum' ? 'sem acompanhante' : servos.find((x) => x.id === servo)?.nome), busca.trim() && `busca “${busca.trim()}”`]}
+        aoLimpar={busca || servo !== 'todos' || quem !== 'contatar' ? () => { setBusca(''); setServo('todos'); setQuem('contatar'); } : undefined}>
         <CampoBusca id="busca-faltas" valor={busca} aoMudar={setBusca} exemplo="Ex.: Ana Souza" />
         <Seletor id="quem-faltas" rotulo="Mostrar" valor={quem} aoMudar={(v) => setQuem(v as 'todos')}
           opcoes={[['contatar', 'Quem falta contatar'], ['todos', 'Todos']]} />
-        {divisoes.length > 1 && (
-          <Seletor id="div-faltas" rotulo={nomePor} valor={divisao} aoMudar={setDivisao}
-            opcoes={[['todas', 'Todas'], ...divisoes.map((d): [string, string] => [d, d])]} />
-        )}
         {servos.length > 0 && (
           <Seletor id="servo-faltas" rotulo="Quem acompanha" valor={servo} aoMudar={setServo}
             opcoes={[['todos', 'Todos'], ['nenhum', 'Ninguém'], ...servos.map((x): [string, string] => [x.id, x.nome])]} />
         )}
 </Filtros>
+      {distribui && <Link to="distribuir" className="voltar"><Icone nome="trocar" />Distribuir {NOME_PARTICIPANTE[grupo].varios.toLowerCase()} entre a secretaria</Link>}
 
       <p className="apoio" role="status"><strong>{visiveis.length}</strong> {visiveis.length === 1 ? 'pessoa' : 'pessoas'}{faixa ? ` em “${faixas.find((f) => f.chave === faixa)?.nome}”` : ''}</p>
       {visiveis.length === 0 ? (
         linhas.length === 0
           ? <EstadoVazio icone="check" titulo="Ninguém nas faixas de faltas">Quando alguém chegar a uma faixa, aparece aqui.</EstadoVazio>
-          : <EstadoVazio icone="check" titulo="Ninguém com esses filtros" acao={<Botao variante="secundario" onClick={() => { setFaixa(null); setDivisao('todas'); setServo('todos'); setQuem('todos'); setBusca(''); }}>Ver todos</Botao>}>Quem já foi contatado aparece em “Todos”.</EstadoVazio>
+          : <EstadoVazio icone="check" titulo="Ninguém com esses filtros" acao={<Botao variante="secundario" onClick={() => { setFaixa(null); setServo('todos'); setQuem('todos'); setBusca(''); }}>Ver todos</Botao>}>Quem já foi contatado aparece em “Todos”.</EstadoVazio>
       ) : (
         <ul className="lista-servos lista-pessoas">
           {visiveis.slice(0, mostrar).map((x) => (
-            <LinhaFaltas key={x.p.id} {...x} grupo={grupo} painel={painel} servos={servos} aberta={aberta === x.p.id} aoAbrir={() => setAberta(aberta === x.p.id ? null : x.p.id)}
+            <LinhaFaltas key={x.p.id} {...x} grupo={grupo} painel={painel} servos={servos} distribui={distribui} aberta={aberta === x.p.id} aoAbrir={() => setAberta(aberta === x.p.id ? null : x.p.id)}
               aoFazer={async (f) => { setFeito(f); setAberta(null); await carregar(); }} />
           ))}
         </ul>

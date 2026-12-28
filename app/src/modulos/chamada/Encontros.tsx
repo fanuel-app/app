@@ -7,7 +7,7 @@ import { useBusca } from '../../core/useBusca';
 import { dataEscrita, hojeIso } from '../../core/datas';
 import type { Encontro, SlugGrupo } from '../../core/dados/tipos';
 import { tituloDaData } from '../cronograma/regras';
-import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
+import { CabecalhoChamada } from './CabecalhoChamada';
 
 /** Encontros para fazer a chamada: o de hoje em destaque e os que já passaram. As datas são criadas no Cronograma. */
 export function Encontros({ grupo }: { grupo: SlugGrupo }) {
@@ -24,7 +24,7 @@ export function Encontros({ grupo }: { grupo: SlugGrupo }) {
 
   return (
     <div className="tela">
-      <CabecalhoPagina titulo="Chamada" />
+      <CabecalhoChamada grupo={grupo} vista="chamada" />
       {deHoje.length === 0 && <p className="apoio">Não há encontro hoje no {cronograma}. Se faltar um, peça para a coordenação colocar.</p>}
       {deHoje.map((e) => (
         <section key={e.id} className="cartao">

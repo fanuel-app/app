@@ -7,7 +7,7 @@ import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { useBusca } from '../../core/useBusca';
 import { nomeDoGrupo, temChamada, type ResumoGrupo, type SlugGrupo } from '../../core/dados/tipos';
-import { podeEditarPessoas, podeFazerChamada, podeVerFaltas, podeVerInscricoes } from '../../core/permissoes/perfis';
+import { podeEditarPessoas, podeFazerChamada, podeVerPresenca, podeVerInscricoes } from '../../core/permissoes/perfis';
 import { plural } from '../../core/plural';
 
 
@@ -43,13 +43,13 @@ export function InicioGrupo({ grupo }: { grupo: SlugGrupo }) {
         <section className="grade-numeros" aria-label={`Números da ${nomeDoGrupo(grupo)} ${r.ano}`}>
           <CartaoNumero rotulo={ano === anos[0] ? 'Turma atual' : `Turma ${r.ano}`} valor={String(r.participantesAtivos)} contexto={`saíram ${r.sairam}`} />
           {r.presencaMediaRecente != null && <CartaoNumero rotulo="Presença recente" valor={porcentagem(r.presencaMediaRecente)} contexto="últimos 4 encontros" />}
-          {r.presencaMediaRecente != null && (perfil && podeVerFaltas(perfil, grupo)
-            ? <Link to={`/g/${grupo}/faltas`} className="cartao-link" aria-label={`Em risco: ${r.emRisco}. Ver faltas`}><CartaoNumero rotulo="Em risco" valor={String(r.emRisco)} contexto={<><strong>acima do limite</strong> de faltas</>} alerta={r.emRisco > 0} /></Link>
+          {r.presencaMediaRecente != null && (perfil && podeFazerChamada(perfil, grupo)
+            ? <Link to={`/g/${grupo}/chamada/faltas`} className="cartao-link" aria-label={`Em risco: ${r.emRisco}. Ver faltas`}><CartaoNumero rotulo="Em risco" valor={String(r.emRisco)} contexto={<><strong>acima do limite</strong> de faltas</>} alerta={r.emRisco > 0} /></Link>
             : <CartaoNumero rotulo="Em risco" valor={String(r.emRisco)} contexto={<><strong>acima do limite</strong> de faltas</>} alerta={r.emRisco > 0} />)}
           <CartaoNumero rotulo="Equipe" valor={String(r.servos)} contexto={`servos em ${r.ano}`} />
         </section>
       ) : null}
-      {temTurma && perfil && podeVerFaltas(perfil, grupo) && <Link to={`/g/${grupo}/painel`} className="fnl-btn fnl-btn--secundario importar__baixar"><Icone nome="painel" />Ver painel</Link>}
+      {temTurma && perfil && podeVerPresenca(perfil, grupo) && <Link to={`/g/${grupo}/painel`} className="fnl-btn fnl-btn--secundario importar__baixar"><Icone nome="painel" />Ver painel</Link>}
       {temTurma && temChamada(grupo) && r.presencaMediaRecente == null && (
         <Aviso tipo="info" titulo={`Sem presença registrada em ${r.ano}`}>As chamadas deste ano ainda não foram importadas para o app.</Aviso>
       )}

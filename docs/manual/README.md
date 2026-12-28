@@ -33,8 +33,8 @@ A página **Ajuda** do app mostra estes artigos, nesta ordem e com estes título
 - [Como montar as salinhas](montar-salinhas.md)
 - [Como fazer a chamada](fazer-a-chamada.md)
 - [Como acompanhar as faltas](acompanhar-faltas.md)
+- [Como distribuir os crismandos entre a secretaria](distribuir-crismandos.md)
 - [Como marcar que alguém saiu](marcar-que-saiu.md)
-- [Como acompanhar os meus crismandos](meus-crismandos.md)
 - [Como ver o painel](ver-o-painel.md)
 
 ### Dados do aparelho

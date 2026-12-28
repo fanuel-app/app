@@ -6,27 +6,30 @@ import { GRUPOS, TURMA_DO_GRUPO, nomeDoGrupo, temChamada, type SlugGrupo } from 
 
 // O Núcleo = todas as coordenações gerais dos grupos + o coordenador geral do Fanuel.
 // Por isso não existe um perfil "Núcleo" separado: quem é coordenação geral de um grupo já é do Núcleo.
-// Também não existe perfil "Servo": quem serve aparece na equipe, mas só a secretaria e as coordenações entram no app.
+// Quem serve aparece na equipe, mas só as coordenações e os servos da secretaria entram no app.
 export type Perfil =
   | { tipo: 'coord_geral_fanuel' }
   | { tipo: 'coord_geral'; grupo: SlugGrupo }
-  | { tipo: 'coord_ministerio'; grupo: SlugGrupo; ministerio: 'secretaria' | 'celulas' | 'acolhida' };
+  | { tipo: 'coord_ministerio'; grupo: SlugGrupo; ministerio: 'secretaria' | 'celulas' | 'acolhida' }
+  | { tipo: 'servo_ministerio'; grupo: SlugGrupo; ministerio: 'secretaria' };
 
 export const PERFIS_DEMONSTRACAO: { perfil: Perfil; descricao: string }[] = [
   { perfil: { tipo: 'coord_geral', grupo: 'crisma' }, descricao: 'Tudo da Crisma e as páginas do Núcleo' },
   { perfil: { tipo: 'coord_geral_fanuel' }, descricao: 'Núcleo: todos os grupos, servos e filtros' },
-  { perfil: { tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'secretaria' }, descricao: 'Chamada, faltas e meus crismandos' },
-  { perfil: { tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'acolhida' }, descricao: 'Salinhas, pessoas e retiros' },
-  { perfil: { tipo: 'coord_ministerio', grupo: 'perse', ministerio: 'secretaria' }, descricao: 'Pessoas, retiros e equipe do grupo' },
+  { perfil: { tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'secretaria' }, descricao: 'Chamada, faltas e distribuir os crismandos' },
+  { perfil: { tipo: 'servo_ministerio', grupo: 'crisma', ministerio: 'secretaria' }, descricao: 'Chamada e faltas' },
+  { perfil: { tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'acolhida' }, descricao: 'Salinhas, participantes, servos e retiros' },
+  { perfil: { tipo: 'coord_ministerio', grupo: 'perse', ministerio: 'secretaria' }, descricao: 'Participantes e retiros do grupo' },
 ];
 
-const NOME_MINISTERIO = { secretaria: 'Secretaria', celulas: 'Células', acolhida: 'Acolhida' } as const;
+const NOME_COORDENACAO = { secretaria: 'Coordenação da secretaria', celulas: 'Células', acolhida: 'Acolhida' } as const;
 
 export function rotuloPerfil(p: Perfil): string {
   switch (p.tipo) {
     case 'coord_geral_fanuel': return 'Coordenação geral do Fanuel';
     case 'coord_geral': return `Coordenação geral · ${nomeDoGrupo(p.grupo)}`;
-    case 'coord_ministerio': return `${NOME_MINISTERIO[p.ministerio]} · ${nomeDoGrupo(p.grupo)}`;
+    case 'coord_ministerio': return `${NOME_COORDENACAO[p.ministerio]} · ${nomeDoGrupo(p.grupo)}`;
+    case 'servo_ministerio': return `Secretaria · ${nomeDoGrupo(p.grupo)}`;
   }
 }
 
@@ -35,7 +38,8 @@ export function papelNoGrupo(p: Perfil): string {
   switch (p.tipo) {
     case 'coord_geral_fanuel': return 'Coordenação geral do Fanuel';
     case 'coord_geral': return 'Coordenação geral';
-    case 'coord_ministerio': return NOME_MINISTERIO[p.ministerio];
+    case 'coord_ministerio': return NOME_COORDENACAO[p.ministerio];
+    case 'servo_ministerio': return 'Secretaria';
   }
 }
 
@@ -53,10 +57,15 @@ export function podeVerGrupo(p: Perfil, grupo: SlugGrupo): boolean {
   return gruposVisiveis(p).includes(grupo);
 }
 
-/** Fazer a chamada: só a Secretaria do grupo, e só em grupos que têm chamada (hoje, só a Crisma).
- *  Coordenação e Núcleo veem os números de presença, mas não fazem a chamada. */
+/** Aba Chamada (fazer a chamada, acompanhar as faltas e registrar contatos): a Secretaria do grupo (coordenação e servos), e só em grupos que têm
+ *  chamada (hoje, só a Crisma). As coordenações veem os números no Início e no painel (`podeVerPresenca`). */
 export function podeFazerChamada(p: Perfil, grupo: SlugGrupo): boolean {
-  return temChamada(grupo) && p.tipo === 'coord_ministerio' && p.ministerio === 'secretaria' && p.grupo === grupo;
+  return temChamada(grupo) && ehSecretariaDo(p, grupo);
+}
+
+/** Distribuir a turma entre a secretaria e trocar quem acompanha alguém: só a coordenação da secretaria do grupo. */
+export function podeDistribuir(p: Perfil, grupo: SlugGrupo): boolean {
+  return podeFazerChamada(p, grupo) && p.tipo === 'coord_ministerio';
 }
 
 /** Páginas do Núcleo (todos os grupos, Servos, Filtros prontos). */
@@ -75,7 +84,7 @@ export function podeFazerOrcamento(p: Perfil, grupo: SlugGrupo): boolean {
 
 /** Contatos sensíveis (telefones, responsáveis, CPF mascarado): coordenações, secretaria e Núcleo. */
 export function podeVerContatos(p: Perfil): boolean {
-  return ehNucleo(p) || (p.tipo === 'coord_ministerio' && p.ministerio === 'secretaria');
+  return ehNucleo(p) || ehSecretaria(p);
 }
 
 /** Observações da ficha (podem falar de saúde): quem vê contatos, e a Acolhida do próprio grupo (participantes e equipe). */
@@ -83,10 +92,12 @@ export function podeVerObservacoes(p: Perfil, grupo: SlugGrupo): boolean {
   return podeVerContatos(p) || (p.tipo === 'coord_ministerio' && p.ministerio === 'acolhida' && p.grupo === grupo);
 }
 
-const ehSecretariaDo = (p: Perfil, grupo: SlugGrupo) => p.tipo === 'coord_ministerio' && p.ministerio === 'secretaria' && p.grupo === grupo;
+/** Secretaria: a coordenação dela e os servos. */
+const ehSecretaria = (p: Perfil) => (p.tipo === 'coord_ministerio' || p.tipo === 'servo_ministerio') && p.ministerio === 'secretaria';
+const ehSecretariaDo = (p: Perfil, grupo: SlugGrupo) => ehSecretaria(p) && p.tipo !== 'coord_geral_fanuel' && p.grupo === grupo;
 
 /** Criar, editar e apagar fichas, importar e conectar planilhas: todas as coordenações gerais (o Núcleo), em qualquer grupo,
- *  e a coordenação da secretaria do próprio grupo. */
+ *  e a secretaria do próprio grupo. */
 export function podeEditarPessoas(p: Perfil, grupo: SlugGrupo): boolean {
   return ehNucleo(p) || ehSecretariaDo(p, grupo);
 }
@@ -96,8 +107,8 @@ export function podeMarcarSaida(p: Perfil, grupo: SlugGrupo): boolean {
   return TURMA_DO_GRUPO[grupo] === 'matricula_crisma' && ehSecretariaDo(p, grupo);
 }
 
-/** Faixas de faltas e contatos com a família: secretaria e coordenação geral do grupo, e coordenação geral do Fanuel. */
-export function podeVerFaltas(p: Perfil, grupo: SlugGrupo): boolean {
+/** Números de presença (painel do Início) e o aviso de quem saiu da turma: secretaria e coordenação geral do grupo, e coordenação geral do Fanuel. */
+export function podeVerPresenca(p: Perfil, grupo: SlugGrupo): boolean {
   return temChamada(grupo) && (p.tipo === 'coord_geral_fanuel' || (p.tipo === 'coord_geral' && p.grupo === grupo) || ehSecretariaDo(p, grupo));
 }
 

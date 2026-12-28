@@ -439,7 +439,7 @@ export type NovoContato = Omit<Contato, 'id'> & { pessoaId: string; grupo: SlugG
 
 /** Todos da turma, com as faltas até hoje e quem acompanha. */
 export interface FaltasPessoa {
-  id: string; nome: string; nomeBusca: string; divisao: string; cor: string | null; apoio: string[];
+  id: string; nome: string; nomeBusca: string; divisao: string; cor: string | null; celula: string | null;
   faltas: number; seguidas: number; atrasos: number; justificadas: number;
   /** Servo da secretaria que acompanha. Null se ninguém, ou se quem acompanhava saiu da secretaria. */
   servoId: string | null;
@@ -447,7 +447,7 @@ export interface FaltasPessoa {
 }
 export interface PainelFaltas { por: Chamada['por']; justificadaConta: boolean; seguidas: number | null; faixas: number[]; pessoas: FaltasPessoa[] }
 
-// ---------- Meus crismandos (P2) ----------
+// ---------- Quem acompanha cada crismando (P2) ----------
 export interface ServoSecretaria { id: string; nome: string }
 export interface Atribuicao { pessoaId: string; servoId: string | null }
 

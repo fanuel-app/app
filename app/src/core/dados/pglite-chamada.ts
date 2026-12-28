@@ -33,11 +33,12 @@ export const AGRUPAMENTOS = `casa as (
        where g.slug = $1 and a.ano = $2 and m.funcao = 'participante' and m.saiu_em is null and m.deleted_at is null order by m.pessoa_id, m.created_at desc
      )`;
 
-/** Colunas divisao, cor e apoio; `p` é o parâmetro com a divisão da chamada. */
+/** Colunas divisao e cor; `p` é o parâmetro com a divisão da chamada. */
 export const divisaoSql = (p: string) => `case ${p} when 'casa' then coalesce(ca.nome, 'Sem casa') when 'salinha' then coalesce(s.nome, 'Sem salinha')
                     when 'celula' then coalesce(ce.nome, 'Sem célula') else 'Turma' end as divisao,
-            case when ${p} = 'casa' then ca.cor end as cor,
-            array_remove(array[
+            case when ${p} = 'casa' then ca.cor end as cor`;
+/** O que aparece ao lado do nome na chamada, além da divisão. */
+const apoioSql = (p: string) => `array_remove(array[
               case when ${p} = 'casa' then initcap(ca.subdivisao) end, case when ${p} <> 'celula' then ce.nome end, case when ${p} = 'turma' then s.nome end], null) as apoio`;
 
 /** Encontros do ano (e retiros, quando contam como encontro), do mais novo para o mais antigo. */
@@ -85,7 +86,8 @@ export async function chamada(db: Banco, eventoId: string): Promise<Chamada | nu
      )
      select p.id, p.nome, p.nome_busca as "nomeBusca", coalesce(t.saiu, true) as saiu, pr.status, pr.motivo_justificativa as motivo,
             coalesce(f.total, 0) as faltas, coalesce(f.seguidas, 0) as seguidas,
-            ${divisaoSql('$6')}
+            ${divisaoSql('$6')},
+            ${apoioSql('$6')}
      from ids join pessoas p on p.id = ids.pessoa_id
      left join turma t on t.pessoa_id = p.id left join pr on pr.pessoa_id = p.id left join casa ca on ca.pessoa_id = p.id
      left join salinha s on s.pessoa_id = p.id left join celula ce on ce.pessoa_id = p.id left join faltas f on f.pessoa_id = p.id

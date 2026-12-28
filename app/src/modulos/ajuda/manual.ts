@@ -83,7 +83,8 @@ function chavesDoPerfil(p: Perfil): string[] {
   switch (p.tipo) {
     case 'coord_geral_fanuel': return ['nucleo', 'coord_geral'];
     case 'coord_geral': return ['coord_geral', 'nucleo'];
-    case 'coord_ministerio': return ['coord_ministerio'];
+    case 'coord_ministerio':
+    case 'servo_ministerio': return ['coord_ministerio'];
   }
 }
 

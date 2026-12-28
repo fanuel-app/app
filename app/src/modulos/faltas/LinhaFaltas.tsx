@@ -15,9 +15,9 @@ import { NOME_ACOMPANHAMENTO, NOME_RESULTADO, type Acompanhamento, type Faixa } 
 const CLASSE: Record<Acompanhamento, string> = { contatar: 'falta', de_novo: 'falta', tentar: 'atraso', contatado: 'presente', dispensado: 'pendente' };
 type AoFazer = (f: { texto: string; desfazer: () => Promise<void> }) => void;
 
-/** Uma pessoa com as faltas, quem acompanha e os contatos. Usada em Faltas e em Meus crismandos. */
-export function LinhaFaltas({ p, faixa, a, grupo, painel, servos, aberta, aoAbrir, aoFazer }: {
-  p: FaltasPessoa; faixa: Faixa | null; a: Acompanhamento; grupo: SlugGrupo; painel: PainelFaltas; servos: ServoSecretaria[]; aberta: boolean; aoAbrir: () => void; aoFazer: AoFazer;
+/** Uma pessoa com as faltas, quem acompanha e os contatos. */
+export function LinhaFaltas({ p, faixa, a, grupo, painel, servos, distribui, aberta, aoAbrir, aoFazer }: {
+  p: FaltasPessoa; faixa: Faixa | null; a: Acompanhamento; grupo: SlugGrupo; painel: PainelFaltas; servos: ServoSecretaria[]; distribui: boolean; aberta: boolean; aoAbrir: () => void; aoFazer: AoFazer;
 }) {
   return (
     <li>
@@ -26,21 +26,20 @@ export function LinhaFaltas({ p, faixa, a, grupo, painel, servos, aberta, aoAbri
           <span className="fnl-chamada__nome">{p.nome}</span>
           <span className="fnl-chamada__apoio">
             <span className={faixa ? (faixa.nivel === 'grave' ? 'chamada__grave' : 'fnl-chamada__alerta') : undefined}>{p.faltas ? plural(p.faltas, 'falta', 'faltas') : 'sem faltas'}{painel.seguidas && p.seguidas >= painel.seguidas ? ` (${p.seguidas} seguidas)` : ''}</span>
-            {painel.por !== 'turma' && <span className="lista-pessoas__casa">{' · '}{p.cor && <span className="fnl-casa__cor" style={{ background: `var(--${p.cor})` }} aria-hidden="true" />}{p.divisao}</span>}
-            {p.apoio.length > 0 && ` · ${p.apoio.join(' · ')}`}
+            {p.celula && ` · ${p.celula}`}
           </span>
           {(faixa || p.ultimoContato) && <span className={`fnl-status fnl-status--${faixa ? CLASSE[a] : 'pendente'} faltas__status`}>{faixa ? NOME_ACOMPANHAMENTO[a] : 'Contato'}{p.ultimoContato ? ` · ${formatarData(p.ultimoContato.data).slice(0, 5)}` : ''}</span>}
         </span>
         <Icone nome="seta" className={`lista-servos__seta${aberta ? ' lista-servos__seta--aberta' : ''}`} />
       </button>
-      {aberta && <Detalhe p={p} grupo={grupo} servos={servos} justificadaConta={painel.justificadaConta} aoFazer={aoFazer} />}
+      {aberta && <Detalhe p={p} grupo={grupo} servos={servos} distribui={distribui} justificadaConta={painel.justificadaConta} aoFazer={aoFazer} />}
     </li>
   );
 }
 
 const meuNome = () => { try { return localStorage.getItem(CHAVE_MEU_NOME) ?? ''; } catch { return ''; } };
 
-function Detalhe({ p, grupo, servos, justificadaConta, aoFazer }: { p: FaltasPessoa; grupo: SlugGrupo; aoFazer: AoFazer; servos: ServoSecretaria[]; justificadaConta: boolean }) {
+function Detalhe({ p, grupo, servos, distribui, justificadaConta, aoFazer }: { p: FaltasPessoa; grupo: SlugGrupo; aoFazer: AoFazer; servos: ServoSecretaria[]; distribui: boolean; justificadaConta: boolean }) {
   const { dados, ano } = useApp();
   const [ficha, setFicha] = useState<Ficha | null>(null);
   const [lista, setLista] = useState<Contato[]>([]);
@@ -74,7 +73,8 @@ function Detalhe({ p, grupo, servos, justificadaConta, aoFazer }: { p: FaltasPes
   return (
     <div className="lista-servos__detalhe">
       {erro && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>}
-      {servos.length > 0 && (
+      {!distribui && p.servoId && <p className="apoio">Quem acompanha: {servos.find((s) => s.id === p.servoId)?.nome}</p>}
+      {distribui && servos.length > 0 && (
         <Seletor id={`servo-${p.id}`} rotulo="Quem acompanha" valor={p.servoId ?? ''} aoMudar={(v) => void mudarServo(v || null)}
           opcoes={[['', 'Ninguém'], ...servos.map((s): [string, string] => [s.id, s.nome])]} />
       )}

@@ -104,7 +104,7 @@ export async function painelFaltas(db: Banco, grupo: SlugGrupo, ano: number, hoj
      )
      select p.id, p.nome, p.nome_busca as "nomeBusca", coalesce(k.faltas, 0) as faltas, coalesce(k.seguidas, 0) as seguidas, coalesce(k.atrasos, 0) as atrasos,
             coalesce(k.justificadas, 0) as justificadas, cr.servo_pessoa_id as "servoId", ct.ultimo as "ultimoContato",
-            ${divisaoSql('$5')}
+            ce.nome as celula, ${divisaoSql('$5')}
      from turma t join pessoas p on p.id = t.pessoa_id left join conta k on k.pessoa_id = p.id
      left join casa ca on ca.pessoa_id = p.id left join salinha s on s.pessoa_id = p.id left join celula ce on ce.pessoa_id = p.id left join contato ct on ct.pessoa_id = p.id left join carteira cr on cr.pessoa_id = p.id
      where not t.saiu and p.deleted_at is null order by coalesce(k.faltas, 0) desc, p.nome_busca`,

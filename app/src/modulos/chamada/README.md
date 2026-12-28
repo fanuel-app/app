@@ -36,4 +36,4 @@ Só a secretaria do grupo vê e faz a chamada (`podeFazerChamada`). Na fase B, a
 - Quem entrou na turma depois de um encontro aparece sem marca nele; salvar daria presença (**a confirmar a regra**).
 - Chamada do retiro: confirmar se é feita aqui ou vem do check-in (C1).
 - Duas pessoas fazendo a chamada em aparelhos diferentes: só na fase B.
-- Editar um encontro, reposição (Intensivão), alertas com tratamento e "Meus crismandos" (resto do P2).
+- Reposição (Intensivão) e alertas com tratamento (resto do P2).

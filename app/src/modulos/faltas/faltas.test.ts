@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { RepositorioPGliteLocal } from '../../core/dados/pglite-local';
 import { statusDeFalta } from '../../core/dados/base';
 import { gerarDatasetFicticio } from '../../core/dados/seed-ficticio';
-import { podeVerFaltas } from '../../core/permissoes/perfis';
+import { podeVerPresenca } from '../../core/permissoes/perfis';
 import { acompanhamento, faixaDe, faixasDe } from './regras';
 
 describe('faixas e acompanhamento', () => {
@@ -18,12 +18,12 @@ describe('faixas e acompanhamento', () => {
       acompanhamento({ faltas, ultimoContato: resultado ? { data: '2026-11-01', resultado, faltasNaEpoca, feitoPor: null } : null });
     expect([a(5), a(5, 'feito'), a(6, 'feito'), a(5, 'sem_resposta'), a(5, 'retornar'), a(9, 'dispensado')]).toEqual(['contatar', 'contatado', 'de_novo', 'tentar', 'tentar', 'dispensado']);
   });
-  it('só secretaria e coordenações gerais veem', () => {
-    expect(podeVerFaltas({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'secretaria' }, 'crisma')).toBe(true);
-    expect(podeVerFaltas({ tipo: 'coord_geral', grupo: 'crisma' }, 'crisma')).toBe(true);
-    expect(podeVerFaltas({ tipo: 'coord_geral', grupo: 'perse' }, 'crisma')).toBe(false);
-    expect(podeVerFaltas({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'acolhida' }, 'crisma')).toBe(false);
-    expect(podeVerFaltas({ tipo: 'coord_geral', grupo: 'perse' }, 'perse')).toBe(false);
+  it('o painel e o aviso de saída: só secretaria e coordenações gerais', () => {
+    expect(podeVerPresenca({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'secretaria' }, 'crisma')).toBe(true);
+    expect(podeVerPresenca({ tipo: 'coord_geral', grupo: 'crisma' }, 'crisma')).toBe(true);
+    expect(podeVerPresenca({ tipo: 'coord_geral', grupo: 'perse' }, 'crisma')).toBe(false);
+    expect(podeVerPresenca({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'acolhida' }, 'crisma')).toBe(false);
+    expect(podeVerPresenca({ tipo: 'coord_geral', grupo: 'perse' }, 'perse')).toBe(false);
   });
 });
 

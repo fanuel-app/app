@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { RepositorioPGliteLocal } from '../../core/dados/pglite-local';
 import { gerarDatasetFicticio } from '../../core/dados/seed-ficticio';
-import { dividir, servosDaLista } from './regras';
+import { dividir, servosDaLista } from './dividir';
 
 const p = (id: string, servoId: string | null = null) => ({ id, nomeBusca: id, servoId });
 describe('dividir', () => {

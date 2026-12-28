@@ -1,8 +1,8 @@
 ---
 titulo: Como acompanhar as faltas
-perfis: [coord_ministerio, coord_geral, nucleo]
+perfis: [coord_ministerio]
 grupos: [crisma]
-telas: [/g/:grupo/faltas]
+telas: [/g/:grupo/chamada/faltas]
 video: "não tem"
 atualizado_em: 2026-12-07
 ---
@@ -11,12 +11,12 @@ atualizado_em: 2026-12-07
 
 **Para que serve:** ver quem está faltando muito e anotar com quem já falaram.
 
-**Quem pode fazer:** a secretaria e a coordenação geral da Crisma, e a coordenação geral do Fanuel.
+**Quem pode fazer:** a secretaria da Crisma.
 
 ## Passo a passo
 
-1. Abra **Faltas** no menu, ou toque em **Em risco** no início.
-2. Toque numa faixa (**Mais de 10**, **Mais de 5**, **5 faltas** ou **3 seguidas**) para ver só ela. Dá para escolher a casa.
+1. Abra **Chamada** e toque em **Faltas**. Ou toque em **Em risco** no início.
+2. Toque numa faixa (**Mais de 10**, **Mais de 5**, **5 faltas** ou **3 seguidas**) para ver só ela.
 
 ![As faixas de faltas, com uma escolhida](img/acompanhar-faltas-1.jpg)
 

@@ -4,10 +4,10 @@ import { useRegisterSW } from 'virtual:pwa-register/react';
 import { Aviso, Botao, CabecalhoGrupo, SeletorAno, TopoApp } from '../../design-system/componentes';
 import { Icone, type NomeIcone } from '../../design-system/icones';
 import { useApp } from '../contexto';
-import { NOME_PARTICIPANTE, nomeDoGrupo, temRetiros, type SlugGrupo } from '../dados/tipos';
+import { nomeDoGrupo, temRetiros, type SlugGrupo } from '../dados/tipos';
 import { ARTIGOS } from '../../modulos/ajuda/artigos';
 import { artigoDaTela } from '../../modulos/ajuda/manual';
-import { ehNucleo, papelNoGrupo, podeFazerChamada, podeFazerOrcamento, podeMontarSalinhas, podeVerEquipe, podeVerFaltas, podeVerInscricoes, podeVerFinanceiro, rotuloPerfil, type Perfil } from '../permissoes/perfis';
+import { ehNucleo, papelNoGrupo, podeFazerChamada, podeFazerOrcamento, podeMontarSalinhas, podeVerEquipe, podeVerPresenca, podeVerInscricoes, podeVerFinanceiro, rotuloPerfil, type Perfil } from '../permissoes/perfis';
 
 interface ItemMenu { para: string; rotulo: string; icone: NomeIcone }
 
@@ -37,12 +37,10 @@ function itensDoMenu(grupo: SlugGrupo | null, perfil: Perfil | null): ItemMenu[]
   if (temRetiros(grupo)) itens.push({ para: `/g/${grupo}/retiros`, rotulo: 'Retiros', icone: 'chama' });
   itens.push({ para: `/g/${grupo}/pessoas`, rotulo: 'Pessoas', icone: 'pessoas' });
   if (perfil && podeFazerChamada(perfil, grupo)) itens.push({ para: `/g/${grupo}/chamada`, rotulo: 'Chamada', icone: 'check' });
-  if (perfil && podeFazerChamada(perfil, grupo)) itens.push({ para: `/g/${grupo}/crismandos`, rotulo: `Meus ${NOME_PARTICIPANTE[grupo].varios.toLowerCase()}`, icone: 'listaLupa' });
   if (perfil && podeVerInscricoes(perfil, grupo)) itens.push({ para: `/g/${grupo}/inscricoes`, rotulo: 'Inscrições', icone: 'prancheta' });
   // Quem monta salinhas mas não vê as inscrições (Acolhida) entra direto nelas.
   else if (perfil && podeMontarSalinhas(perfil, grupo)) itens.push({ para: `/g/${grupo}/inscricoes/salinhas`, rotulo: 'Salinhas', icone: 'prancheta' });
-  if (perfil && podeVerFaltas(perfil, grupo)) itens.push({ para: `/g/${grupo}/faltas`, rotulo: 'Faltas', icone: 'alerta' });
-  if (perfil && podeVerFaltas(perfil, grupo)) itens.push({ para: `/g/${grupo}/painel`, rotulo: 'Painel', icone: 'painel' });
+  if (perfil && podeVerPresenca(perfil, grupo)) itens.push({ para: `/g/${grupo}/painel`, rotulo: 'Painel', icone: 'painel' });
   itens.push({ para: `/g/${grupo}/carometro`, rotulo: 'Carômetro', icone: 'equipe' });
   if (perfil && podeVerEquipe(perfil)) itens.push({ para: `/g/${grupo}/equipe`, rotulo: 'Equipe', icone: 'cracha' });
   if (perfil && podeVerFinanceiro(perfil, grupo)) itens.push({ para: `/g/${grupo}/financeiro`, rotulo: 'Financeiro', icone: 'dinheiro' });

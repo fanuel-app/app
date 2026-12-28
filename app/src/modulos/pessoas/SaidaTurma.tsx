@@ -4,7 +4,7 @@ import { useApp } from '../../core/contexto';
 import { textoDoErro } from '../../core/erros';
 import { hojeIso } from '../../core/datas';
 import { TURMA_DO_GRUPO, type Ficha, type SlugGrupo } from '../../core/dados/tipos';
-import { podeMarcarSaida, podeVerFaltas } from '../../core/permissoes/perfis';
+import { podeMarcarSaida, podeVerPresenca } from '../../core/permissoes/perfis';
 import { plural } from '../../core/plural';
 import { formatarData } from './formato';
 
@@ -13,7 +13,7 @@ const MOTIVOS = ['Horário ou treino', 'Mudou de cidade', 'Não quis continuar',
 /** Marcar que saiu da turma (saiu ou intercâmbio), com data e motivo, e voltar. Sempre dá para desfazer.
  * No intercâmbio o motivo é o próprio intercâmbio, e o app guarda quantas faltas a pessoa tinha até o dia da saída.
  * Só existe onde a turma é matrícula da Crisma (crismando do ano escolhido). Marcar e voltar: só a secretaria do grupo;
- * o aviso de quem saiu aparece também para quem vê as faltas (coordenação geral do grupo e do Fanuel). */
+ * o aviso de quem saiu aparece também para quem vê a presença (coordenação geral do grupo e do Fanuel). */
 export function SaidaTurma({ ficha, grupo, aoMudar }: { ficha: Ficha; grupo: SlugGrupo; aoMudar: () => Promise<void> }) {
   const { dados, ano, perfil } = useApp();
   const [aberto, setAberto] = useState(false);
@@ -24,7 +24,7 @@ export function SaidaTurma({ ficha, grupo, aoMudar }: { ficha: Ficha; grupo: Slu
   const [erro, setErro] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
   const t = ficha.turma;
-  if (!perfil || TURMA_DO_GRUPO[grupo] !== 'matricula_crisma' || !t || t.situacao === 'crismado' || !podeVerFaltas(perfil, grupo)) return null;
+  if (!perfil || TURMA_DO_GRUPO[grupo] !== 'matricula_crisma' || !t || t.situacao === 'crismado' || !podeVerPresenca(perfil, grupo)) return null;
   const pode = podeMarcarSaida(perfil, grupo);
 
   const fazer = async (f: () => Promise<void>) => {

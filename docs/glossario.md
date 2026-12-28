@@ -43,7 +43,7 @@ Termos usados **igualmente** nas telas, no código de domínio e em toda a docum
 | **Salinha** | Subgrupo fixo da catequese da Crisma, usado nos encontros de domingo em formato "salinhas". É conduzido por catequistas e é diferente da célula. Montado no começo do ano em **Inscrições › Salinhas** | `salinhas` | — |
 | **Casa** | Divisão da turma da Crisma em 4 (Eucaristia, Juventude, Cruz, Virgem Maria), cada uma com Claro e Escuro. Usada no credenciamento, nos crachás (cores) e no controle de faltas | `casas` | "equipe" (já tem outro sentido) |
 | **Secrê** | Ministério da secretaria (forma usada no dia a dia) | ministério `secretaria` | — |
-| **Meus crismandos** (carteira) | Crismandos que um servo da secretaria acompanha | `carteira_acompanhamento` | — |
+| **Quem acompanha** (carteira) | Crismandos que um servo da secretaria acompanha | `carteira_acompanhamento` | — |
 | **Intensivão** | Encontro de reposição para quem tem muitas faltas | `formato = 'reposicao'` | — |
 | **Credenciamento** | Recepção e conferência na chegada do retiro | `checkins` | "check-in" (na tela) |
 | **Lote** | Faixa de preço da inscrição no retiro (1º lote, 2º lote) | `participacoes.lote` | — |
