@@ -9,6 +9,9 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 ## [Não lançado]
 
 ### Para quem usa
+- **Adicionar retiro:** em **Retiros**, as coordenações gerais adicionam um retiro só com a data, e ele já aparece ali e no **Cronograma**. Sem nome, ele fica **Retiro 1º semestre** ou **Retiro 2º semestre**. No Cronograma, **Nova data** agora se chama **Adicionar**.
+- **Retiros em cartões:** cada retiro do ano tem um cartão na cor do grupo, com inscritos, equipe e famílias. Fora da Crisma, os retiros de exemplo se chamam **Retiro 1º semestre** e **Retiro 2º semestre** até os nomes serem escolhidos.
+- **Famílias do retiro:** o app sorteia os inscritos em famílias pela idade (com a rigidez que você escolher, ou por intervalos de idade que você define), equilibra meninos e meninas, espalha célula e escola, usa a sua lista de nomes e já divide os pais. Os líderes de célula já são pais de família em todos os retiros, e dá para desmarcar ou completar na equipe do retiro; cada família fica com pelo menos um homem e, na Crisma, os pais ficam longe da própria célula. Depois é só ajustar. No Kerigma, as famílias podem ser as próprias células.
 - **Equipe do retiro:** na página do retiro, a parte **Equipe** mostra quem serve, por função. Uma pessoa pode ter várias. **Adicionar** traz os servos do ano já marcados, ou um **convidado** de qualquer lugar do Fanuel (dá para criar a ficha na hora). Coordenação geral e coordenação da secretaria montam; a Acolhida vê.
 - **Planilhas num lugar só:** tudo de planilha agora fica em **Dados**: **Conectar planilha** e **Trazer histórico** (antes **Importar histórico**). Só as coordenações gerais e a coordenação da secretaria veem **Dados**; os servos da secretaria continuam com chamada e fichas. Os botões de planilha saíram de **Participantes**, **Inscrições** e **Retiros**.
 - **Planilha só pelo link:** o app não lê mais arquivo baixado (.xlsx ou .csv). **Desfazer** e o **retiro novo** ficaram em **Planilhas conectadas**.
@@ -120,6 +123,9 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 - Abas "Financeiro" (coordenação geral) e "Orçamento" (coordenação de ministério) como "em breve".
 
 ### Técnico
+- Migration `20261228001000`: `participacoes.lider_nao_e_pai`, a exceção à regra de que líder de célula é pai de família (`E_PAI`, em `pglite-retiros.ts`).
+- Migration `20261228000900`: `idade_de` e `idade_ate` em `retiro_familias`.
+- Migration `20261228000800`: tabela `retiro_familias` e coluna `participacoes.familia_id` (participante ou pai de família). Sorteio em `modulos/retiros/sorteioFamilias.ts`. `familias_pelas_celulas`, na configuração do grupo, diz em quais retiros (pela série) vale a opção Pelas células; `pais_longe_da_celula`, se os pais evitam a própria célula.
 - Migration `20261228000700`: tabela `participacao_funcoes` (ministério ou função só do retiro). `separar_funcoes_do_retiro()` leva para ela o que estava em `participacoes.funcao`, que fica vazia; roda também ao restaurar cópia antiga e ao importar retiros do histórico. `mudarEquipeDoRetiro` coloca, troca funções e tira, e devolve o estado anterior. `criarPessoa(..., 'convidado')` cria só a ficha.
 - Permissão `podeUsarDados`/`podeVerDados`; as telas de planilha mudaram de `/g/:grupo/pessoas/*` para `/dados/:grupo/*` (historico, historico/turma, planilhas).
 - Leitura de CSV e XLSX removida (ADR-0014); o retiro novo passa a ser criado em `conectarPlanilha` (`retiroNovo`), não em `importar`.

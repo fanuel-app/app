@@ -15,10 +15,10 @@ atualizado_em: 2026-12-28
 
 ## Passo a passo
 
-1. Abra **Retiros**, no menu. O próximo retiro aparece em destaque. Os que já passaram ficam em **Já aconteceram**.
+1. Abra **Retiros**, no menu. Cada retiro tem um cartão, com quantos se inscreveram, quantos são da equipe e quantas são as famílias.
 2. Toque no retiro.
 
-![O próximo retiro em destaque, com quantos se inscreveram](img/ver-um-retiro-1.jpg)
+![Os cartões dos retiros do ano, com os números de cada um](img/ver-um-retiro-1.jpg)
 
 3. Toque num nome para ver o celular, os responsáveis e as informações de saúde.
 
@@ -42,6 +42,18 @@ Para levar a lista, toque em **Mais opções › Baixar planilha**. A planilha t
 
 Se a pessoa se inscreveu por outro caminho, as coordenações gerais e a secretaria podem tocar em **Inscrever**.
 
+### Adicionar um retiro
+
+Para as coordenações gerais.
+
+1. Em **Retiros**, toque em **Adicionar retiro**.
+2. Escolha o dia e, se souber, o último dia, o nome e o lugar. Dá para deixar sem nome: ele fica **Retiro 1º semestre** ou **Retiro 2º semestre** até o grupo escolher. Na Crisma, escreva **Kerigma** no retiro do Kerigma: é assim que as famílias podem ser as células.
+3. Toque em **Adicionar**.
+
+![O formulário para adicionar um retiro, com o dia e o último dia](img/ver-um-retiro-4.jpg)
+
+O retiro já aparece em **Retiros** e no **Cronograma**. Para mudar a data ou dar o nome depois, toque nele no [Cronograma](usar-o-cronograma.md).
+
 ### Quando alguém desiste
 
 Toque no nome e depois em **Cancelar inscrição**. Se foi sem querer, toque em **Desfazer**.
@@ -49,5 +61,5 @@ Toque no nome e depois em **Cancelar inscrição**. Se foi sem querer, toque em 
 ## Deu algo errado?
 
 - **Ninguém inscrito ainda:** as inscrições chegam pela planilha. Veja [Como conectar uma planilha](conectar-planilha.md).
-- **O retiro não aparece:** confira o **Ano**, no alto da tela. O retiro precisa estar no [Cronograma](usar-o-cronograma.md).
+- **O retiro não aparece:** confira o **Ano**, no alto da tela. Se ele ainda não foi criado, a coordenação geral toca em **Adicionar retiro**.
 - **A alergia não aparece:** o app lê a pergunta de saúde do formulário. Use o [Modelo de formulário de retiro](modelo-formulario-retiro.md).
