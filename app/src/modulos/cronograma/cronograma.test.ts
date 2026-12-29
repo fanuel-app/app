@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RepositorioPGliteLocal } from '../../core/dados/pglite-local';
 import type { DataDoCronograma, NovaData } from '../../core/dados/tipos';
-import { apoioDaData, conteudoDoEncontro, emDestaque, porMes, separar, temaDoEncontro, tituloDaData } from './regras';
+import { apoioDaData, conteudoDoEncontro, emDestaque, nomeDoSemestre, porMes, separar, temaDoEncontro, tituloDaData } from './regras';
 
 const data = (d: Partial<DataDoCronograma>): DataDoCronograma => ({ id: d.data ?? 'x', tipo: 'encontro', data: '2026-03-01', dataFim: null, formato: null, nome: 'Encontro de domingo', conteudo: null, pregador: null, local: null, emUso: false, ...d });
 
@@ -12,7 +12,8 @@ describe('regras do cronograma', () => {
     expect(tituloDaData(data({ conteudo: 'Pregação: Igreja' }))).toBe('Pregação: Igreja');
     expect([tituloDaData(data({ tipo: 'sem_encontro', nome: 'Férias' })), apoioDaData(data({ tipo: 'sem_encontro', nome: 'Férias', dataFim: '2026-01-31' })), apoioDaData(data({ tipo: 'sem_encontro', nome: 'Sem encontro' }))]).toEqual(['Sem encontro', 'Férias · até 31 de janeiro', '']);
     expect(tituloDaData(data({ tipo: 'retiro', nome: 'Kerigma' }))).toBe('Retiro Kerigma');
-    expect(tituloDaData(data({ tipo: 'retiro', nome: 'Retiro Master 1' }))).toBe('Retiro Master 1');
+    expect(tituloDaData(data({ tipo: 'retiro', nome: 'Retiro 1º semestre' }))).toBe('Retiro 1º semestre');
+    expect(['2026-06-30', '2026-07-01', ''].map(nomeDoSemestre)).toEqual(['Retiro 1º semestre', 'Retiro 2º semestre', '']);
     expect(apoioDaData(data({ tipo: 'retiro', nome: 'Kerigma', dataFim: '2026-05-03', local: 'Sítio' }))).toBe('até 3 de maio · Sítio');
     expect(apoioDaData(data({ tipo: 'reuniao', nome: 'Reunião de pais', local: 'Salão' }))).toBe('Salão');
     expect(apoioDaData(data({ tipo: 'celebracao', nome: 'Missa de envio' }))).toBe('Celebração');
@@ -58,6 +59,7 @@ describe('cronograma no repositório', () => {
     expect((await repo.retiros()).map((r) => r.nome)).toEqual(['Retiro Goff 1']);
 
     await expect(salvar({ tipo: 'encontro', data: '2026-06-05', nome: 'Outro' })).rejects.toThrow(/Já existe um encontro/);
+    expect((await repo.retiros()).find((r) => r.id === retiro)).toMatchObject({ nome: 'Retiro Goff 1', data: '2026-05-01', participantes: 0 });
     await expect(salvar({ tipo: 'retiro', data: '2026-09-04', nome: 'retiro goff 1' })).rejects.toThrow(/Já existe um retiro/);
 
     await salvar({ tipo: 'encontro', data: '2026-06-05', nome: 'Encontro de sexta', conteudo: 'Perdão', pregador: '' }, encontro);
@@ -105,7 +107,17 @@ describe('cronograma no repositório', () => {
     expect((await repo.cronograma('crisma', 2027))[0]).toMatchObject({ id: primeiro.id, conteudo: 'Pregação: Igreja' });
 
     // no retiro não tem encontro
-    await repo.salvarData({ ...base, tipo: 'retiro', data: '2027-04-30', dataFim: '2027-05-02', nome: 'Kerigma' });
+    await repo.salvarData({ ...base, tipo: 'retiro', data: '2027-04-30', dataFim: '2027-05-02', nome: 'Retiro 1º semestre' });
+    const doKerigma = async () => (await repo.retiros()).find((r) => r.grupo === 'crisma' && r.ano === 2027)!;
+    const mudar = async (nome: string) => repo.salvarData({ ...base, tipo: 'retiro', data: '2027-04-30', dataFim: '2027-05-02', nome }, (await doKerigma()).id);
+    // Sem nome no começo: ao ganhar um, vira aquele retiro, com as regras dele. Depois, mudar o nome não muda mais isso.
+    expect((await doKerigma()).serie).toMatch(/semestre/);
+    await mudar('Retiro Kerigma');
+    // "Retiro" na frente não muda qual retiro é.
+    expect((await repo.retiros()).find((r) => r.grupo === 'crisma' && r.ano === 2027)!.serie).toBe('kerigma');
+    await mudar('Kerigma 2027');
+    expect(await doKerigma()).toMatchObject({ nome: 'Kerigma 2027', serie: 'kerigma' });
+    await mudar('Kerigma');
     expect(await dias('crisma', 2027)).not.toContain('2027-05-02');
 
     // mudar de dia não faz o app criar outro no lugar, nem ao abrir de novo

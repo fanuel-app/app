@@ -1,30 +1,39 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Carregando, EstadoVazio, EtiquetaGrupo, LogoChamas } from '../../design-system/componentes';
+import { Botao, Carregando, EstadoVazio, EtiquetaGrupo, LogoChamas } from '../../design-system/componentes';
 import { hojeIso, periodo } from '../../core/datas';
 import { plural } from '../../core/plural';
 import { useApp } from '../../core/contexto';
 import { useBusca } from '../../core/useBusca';
 import { GRUPOS_COM_RETIRO, nomeDoGrupo, type RetiroInfo, type SlugGrupo } from '../../core/dados/tipos';
+import { podeEditarCronograma } from '../../core/permissoes/perfis';
+import { FormularioData } from '../cronograma/FormularioData';
 import { jaPassou, separarRetiros } from './regras';
 import './retiros.css';
 
 /** Retiros do grupo no ano escolhido, um cartão para cada. Para a Inter, a lista dos retiros de todos os grupos (ela intercede em todos). */
 export function Retiros({ grupo }: { grupo: SlugGrupo }) {
-  const { dados, versao, ano } = useApp();
+  const { dados, versao, ano, perfil } = useApp();
   const [retiros, setRetiros] = useState<RetiroInfo[] | null>(null);
+  const [adicionando, setAdicionando] = useState(false);
   const { falhou, buscar } = useBusca();
+  const recarregar = useCallback(async () => { setRetiros(await dados.retiros()); }, [dados]);
   useEffect(() => buscar(dados.retiros(), setRetiros), [buscar, dados, versao]);
   if (falhou || !retiros) return <Carregando falhou={falhou} oQue="os retiros" />;
 
   const ehInter = grupo === 'inter';
+  const editar = !!perfil && !ehInter && podeEditarCronograma(perfil, grupo);
   const doAno = retiros.filter((r) => r.ano === ano && (ehInter ? GRUPOS_COM_RETIRO.includes(r.grupo) : r.grupo === grupo));
 
   return (
     <div className="tela">
-      <h1 className="titulo-1" style={{ margin: 0 }}>Retiros</h1>
+      <div className="pessoas-topo">
+        <h1 className="titulo-1" style={{ margin: 0 }}>Retiros</h1>
+        {editar && !adicionando && <Botao variante="secundario" icone="mais" onClick={() => setAdicionando(true)}>Adicionar retiro</Botao>}
+      </div>
+      {adicionando && <div className="cartao"><FormularioData key={ano} grupo={grupo} soTipo="retiro" aoSalvar={async () => { await recarregar(); setAdicionando(false); }} aoFechar={() => setAdicionando(false)} /></div>}
       {doAno.length === 0
-        ? <EstadoVazio icone="chama" titulo={`Nenhum retiro em ${ano}`}>Os retiros entram pelo Cronograma ou ao conectar uma planilha de inscrição.</EstadoVazio>
+        ? !adicionando && <EstadoVazio icone="chama" titulo={`Nenhum retiro em ${ano}`}>{editar ? 'Com a data marcada, o retiro já aparece aqui e no Cronograma.' : 'O retiro aparece aqui quando a coordenação geral marca a data.'}</EstadoVazio>
         : ehInter ? <DaInter retiros={doAno} /> : <Cartoes retiros={doAno} />}
     </div>
   );
