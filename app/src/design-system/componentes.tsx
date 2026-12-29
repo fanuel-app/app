@@ -120,8 +120,8 @@ export function CabecalhoGrupo({ grupo, ano, papel, aoTrocar, seletorAno }: { gr
 }
 
 /** Logo das chamas do Fanuel. `alt` vazio quando o texto ao lado já diz "Fanuel". */
-export function LogoChamas({ className, alt }: { className: string; alt: string }) {
-  return <img className={className} src={marca('fanuel-chamas.png')} alt={alt} />;
+export function LogoChamas({ className, alt, branco }: { className: string; alt: string; /** Sobre fundo de cor. */ branco?: boolean }) {
+  return <img className={className} src={marca(branco ? 'fanuel-chamas-branca.png' : 'fanuel-chamas.png')} alt={alt} />;
 }
 
 /** Seletor de ano em formato de etiqueta. `escuro`: sobre a faixa do grupo ou o topo. */
