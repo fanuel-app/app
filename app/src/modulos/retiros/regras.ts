@@ -1,8 +1,11 @@
 // Regras dos retiros, sem tela.
 import { periodo } from '../../core/datas';
-import { nomeDoGrupo, type PessoaNoRetiro, type RetiroComInscritos, type RetiroInfo } from '../../core/dados/tipos';
+import {
+  FUNCOES_DE_RETIRO, nomeDoGrupo, type FuncaoNoRetiro, type MinisterioEquipe, type PessoaNoRetiro, type RetiroComInscritos, type RetiroInfo, type ServoNoRetiro,
+} from '../../core/dados/tipos';
 import { normalizar, observacaoRelevante } from '../../core/importacao/texto';
 import { primeiroNome } from '../inscricoes/regras';
+import { formatarIdade } from '../pessoas/formato';
 
 type Datas = Pick<RetiroInfo, 'data' | 'dataFim'>;
 /** O retiro continua sendo "próximo" até o último dia. */
@@ -39,4 +42,43 @@ export function contatosWhatsapp(p: Pick<PessoaNoRetiro, 'nome' | 'telefone' | '
 export function mensagemInscricao(c: ContatoWhatsapp, participante: string, retiro: Pick<RetiroComInscritos, 'grupo' | 'nome' | 'data' | 'dataFim'>): string {
   const falta = c.quem === 'responsavel' ? `a de ${primeiroNome(participante)}` : 'a sua';
   return `Olá, ${primeiroNome(c.nome)}! Aqui é da ${nomeDoGrupo(retiro.grupo)} do Fanuel. As inscrições para o retiro ${retiro.nome} (${periodo(retiro.data, retiro.dataFim)}) estão abertas, e ainda não recebemos ${falta}. Posso mandar o link do formulário?`;
+}
+
+/** Identifica a função: o ministério, ou o nome quando é uma função só do retiro. */
+export const chaveDaFuncao = (f: FuncaoNoRetiro) => f.ministerioId ?? f.nome;
+export const SEM_FUNCAO = 'sem';
+
+/** A equipe por função, em ordem alfabética. Quem faz mais de uma coisa aparece em cada uma; quem ainda não tem função vem primeiro. */
+export function porFuncao(equipe: ServoNoRetiro[]): { chave: string; nome: string; pessoas: ServoNoRetiro[] }[] {
+  const secoes = new Map<string, { chave: string; nome: string; pessoas: ServoNoRetiro[] }>();
+  for (const p of equipe) {
+    for (const f of p.funcoes) {
+      const chave = chaveDaFuncao(f);
+      const s = secoes.get(chave) ?? { chave, nome: f.nome, pessoas: [] };
+      s.pessoas.push(p);
+      secoes.set(chave, s);
+    }
+  }
+  const sem = equipe.filter((p) => p.funcoes.length === 0);
+  return [
+    ...(sem.length ? [{ chave: SEM_FUNCAO, nome: 'Sem função ainda', pessoas: sem }] : []),
+    ...[...secoes.values()].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')),
+  ];
+}
+
+/** "Convidado · Master" ou "Também: Limpeza"; sem nada disso, a idade. */
+export function apoioDoServo(p: ServoNoRetiro, secao: string): string {
+  const outras = p.funcoes.filter((f) => chaveDaFuncao(f) !== secao).map((f) => f.nome);
+  return [
+    p.convidado && ['Convidado', ...p.serveEm.map(nomeDoGrupo)].join(' · '),
+    outras.length > 0 && `Também: ${outras.join(', ')}`,
+  ].filter(Boolean).join(' · ') || (p.idade == null ? 'Sem idade' : formatarIdade(p.idade));
+}
+
+/** As funções que aparecem primeiro: as da pessoa e as só de retiro. Os outros ministérios ficam em "Mais funções". */
+export function opcoesDeFuncao(ministerios: MinisterioEquipe[], dela: FuncaoNoRetiro[]): { primeiras: FuncaoNoRetiro[]; outras: FuncaoNoRetiro[] } {
+  const primeiras = [...dela, ...FUNCOES_DE_RETIRO.map((nome) => ({ ministerioId: null, nome }))]
+    .filter((f, i, todas) => todas.findIndex((x) => chaveDaFuncao(x) === chaveDaFuncao(f)) === i);
+  const ja = new Set(primeiras.map(chaveDaFuncao));
+  return { primeiras, outras: ministerios.filter((m) => !m.encerrado && !ja.has(m.id)).map((m) => ({ ministerioId: m.id, nome: m.nome })) };
 }

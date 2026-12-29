@@ -4,7 +4,7 @@ import { PGlite, type Transaction } from '@electric-sql/pglite';
 import type { Copia, RepositorioDados } from './repositorio';
 import type {
   Atribuicao, FotoAjuste, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, DataDoCronograma, NovaData, ConfigGrupo, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, FiltroSalvo, ModoFiltro, PessoaParecida,
-  ResumoGrupo, ResumoImportacao, RetiroComInscritos, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo, StatusInscricaoRetiro,
+  ResumoGrupo, ResumoImportacao, RetiroComInscritos, LugarNoRetiro, PessoaParaRetiro, ComoEntra, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo, StatusInscricaoRetiro,
   AlvoInscricao, AnotacaoInscricao, DecisaoInscricao, InscricaoPronta, InscricoesDoAno, NaoAceitaPorIdade, RegraInscricao, VoltaInscricoes,
   CandidatoEquipe, EquipeDoGrupo, LinhaEquipe, NovoMembro, PapelEquipe, PessoaMontagem, PessoaParaEquipe, ResumoEquipe,
 } from './tipos';
@@ -41,7 +41,7 @@ const NOMES_ANTIGOS: Record<string, string> = {
 const ORDEM_TABELAS = [
   'grupos', 'anos', 'ministerios', 'pessoas', 'pessoas_documentos', 'responsaveis', 'consentimentos', 'equipe_membros',
   'crisma_matriculas', 'grupo_participantes', 'casas', 'casa_membros', 'salinhas', 'salinha_membros', 'salinha_grupinhos', 'salinha_grupinho_pessoas', 'celulas', 'celula_membros',
-  'eventos', 'presencas', 'avaliacoes_servo', 'participacoes', 'importacoes', 'importacao_itens',
+  'eventos', 'presencas', 'avaliacoes_servo', 'participacoes', 'participacao_funcoes', 'importacoes', 'importacao_itens',
   'planilhas_conectadas', 'planilha_respostas', 'contatos_familia', 'carteira_acompanhamento', 'pares_conferidos', 'inscricao_respostas',
   'filtros_salvos', 'regras_inscricao', 'inscricoes', 'lista_espera_config', 'lista_espera',
 ] as const;
@@ -126,6 +126,8 @@ export class RepositorioPGliteLocal implements RepositorioDados {
           }
         }
         await garantirBase(tx);
+        // Cópias antigas guardavam uma função só, em `participacoes.funcao`.
+        await tx.query(`select separar_funcoes_do_retiro()`);
       } catch (e) {
         // Só um erro daqui de dentro garante que nada mudou; depois da transação, a tela mostra o aviso geral.
         console.error(e);
@@ -216,6 +218,8 @@ export class RepositorioPGliteLocal implements RepositorioDados {
   mudarInscricaoNoRetiro(eventoId: string, pessoaId: string, status: StatusInscricaoRetiro | null): Promise<StatusInscricaoRetiro | null> {
     return retiros.mudarInscricaoNoRetiro(this.pg, eventoId, pessoaId, status);
   }
+  mudarEquipeDoRetiro(eventoId: string, itens: LugarNoRetiro[]): Promise<LugarNoRetiro[]> { return retiros.mudarEquipeDoRetiro(this.pg, eventoId, itens); }
+  buscarParaRetiro(eventoId: string, texto: string): Promise<PessoaParaRetiro[]> { return retiros.buscarParaRetiro(this.pg, eventoId, texto); }
 
   async anos(): Promise<number[]> {
     // Só anos com algum dado (equipe, turma, participantes ou evento; os encontros que o app cria sozinho não contam) ou abertos pelo Núcleo para montar a equipe.
@@ -324,7 +328,7 @@ export class RepositorioPGliteLocal implements RepositorioDados {
   carometro(grupo: SlugGrupo, ano: number): Promise<PessoaCarometro[]> { return pessoas.carometro(this.pg, grupo, ano); }
   carometroDePessoas(ids: string[], ano: number): Promise<PessoaCarometro[]> { return pessoas.carometroDePessoas(this.pg, ids, ano); }
   ficha(pessoaId: string, ano: number, grupo: SlugGrupo): Promise<Ficha | null> { return pessoas.ficha(this.pg, pessoaId, ano, grupo); }
-  criarPessoa(dados: PessoaEntrada, grupo: SlugGrupo, ano: number, como?: 'participante' | 'servo'): Promise<string> { return pessoas.criarPessoa(this.pg, dados, grupo, ano, como); }
+  criarPessoa(dados: PessoaEntrada, grupo: SlugGrupo, ano: number, como?: ComoEntra): Promise<string> { return pessoas.criarPessoa(this.pg, dados, grupo, ano, como); }
   atualizarPessoa(pessoaId: string, dados: PessoaEntrada): Promise<void> { return pessoas.atualizarPessoa(this.pg, pessoaId, dados); }
   ajustarFoto(pessoaId: string, ajuste: FotoAjuste | null): Promise<void> { return pessoas.ajustarFoto(this.pg, pessoaId, ajuste); }
   apagarPessoa(pessoaId: string): Promise<void> { return pessoas.apagarPessoa(this.pg, pessoaId, true); }

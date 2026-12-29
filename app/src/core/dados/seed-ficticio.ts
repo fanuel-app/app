@@ -56,7 +56,7 @@ export function gerarDatasetFicticio(op: OpcoesSeed = {}): Dataset {
   const d: Dataset = {
     grupos: [], anos: [], ministerios: [], pessoas: [], pessoas_documentos: [], responsaveis: [], consentimentos: [],
     equipe_membros: [], crisma_matriculas: [], casas: [], casa_membros: [], salinhas: [], salinha_membros: [],
-    celulas: [], celula_membros: [], eventos: [], presencas: [], avaliacoes_servo: [], participacoes: [], inscricao_respostas: [],
+    celulas: [], celula_membros: [], eventos: [], presencas: [], avaliacoes_servo: [], participacoes: [], inscricao_respostas: [], participacao_funcoes: [],
   };
 
   const anoId = uuid();
@@ -236,6 +236,7 @@ export function gerarDatasetFicticio(op: OpcoesSeed = {}): Dataset {
   inscricoesFicticias(d, ano, grupoId.crisma, anoId);
   esperaFicticia(d, ano, grupoId.crisma, anoId);
   saudeNosRetiros(d);
+  funcoesNosRetiros(d);
   return d;
 }
 
@@ -328,6 +329,17 @@ function saudeNosRetiros(d: Dataset): void {
   });
 }
 
+/** Quem é da equipe do grupo serve no próprio ministério; alguns ajudam também na limpeza. */
+function funcoesNosRetiros(d: Dataset): void {
+  const grupoDo = new Map(d.eventos.map((e) => [e.id, e.grupo_id]));
+  const ministerio = new Map(d.equipe_membros.map((m) => [`${m.grupo_id}|${m.pessoa_id}`, m.ministerio_id]));
+  d.participacoes.filter((p) => p.tipo === 'servo' && !p.funcao).forEach((p, i) => {
+    const ministerio_id = ministerio.get(`${grupoDo.get(p.evento_id)}|${p.pessoa_id}`);
+    if (ministerio_id) d.participacao_funcoes.push({ id: uuid(), participacao_id: p.id, ministerio_id, funcao: null });
+    if (i % 9 === 0) d.participacao_funcoes.push({ id: uuid(), participacao_id: p.id, ministerio_id: null, funcao: 'Limpeza' });
+  });
+}
+
 interface CtxHistorico {
   ano: number; hoje: Date; anoId: string; grupoId: Record<string, string>;
   equipePorGrupo: Map<string, string[]>;
@@ -390,7 +402,7 @@ function gerarHistorico(d: Dataset, c: CtxHistorico): unknown[] {
     for (const r of RETIROS_POR_GRUPO.crisma) if (faker.datatype.boolean(0.85)) part(`crisma:${r.serie}:${c.ano - 1}`, j.id, 'participante');
     let foiGoff = false;
     for (const r of RETIROS_POR_GRUPO.goff) if (faker.datatype.boolean(0.55)) { part(`goff:${r.serie}:${c.ano}`, j.id, 'participante'); foiGoff = true; }
-    if (foiGoff) for (const r of RETIROS_POR_GRUPO.perse) if (faker.datatype.boolean(0.35)) part(`perse:${r.serie}:${c.ano}`, j.id, 'servo', 'Servo de retiro');
+    if (foiGoff) for (const r of RETIROS_POR_GRUPO.perse) if (faker.datatype.boolean(0.35)) part(`perse:${r.serie}:${c.ano}`, j.id, 'servo', 'Limpeza');
   }
   // Equipes de 2025: as mesmas pessoas, sorteadas de novo entre os grupos (para dar para comparar os anos).
   const anoPassado = anoIdPor.get(c.ano - 1)!;

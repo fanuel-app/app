@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { periodo } from '../../core/datas';
-import type { RetiroInfo } from '../../core/dados/tipos';
-import { contatosWhatsapp, mensagemInscricao, saudeDe, separarRetiros } from './regras';
+import type { RetiroInfo, ServoNoRetiro } from '../../core/dados/tipos';
+import { apoioDoServo, contatosWhatsapp, mensagemInscricao, opcoesDeFuncao, porFuncao, saudeDe, separarRetiros } from './regras';
 
 const retiro = (nome: string, data: string, dataFim: string | null = null): RetiroInfo =>
   ({ id: nome, chave: nome, grupo: 'crisma', serie: nome, nome, ano: 2027, data, dataFim, participantes: 0, servos: 0, intercessores: 0 });
@@ -39,5 +39,20 @@ describe('retiros', () => {
     expect(mensagemInscricao(participante, p.nome, k)).toMatch(/^Olá, Ana!.*ainda não recebemos a sua\./);
     expect(contatosWhatsapp({ ...p, responsaveis: [] }).map((c) => c.quem)).toEqual(['participante']);
     expect(contatosWhatsapp({ ...p, telefone: null }).map((c) => c.quem)).toEqual(['responsavel']);
+  });
+
+  it('equipe por função: quem faz duas coisas aparece nas duas; sem função vem primeiro', () => {
+    const f = (nome: string, ministerioId: string | null = null) => ({ nome, ministerioId });
+    const p = (nome: string, funcoes: ServoNoRetiro['funcoes'], extra: Partial<ServoNoRetiro> = {}): ServoNoRetiro => ({ id: nome, nome, idade: 20, funcoes, convidado: false, serveEm: ['crisma'], ...extra });
+    const ana = p('Ana', [f('Catequese', 'm1'), f('Limpeza')]);
+    const beto = p('Beto', [f('Limpeza')], { convidado: true, serveEm: ['master'] });
+    expect(porFuncao([ana, beto, p('Caio', [])]).map((s) => [s.nome, s.pessoas.map((x) => x.nome)])).toEqual([['Sem função ainda', ['Caio']], ['Catequese', ['Ana']], ['Limpeza', ['Ana', 'Beto']]]);
+    expect(apoioDoServo(ana, 'm1')).toBe('Também: Limpeza');
+    expect(apoioDoServo(beto, 'Limpeza')).toBe('Convidado · Master');
+    expect(apoioDoServo(p('Caio', []), 'sem')).toBe('20 anos');
+    const min = (id: string, nome: string, encerrado = false) => ({ id, nome, tipo: 'outro', encerrado, fixo: false });
+    const o = opcoesDeFuncao([min('m1', 'Catequese'), min('m2', 'Mídia'), min('m3', 'Teatro', true)], ana.funcoes);
+    expect(o.primeiras.map((x) => x.nome)).toEqual(['Catequese', 'Limpeza', 'Cozinha', 'Intercessão', 'Pregação']);
+    expect(o.outras.map((x) => x.nome)).toEqual(['Mídia']);
   });
 });

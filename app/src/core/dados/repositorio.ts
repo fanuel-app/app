@@ -1,7 +1,7 @@
 import type {
   Comparacao, TipoConferencia,
   Atribuicao, FotoAjuste, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, DataDoCronograma, NovaData, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, FiltroSalvo, ModoFiltro, PessoaParecida,
-  ResumoGrupo, ResumoImportacao, RetiroComInscritos, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo, StatusInscricaoRetiro,
+  ResumoGrupo, ResumoImportacao, RetiroComInscritos, LugarNoRetiro, PessoaParaRetiro, ComoEntra, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo, StatusInscricaoRetiro,
   AlvoInscricao, AnotacaoInscricao, DecisaoInscricao, InscricaoPronta, InscricoesDoAno, NaoAceitaPorIdade, RegraInscricao, VoltaInscricoes,
   CandidatoEquipe, EquipeDoGrupo, LinhaEquipe, NovoMembro, PapelEquipe, PessoaMontagem, PessoaParaEquipe, ResumoEquipe, Grupinho, LugarNaSalinha, AnotacaoSalinha, SalinhasDoAno, VoltaSalinha,
 } from './tipos';
@@ -37,6 +37,10 @@ export interface RepositorioDados {
   retiro(id: string): Promise<RetiroComInscritos | null>;
   /** Inscreve ou cancela (`null` tira a inscrição). Devolve como estava: passe de volta para desfazer. */
   mudarInscricaoNoRetiro(eventoId: string, pessoaId: string, status: StatusInscricaoRetiro | null): Promise<StatusInscricaoRetiro | null>;
+  /** Coloca na equipe do retiro, troca as funções ou tira (`funcoes: null`). Devolve como estava: passe de volta para desfazer. */
+  mudarEquipeDoRetiro(eventoId: string, itens: LugarNoRetiro[]): Promise<LugarNoRetiro[]>;
+  /** Procura, em todo o Fanuel, quem ainda não está no retiro. */
+  buscarParaRetiro(eventoId: string, texto: string): Promise<PessoaParaRetiro[]>;
   /** Anos com dados (mais recente primeiro). */
   anos(): Promise<number[]>;
   /** Pessoas que atendem todas as condições (ou pelo menos uma, com `modo = 'alguma'`). `ano`: ano escolhido no app, para `gruposNoAno`; sem ano = o ano ativo. */
@@ -59,7 +63,7 @@ export interface RepositorioDados {
   /** A ficha completa. `ano` escolhe casa, salinha, célula e presença. Null se não existe ou foi apagada. */
   ficha(pessoaId: string, ano: number, grupo: SlugGrupo): Promise<Ficha | null>;
   /** Cria uma ficha (e põe a pessoa na turma do grupo no ano). Devolve o id. */
-  criarPessoa(dados: PessoaEntrada, grupo: SlugGrupo, ano: number, como?: 'participante' | 'servo'): Promise<string>;
+  criarPessoa(dados: PessoaEntrada, grupo: SlugGrupo, ano: number, como?: ComoEntra): Promise<string>;
   atualizarPessoa(pessoaId: string, dados: PessoaEntrada): Promise<void>;
   /** Apaga a ficha (soft delete). `restaurarPessoa` desfaz. */
   /** Enquadramento da foto (zoom e posição). `null` volta à foto como veio. */

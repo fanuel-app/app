@@ -12,7 +12,7 @@ import { normalizar, observacaoRelevante, semelhancaNomes } from '../importacao/
 import {
   ErroAmigavel, TURMA_DO_GRUPO, temChamada,
   type FotoAjuste, type PessoaCarometro, type Comparacao, type PessoaComparavel, type TipoConferencia, type Ficha, type ItemHistorico, type PedidoImportacao, type PessoaEntrada, type PessoaLista, type PessoaParecida,
-  type ResponsavelEntrada, type RespostaInscricao, type ResumoImportacao, type SlugGrupo, type TipoImportacao, type ConfigGrupo,
+  type ResponsavelEntrada, type RespostaInscricao, type ResumoImportacao, type SlugGrupo, type TipoImportacao, type ComoEntra, type ConfigGrupo,
 } from './tipos';
 
 export type Banco = PGlite | Transaction;
@@ -212,7 +212,8 @@ export async function ficha(db: Banco, pessoaId: string, ano: number, grupo: Slu
        where em.pessoa_id = $1 and em.deleted_at is null group by a.ano, g.slug
      union all
      select a.ano, g.slug, case when pa.tipo = 'servo' then 'retiro_servo' else 'retiro_participante' end,
-            case when pa.tipo = 'servo' then 'Serviu no ' || e.nome || coalesce(' · ' || pa.funcao, '') else 'Fez o ' || e.nome end
+            case when pa.tipo = 'servo' then 'Serviu no ' || e.nome || coalesce(' · ' || (select string_agg(coalesce(m.nome, f.funcao), ', ' order by coalesce(m.nome, f.funcao)) from participacao_funcoes f
+              left join ministerios m on m.id = f.ministerio_id where f.participacao_id = pa.id and f.deleted_at is null), '') else 'Fez o ' || e.nome end
        from participacoes pa join eventos e on e.id = pa.evento_id join anos a on a.id = e.ano_id join grupos g on g.id = e.grupo_id
        where pa.pessoa_id = $1 and pa.deleted_at is null and e.tipo = 'retiro' and coalesce(pa.status_inscricao, '') <> 'cancelado'`,
     [pessoaId]);
@@ -464,11 +465,11 @@ export async function aplicarAtualizacao(db: Banco, pessoaId: string, d: PessoaE
 }
 
 /** `como`: a ficha nova entra como participante ou como servo, ainda sem ministério. */
-export async function criarPessoa(db: PGlite, d: PessoaEntrada, grupo: SlugGrupo, ano: number, como: 'participante' | 'servo' = 'participante'): Promise<string> {
+export async function criarPessoa(db: PGlite, d: PessoaEntrada, grupo: SlugGrupo, ano: number, como: ComoEntra = 'participante'): Promise<string> {
   return db.transaction(async (tx) => {
     const { id } = await inserirFicha(tx, d, 'manual');
     if (como === 'participante') await porNaTurma(tx, id, grupo, ano);
-    else await tx.query(`insert into equipe_membros (id, pessoa_id, grupo_id, ano_id, papel) values ($1, $2, $3, $4, 'servo')`, [crypto.randomUUID(), id, await idDoGrupo(tx, grupo), await idDoAno(tx, ano)]);
+    else if (como === 'servo') await tx.query(`insert into equipe_membros (id, pessoa_id, grupo_id, ano_id, papel) values ($1, $2, $3, $4, 'servo')`, [crypto.randomUUID(), id, await idDoGrupo(tx, grupo), await idDoAno(tx, ano)]);
     return id;
   });
 }

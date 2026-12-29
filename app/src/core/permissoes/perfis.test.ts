@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { ehNucleo, gruposVisiveis, lerPerfilSalvo, PERFIS_DEMONSTRACAO, podeEditarCronograma, podeEditarEquipe, podeMontarSalinhas, podeDistribuir, podeFazerChamada, podeUsarFiltros, podeVerEquipe, podeVerContatos, podeVerGrupo, podeVerObservacoes, rotuloPerfil } from './perfis';
+import { ehNucleo, gruposVisiveis, lerPerfilSalvo, PERFIS_DEMONSTRACAO, podeEditarCronograma, podeEditarEquipe, podeEditarEquipeDoRetiro, podeVerEquipeDoRetiro, podeMontarSalinhas, podeDistribuir, podeFazerChamada, podeUsarFiltros, podeVerEquipe, podeVerContatos, podeVerGrupo, podeVerObservacoes, rotuloPerfil, type Perfil } from './perfis';
+import type { SlugGrupo } from '../dados/tipos';
 
 describe('perfis', () => {
   it('coordenação geral de qualquer grupo é do Núcleo e vê todos os grupos', () => {
@@ -125,4 +126,15 @@ describe('salinhas', () => {
     expect(podeVerContatos(de('acolhida'))).toBe(false);
     expect(podeVerObservacoes(de('celulas'), 'crisma')).toBe(false);
   });
+});
+
+it('equipe do retiro: a coordenação da secretaria monta, a Acolhida só vê, e o servo da secretaria não vê', () => {
+  const pode = (p: Perfil, g: SlugGrupo = 'crisma') => [podeVerEquipeDoRetiro(p, g), podeEditarEquipeDoRetiro(p, g)];
+  expect(pode({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'secretaria' })).toEqual([true, true]);
+  expect(pode({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'secretaria' }, 'perse')).toEqual([false, false]);
+  expect(pode({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'acolhida' })).toEqual([true, false]);
+  expect(pode({ tipo: 'servo_ministerio', grupo: 'crisma', ministerio: 'secretaria' })).toEqual([false, false]);
+  expect(pode({ tipo: 'coord_geral', grupo: 'crisma' })).toEqual([true, true]);
+  expect(pode({ tipo: 'coord_geral', grupo: 'crisma' }, 'perse')).toEqual([true, false]);
+  expect(pode({ tipo: 'coord_geral_fanuel' })).toEqual([true, true]);
 });

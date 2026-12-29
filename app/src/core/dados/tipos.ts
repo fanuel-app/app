@@ -120,11 +120,30 @@ export interface PessoaNoRetiro {
   /** Tinha se inscrito e cancelou. */
   cancelou: boolean;
 }
+/** Como a ficha nova entra no grupo. `convidado`: só a ficha, sem turma nem equipe. */
+export type ComoEntra = 'participante' | 'servo' | 'convidado';
+
+/** Funções que só existem em retiro. As outras são os ministérios do grupo. */
+export const FUNCOES_DE_RETIRO = ['Cozinha', 'Intercessão', 'Limpeza', 'Pregação'] as const;
+/** O que alguém faz no retiro: um ministério do grupo (`ministerioId`) ou uma função só do retiro. */
+export interface FuncaoNoRetiro { ministerioId: string | null; nome: string }
+export interface ServoNoRetiro {
+  id: string; nome: string; idade: number | null; funcoes: FuncaoNoRetiro[];
+  /** Não é da equipe do grupo no ano. */
+  convidado: boolean;
+  /** Grupos em que serve no ano. */
+  serveEm: SlugGrupo[];
+}
+/** Alguém na equipe do retiro, com o que faz. `funcoes: null` = fora da equipe. */
+export interface LugarNoRetiro { pessoaId: string; funcoes: FuncaoNoRetiro[] | null }
+/** Pessoa achada na busca de convidados. */
+export interface PessoaParaRetiro { id: string; nome: string; idade: number | null; serveEm: SlugGrupo[] }
 export interface RetiroComInscritos {
   id: string; grupo: SlugGrupo; ano: number; nome: string; data: string; dataFim: string | null;
   inscritos: PessoaNoRetiro[];
   /** Quem é da turma e não se inscreveu. Null nos grupos sem turma fixa. */
   semInscricao: PessoaNoRetiro[] | null;
+  equipe: ServoNoRetiro[];
 }
 
 /** Grupos que têm retiros próprios. A Inter não tem retiro próprio: intercede nos retiros de todos. */

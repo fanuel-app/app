@@ -96,6 +96,8 @@ export function podeVerObservacoes(p: Perfil, grupo: SlugGrupo): boolean {
 const ehSecretaria = (p: Perfil) => (p.tipo === 'coord_ministerio' || p.tipo === 'servo_ministerio') && p.ministerio === 'secretaria';
 const ehSecretariaDo = (p: Perfil, grupo: SlugGrupo) => ehSecretaria(p) && p.tipo !== 'coord_geral_fanuel' && p.grupo === grupo;
 
+const ehCoordSecretariaDo = (p: Perfil, grupo: SlugGrupo) => p.tipo === 'coord_ministerio' && ehSecretariaDo(p, grupo);
+
 /** Criar, editar e apagar fichas e conferir repetidas: todas as coordenações gerais (o Núcleo), em qualquer grupo,
  *  e a secretaria do próprio grupo. */
 export function podeEditarPessoas(p: Perfil, grupo: SlugGrupo): boolean {
@@ -105,7 +107,7 @@ export function podeEditarPessoas(p: Perfil, grupo: SlugGrupo): boolean {
 /** A tela Dados (importar arquivo, histórico, planilhas conectadas, cópia do app e apagar) do grupo:
  *  as coordenações gerais, em qualquer grupo, e a coordenação da secretaria do próprio grupo. Os servos da secretaria não entram. */
 export function podeUsarDados(p: Perfil, grupo: SlugGrupo): boolean {
-  return ehNucleo(p) || (p.tipo === 'coord_ministerio' && ehSecretariaDo(p, grupo));
+  return ehNucleo(p) || ehCoordSecretariaDo(p, grupo);
 }
 export const podeVerDados = (p: Perfil) => GRUPOS.some((g) => podeUsarDados(p, g.slug));
 
@@ -138,6 +140,15 @@ export function podeVerEquipe(p: Perfil, grupo: SlugGrupo): boolean {
 /** Montar a equipe e os ministérios do grupo: coordenação geral do próprio grupo e coordenação geral do Fanuel. As outras coordenações gerais só veem. */
 export function podeEditarEquipe(p: Perfil, grupo: SlugGrupo): boolean {
   return p.tipo === 'coord_geral_fanuel' || (p.tipo === 'coord_geral' && p.grupo === grupo);
+}
+
+/** Ver a equipe de um retiro: quem vê a aba Servos e a coordenação da secretaria do grupo. */
+export function podeVerEquipeDoRetiro(p: Perfil, grupo: SlugGrupo): boolean {
+  return podeVerEquipe(p, grupo) || ehCoordSecretariaDo(p, grupo);
+}
+/** Montar a equipe de um retiro: quem monta a equipe do grupo e a coordenação da secretaria. */
+export function podeEditarEquipeDoRetiro(p: Perfil, grupo: SlugGrupo): boolean {
+  return podeEditarEquipe(p, grupo) || ehCoordSecretariaDo(p, grupo);
 }
 
 /** Criar, mudar e apagar datas do Cronograma: só a coordenação geral do próprio grupo e a do Fanuel. Todos os perfis do grupo veem. */

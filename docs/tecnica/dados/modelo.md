@@ -127,7 +127,12 @@ grupo_id, ano_id, tipo (`encontro` | `retiro` | `acao` | `celebracao` | `reuniao
 - `serie` (só para retiros): identifica o retiro que se repete todo ano com o mesmo nome. Exemplos: na Crisma, `kerigma` e `jovens_sarados`; nos outros grupos, outros nomes. Com isso dá para comparar "Kerigma 2025 × Kerigma 2026" e calcular o retiro obrigatório ("fez pelo menos um entre as séries X e Y"). A tabela `series_retiro` (grupo_id, slug, nome) guarda os nomes por grupo.
 
 ### `participacoes`
-evento_id, pessoa_id, tipo (`participante` | `servo`), funcao, status_inscricao (`inscrito` | `confirmado` | `lista_espera` | `cancelado`), status_pagamento (`pago` | `pendente` | `isento` | null).
+evento_id, pessoa_id, tipo (`participante` | `servo`), funcao (sem uso desde a migration 20261228000700, ver `participacao_funcoes`), status_inscricao (`inscrito` | `confirmado` | `lista_espera` | `cancelado`), status_pagamento (`pago` | `pendente` | `isento` | null).
+
+Quem sai da equipe ou cancela a inscrição fica com `status_inscricao = 'cancelado'`, para a releitura da planilha não trazer de volta.
+
+### `participacao_funcoes` (migration 20261228000700)
+participacao_id, ministerio_id **ou** funcao (sempre um dos dois). O que o servo faz no retiro: um ministério do grupo ou uma função só do retiro (`Cozinha`, `Intercessão`, `Limpeza`, `Pregação`, ou o texto que veio do histórico). Uma linha por função. Convidado = quem não está em `equipe_membros` do grupo no ano. Acesso (fase B): vê o Núcleo, a coordenação da secretaria e a Acolhida do grupo; muda a coordenação geral do grupo, a do Fanuel e a coordenação da secretaria.
 
 ### `pendencias_evento` e `pendencia_entregas`: checklist genérico por participante
 Generaliza o "Saco Chorão": envelope da família, autorização assinada, pagamento, item a levar.
@@ -138,7 +143,7 @@ O painel do evento mostra o que falta por casa, célula ou salinha, gera a lista
 - Pendências também podem ser **do ano** (sem evento): inscrição na célula, certidões, grupo de pais. Nesse caso, `evento_id` é null e `ano_id` + `grupo_id` são preenchidos.
 
 ### Retiros: campos da participação
-`participacoes` ganha: tamanho_camisa, nome_cracha (servos), funcao_retiro (servos: secretaria da casa X, fila, braço...), casa_id (crismando), lote (`1` | `2` | ...), valor, desconto, parcelado (bool), comprovante_drive_id, autorizacao_responsavel (bool), brindes (bool), observacoes_logistica (dias, saída mais cedo).
+`participacoes` ganha: tamanho_camisa, nome_cracha (servos), casa_id (crismando), lote (`1` | `2` | ...), valor, desconto, parcelado (bool), comprovante_drive_id, autorizacao_responsavel (bool), brindes (bool), observacoes_logistica (dias, saída mais cedo).
 - **Check-in:** `checkins` (participacao_id, tipo `chegada` | `saida`, horario, feito_por).
 - **Lista de espera:** status_inscricao `lista_espera` + ordem. A ação "chamar da lista" muda o status e registra o contato.
 

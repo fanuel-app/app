@@ -437,4 +437,27 @@ test('prints do manual', async ({ page }) => {
   await falta.getByRole('button').first().click();
   await destacar(page.locator('.chave-vista'), falta.getByRole('link', { name: /^WhatsApp do responsável/ }));
   await recorte(page, 'ver-um-retiro-3', page.locator('.chave-vista'), falta);
+
+  // ---------- Como montar a equipe do retiro ----------
+  const parteEquipe = page.locator('.retiros__partes button').filter({ hasText: 'Equipe' });
+  await parteEquipe.click();
+  const naEquipe = page.locator('.retiros__funcao');
+  await destacar(parteEquipe, page.getByRole('button', { name: 'Adicionar', exact: true }));
+  await recorte(page, 'montar-equipe-do-retiro-1', page.locator('main h1'), naEquipe.nth(3));
+  await naEquipe.filter({ hasText: 'Limpeza' }).click();
+  await page.locator('.retiros__abrir').first().click();
+  await recorte(page, 'montar-equipe-do-retiro-4', naEquipe.filter({ hasText: 'Limpeza' }), page.getByRole('button', { name: 'Tirar da equipe' }));
+  await page.getByRole('button', { name: 'Adicionar', exact: true }).click();
+  await pronta(page);
+  await naEquipe.first().click();
+  await page.locator('.equipe__escolha input').first().uncheck();
+  const adicionar = page.getByRole('button', { name: /^Adicionar \d+ pessoa/ });
+  await destacar(adicionar);
+  await recortar(page, 'montar-equipe-do-retiro-2', [page.locator('main h1'), adicionar], 900);
+  await page.getByRole('button', { name: 'Convidado' }).click();
+  await page.getByLabel('Buscar pelo nome').fill('rebeca');
+  await page.locator('.equipe__escolha input').first().check();
+  await page.getByLabel('Cozinha').check();
+  await destacar(page.getByRole('button', { name: 'Adicionar à equipe' }));
+  await recortar(page, 'montar-equipe-do-retiro-3', [page.locator('main h1'), page.getByRole('button', { name: /Criar ficha/ })], 900);
 });
