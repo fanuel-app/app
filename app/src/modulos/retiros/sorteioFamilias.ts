@@ -32,12 +32,8 @@ export function porFamilia(total: number, quantas: number): string {
   return `${maior === menor ? maior : `${menor} ou ${maior}`} em cada família`;
 }
 
-/** Quantos passam da dupla, ao quadrado: três juntos incomodam pouco, seis incomodam muito. */
-function repetidos(pessoas: PessoaDaFamilia[], valor: (p: PessoaDaFamilia) => string | number | null): number {
-  const n = new Map<string | number, number>();
-  for (const p of pessoas) { const v = valor(p); if (v) n.set(v, (n.get(v) ?? 0) + 1); }
-  return [...n.values()].reduce((s, q) => s + Math.max(0, q - DUPLA) ** 2, 0);
-}
+/** Quanto incomoda ter `n` juntos: passou da dupla, ao quadrado. Três incomodam pouco, seis incomodam muito. */
+const incomodo = (n: number) => Math.max(0, n - DUPLA) ** 2;
 
 /**
  * Sorteia as famílias, todas do mesmo tamanho. As pessoas vão em ordem de idade para faixas de famílias vizinhas: quanto menor a
@@ -96,24 +92,62 @@ export function problemaDoIntervalo(i: Intervalo, todos: Intervalo[], pessoas: P
   return i.familias > n ? `São só ${n} com estas idades.` : null;
 }
 
+/**
+ * Troca pessoas de dois em dois enquanto as duas famílias melhorarem. São centenas de milhares de trocas possíveis num retiro grande:
+ * as contagens de cada família ficam prontas, e cada troca só calcula o que muda.
+ */
 function equilibrar(familias: PessoaDaFamilia[][], grupo: PessoaDaFamilia[], regras: RegrasDoSorteio) {
   const parteMeninas = grupo.filter(menina).length / (grupo.length || 1);
   const idades = grupo.flatMap((p) => idadeExata(p) ?? []);
   const media = idades.reduce((a, b) => a + b, 0) / (idades.length || 1);
-  const custo = (f: PessoaDaFamilia[]) =>
-    (regras.genero ? (f.filter(menina).length - parteMeninas * f.length) ** 2 : 0)
-    + (regras.celula ? 2 * repetidos(f, (p) => p.celula) : 0)
-    + (regras.escola ? repetidos(f, escolaDe) : 0)
-    + (regras.idades === 'misturadas' ? (f.reduce((s, p) => s + (idadeExata(p) ?? media) - media, 0) ** 2) / (f.length || 1) : 0);
-  const custos = familias.map(custo);
+  const dados = new Map(grupo.map((p) => [p, { menina: menina(p) ? 1 : 0, juntos: [p.celula, escolaDe(p)], idade: (idadeExata(p) ?? media) - media }]));
+  type Dados = { menina: number; juntos: (string | number | null)[]; idade: number };
+  const pesos = [regras.celula ? 2 : 0, regras.escola ? 1 : 0];
+  const contas = familias.map((f) => {
+    const deles = f.map((p) => dados.get(p)!);
+    const quantos = pesos.map((_, k) => {
+      const n = new Map<string | number, number>();
+      for (const d of deles) { const v = d.juntos[k]; if (v) n.set(v, (n.get(v) ?? 0) + 1); }
+      return n;
+    });
+    return { tamanho: f.length, meninas: deles.reduce((s, d) => s + d.menina, 0), idade: deles.reduce((s, d) => s + d.idade, 0), quantos };
+  });
+  type Conta = (typeof contas)[number];
+  /** Quanto a família piora (ou melhora, se negativo) quando um sai e outro entra. */
+  const diferenca = (c: Conta, sai: Dados, entra: Dados) => {
+    let r = 0;
+    if (regras.genero && sai.menina !== entra.menina) {
+      const sobra = c.meninas - parteMeninas * c.tamanho;
+      r += (sobra + entra.menina - sai.menina) ** 2 - sobra ** 2;
+    }
+    for (let k = 0; k < pesos.length; k++) {
+      const [x, y] = [sai.juntos[k], entra.juntos[k]];
+      if (!pesos[k] || x === y) continue;
+      if (x) { const n = c.quantos[k].get(x)!; r += pesos[k] * (incomodo(n - 1) - incomodo(n)); }
+      if (y) { const n = c.quantos[k].get(y) ?? 0; r += pesos[k] * (incomodo(n + 1) - incomodo(n)); }
+    }
+    if (regras.idades === 'misturadas') r += ((c.idade + entra.idade - sai.idade) ** 2 - c.idade ** 2) / c.tamanho;
+    return r;
+  };
+  const trocar = (c: Conta, sai: Dados, entra: Dados) => {
+    c.meninas += entra.menina - sai.menina;
+    c.idade += entra.idade - sai.idade;
+    c.quantos.forEach((n, k) => {
+      const [x, y] = [sai.juntos[k], entra.juntos[k]];
+      if (x) n.set(x, n.get(x)! - 1);
+      if (y) n.set(y, (n.get(y) ?? 0) + 1);
+    });
+  };
   for (let volta = 0, mudou = true; mudou && volta < 6; volta++) {
     mudou = false;
     for (let a = 0; a < familias.length; a++) for (let b = a + 1; b < familias.length; b++) {
       for (let i = 0; i < familias[a].length; i++) for (let j = 0; j < familias[b].length; j++) {
         const [p, q] = [familias[a][i], familias[b][j]];
+        const [dp, dq] = [dados.get(p)!, dados.get(q)!];
+        if (diferenca(contas[a], dp, dq) + diferenca(contas[b], dq, dp) >= -1e-9) continue;
+        trocar(contas[a], dp, dq); trocar(contas[b], dq, dp);
         familias[a][i] = q; familias[b][j] = p;
-        const [ca, cb] = [custo(familias[a]), custo(familias[b])];
-        if (ca + cb < custos[a] + custos[b] - 1e-9) { custos[a] = ca; custos[b] = cb; mudou = true; } else { familias[a][i] = p; familias[b][j] = q; }
+        mudou = true;
       }
     }
   }
