@@ -4,7 +4,7 @@ import { PGlite, type Transaction } from '@electric-sql/pglite';
 import type { Copia, RepositorioDados } from './repositorio';
 import type {
   Atribuicao, FotoAjuste, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, DataDoCronograma, NovaData, ConfigGrupo, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, FiltroSalvo, ModoFiltro, PessoaParecida,
-  ResumoGrupo, ResumoImportacao, RetiroComInscritos, LugarNoRetiro, PessoaParaRetiro, ComoEntra, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo, StatusInscricaoRetiro,
+  ResumoGrupo, ResumoImportacao, RetiroComInscritos, LugarNoRetiro, FamiliaComPessoas, FamiliasDoRetiro, PessoaParaRetiro, ComoEntra, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo, StatusInscricaoRetiro,
   AlvoInscricao, AnotacaoInscricao, DecisaoInscricao, InscricaoPronta, InscricoesDoAno, NaoAceitaPorIdade, RegraInscricao, VoltaInscricoes,
   CandidatoEquipe, EquipeDoGrupo, LinhaEquipe, NovoMembro, PapelEquipe, PessoaMontagem, PessoaParaEquipe, ResumoEquipe,
 } from './tipos';
@@ -21,6 +21,7 @@ import * as inscricoes from './pglite-inscricoes';
 import * as equipe from './pglite-equipe';
 import * as chamadas from './pglite-chamada';
 import * as datas from './pglite-cronograma';
+import * as familias from './pglite-familias';
 import * as retiros from './pglite-retiros';
 import { hojeIso } from '../datas';
 import * as conexoes from './pglite-conexoes';
@@ -41,7 +42,7 @@ const NOMES_ANTIGOS: Record<string, string> = {
 const ORDEM_TABELAS = [
   'grupos', 'anos', 'ministerios', 'pessoas', 'pessoas_documentos', 'responsaveis', 'consentimentos', 'equipe_membros',
   'crisma_matriculas', 'grupo_participantes', 'casas', 'casa_membros', 'salinhas', 'salinha_membros', 'salinha_grupinhos', 'salinha_grupinho_pessoas', 'celulas', 'celula_membros',
-  'eventos', 'presencas', 'avaliacoes_servo', 'participacoes', 'participacao_funcoes', 'importacoes', 'importacao_itens',
+  'eventos', 'presencas', 'avaliacoes_servo', 'retiro_familias', 'participacoes', 'participacao_funcoes', 'importacoes', 'importacao_itens',
   'planilhas_conectadas', 'planilha_respostas', 'contatos_familia', 'carteira_acompanhamento', 'pares_conferidos', 'inscricao_respostas',
   'filtros_salvos', 'regras_inscricao', 'inscricoes', 'lista_espera_config', 'lista_espera',
 ] as const;
@@ -220,6 +221,10 @@ export class RepositorioPGliteLocal implements RepositorioDados {
   }
   mudarEquipeDoRetiro(eventoId: string, itens: LugarNoRetiro[]): Promise<LugarNoRetiro[]> { return retiros.mudarEquipeDoRetiro(this.pg, eventoId, itens); }
   buscarParaRetiro(eventoId: string, texto: string): Promise<PessoaParaRetiro[]> { return retiros.buscarParaRetiro(this.pg, eventoId, texto); }
+  familiasDoRetiro(eventoId: string): Promise<FamiliasDoRetiro> { return familias.familiasDoRetiro(this.pg, eventoId); }
+  guardarFamilias(eventoId: string, novas: FamiliaComPessoas[]): Promise<FamiliaComPessoas[]> { return familias.guardarFamilias(this.pg, eventoId, novas); }
+  mudarDeFamilia(eventoId: string, itens: { pessoaId: string; familiaId: string | null }[]): Promise<void> { return familias.mudarDeFamilia(this.pg, eventoId, itens); }
+  renomearFamilia(id: string, nome: string): Promise<void> { return familias.renomearFamilia(this.pg, id, nome); }
 
   async anos(): Promise<number[]> {
     // Só anos com algum dado (equipe, turma, participantes ou evento; os encontros que o app cria sozinho não contam) ou abertos pelo Núcleo para montar a equipe.

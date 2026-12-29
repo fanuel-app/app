@@ -4,7 +4,7 @@
 import { fakerPT_BR as faker } from '@faker-js/faker';
 import { CONFIG, MINISTERIOS_BASE, NOME_MINISTERIO, statusDeFalta, tiposDeMinisterio } from './base';
 import type { PessoaEntrada, SlugGrupo } from './tipos';
-import { GRUPOS } from './tipos';
+import { GRUPOS, PAI_DE_FAMILIA } from './tipos';
 
 export type Linha = Record<string, unknown>;
 export type Dataset = Record<string, Linha[]>;
@@ -302,12 +302,12 @@ function equipePorGrupo(d: Dataset): Map<string, string[]> {
   return m;
 }
 
-/** Nomes de exemplo dos retiros de cada grupo (a confirmar). Crisma: Kerigma e Jovens Sarados (reais). */
+/** Retiros de cada grupo. Kerigma e Jovens Sarados são os nomes da Crisma; os outros grupos ainda vão escolher os deles. */
 const RETIROS_POR_GRUPO: Record<SlugGrupo, { serie: string; nome: string; mes: string }[]> = {
   crisma: [{ serie: 'kerigma', nome: 'Kerigma', mes: '05-01' }, { serie: 'jovens_sarados', nome: 'Jovens Sarados', mes: '09-18' }],
-  perse: [{ serie: 'mandamentos', nome: 'Mandamentos', mes: '04-17' }, { serie: 'milagres', nome: 'Milagres', mes: '10-09' }],
-  goff: [{ serie: 'ecclesiae', nome: 'Ecclesiae', mes: '03-20' }, { serie: 'raizes', nome: 'Raízes', mes: '08-14' }],
-  master: [{ serie: 'master_1', nome: 'Retiro Master 1', mes: '06-05' }, { serie: 'master_2', nome: 'Retiro Master 2', mes: '11-06' }],
+  perse: [{ serie: 'mandamentos', nome: 'Retiro 1º semestre', mes: '04-17' }, { serie: 'milagres', nome: 'Retiro 2º semestre', mes: '10-09' }],
+  goff: [{ serie: 'ecclesiae', nome: 'Retiro 1º semestre', mes: '03-20' }, { serie: 'raizes', nome: 'Retiro 2º semestre', mes: '08-14' }],
+  master: [{ serie: 'master_1', nome: 'Retiro 1º semestre', mes: '06-05' }, { serie: 'master_2', nome: 'Retiro 2º semestre', mes: '11-06' }],
   inter: [],
   acorda: [],
 };
@@ -332,11 +332,15 @@ function saudeNosRetiros(d: Dataset): void {
 /** Quem é da equipe do grupo serve no próprio ministério; alguns ajudam também na limpeza. */
 function funcoesNosRetiros(d: Dataset): void {
   const grupoDo = new Map(d.eventos.map((e) => [e.id, e.grupo_id]));
+  const crisma = d.grupos.find((g) => g.slug === 'crisma')!.id;
+  const daCrisma = new Set(d.eventos.filter((e) => e.grupo_id === crisma).map((e) => e.id));
   const ministerio = new Map(d.equipe_membros.map((m) => [`${m.grupo_id}|${m.pessoa_id}`, m.ministerio_id]));
   d.participacoes.filter((p) => p.tipo === 'servo' && !p.funcao).forEach((p, i) => {
     const ministerio_id = ministerio.get(`${grupoDo.get(p.evento_id)}|${p.pessoa_id}`);
     if (ministerio_id) d.participacao_funcoes.push({ id: uuid(), participacao_id: p.id, ministerio_id, funcao: null });
     if (i % 9 === 0) d.participacao_funcoes.push({ id: uuid(), participacao_id: p.id, ministerio_id: null, funcao: 'Limpeza' });
+    // Os líderes de célula já são pais de família. Na Crisma, que tem muitos, poucos completam; nos outros grupos, metade da equipe.
+    if (i % (daCrisma.has(p.evento_id) ? 15 : 2) === 1) d.participacao_funcoes.push({ id: uuid(), participacao_id: p.id, ministerio_id: null, funcao: PAI_DE_FAMILIA });
   });
 }
 
@@ -435,5 +439,11 @@ function gerarHistorico(d: Dataset, c: CtxHistorico): unknown[] {
     }
     const inter = c.equipePorGrupo.get(c.grupoId.inter) ?? [];
     for (const g of GRUPOS) for (const r of RETIROS_POR_GRUPO[g.slug]) for (const pid of inter) if (faker.datatype.boolean(0.25)) part(`${g.slug}:${r.serie}:${a}`, pid, 'servo', 'Intercessão');
-  }  return jovens.map((j) => j.id);
+  }
+  // Persê: quem participa dos retiros deste ano, de 10 a 15 anos.
+  for (let i = 0; i < 150; i++) {
+    const p = c.novaPessoa(10, 15);
+    for (const [n, r] of RETIROS_POR_GRUPO.perse.entries()) if (n === 0 || i % 4) part(`perse:${r.serie}:${c.ano}`, p.id, 'participante');
+  }
+  return jovens.map((j) => j.id);
 }

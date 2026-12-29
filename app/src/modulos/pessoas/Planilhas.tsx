@@ -5,7 +5,7 @@ import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { textoDoErro } from '../../core/erros';
 import { temInscricoes } from '../../core/dados/base';
-import { type PlanilhaConectada, type ResumoImportacao, type SlugGrupo } from '../../core/dados/tipos';
+import { tituloDoRetiro, type PlanilhaConectada, type ResumoImportacao, type SlugGrupo } from '../../core/dados/tipos';
 import { esquecerChave, guardarChave, lerChave, prepararChave, type ChaveGoogle } from '../../core/google/chave';
 import { esquecerToken, lerPlanilhaGoogle } from '../../core/google/planilhas';
 import { lerLinkPlanilha } from '../../core/importacao/linkGoogle';
@@ -86,7 +86,7 @@ export function Planilhas({ grupo }: { grupo: SlugGrupo }) {
         return (
           <section key={c.id} className="cartao">
             <div>
-              <p className="sobretitulo">{c.retiro ? `Retiro ${c.retiro.nome} · ${c.retiro.tipo === 'servo' ? 'servos' : 'participantes'}` : c.tipo === 'servos' ? `Servos de ${c.ano}` : `Turma de ${c.ano}`}</p>
+              <p className="sobretitulo">{c.retiro ? `${tituloDoRetiro(c.retiro.nome)} · ${c.retiro.tipo === 'servo' ? 'servos' : 'participantes'}` : c.tipo === 'servos' ? `Servos de ${c.ano}` : `Turma de ${c.ano}`}</p>
               <h2 className="titulo-3 planilha__nome">{c.nome}</h2>
               <p className="apoio" role="status">
                 {e?.rodando ? 'Atualizando…' : c.sincronizadaEm ? `Atualizada em ${new Date(c.sincronizadaEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}` : 'Ainda não atualizada'}

@@ -178,7 +178,7 @@ export async function ficha(db: Banco, pessoaId: string, ano: number, grupo: Slu
        (select s.nome from salinha_membros m join salinhas s on s.id = m.salinha_id
          where m.pessoa_id = $1 and s.ano_id = (select id from a) and m.deleted_at is null limit 1) as salinha,
        (select 'Célula ' || c.numero || coalesce(' · ' || c.regiao, '') || coalesce(' (' || c.dia_semana || ')', '')
-          || case when m.funcao = 'conduz' then ' · conduz' else '' end
+          || case when m.funcao = 'conduz' then ' · líder da célula' else '' end
          from celula_membros m join celulas c on c.id = m.celula_id
          where m.pessoa_id = $1 and c.ano_id = (select id from a) and m.deleted_at is null and m.saiu_em is null limit 1) as celula`,
     [pessoaId, ano]);
@@ -381,8 +381,8 @@ async function porNaEquipe(db: Banco, pessoaId: string, grupoId: string, anoId: 
   return { tabela: 'equipe_membros', id };
 }
 
-/** Identifica o retiro que se repete todo ano com o mesmo nome (`eventos.serie`). */
-export const serieDoRetiro = (nome: string) => normalizar(nome).replace(/\s+/g, '_');
+/** Identifica o retiro que se repete todo ano com o mesmo nome (`eventos.serie`). "Retiro Kerigma" e "Kerigma" são o mesmo. */
+export const serieDoRetiro = (nome: string) => normalizar(nome).replace(/^retiro\s+(?=[a-z])/, '').replace(/\s+/g, '_');
 
 /** Retiro do grupo no ano com esse nome. Se não existir, cria (e põe em `criados`, para o "Desfazer" apagar). */
 export async function acharOuCriarRetiro(db: Banco, grupoId: string, anoId: string, nome: string, data: string, criados: Criado[]): Promise<string> {

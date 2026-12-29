@@ -4,7 +4,7 @@ import type { RetiroInfo, ServoNoRetiro } from '../../core/dados/tipos';
 import { apoioDoServo, contatosWhatsapp, mensagemInscricao, opcoesDeFuncao, porFuncao, saudeDe, separarRetiros } from './regras';
 
 const retiro = (nome: string, data: string, dataFim: string | null = null): RetiroInfo =>
-  ({ id: nome, chave: nome, grupo: 'crisma', serie: nome, nome, ano: 2027, data, dataFim, participantes: 0, servos: 0, intercessores: 0 });
+  ({ id: nome, chave: nome, grupo: 'crisma', serie: nome, nome, ano: 2027, data, dataFim, participantes: 0, servos: 0, intercessores: 0, familias: 0 });
 
 describe('retiros', () => {
   it('escreve o período', () => {
@@ -52,7 +52,7 @@ describe('retiros', () => {
     expect(apoioDoServo(p('Caio', []), 'sem')).toBe('20 anos');
     const min = (id: string, nome: string, encerrado = false) => ({ id, nome, tipo: 'outro', encerrado, fixo: false });
     const o = opcoesDeFuncao([min('m1', 'Catequese'), min('m2', 'Mídia'), min('m3', 'Teatro', true)], ana.funcoes);
-    expect(o.primeiras.map((x) => x.nome)).toEqual(['Catequese', 'Limpeza', 'Cozinha', 'Intercessão', 'Pregação']);
+    expect(o.primeiras.map((x) => x.nome)).toEqual(['Catequese', 'Limpeza', 'Cozinha', 'Intercessão', 'Pai de família', 'Pregação']);
     expect(o.outras.map((x) => x.nome)).toEqual(['Mídia']);
   });
 });

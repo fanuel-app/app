@@ -37,6 +37,8 @@ export function doGrupo(slug: SlugGrupo): string {
 /** Como o nome do grupo se escreve na fonte própria dele (faixa do grupo e capa do carômetro). */
 export const NOME_EXIBIDO: Record<SlugGrupo, string> = { perse: 'persê', crisma: 'crisma', goff: 'GOFF', master: 'MASTER', inter: 'inter', acorda: 'ACORDA' };
 
+/** "Retiro Kerigma", sem repetir a palavra em "Retiro 1º semestre". */
+export const tituloDoRetiro = (nome: string) => (/^retiro\b/i.test(nome) ? nome : `Retiro ${nome}`);
 export function nomeDoGrupo(slug: SlugGrupo): string {
   return GRUPOS.find((g) => g.slug === slug)?.nome ?? slug;
 }
@@ -54,6 +56,10 @@ export interface ConfigGrupo {
   modulos?: string[];
   /** Quem vai a retiro já se inscreveu no grupo: no histórico, um nome só parecido e não confirmado fica de fora. */
   retiro_com_inscricao?: boolean;
+  /** Retiros (pela série) em que as famílias podem ser as próprias células. */
+  familias_pelas_celulas?: string[];
+  /** Fora desses retiros, os pais de família ficam longe de quem é da mesma célula. */
+  pais_longe_da_celula?: boolean;
   /** A partir deste ano, falta justificada também conta como falta. */
   justificada_conta_desde?: number;
   /** A partir deste ano, quem já está na turma também é conferido na tela Inscrições (dado faltando, ficha repetida). */
@@ -106,7 +112,7 @@ export interface ServoResumo {
 // ---------- Filtros por histórico ("caminho do servo") ----------
 export interface RetiroInfo {
   id: string; chave: string; grupo: SlugGrupo; serie: string; nome: string; ano: number; data: string; dataFim: string | null;
-  participantes: number; servos: number; intercessores: number;
+  participantes: number; servos: number; intercessores: number; familias: number;
 }
 
 export type StatusInscricaoRetiro = 'inscrito' | 'confirmado' | 'lista_espera' | 'cancelado';
@@ -123,8 +129,9 @@ export interface PessoaNoRetiro {
 /** Como a ficha nova entra no grupo. `convidado`: só a ficha, sem turma nem equipe. */
 export type ComoEntra = 'participante' | 'servo' | 'convidado';
 
+export const PAI_DE_FAMILIA = 'Pai de família';
 /** Funções que só existem em retiro. As outras são os ministérios do grupo. */
-export const FUNCOES_DE_RETIRO = ['Cozinha', 'Intercessão', 'Limpeza', 'Pregação'] as const;
+export const FUNCOES_DE_RETIRO = ['Cozinha', 'Intercessão', 'Limpeza', PAI_DE_FAMILIA, 'Pregação'] as const;
 /** O que alguém faz no retiro: um ministério do grupo (`ministerioId`) ou uma função só do retiro. */
 export interface FuncaoNoRetiro { ministerioId: string | null; nome: string }
 export interface ServoNoRetiro {
@@ -144,7 +151,30 @@ export interface RetiroComInscritos {
   /** Quem é da turma e não se inscreveu. Null nos grupos sem turma fixa. */
   semInscricao: PessoaNoRetiro[] | null;
   equipe: ServoNoRetiro[];
+  serie: string | null;
+  /** Quantas famílias o retiro tem. */
+  familias: number;
 }
+
+/** Participante ou servo, com o que conta para montar as famílias. */
+export interface PessoaDaFamilia {
+  id: string; nome: string; idade: number | null; nasc: string | null; genero: 'feminino' | 'masculino' | null; escola: string | null;
+  /** Número da célula em que participa; para o servo, da que conduz. */
+  celula: number | null;
+  familiaId: string | null;
+}
+/** `pai`: é pai ou mãe de família. Líder de célula é por padrão, até alguém desmarcar. */
+export interface ServoDaFamilia extends PessoaDaFamilia { pai: boolean }
+/** `idadeDe` e `idadeAte`: só quando as famílias foram montadas por intervalo de idade. */
+export interface FamiliaDoRetiro { id: string; nome: string; idadeDe: number | null; idadeAte: number | null }
+export interface FamiliasDoRetiro {
+  familias: FamiliaDoRetiro[];
+  participantes: PessoaDaFamilia[];
+  /** A equipe do retiro. */
+  servos: ServoDaFamilia[];
+}
+/** Uma família com todos dentro (participantes e pais), para guardar ou desfazer. */
+export interface FamiliaComPessoas extends FamiliaDoRetiro { pessoas: string[] }
 
 /** Grupos que têm retiros próprios. A Inter não tem retiro próprio: intercede nos retiros de todos. */
 export const GRUPOS_COM_RETIRO: SlugGrupo[] = ['perse', 'crisma', 'goff', 'master'];

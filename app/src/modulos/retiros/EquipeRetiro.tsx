@@ -4,7 +4,7 @@ import { Aviso, AvisoDesfazer, Botao, EstadoVazio, MaisOpcoes } from '../../desi
 import { Icone } from '../../design-system/icones';
 import { baixarArquivo } from '../../core/arquivos';
 import { useApp } from '../../core/contexto';
-import type { FuncaoNoRetiro, LugarNoRetiro, MinisterioEquipe, RetiroComInscritos, ServoNoRetiro, SlugGrupo } from '../../core/dados/tipos';
+import { PAI_DE_FAMILIA, type FuncaoNoRetiro, type LugarNoRetiro, type MinisterioEquipe, type RetiroComInscritos, type ServoNoRetiro, type SlugGrupo } from '../../core/dados/tipos';
 import { textoDoErro } from '../../core/erros';
 import { gerarCsv } from '../../core/importacao/planilha';
 import { plural } from '../../core/plural';
@@ -16,9 +16,9 @@ import { apoioDoServo, porFuncao } from './regras';
 export interface MudancaNaEquipe { texto: string; antes: LugarNoRetiro[] }
 
 /** Quem serve no retiro, por função. Tocar no nome mostra (e muda) o que a pessoa faz. */
-export function EquipeRetiro({ grupo, retiro, editar, feito, setFeito, aoAdicionar }: {
+export function EquipeRetiro({ grupo, retiro, editar, feito, setFeito, aoAdicionar, aoEscolherPais }: {
   grupo: SlugGrupo; retiro: RetiroComInscritos; editar: boolean;
-  feito: Feito<MudancaNaEquipe> | null; setFeito: (f: Feito<MudancaNaEquipe> | null) => void; aoAdicionar: () => void;
+  feito: Feito<MudancaNaEquipe> | null; setFeito: (f: Feito<MudancaNaEquipe> | null) => void; aoAdicionar: () => void; aoEscolherPais: () => void;
 }) {
   const { dados, atualizarEstado } = useApp();
   const [ministerios, setMinisterios] = useState<MinisterioEquipe[]>([]);
@@ -57,7 +57,10 @@ export function EquipeRetiro({ grupo, retiro, editar, feito, setFeito, aoAdicion
       {aviso}
       <div className="pessoas-contagem">
         <p className="apoio" role="status"><strong>{equipe.length}</strong> {equipe.length === 1 ? 'pessoa' : 'pessoas'}{convidados > 0 && ` · ${plural(convidados, 'convidado', 'convidados')}`}</p>
-        <MaisOpcoes><button type="button" onClick={baixar}><Icone nome="baixar" />Baixar planilha</button></MaisOpcoes>
+        <MaisOpcoes>
+          {editar && <button type="button" onClick={aoEscolherPais}><Icone nome="pessoas" />Escolher pais de família</button>}
+          <button type="button" onClick={baixar}><Icone nome="baixar" />Baixar planilha</button>
+        </MaisOpcoes>
       </div>
       <ul className="lista-servos">
         {porFuncao(equipe).map((s) => {
@@ -88,6 +91,7 @@ export function EquipeRetiro({ grupo, retiro, editar, feito, setFeito, aoAdicion
                       );
                     })}
                   </ul>
+                  {editar && s.nome === PAI_DE_FAMILIA && <div><Botao variante="discreto" onClick={aoEscolherPais}>Escolher pais de família</Botao></div>}
                 </div>
               )}
             </li>

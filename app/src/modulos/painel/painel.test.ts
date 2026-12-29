@@ -85,6 +85,10 @@ describe('números do painel, contra a contagem dos dados', () => {
     const inicio = await repo.resumoGrupo('crisma', 2026);
     expect([turma(depois).atual, inicio.participantesAtivos]).toEqual([543, 543]);
     expect(recente(presencaPorEncontro(depois)).agora).toBeCloseTo(inicio.presencaMediaRecente!, 10);
-    expect((await repo.resumoGrupo('perse', 2026)).participantesAtivos).toBe(0);
+    // Persê, sem turma fixa: quem participou dos retiros do ano, contado direto do gerador
+    const perse = new Set((await repo.retiros()).filter((x) => x.grupo === 'perse' && x.ano === 2026).map((x) => x.id));
+    const naPerse = new Set(ds.participacoes.filter((x) => x.tipo === 'participante' && perse.has(String(x.evento_id))).map((x) => x.pessoa_id)).size;
+    expect(naPerse).toBeGreaterThan(0);
+    expect((await repo.resumoGrupo('perse', 2026)).participantesAtivos).toBe(naPerse);
   }, 120_000);
 });

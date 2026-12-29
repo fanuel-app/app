@@ -4,7 +4,7 @@ import { hojeIso } from '../datas';
 import { GRUPOS, diaDoEncontro, type ConfigGrupo, type SlugGrupo, type StatusPresenca } from './tipos';
 
 export const CONFIG: Record<SlugGrupo, ConfigGrupo> = {
-  crisma: { paroquia: 'Paróquia Bom Jesus do Vale', retiro_com_inscricao: true, limite_faltas: 5, justificada_conta_desde: 2026, conferir_inscricoes_desde: 2027, feriados_perto: [-2, 1], chamada_por: 'casa', salinhas_montadas_por: ['secretaria', 'acolhida'], retiro_conta_como_encontro: true, alertas_faltas: { seguidas: 3, faixas: [5, 10] }, modulos: ['inscricoes', 'presenca', 'casas', 'salinhas', 'celulas', 'retiros'] },
+  crisma: { paroquia: 'Paróquia Bom Jesus do Vale', retiro_com_inscricao: true, familias_pelas_celulas: ['kerigma'], pais_longe_da_celula: true, limite_faltas: 5, justificada_conta_desde: 2026, conferir_inscricoes_desde: 2027, feriados_perto: [-2, 1], chamada_por: 'casa', salinhas_montadas_por: ['secretaria', 'acolhida'], retiro_conta_como_encontro: true, alertas_faltas: { seguidas: 3, faixas: [5, 10] }, modulos: ['inscricoes', 'presenca', 'casas', 'salinhas', 'celulas', 'retiros'] },
   perse: { modulos: ['retiros'] },
   goff: { modulos: ['retiros', 'celulas'] },
   master: { modulos: ['retiros', 'celulas'] },
@@ -16,6 +16,10 @@ export const CONFIG: Record<SlugGrupo, ConfigGrupo> = {
 export const temInscricoes = (grupo: SlugGrupo): boolean => !!CONFIG[grupo].modulos?.includes('inscricoes');
 /** O grupo monta salinhas? A aba fica dentro de Inscrições. */
 export const temSalinhas = (grupo: SlugGrupo): boolean => temInscricoes(grupo) && !!CONFIG[grupo].modulos?.includes('salinhas');
+/** Neste retiro, as famílias podem ser as próprias células? */
+export const familiasPelasCelulas = (grupo: SlugGrupo, serie: string | null): boolean => !!serie && !!CONFIG[grupo].familias_pelas_celulas?.includes(serie);
+/** Os pais não ficam com gente da própria célula neste retiro? */
+export const paisLongeDaCelula = (grupo: SlugGrupo, serie: string | null): boolean => !!CONFIG[grupo].pais_longe_da_celula && !familiasPelasCelulas(grupo, serie);
 /** Além do próprio dia, a quantos dias do encontro um feriado também é avisado. */
 export const feriadosPerto = (grupo: SlugGrupo): number[] => CONFIG[grupo].feriados_perto ?? [];
 /** Neste ano, quem já está na turma também é conferido? (turmas antigas, do histórico, não) */
