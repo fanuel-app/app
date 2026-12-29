@@ -151,6 +151,11 @@ export function podeEditarEquipeDoRetiro(p: Perfil, grupo: SlugGrupo): boolean {
   return podeEditarEquipe(p, grupo) || ehCoordSecretariaDo(p, grupo);
 }
 
+/** Montar as famílias de um retiro: quem monta a equipe dele e a coordenação da Acolhida do grupo. */
+export function podeMontarFamilias(p: Perfil, grupo: SlugGrupo): boolean {
+  return podeEditarEquipeDoRetiro(p, grupo) || (p.tipo === 'coord_ministerio' && p.ministerio === 'acolhida' && p.grupo === grupo);
+}
+
 /** Criar, mudar e apagar datas do Cronograma: só a coordenação geral do próprio grupo e a do Fanuel. Todos os perfis do grupo veem. */
 export function podeEditarCronograma(p: Perfil, grupo: SlugGrupo): boolean {
   return p.tipo === 'coord_geral_fanuel' || (p.tipo === 'coord_geral' && p.grupo === grupo);

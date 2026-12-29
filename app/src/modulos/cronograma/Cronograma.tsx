@@ -61,7 +61,7 @@ export function Cronograma({ grupo }: { grupo: SlugGrupo }) {
     <div className="tela">
       <div className="pessoas-topo">
         <CabecalhoPagina titulo="Cronograma" />
-        {editar && aberta !== 'nova' && <Botao icone="mais" onClick={() => setAberta('nova')}>Nova data</Botao>}
+        {editar && aberta !== 'nova' && <Botao icone="mais" onClick={() => setAberta('nova')}>Adicionar</Botao>}
       </div>
       {apagada && (
         <AvisoDesfazer feito={apagada} mudar={setApagada} titulo={apagada.tipo === 'sem_encontro' ? 'Os encontros voltaram para o cronograma' : `Apagado: ${tituloDaData(apagada)}, ${dataEscrita(apagada.data, 'numerico')}`}

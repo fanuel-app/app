@@ -4,17 +4,25 @@ import { idadeEm } from '../datas';
 import { NAO_ACEITA } from './pglite-inscricoes';
 import type { Banco } from './pglite-pessoas';
 import { normalizar, observacaoRelevante } from '../importacao/texto';
-import { ErroAmigavel, TURMA_DO_GRUPO, type FuncaoNoRetiro, type LugarNoRetiro, type PessoaNoRetiro, type PessoaParaRetiro, type RetiroComInscritos, type RetiroInfo, type ServoNoRetiro, type StatusInscricaoRetiro } from './tipos';
+import { ErroAmigavel, PAI_DE_FAMILIA, TURMA_DO_GRUPO, type FuncaoNoRetiro, type LugarNoRetiro, type PessoaNoRetiro, type PessoaParaRetiro, type RetiroComInscritos, type RetiroInfo, type ServoNoRetiro, type StatusInscricaoRetiro } from './tipos';
 
 /** Participação que vale: não foi cancelada, e a pessoa ainda tem ficha e lugar no grupo. `pa` é a participação e `e`, o evento. */
-const VALE = `pa.deleted_at is null and coalesce(pa.status_inscricao, '') <> 'cancelado'
+export const VALE = `pa.deleted_at is null and coalesce(pa.status_inscricao, '') <> 'cancelado'
   and exists (select 1 from pessoas p where p.id = pa.pessoa_id and p.deleted_at is null) and not ${NAO_ACEITA('pa.pessoa_id', 'e.grupo_id', 'e.ano_id')}`;
 
 /** Intercede no retiro. `pa` é a participação. */
 const INTERCEDE = `exists (select 1 from participacao_funcoes f where f.participacao_id = pa.id and f.funcao = 'Intercessão' and f.deleted_at is null)`;
+/** É líder de célula do grupo, no ano do retiro. `pa` é a participação. */
+const LIDER = `exists (select 1 from celula_membros cm join celulas c on c.id = cm.celula_id join ministerios m on m.id = c.ministerio_id join eventos ev on ev.id = pa.evento_id
+  where cm.pessoa_id = pa.pessoa_id and cm.funcao = 'conduz' and cm.saiu_em is null and cm.deleted_at is null and c.deleted_at is null and c.ano_id = ev.ano_id and m.grupo_id = ev.grupo_id)`;
+/** Pai ou mãe de família: marcado na equipe, ou líder de célula que ninguém desmarcou. `pa` é a participação. */
+export const E_PAI = `case when ${LIDER} then not pa.lider_nao_e_pai
+  else exists (select 1 from participacao_funcoes f where f.participacao_id = pa.id and f.funcao = '${PAI_DE_FAMILIA}' and f.deleted_at is null) end`;
 /** Funções da participação `pa`, como lista. */
-const FUNCOES = `coalesce((select json_agg(json_build_object('ministerioId', f.ministerio_id, 'nome', coalesce(m.nome, f.funcao)) order by coalesce(m.nome, f.funcao))
-  from participacao_funcoes f left join ministerios m on m.id = f.ministerio_id where f.participacao_id = pa.id and f.deleted_at is null), '[]')`;
+const FUNCOES = `coalesce((select json_agg(json_build_object('ministerioId', x.id, 'nome', x.nome) order by x.nome) from (
+  select f.ministerio_id as id, coalesce(m.nome, f.funcao) as nome from participacao_funcoes f left join ministerios m on m.id = f.ministerio_id
+    where f.participacao_id = pa.id and f.deleted_at is null and f.funcao is distinct from '${PAI_DE_FAMILIA}'
+  union all select null, '${PAI_DE_FAMILIA}' where ${E_PAI}) x), '[]')`;
 /** Grupos em que a pessoa `p` serve no ano do parâmetro. */
 const serveEm = (anoId: string) => `coalesce((select json_agg(distinct g.slug) from equipe_membros em join grupos g on g.id = em.grupo_id
   where em.pessoa_id = p.id and em.ano_id = ${anoId} and em.deleted_at is null), '[]')`;
@@ -25,6 +33,7 @@ export async function retiros(db: Banco): Promise<RetiroInfo[]> {
     `select e.id, g.slug || ':' || e.serie || ':' || a.ano as chave, g.slug as grupo, e.serie, e.nome, a.ano,
             to_char(e.data_inicio, 'YYYY-MM-DD') as data, to_char(e.data_fim, 'YYYY-MM-DD') as "dataFim",
             ${contar(`pa.tipo = 'participante'`)} as participantes,
+            (select count(*) from retiro_familias f where f.evento_id = e.id and f.deleted_at is null)::int as familias,
             ${contar(`pa.tipo = 'servo' and not ${INTERCEDE}`)} as servos,
             ${contar(`pa.tipo = 'servo' and ${INTERCEDE}`)} as intercessores
      from eventos e join grupos g on g.id = e.grupo_id join anos a on a.id = e.ano_id
@@ -35,8 +44,8 @@ export async function retiros(db: Banco): Promise<RetiroInfo[]> {
 
 export async function retiro(db: Banco, id: string): Promise<RetiroComInscritos | null> {
   const ev = await db.query<Omit<RetiroComInscritos, 'inscritos' | 'semInscricao' | 'equipe'> & { grupoId: string; anoId: string }>(
-    `select e.id, g.slug as grupo, a.ano, e.nome, to_char(e.data_inicio, 'YYYY-MM-DD') as data, to_char(e.data_fim, 'YYYY-MM-DD') as "dataFim",
-            g.id as "grupoId", a.id as "anoId"
+    `select e.id, g.slug as grupo, a.ano, e.nome, e.serie, to_char(e.data_inicio, 'YYYY-MM-DD') as data, to_char(e.data_fim, 'YYYY-MM-DD') as "dataFim",
+            (select count(*) from retiro_familias f where f.evento_id = e.id and f.deleted_at is null)::int as familias, g.id as "grupoId", a.id as "anoId"
      from eventos e join grupos g on g.id = e.grupo_id join anos a on a.id = e.ano_id
      where e.id = $1 and e.tipo = 'retiro' and e.deleted_at is null`, [id]);
   if (!ev.rows[0]) return null;
@@ -85,7 +94,7 @@ export async function mudarInscricaoNoRetiro(db: PGlite, eventoId: string, pesso
     if (!atual) {
       if (status) await tx.query(`insert into participacoes (id, evento_id, pessoa_id, tipo, status_inscricao) values ($1, $2, $3, 'participante', $4)`, [crypto.randomUUID(), eventoId, pessoaId, status]);
     } else if (status) {
-      await tx.query(`update participacoes set tipo = 'participante', status_inscricao = $2, deleted_at = null where id = $1`, [atual.id, status]);
+      await tx.query(`update participacoes set familia_id = case when tipo = 'participante' then familia_id end, tipo = 'participante', status_inscricao = $2, deleted_at = null where id = $1`, [atual.id, status]);
     } else {
       await tx.query(`update participacoes set deleted_at = now() where id = $1`, [atual.id]);
     }
@@ -101,8 +110,8 @@ export async function mudarEquipeDoRetiro(db: PGlite, eventoId: string, itens: L
   return db.transaction(async (tx) => {
     const antes: LugarNoRetiro[] = [];
     for (const { pessoaId, funcoes } of itens) {
-      const r = await tx.query<{ id: string; tipo: string; vale: boolean; nome: string; funcoes: FuncaoNoRetiro[] }>(
-        `select pa.id, pa.tipo, pa.deleted_at is null and coalesce(pa.status_inscricao, '') <> 'cancelado' as vale, p.nome, ${FUNCOES} as funcoes
+      const r = await tx.query<{ id: string; tipo: string; vale: boolean; lider: boolean; nome: string; funcoes: FuncaoNoRetiro[] }>(
+        `select pa.id, pa.tipo, pa.deleted_at is null and coalesce(pa.status_inscricao, '') <> 'cancelado' as vale, ${LIDER} as lider, p.nome, ${FUNCOES} as funcoes
          from participacoes pa join pessoas p on p.id = pa.pessoa_id where pa.evento_id = $1 and pa.pessoa_id = $2`, [eventoId, pessoaId]);
       const atual = r.rows[0];
       if (atual?.vale && atual.tipo === 'participante') throw new ErroAmigavel(`${atual.nome} está entre os participantes do retiro. Cancele a inscrição antes.`);
@@ -113,7 +122,9 @@ export async function mudarEquipeDoRetiro(db: PGlite, eventoId: string, itens: L
       }
       const id = atual?.id ?? crypto.randomUUID();
       if (!atual) await tx.query(`insert into participacoes (id, evento_id, pessoa_id, tipo, status_inscricao) values ($1, $2, $3, 'servo', 'confirmado')`, [id, eventoId, pessoaId]);
-      else if (!atual.vale) await tx.query(`update participacoes set tipo = 'servo', status_inscricao = 'confirmado', deleted_at = null where id = $1`, [id]);
+      else if (!atual.vale) await tx.query(`update participacoes set familia_id = case when tipo = 'servo' then familia_id end, tipo = 'servo', status_inscricao = 'confirmado', deleted_at = null where id = $1`, [id]);
+      // Quem acaba de entrar na equipe segue o padrão; desmarcar é para quem já está nela.
+      if (atual?.vale && atual.lider) await tx.query(`update participacoes set lider_nao_e_pai = $2 where id = $1`, [id, !funcoes.some((f) => f.nome === PAI_DE_FAMILIA)]);
       const ministerios = funcoes.flatMap((f) => f.ministerioId ?? []);
       const outras = funcoes.filter((f) => !f.ministerioId).map((f) => f.nome);
       await tx.query(

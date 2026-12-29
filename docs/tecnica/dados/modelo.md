@@ -134,6 +134,9 @@ Quem sai da equipe ou cancela a inscrição fica com `status_inscricao = 'cancel
 ### `participacao_funcoes` (migration 20261228000700)
 participacao_id, ministerio_id **ou** funcao (sempre um dos dois). O que o servo faz no retiro: um ministério do grupo ou uma função só do retiro (`Cozinha`, `Intercessão`, `Limpeza`, `Pregação`, ou o texto que veio do histórico). Uma linha por função. Convidado = quem não está em `equipe_membros` do grupo no ano. Acesso (fase B): vê o Núcleo, a coordenação da secretaria e a Acolhida do grupo; muda a coordenação geral do grupo, a do Fanuel e a coordenação da secretaria.
 
+### `retiro_familias` (migrations 20261228000800 e 0900)
+evento_id, ordem, nome, idade_de, idade_ate (só nas famílias por intervalo de idade). As famílias de um retiro. Quem é da família aponta para ela em `participacoes.familia_id`: o participante é filho; o servo é pai ou mãe, se tiver a função "Pai de família" em `participacao_funcoes` ou se for líder de célula do grupo no ano do retiro. Líder que não vai ser pai: `participacoes.lider_nao_e_pai` (migration 20261228001000). Montar de novo cria famílias novas e apaga as antigas (soft delete). Acesso (fase B): vê quem vê a equipe do retiro; muda quem monta a equipe e a coordenação da Acolhida do grupo.
+
 ### `pendencias_evento` e `pendencia_entregas`: checklist genérico por participante
 Generaliza o "Saco Chorão": envelope da família, autorização assinada, pagamento, item a levar.
 - `pendencias_evento`: evento_id, nome (ex.: "Envelope da família"), prazo, obrigatoria.

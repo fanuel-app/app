@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { ehNucleo, gruposVisiveis, lerPerfilSalvo, PERFIS_DEMONSTRACAO, podeEditarCronograma, podeEditarEquipe, podeEditarEquipeDoRetiro, podeVerEquipeDoRetiro, podeMontarSalinhas, podeDistribuir, podeFazerChamada, podeUsarFiltros, podeVerEquipe, podeVerContatos, podeVerGrupo, podeVerObservacoes, rotuloPerfil, type Perfil } from './perfis';
+import { ehNucleo, gruposVisiveis, lerPerfilSalvo, PERFIS_DEMONSTRACAO, podeEditarCronograma, podeEditarEquipe, podeEditarEquipeDoRetiro, podeMontarFamilias, podeVerEquipeDoRetiro, podeMontarSalinhas, podeDistribuir, podeFazerChamada, podeUsarFiltros, podeVerEquipe, podeVerContatos, podeVerGrupo, podeVerObservacoes, rotuloPerfil, type Perfil } from './perfis';
 import type { SlugGrupo } from '../dados/tipos';
 
 describe('perfis', () => {
@@ -137,4 +137,13 @@ it('equipe do retiro: a coordenação da secretaria monta, a Acolhida só vê, e
   expect(pode({ tipo: 'coord_geral', grupo: 'crisma' })).toEqual([true, true]);
   expect(pode({ tipo: 'coord_geral', grupo: 'crisma' }, 'perse')).toEqual([true, false]);
   expect(pode({ tipo: 'coord_geral_fanuel' })).toEqual([true, true]);
+});
+
+it('famílias do retiro: a Acolhida também monta, além de quem monta a equipe', () => {
+  const pode = (p: Perfil, g: SlugGrupo = 'crisma') => podeMontarFamilias(p, g);
+  expect(pode({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'acolhida' })).toBe(true);
+  expect(pode({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'acolhida' }, 'perse')).toBe(false);
+  expect(pode({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'secretaria' })).toBe(true);
+  expect(pode({ tipo: 'coord_geral', grupo: 'crisma' }, 'perse')).toBe(false);
+  expect(pode({ tipo: 'servo_ministerio', grupo: 'crisma', ministerio: 'secretaria' })).toBe(false);
 });

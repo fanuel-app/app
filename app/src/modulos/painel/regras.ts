@@ -1,5 +1,5 @@
 // Contas do painel, sem tela. Cada indicador tem teste contra contagem independente.
-import type { DadosPainel, PessoaPainel } from '../../core/dados/tipos';
+import { tituloDoRetiro, type DadosPainel, type PessoaPainel } from '../../core/dados/tipos';
 import { normalizar } from '../../core/importacao/texto';
 
 export interface Item { chave: string; rotulo: string; valor: number; detalhe?: string }
@@ -8,7 +8,7 @@ export interface PresencaEncontro { id: string; data: string; retiro: boolean; t
 /** Encontros com chamada salva, do mais antigo para o mais novo. */
 export function presencaPorEncontro(d: DadosPainel): PresencaEncontro[] {
   return d.eventos.filter((e) => e.total > 0).map((e) => ({
-    id: e.id, data: e.data, retiro: e.tipo === 'retiro', titulo: e.tipo === 'retiro' ? `Retiro ${e.nome}` : e.conteudo || e.nome, vieram: e.vieram, total: e.total, pct: e.vieram / e.total,
+    id: e.id, data: e.data, retiro: e.tipo === 'retiro', titulo: e.tipo === 'retiro' ? tituloDoRetiro(e.nome) : e.conteudo || e.nome, vieram: e.vieram, total: e.total, pct: e.vieram / e.total,
   }));
 }
 /** Média dos encontros (sem retiros), contando pessoas. Igual à "presença recente" do início. */

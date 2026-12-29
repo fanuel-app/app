@@ -45,7 +45,21 @@ Se a pessoa não aparecer na busca, toque em **Não está no app? Criar ficha**.
 
 ![Uma pessoa aberta, com as funções marcadas](img/montar-equipe-do-retiro-4.jpg)
 
-Para tirar a pessoa do retiro, toque em **Tirar da equipe**. Se foi sem querer, toque em **Desfazer**.
+### Para escolher os pais de família
+
+1. Na parte **Equipe**, toque em **Mais opções** e em **Escolher pais de família**.
+2. Os líderes de célula do grupo já vêm marcados. Desmarque quem não vai ser e marque quem vai completar. Embaixo aparece quantos são e quantos são homens.
+
+![A lista da equipe, com os líderes de célula já marcados](img/montar-equipe-do-retiro-5.jpg)
+
+3. Toque em **Salvar**.
+
+Se ninguém mudar nada, os líderes de célula são pais de família em todos os retiros do grupo. Depois, o app divide os pais em [Famílias](montar-familias-do-retiro.md).
+
+### Para tirar alguém do retiro
+
+Toque na função, no nome e em **Tirar da equipe**. Se foi sem querer, toque em **Desfazer**.
+
 
 ## Deu algo errado?
 

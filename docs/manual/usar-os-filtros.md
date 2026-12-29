@@ -51,7 +51,7 @@ atualizado_em: 2026-12-28
 | **Foi aos retiros** | Participou dos retiros do grupo no ano: nos dois, só em um ou em nenhum |
 | **Serviu nos retiros** | Serviu nos retiros do grupo no ano: nos dois, só em um ou em nenhum |
 | **Frequentou célula** | Esteve numa célula do grupo no ano, sem ser líder |
-| **Foi líder de célula** | Conduziu uma célula no ano |
+| **Foi líder de célula** | Liderou uma célula no ano |
 | **Está na equipe de** | Serve na equipe do grupo no ano |
 | **Não está em nenhuma equipe** | Não serve em nenhum grupo no ano |
 | **Serviu no ministério** | Serviu num ministério, de um grupo ou de todos (ex.: todas as Secretarias) |

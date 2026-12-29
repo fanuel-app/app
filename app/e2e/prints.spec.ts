@@ -424,9 +424,9 @@ test('prints do manual', async ({ page }) => {
   await abrir(page, '/g/crisma/retiros');
   await page.getByLabel('Ano', { exact: true }).selectOption('2026');
   await pronta(page);
-  await destacar(page.locator('.retiros__proximo'));
-  await recorte(page, 'ver-um-retiro-1', page.getByRole('heading', { name: 'Retiros', level: 1 }), page.locator('.retiros__passados'));
-  await page.locator('.retiros__proximo').click();
+  await destacar(page.locator('.retiros__cartao').last());
+  await recorte(page, 'ver-um-retiro-1', page.getByRole('heading', { name: 'Retiros', level: 1 }), page.locator('.retiros__cartoes'));
+  await page.locator('.retiros__cartao').last().click();
   await pronta(page);
   const inscrito = page.locator('.retiros__pessoas > li').filter({ hasText: 'alergia, restrição ou remédio' }).first();
   await inscrito.getByRole('button').first().click();
@@ -460,4 +460,53 @@ test('prints do manual', async ({ page }) => {
   await page.getByLabel('Cozinha').check();
   await destacar(page.getByRole('button', { name: 'Adicionar à equipe' }));
   await recortar(page, 'montar-equipe-do-retiro-3', [page.locator('main h1'), page.getByRole('button', { name: /Criar ficha/ })], 900);
+  // Escolher os pais de família
+  await abrir(page, '/g/crisma/retiros', { tipo: 'coord_geral', grupo: 'crisma' });
+  await page.locator('.retiros__cartao').last().click();
+  await pronta(page);
+  await parteEquipe.click();
+  await page.getByRole('button', { name: 'Mais opções' }).click();
+  await page.getByRole('button', { name: 'Escolher pais de família' }).click();
+  await pronta(page);
+  await page.getByLabel('Buscar pelo nome').fill('ana');
+  const salvarPais = page.getByRole('button', { name: 'Salvar', exact: true });
+  await destacar(page.locator('.equipe__escolha input').first(), salvarPais);
+  await recortar(page, 'montar-equipe-do-retiro-5', [page.getByRole('heading', { name: 'Pais de família', level: 1 }), page.locator('.equipe__linha').nth(4)], 700);
+
+  // ---------- Como ver quem vai a um retiro: adicionar um retiro ----------
+  await abrir(page, '/g/crisma/retiros', { tipo: 'coord_geral', grupo: 'crisma' });
+  await page.getByRole('button', { name: 'Adicionar retiro' }).click();
+  const formulario = page.locator('form');
+  await page.getByLabel('Dia', { exact: true }).fill('2026-11-13');
+  await page.getByLabel('Último dia (opcional)').fill('2026-11-15');
+  await destacar(formulario.getByRole('button', { name: 'Adicionar', exact: true }));
+  await recorte(page, 'ver-um-retiro-4', formulario);
+
+  // ---------- Como montar as famílias do retiro ----------
+  const parteFamilias = page.locator('.retiros__partes button').filter({ hasText: 'Famílias' });
+  await abrir(page, '/g/crisma/retiros', { tipo: 'coord_geral', grupo: 'crisma' });
+  await page.locator('.retiros__cartao').last().click();
+  await pronta(page);
+  await parteFamilias.click();
+  await page.getByRole('button', { name: 'Montar famílias' }).click();
+  await pronta(page);
+  await page.getByLabel('Nomes das famílias (opcional)').fill('Sabedoria\nConselho\nFortaleza\nCiência');
+  const sortear = page.getByRole('button', { name: 'Sortear famílias' });
+  await destacar(sortear);
+  await recortar(page, 'montar-familias-do-retiro-1', [page.getByRole('heading', { name: 'Montar famílias', level: 1 }), sortear], 1100);
+  await page.evaluate(() => { Math.random = () => 0.5; }); // o mesmo sorteio toda vez
+  await sortear.click();
+  await pronta(page);
+  await semAviso(page);
+  await page.locator('.lista-servos__linha').first().click();
+  await recorte(page, 'montar-familias-do-retiro-2', page.locator('.pessoas-contagem'), page.locator('.lista-servos__detalhe'));
+  await abrir(page, '/g/perse/retiros', { tipo: 'coord_geral', grupo: 'perse' });
+  await page.locator('.retiros__cartao').last().click();
+  await pronta(page);
+  await parteFamilias.click();
+  await page.getByRole('button', { name: 'Montar famílias' }).click();
+  await pronta(page);
+  await page.getByLabel('Idades em cada família').selectOption('intervalo');
+  await destacar(page.getByLabel('Idades em cada família'), page.getByRole('button', { name: 'Adicionar intervalo' }));
+  await recortar(page, 'montar-familias-do-retiro-3', [page.getByRole('heading', { name: 'Montar famílias', level: 1 }), page.getByRole('button', { name: 'Adicionar intervalo' })], 700);
 });

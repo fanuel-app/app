@@ -15,11 +15,11 @@
 
 **Servo de outro ministério não é um perfil de acesso.** Quem serve aparece na equipe, no histórico e nas avaliações, mas só as coordenações e a secretaria entram no app.
 
-**Cronograma** (Persê, Crisma, Goff e Master): todos do grupo veem. Criar, mudar e apagar datas: coordenação geral do próprio grupo e coordenação geral do Fanuel. A secretaria só vê; se faltar um encontro para a chamada, ela pede para a coordenação.
+**Cronograma** (Persê, Crisma, Goff e Master): todos do grupo veem. Criar, mudar e apagar datas (também em **Retiros › Adicionar retiro**): coordenação geral do próprio grupo e coordenação geral do Fanuel. A secretaria só vê; se faltar um encontro para a chamada, ela pede para a coordenação.
 
 **Inter e Acorda:** por enquanto, só a aba Servos, para as coordenações gerais. As outras telas desses grupos ainda serão pensadas.
 
-**Retiros:** todos os perfis do grupo veem os retiros e quem se inscreveu. Celular e responsáveis: coordenações gerais e secretaria. Saúde (alergia, restrição, remédio) e observação: as mesmas e a **Acolhida do grupo**. Inscrever e cancelar inscrição: coordenações gerais e secretaria. **Equipe do retiro:** veem o Núcleo, a coordenação da secretaria e a Acolhida do grupo; montam a coordenação geral do grupo, a do Fanuel e a coordenação da secretaria. Os servos da secretaria veem só quantos são.
+**Retiros:** todos os perfis do grupo veem os retiros e quem se inscreveu. Celular e responsáveis: coordenações gerais e secretaria. Saúde (alergia, restrição, remédio) e observação: as mesmas e a **Acolhida do grupo**. Inscrever e cancelar inscrição: coordenações gerais e secretaria. **Equipe do retiro:** veem o Núcleo, a coordenação da secretaria e a Acolhida do grupo; montam a coordenação geral do grupo, a do Fanuel e a coordenação da secretaria. Os servos da secretaria veem só quantos são. **Famílias do retiro:** vê quem vê a equipe; monta quem monta a equipe e também a coordenação da Acolhida.
 
 **O Núcleo não é um perfil à parte:** é o conjunto das coordenações gerais dos grupos e do coordenador geral do Fanuel. Quem coordena um grupo já é do Núcleo.
 

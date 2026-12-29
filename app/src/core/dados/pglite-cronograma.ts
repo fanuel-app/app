@@ -48,6 +48,8 @@ export async function salvarData(db: Banco, n: NovaData, id?: string): Promise<s
       throw new ErroAmigavel('Esta data já tem chamada, então não dá para passar para um dia que ainda não chegou.');
     }
     await db.query(`update eventos set formato = $2, nome = $3, conteudo = $4, pregador = $5, local = $6, data_inicio = $7, data_fim = $8 where id = $1`, [id, ...campos]);
+    // O retiro ainda sem nome ganha a série quando o grupo escolhe o nome. Depois disso, ela não muda mais.
+    if (n.tipo === 'retiro') await db.query(`update eventos set serie = $2 where id = $1 and serie ~ '^retiro_[12].?_semestre$'`, [id, serieDoRetiro(n.nome)]);
     return id;
   }
   const novo = crypto.randomUUID();

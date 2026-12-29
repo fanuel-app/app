@@ -1,6 +1,6 @@
 // Regras do cronograma, sem tela.
 import { dataEscrita } from '../../core/datas';
-import type { DataDoCronograma, TipoData } from '../../core/dados/tipos';
+import { tituloDoRetiro, type DataDoCronograma, type TipoData } from '../../core/dados/tipos';
 
 export const NOME_TIPO: Record<TipoData, string> = { encontro: 'Encontro', retiro: 'Retiro', celebracao: 'Celebração', acao: 'Ação', reuniao: 'Reunião', sem_encontro: 'Não vai ter encontro' };
 
@@ -11,7 +11,7 @@ export const semTema = (d: Pick<DataDoCronograma, 'tipo' | 'conteudo' | 'pregado
 export function tituloDaData(d: Pick<DataDoCronograma, 'tipo' | 'nome' | 'conteudo' | 'pregador'>): string {
   if (d.tipo === 'encontro') return d.conteudo || (d.pregador ? 'Pregação' : d.nome);
   if (d.tipo === 'sem_encontro') return 'Sem encontro';
-  return d.tipo === 'retiro' && !/^retiro\b/i.test(d.nome) ? `Retiro ${d.nome}` : d.nome;
+  return d.tipo === 'retiro' ? tituloDoRetiro(d.nome) : d.nome;
 }
 
 /** Linha de apoio: quem conduz, até quando vai, onde é. O tipo só entra quando o título não diz. */
@@ -38,6 +38,9 @@ export function porMes(datas: DataDoCronograma[]): { mes: string; datas: DataDoC
   for (const d of datas) m.set(d.data.slice(0, 7), [...(m.get(d.data.slice(0, 7)) ?? []), d]);
   return [...m].map(([mes, lista]) => ({ mes, datas: lista }));
 }
+
+/** O nome do retiro que ainda não tem nome. Sem a data, vazio. */
+export const nomeDoSemestre = (data: string) => (data ? `Retiro ${Number(data.slice(5, 7)) <= 6 ? 1 : 2}º semestre` : '');
 
 type Formato = DataDoCronograma['formato'];
 /** Na Crisma, o tema é guardado com o formato na frente ("Pregação: Igreja"), como na planilha de chamadas. */

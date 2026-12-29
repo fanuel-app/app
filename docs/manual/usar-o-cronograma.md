@@ -40,10 +40,10 @@ O app avisa quando o encontro cai num feriado nacional ou de Belo Horizonte, no 
 
 Mudou de ideia? Toque nessa data e em **Vai ter encontro**. O tema que já estava escrito volta.
 
-### Colocar outra data
+### Adicionar um retiro, evento ou outra data
 
-1. Toque em **Nova data** e, em **O que é**, escolha retiro, celebração, ação, reunião ou um encontro fora do dia de sempre.
-2. Preencha o dia e o resto que souber, e toque em **Salvar data**.
+1. Toque em **Adicionar** e, em **O que é**, escolha retiro, celebração, ação, reunião ou um encontro fora do dia de sempre.
+2. Preencha o dia e o resto que souber, e toque em **Adicionar**.
 
 ## Bom saber
 
@@ -52,7 +52,7 @@ Mudou de ideia? Toque nessa data e em **Vai ter encontro**. O tema que já estav
 - Para mudar ou apagar uma data, toque nela. Apagou sem querer? Toque em **Desfazer**.
 - As datas que já passaram ficam na aba **Já passaram**.
 - Na Crisma, os encontros do cronograma são os mesmos da **Chamada**. Não precisa cadastrar duas vezes.
-- O retiro colocado aqui aparece também em **Retiros**.
+- O retiro adicionado aqui aparece também em **Retiros**, e o adicionado lá aparece aqui.
 - O **Início** mostra a próxima data do grupo. Reunião não aparece lá.
 
 ## Deu algo errado?
@@ -62,4 +62,4 @@ Mudou de ideia? Toque nessa data e em **Vai ter encontro**. O tema que já estav
 | "Já existe um encontro nesse dia" | Toque no encontro que já está na lista e mude por lá |
 | "Esse dia já está marcado como sem encontro" | Toque nessa data na lista e em **Vai ter encontro** |
 | Não aparece **Apagar** | No dia do grupo, use **Não vai ter encontro**. Data com chamada ou inscrições pode ser mudada, mas não apagada |
-| Não aparece **Nova data** | Só as coordenações gerais editam. Peça para a coordenação do grupo |
+| Não aparece **Adicionar** | Só as coordenações gerais editam. Peça para a coordenação do grupo |
