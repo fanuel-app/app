@@ -73,8 +73,8 @@ export function CredenciamentoRetiro({ retiro, editar, feito, setFeito, aoMudarM
     setMexidos(new Set([...mexidos, p.id]));
     setC({ ...c, pessoas: c.pessoas.map((y) => (y.id === p.id ? { ...y, ...x, cancelou } : y)) });
     if (cancelou !== p.cancelou) await dados.mudarInscricaoNoRetiro(retiro.id, p.id, cancelou ? 'cancelado' : 'inscrito');
-    const { chegou, vaiDireto, chegaDia, faltaAutorizacao, pagamentoPendente, recado } = p;
-    const antes = await dados.marcarNoCredenciamento(retiro.id, p.id, { chegou, vaiDireto, chegaDia, faltaAutorizacao, pagamentoPendente, recado, ...x });
+    const { chegou, vaiDireto, chegaDia, faltaAutorizacao, pagamentoPendente, naoVoltaDeOnibus, recado } = p;
+    const antes = await dados.marcarNoCredenciamento(retiro.id, p.id, { chegou, vaiDireto, chegaDia, faltaAutorizacao, pagamentoPendente, naoVoltaDeOnibus, recado, ...x });
     return texto ? { texto, desfazer: () => dados.marcarNoCredenciamento(retiro.id, p.id, antes) } : null;
   });
   const criarPlanilha = async () => {
