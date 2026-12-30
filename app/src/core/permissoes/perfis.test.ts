@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { ehNucleo, gruposVisiveis, lerPerfilSalvo, PERFIS_DEMONSTRACAO, podeEditarCronograma, podeEditarEquipe, podeEditarEquipeDoRetiro, podeMontarFamilias, podeVerEquipeDoRetiro, podeMontarSalinhas, podeDistribuir, podeFazerChamada, podeUsarFiltros, podeVerEquipe, podeVerContatos, podeVerGrupo, podeVerObservacoes, rotuloPerfil, type Perfil } from './perfis';
+import { ehNucleo, gruposVisiveis, lerPerfilSalvo, PERFIS_DEMONSTRACAO, podeContarNosOnibus, podeCuidarDoTransporte, podeEditarCronograma, podeEditarEquipe, podeEditarEquipeDoRetiro, podeMontarFamilias, podeVerEquipeDoRetiro, podeMontarSalinhas, podeDistribuir, podeFazerChamada, podeUsarFiltros, podeVerEquipe, podeVerContatos, podeVerGrupo, podeVerObservacoes, rotuloPerfil, type Perfil } from './perfis';
 import type { SlugGrupo } from '../dados/tipos';
 
 describe('perfis', () => {
@@ -146,4 +146,20 @@ it('famílias do retiro: a Acolhida também monta, além de quem monta a equipe'
   expect(pode({ tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'secretaria' })).toBe(true);
   expect(pode({ tipo: 'coord_geral', grupo: 'crisma' }, 'perse')).toBe(false);
   expect(pode({ tipo: 'servo_ministerio', grupo: 'crisma', ministerio: 'secretaria' })).toBe(false);
+});
+
+describe('ônibus do retiro', () => {
+  const secretaria: Perfil = { tipo: 'servo_ministerio', grupo: 'crisma', ministerio: 'secretaria' };
+  const acolhida: Perfil = { tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'acolhida' };
+  it('servo da secretaria conta e marca a saída, mas não mexe nos ônibus nem nos carros', () => {
+    expect([podeContarNosOnibus(secretaria, 'crisma'), podeCuidarDoTransporte(secretaria, 'crisma')]).toEqual([true, false]);
+    expect(podeContarNosOnibus(secretaria, 'perse')).toBe(false);
+  });
+  it('a coordenação da Acolhida faz as duas coisas', () => {
+    expect([podeContarNosOnibus(acolhida, 'crisma'), podeCuidarDoTransporte(acolhida, 'crisma')]).toEqual([true, true]);
+  });
+  it('a coordenação da célula não faz nenhuma', () => {
+    const celulas: Perfil = { tipo: 'coord_ministerio', grupo: 'crisma', ministerio: 'celulas' };
+    expect([podeContarNosOnibus(celulas, 'crisma'), podeCuidarDoTransporte(celulas, 'crisma')]).toEqual([false, false]);
+  });
 });

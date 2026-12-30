@@ -52,6 +52,8 @@ Termos usados **igualmente** nas telas, no código de domínio e em toda a docum
 | **Credenciamento** | Recepção e conferência na chegada do retiro | `credenciamento_pessoas` | "check-in" (na tela) |
 | **Mesa** (do credenciamento) | Onde uma parte dos inscritos é recebida: um intervalo de letras ou uma casa | `credenciamento_config` | — |
 | **Vai direto** | Inscrito que não passa no credenciamento e chega direto na casa de retiro | `credenciamento_pessoas.vai_direto` | — |
+| **Líder de ônibus** | Servo responsável por um ônibus na ida e na volta do retiro | `onibus_lideres` | — |
+| **Transporte da equipe** | Como cada servo vai e volta do retiro: de ônibus, dirigindo ou de carona | `transporte_servos` | — |
 | **Lote** | Faixa de preço da inscrição no retiro (1º lote, 2º lote) | `participacoes.lote` | — |
 | **Pregação** | Encontro de domingo da Crisma com todos juntos e uma pessoa falando | `eventos.formato = 'pregacao'` | — |
 | **Catequista** | Servo da Crisma que conduz uma salinha | `salinha_membros.funcao = 'catequista'` | "professor" |

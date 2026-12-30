@@ -6,7 +6,7 @@ import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { useBusca } from '../../core/useBusca';
 import { periodo } from '../../core/datas';
-import { podeEditarCronograma, podeEditarEquipeDoRetiro, podeFazerCredenciamento, podeMontarEscalas, podeMontarFamilias, podeVerEquipeDoRetiro } from '../../core/permissoes/perfis';
+import { podeContarNosOnibus, podeCuidarDoTransporte, podeEditarCronograma, podeEditarEquipeDoRetiro, podeFazerCredenciamento, podeMontarEscalas, podeMontarFamilias, podeVerEquipeDoRetiro } from '../../core/permissoes/perfis';
 import type { RetiroComInscritos, SlugGrupo } from '../../core/dados/tipos';
 import { AdicionarNaEquipe } from './AdicionarNaEquipe';
 import { ConfigurarEscalas } from './ConfigurarEscalas';
@@ -18,7 +18,9 @@ import { EscalasRetiro, type MudancaNasEscalas } from './EscalasRetiro';
 import { EscolherPais } from './EscolherPais';
 import { FamiliasRetiro } from './FamiliasRetiro';
 import { MontarFamilias, type MudancaNasFamilias } from './MontarFamilias';
+import { OnibusRetiro } from './OnibusRetiro';
 import { ParticipantesRetiro } from './ParticipantesRetiro';
+import { TransporteEquipe } from './TransporteEquipe';
 import './retiros.css';
 
 /** A página de um retiro, em partes: participantes e, para quem pode ver, a equipe, as famílias, as escalas e o credenciamento. */
@@ -30,6 +32,8 @@ export function PaginaRetiro({ grupo, eventoId }: { grupo: SlugGrupo; eventoId: 
   const [montando, setMontando] = useState(false);
   const [escolhendoPais, setEscolhendoPais] = useState(false);
   const [configurando, setConfigurando] = useState(false);
+  const [vendoOnibus, setVendoOnibus] = useState(false);
+  const [vendoTransporte, setVendoTransporte] = useState(false);
   const [mudandoMesas, setMudandoMesas] = useState(false);
   const [chegadaFeito, setChegadaFeito] = useAvisoTemporario<MudancaNoCredenciamento>();
   const [escalasFeito, setEscalasFeito] = useAvisoTemporario<MudancaNasEscalas>();
@@ -60,6 +64,10 @@ export function PaginaRetiro({ grupo, eventoId }: { grupo: SlugGrupo; eventoId: 
     aoSalvar={async (f) => { setR(await dados.retiro(eventoId)); setConfigurando(false); setEscalasFeito(f); }} />;
   const credencia = !!perfil && podeFazerCredenciamento(perfil, grupo);
   if (mudandoMesas && credencia) return <ConfigurarMesas retiro={r} aoVoltar={() => setMudandoMesas(false)} aoSalvar={(f) => { setMudandoMesas(false); setChegadaFeito(f); }} />;
+  const transporta = !!perfil && podeCuidarDoTransporte(perfil, grupo);
+  const contaNosOnibus = !!perfil && podeContarNosOnibus(perfil, grupo);
+  if (vendoOnibus && (verEquipe || credencia)) return <OnibusRetiro retiro={r} podeContar={contaNosOnibus} editar={transporta} aoVoltar={() => setVendoOnibus(false)} />;
+  if (vendoTransporte && transporta) return <TransporteEquipe retiro={r} aoVoltar={() => setVendoTransporte(false)} />;
   const partes = [
     ['participantes', 'Participantes', r.inscritos.length],
     ...(verEquipe ? [['equipe', 'Equipe', r.equipe.length], ['familias', 'Famílias', r.familias], ['escalas', 'Escalas', r.escalas]] as const : []),
@@ -91,10 +99,10 @@ export function PaginaRetiro({ grupo, eventoId }: { grupo: SlugGrupo; eventoId: 
         </div>
       )}
       {naEquipe
-        ? <EquipeRetiro grupo={grupo} retiro={r} editar={editarEquipe} feito={feito} setFeito={setFeito} aoAdicionar={() => setAdicionando(true)} aoEscolherPais={() => setEscolhendoPais(true)} />
+        ? <EquipeRetiro grupo={grupo} retiro={r} editar={editarEquipe} feito={feito} setFeito={setFeito} aoAdicionar={() => setAdicionando(true)} aoEscolherPais={() => setEscolhendoPais(true)} aoVerTransporte={transporta ? () => setVendoTransporte(true) : undefined} />
         : verEquipe && parte === 'familias' ? <FamiliasRetiro retiro={r} editar={montaFamilias} feito={familiasFeito} setFeito={setFamiliasFeito} aoMontar={() => setMontando(true)} />
         : verEquipe && parte === 'escalas' ? <EscalasRetiro retiro={r} editar={montaEscalas} feito={escalasFeito} setFeito={setEscalasFeito} aoConfigurar={() => setConfigurando(true)} />
-        : partes.length > 1 && parte === 'credenciamento' ? <CredenciamentoRetiro retiro={r} editar={credencia} feito={chegadaFeito} setFeito={setChegadaFeito} aoMudarMesas={() => setMudandoMesas(true)} />
+        : partes.length > 1 && parte === 'credenciamento' ? <CredenciamentoRetiro retiro={r} editar={credencia} feito={chegadaFeito} setFeito={setChegadaFeito} aoMudarMesas={() => setMudandoMesas(true)} aoVerOnibus={() => setVendoOnibus(true)} />
         : <ParticipantesRetiro grupo={grupo} retiro={r} />}
     </div>
   );

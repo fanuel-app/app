@@ -162,6 +162,12 @@ export const podeMontarEscalas = podeMontarFamilias;
 /** Marcar o credenciamento de um retiro e dividir as mesas: os mesmos que cancelam uma inscrição. */
 export const podeFazerCredenciamento = podeEditarPessoas;
 
+/** Ônibus e carros de um retiro: os mesmos que montam as famílias. */
+export const podeCuidarDoTransporte = podeMontarFamilias;
+
+/** Contar quem entra num ônibus e marcar a saída: quem cuida do transporte e quem faz o credenciamento. */
+export const podeContarNosOnibus = (p: Perfil, grupo: SlugGrupo): boolean => podeCuidarDoTransporte(p, grupo) || podeFazerCredenciamento(p, grupo);
+
 /** Criar, mudar e apagar datas do Cronograma: só a coordenação geral do próprio grupo e a do Fanuel. Todos os perfis do grupo veem. */
 export function podeEditarCronograma(p: Perfil, grupo: SlugGrupo): boolean {
   return p.tipo === 'coord_geral_fanuel' || (p.tipo === 'coord_geral' && p.grupo === grupo);

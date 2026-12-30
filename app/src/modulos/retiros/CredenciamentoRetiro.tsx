@@ -3,6 +3,7 @@ import type { Feito } from '../../design-system/avisoTemporario';
 import { Aviso, AvisoDesfazer, Botao, CampoBusca, Carregando, EstadoVazio, MaisOpcoes, Seletor } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
+import type { Transporte } from '../../core/dados/tipos-transporte';
 import type { ConfigCredenciamento, Credenciamento, MarcaCredenciamento, PessoaNoCredenciamento, RetiroComInscritos } from '../../core/dados/tipos';
 import { textoDoErro } from '../../core/erros';
 import { ID_DO_CLIENTE } from '../../core/google/cliente';
@@ -16,6 +17,7 @@ import { BotoesWhatsapp } from './BotoesWhatsapp';
 import { avisosDe, configInicial, mesasDe, nomeDaFamilia, situacao, temPendencia, textoDireto, type Situacao } from './credenciamento';
 import { diaDaSemana, diasDoRetiro, maiuscula } from './escalas';
 import { contatosWhatsapp, mensagemNaoChegou } from './regras';
+import { contaDosOnibus } from './transporte';
 
 /** O que mudou no credenciamento, para o aviso com "Desfazer". */
 export interface MudancaNoCredenciamento { texto: string; desfazer: () => Promise<unknown> }
@@ -26,11 +28,12 @@ const SITUACOES: [Situacao, string][] = [['falta', 'Faltam'], ['chegou', 'Chegar
 const NINGUEM: Record<Situacao, string> = { falta: 'Não falta ninguém', chegou: 'Ninguém chegou ainda', direto: 'Ninguém vai direto', cancelou: 'Ninguém cancelou' };
 
 /** O dia do credenciamento: quem falta, quem chegou, quem vai direto para a casa de retiro e quem cancelou. */
-export function CredenciamentoRetiro({ retiro, editar, feito, setFeito, aoMudarMesas }: {
-  retiro: RetiroComInscritos; editar: boolean; feito: Feito<MudancaNoCredenciamento> | null; setFeito: (f: Feito<MudancaNoCredenciamento> | null) => void; aoMudarMesas: () => void;
+export function CredenciamentoRetiro({ retiro, editar, feito, setFeito, aoMudarMesas, aoVerOnibus }: {
+  retiro: RetiroComInscritos; editar: boolean; feito: Feito<MudancaNoCredenciamento> | null; setFeito: (f: Feito<MudancaNoCredenciamento> | null) => void; aoMudarMesas: () => void; aoVerOnibus: () => void;
 }) {
   const { dados, versao, perfil, atualizarEstado } = useApp();
   const [c, setC] = useState<Credenciamento | undefined>();
+  const [t, setT] = useState<Transporte | undefined>();
   const [vista, setVista] = useState<Situacao | null>(null);
   // Quem foi marcado agora fica na lista, mesmo que não combine mais com o que está escolhido, até trocar a lista.
   const [mexidos, setMexidos] = useState<ReadonlySet<string>>(new Set());
@@ -43,10 +46,10 @@ export function CredenciamentoRetiro({ retiro, editar, feito, setFeito, aoMudarM
   const [criando, setCriando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const { falhou, buscar } = useBusca();
-  useEffect(() => buscar(dados.credenciamento(retiro.id), setC), [buscar, dados, versao, retiro.id]);
+  useEffect(() => buscar(Promise.all([dados.credenciamento(retiro.id), dados.transporte(retiro.id)]), ([x, y]) => { setC(x); setT(y); }), [buscar, dados, versao, retiro.id]);
   // Se não carregar agora, o botão tenta de novo e diz o que aconteceu.
   useEffect(() => { if (editar && ID_DO_CLIENTE) prepararGoogle().catch(() => {}); }, [editar]);
-  if (falhou || !c) return <Carregando falhou={falhou} oQue="o credenciamento" />;
+  if (falhou || !c || !t) return <Carregando falhou={falhou} oQue="o credenciamento" />;
   if (c.pessoas.length === 0) return <EstadoVazio icone="cracha" titulo="Ninguém inscrito ainda">O credenciamento aparece quando chegarem as inscrições.</EstadoVazio>;
 
   const config = c.config ?? configInicial(retiro.grupo, c.pessoas);
@@ -55,6 +58,8 @@ export function CredenciamentoRetiro({ retiro, editar, feito, setFeito, aoMudarM
   const mesaDe = new Map(mesasDe(config, c.pessoas, true).flatMap((m) => m.pessoas.map((p) => [p.id, m.nome])));
   const daMesa = escolhida ? c.pessoas.filter((p) => mesaDe.get(p.id) === mesa) : c.pessoas;
   const conta = (s: Situacao) => daMesa.filter((p) => situacao(p) === s).length;
+  const onibus = contaDosOnibus(c.pessoas, retiro.equipe, t);
+  const sairam = t.onibus.filter((o) => o.saiu.ida).length;
   const chegaram = conta('chegou');
   const total = daMesa.length - conta('cancelou');
   const procurando = busca.trim() !== '';
@@ -101,6 +106,10 @@ export function CredenciamentoRetiro({ retiro, editar, feito, setFeito, aoMudarM
       <div className="cred__topo">
         <span role="status"><strong>{chegaram}</strong> de {total} chegaram{escolhida && ` · ${escolhida.nome}`}</span>
         <span className="cred__barra" aria-hidden="true"><span style={{ width: `${total ? (chegaram / total) * 100 : 0}%` }} /></span>
+        <button type="button" className="cred__onibus" onClick={aoVerOnibus}>
+          <span className="cred__onibus-nome">Ônibus</span><span><strong>{onibus.ida.total}</strong> vão</span><span><strong>{onibus.volta.total}</strong> voltam</span>
+          <span className="cred__onibus-apoio"><span>{t.onibus.length === 0 ? 'Nenhum ônibus ainda' : `${t.onibus.reduce((s, o) => s + o.entraram.ida, 0)} já entraram · ${sairam} de ${t.onibus.length} ${sairam === 1 ? 'saiu' : 'saíram'}`}</span><span className="cred__onibus-abrir">Abrir</span></span>
+        </button>
       </div>
       <div className="cred__situacoes" role="group" aria-label="Quem mostrar">
         {SITUACOES.map(([s, nome]) => (
@@ -193,6 +202,7 @@ function Linha({ p, retiro, config, comFamilias, mesa, editar, contatos, aberta,
               <div>
                 <label className="filtros__marcar"><input type="checkbox" checked={p.pagamentoPendente} onChange={(e) => marcar({ pagamentoPendente: e.target.checked })} />Pagamento pendente</label>
                 <label className="filtros__marcar"><input type="checkbox" checked={p.faltaAutorizacao} onChange={(e) => marcar({ faltaAutorizacao: e.target.checked })} />Falta a autorização</label>
+                <label className="filtros__marcar"><input type="checkbox" checked={p.naoVoltaDeOnibus} onChange={(e) => marcar({ naoVoltaDeOnibus: e.target.checked })} />Não volta de ônibus</label>
               </div>
               <form className="cred__recado" onSubmit={(e) => { e.preventDefault(); marcar({ recado: recado.trim() || null }, 'Observação salva'); }}>
                 <label className="fnl-campo"><span className="fnl-campo__rotulo">Observação</span><input className="fnl-campo__entrada" value={recado} maxLength={80} placeholder="Ex.: sai domingo às 12h" onChange={(e) => setRecado(e.target.value)} /></label>
