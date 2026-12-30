@@ -95,6 +95,7 @@ export function avisosDe(p: PessoaNoCredenciamento, config: ConfigCredenciamento
   return [
     p.pagamentoPendente && (naMesa ? 'Falar com a secretaria' : 'Pagamento pendente'),
     p.faltaAutorizacao && 'Falta a autorização',
+    p.naoVoltaDeOnibus && 'Não volta de ônibus',
     remedio && (remedio === 'tem' ? 'Tem remédio' : 'Conferir se tem remédio'),
     p.recado,
   ].filter((x): x is string => !!x);

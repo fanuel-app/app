@@ -5,7 +5,7 @@ import { pessoasNoRetiro, VALE } from './pglite-retiros';
 import { SEM_MARCA, type ConfigCredenciamento, type Credenciamento, type MarcaCredenciamento, type PessoaNoCredenciamento } from './tipos';
 
 const CONFIG = `select por, inicios, avisa_remedio as "avisaRemedio" from credenciamento_config where evento_id = $1 and deleted_at is null`;
-const MARCA = `m.chegou, m.vai_direto as "vaiDireto", m.chega_dia as "chegaDia", m.falta_autorizacao as "faltaAutorizacao", m.pagamento_pendente as "pagamentoPendente", m.recado`;
+const MARCA = `m.chegou, m.vai_direto as "vaiDireto", m.chega_dia as "chegaDia", m.falta_autorizacao as "faltaAutorizacao", m.pagamento_pendente as "pagamentoPendente", m.nao_volta_de_onibus as "naoVoltaDeOnibus", m.recado`;
 type Linha = { [K in keyof MarcaCredenciamento]: MarcaCredenciamento[K] | null };
 /** Sem linha guardada, vale a marca em branco. */
 const marcaDe = (x: Linha | undefined): MarcaCredenciamento => (x?.chegou == null ? SEM_MARCA : (x as MarcaCredenciamento));
@@ -29,10 +29,10 @@ export async function marcarNoCredenciamento(db: PGlite, eventoId: string, pesso
   return db.transaction(async (tx) => {
     const antes = await tx.query<Linha>(`select ${MARCA} from credenciamento_pessoas m where m.evento_id = $1 and m.pessoa_id = $2 and m.deleted_at is null`, [eventoId, pessoaId]);
     await tx.query(
-      `insert into credenciamento_pessoas (id, evento_id, pessoa_id, chegou, vai_direto, chega_dia, falta_autorizacao, pagamento_pendente, recado) values ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+      `insert into credenciamento_pessoas (id, evento_id, pessoa_id, chegou, vai_direto, chega_dia, falta_autorizacao, pagamento_pendente, nao_volta_de_onibus, recado) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
        on conflict (evento_id, pessoa_id) do update set chegou = excluded.chegou, vai_direto = excluded.vai_direto, chega_dia = excluded.chega_dia, falta_autorizacao = excluded.falta_autorizacao,
-         pagamento_pendente = excluded.pagamento_pendente, recado = excluded.recado, deleted_at = null`,
-      [crypto.randomUUID(), eventoId, pessoaId, x.chegou, x.vaiDireto, x.vaiDireto ? x.chegaDia : null, x.faltaAutorizacao, x.pagamentoPendente, x.recado?.trim() || null]);
+         pagamento_pendente = excluded.pagamento_pendente, nao_volta_de_onibus = excluded.nao_volta_de_onibus, recado = excluded.recado, deleted_at = null`,
+      [crypto.randomUUID(), eventoId, pessoaId, x.chegou, x.vaiDireto, x.vaiDireto ? x.chegaDia : null, x.faltaAutorizacao, x.pagamentoPendente, x.naoVoltaDeOnibus, x.recado?.trim() || null]);
     return marcaDe(antes.rows[0]);
   });
 }

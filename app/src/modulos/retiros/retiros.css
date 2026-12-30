@@ -64,6 +64,11 @@
 .cred__topo strong { font: 700 24px/30px var(--font-ui); font-variant-numeric: tabular-nums; }
 .cred__barra { height: 8px; overflow: hidden; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--on-color) 22%, transparent); }
 .cred__barra span { display: block; height: 100%; border-radius: inherit; background: var(--success-tint); transition: width 0.2s; }
+.cred__onibus { display: grid; grid-template-columns: auto auto auto; justify-content: space-between; align-items: baseline; gap: var(--space-1) var(--space-3); margin-top: var(--space-1); padding: var(--space-3) 0 0; border: 0; border-top: 1px solid color-mix(in srgb, var(--on-color) 22%, transparent); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.cred__onibus:focus-visible { outline: 2px solid var(--on-color); outline-offset: 4px; }
+.cred__onibus-nome { font-weight: 600; }
+.cred__onibus-apoio { display: flex; grid-column: 1 / -1; justify-content: space-between; gap: var(--space-3); }
+.cred__onibus-abrir { font-weight: 600; text-decoration: underline; }
 .cred__situacoes { display: flex; gap: var(--space-2); }
 .cred__situacao { --cor: var(--warning); --fundo: var(--warning-tint); display: grid; flex: 1 1 auto; padding: var(--space-2); border: 1px solid var(--fundo); border-radius: var(--radius-md); background: var(--fundo); color: var(--cor); font: 600 13px/18px var(--font-ui); text-align: left; cursor: pointer; }
 .cred__situacao strong { font: 700 22px/28px var(--font-ui); font-variant-numeric: tabular-nums; }
@@ -117,3 +122,14 @@
 }
 
 .retiros__data { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
+
+/* Ônibus e carros */
+.onibus__acoes { padding: 0 var(--space-4) var(--space-3); }
+.onibus__acoes .cred__botao { flex: 0 1 auto; padding-inline: var(--space-3); }
+@media (min-width: 900px) { .onibus__acoes .fnl-btn { flex: 0 1 auto; } }
+.cred__botao:disabled { color: var(--ink-muted); border-color: var(--border); cursor: default; }
+.transporte__trecho { display: grid; gap: var(--space-3); }
+.transporte__trecho + .transporte__trecho { padding-top: var(--space-3); border-top: 1px solid var(--border); }
+.transporte__detalhes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: var(--space-3); max-width: 480px; }
+.transporte__detalhes .fnl-campo__entrada { width: 100%; min-width: 0; }
+.transporte__salvar { grid-column: 1 / -1; }

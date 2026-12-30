@@ -238,7 +238,38 @@ export function gerarDatasetFicticio(op: OpcoesSeed = {}): Dataset {
   retiroComEspera(d, hoje, grupoId.perse, anoId);
   saudeNosRetiros(d);
   funcoesNosRetiros(d);
+  transporteFicticio(d, anoId);
   return d;
+}
+
+/** Ônibus e carros do último retiro de cada grupo no ano. Sem sorteio, para não mudar o resto. */
+function transporteFicticio(d: Dataset, anoId: string) {
+  d.onibus = []; d.onibus_lideres = []; d.onibus_contagens = []; d.transporte_servos = [];
+  const doAno = d.eventos.filter((e) => e.tipo === 'retiro' && e.ano_id === anoId);
+  for (const grupoId of new Set(doAno.map((e) => e.grupo_id))) {
+    // O retiro inventado para a lista de espera ainda não tem equipe.
+    const comEquipe = doAno.filter((e) => e.grupo_id === grupoId && d.participacoes.some((p) => p.evento_id === e.id && p.tipo === 'servo'));
+    const retiro = comEquipe.sort((a, b) => String(a.data_inicio).localeCompare(String(b.data_inicio))).pop();
+    if (!retiro) continue;
+    const dele = d.participacoes.filter((p) => p.evento_id === retiro.id && p.status_inscricao !== 'cancelado');
+    const servos = dele.filter((p) => p.tipo === 'servo').map((p) => p.pessoa_id);
+    if (servos.length < 30) continue;
+    const quantos = Math.ceil((dele.length - 12) / 46);
+    for (let n = 0; n < quantos; n++) {
+      const id = uuid();
+      d.onibus.push({ id, evento_id: retiro.id, numero: n + 1, lugares: 46 });
+      if (n < 6) for (const pessoa_id of servos.slice(16 + n * 2, 18 + n * 2)) d.onibus_lideres.push({ id: uuid(), onibus_id: id, pessoa_id });
+    }
+    const trecho = (i: number, x: Linha) => d.transporte_servos.push({ id: uuid(), evento_id: retiro.id, pessoa_id: servos[i], sentido: 'ida', como: 'carona', ...x });
+    trecho(0, { como: 'dirige', lugares: 4, dia: -1, hora: '19:00', lugar: 'Buritis' });
+    trecho(1, { como: 'dirige', lugares: 3, dia: 0, hora: '14:30', lugar: 'Centro' });
+    trecho(2, { como: 'dirige', lugares: 4, dia: 0, hora: '18:00', lugar: 'Pampulha' });
+    for (const i of [3, 4]) trecho(i, { carro_de: servos[0], dia: -1, hora: '19:00', lugar: 'Buritis' });
+    for (const i of [5, 6, 7]) trecho(i, { carro_de: servos[1], dia: 0, hora: i === 7 ? '17:00' : '14:00', lugar: 'Centro' });
+    trecho(8, { dia: 0, hora: '17:30', lugar: 'Savassi' });
+    // Vai de ônibus e volta de carona.
+    trecho(9, { sentido: 'volta', carro_de: servos[2], dia: 2, hora: '16:00', lugar: 'Pampulha' });
+  }
 }
 
 /** Exemplos inventados da tela Inscrições: um de cada motivo, gente não aceita e gente para convidar. Sem sorteio, para não mudar o resto. */

@@ -22,6 +22,8 @@ import * as equipe from './pglite-equipe';
 import * as chamadas from './pglite-chamada';
 import * as datas from './pglite-cronograma';
 import * as credenciamento from './pglite-credenciamento';
+import * as transporte from './pglite-transporte';
+import type { Sentido, Transporte, Trecho } from './tipos-transporte';
 import * as escalas from './pglite-escalas';
 import * as familias from './pglite-familias';
 import * as retiros from './pglite-retiros';
@@ -45,7 +47,7 @@ const ORDEM_TABELAS = [
   'grupos', 'anos', 'ministerios', 'pessoas', 'pessoas_documentos', 'responsaveis', 'consentimentos', 'equipe_membros',
   'crisma_matriculas', 'grupo_participantes', 'casas', 'casa_membros', 'salinhas', 'salinha_membros', 'salinha_grupinhos', 'salinha_grupinho_pessoas', 'celulas', 'celula_membros',
   'eventos', 'presencas', 'avaliacoes_servo', 'retiro_familias', 'participacoes', 'participacao_funcoes',
-  'escalas_config', 'escalas', 'escala_turnos', 'escala_pessoas', 'escala_regras', 'credenciamento_config', 'credenciamento_pessoas', 'importacoes', 'importacao_itens',
+  'escalas_config', 'escalas', 'escala_turnos', 'escala_pessoas', 'escala_regras', 'credenciamento_config', 'credenciamento_pessoas', 'onibus', 'onibus_contagens', 'onibus_lideres', 'transporte_servos', 'importacoes', 'importacao_itens',
   'planilhas_conectadas', 'planilha_respostas', 'contatos_familia', 'carteira_acompanhamento', 'pares_conferidos', 'inscricao_respostas',
   'filtros_salvos', 'regras_inscricao', 'inscricoes', 'lista_espera_config', 'lista_espera',
 ] as const;
@@ -234,6 +236,14 @@ export class RepositorioPGliteLocal implements RepositorioDados {
   credenciamento(eventoId: string): Promise<Credenciamento> { return credenciamento.credenciamento(this.pg, eventoId); }
   marcarNoCredenciamento(eventoId: string, pessoaId: string, marca: MarcaCredenciamento): Promise<MarcaCredenciamento> { return credenciamento.marcarNoCredenciamento(this.pg, eventoId, pessoaId, marca); }
   configurarCredenciamento(eventoId: string, config: ConfigCredenciamento | null): Promise<ConfigCredenciamento | null> { return credenciamento.configurarCredenciamento(this.pg, eventoId, config); }
+  transporte(eventoId: string): Promise<Transporte> { return transporte.transporte(this.pg, eventoId); }
+  mudarTransporte(eventoId: string, pessoaId: string, sentido: Sentido, t: Trecho | null): Promise<void> { return transporte.mudarTransporte(this.pg, eventoId, pessoaId, sentido, t); }
+  adicionarOnibus(eventoId: string, lugares: number): Promise<void> { return transporte.adicionarOnibus(this.pg, eventoId, lugares); }
+  mudarLugaresDoOnibus(onibusId: string, lugares: number): Promise<void> { return transporte.mudarLugaresDoOnibus(this.pg, onibusId, lugares); }
+  tirarOnibus(onibusId: string, tirar: boolean): Promise<void> { return transporte.tirarOnibus(this.pg, onibusId, tirar); }
+  contarNoOnibus(onibusId: string, sentido: Sentido, quantos: number): Promise<void> { return transporte.contarNoOnibus(this.pg, onibusId, sentido, quantos); }
+  marcarSaidaDoOnibus(onibusId: string, sentido: Sentido, quando: string | null): Promise<void> { return transporte.marcarSaidaDoOnibus(this.pg, onibusId, sentido, quando); }
+  liderarOnibus(eventoId: string, pessoaId: string, onibusId: string | null): Promise<void> { return transporte.liderarOnibus(this.pg, eventoId, pessoaId, onibusId); }
 
   async anos(): Promise<number[]> {
     // Só anos com algum dado (equipe, turma, participantes ou evento; os encontros que o app cria sozinho não contam) ou abertos pelo Núcleo para montar a equipe.

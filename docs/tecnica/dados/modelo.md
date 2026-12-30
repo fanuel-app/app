@@ -148,9 +148,17 @@ Como cada grupo começa: `grupos.config.escalas_padrao`. Lugares vazios, repeti�
 
 ### Credenciamento do retiro (migration 20261231000100)
 - `credenciamento_config`: evento_id (uma linha por retiro), por (`letra`, `casa`), inicios (por letra: a primeira letra de cada mesa), avisa_remedio. Sem linha, vale `grupos.config.credenciamento_padrao`.
-- `credenciamento_pessoas`: evento_id, pessoa_id, chegou, vai_direto (não passa no credenciamento), chega_dia (conta do primeiro dia, 0; vazio = não se sabe), falta_autorizacao, pagamento_pendente, recado. Quem cancela fica em `participacoes.status_inscricao`.
+- `credenciamento_pessoas`: evento_id, pessoa_id, chegou, vai_direto (não passa no credenciamento), chega_dia (conta do primeiro dia, 0; vazio = não se sabe), falta_autorizacao, pagamento_pendente, nao_volta_de_onibus, recado. Quem cancela fica em `participacoes.status_inscricao`.
 
 Fica separado de `participacoes` para que, na fase B, quem ajuda numa mesa pelo link mexa só nisto e no cancelamento. Acesso (fase B): vê quem vê a equipe do retiro; marcam a secretaria do grupo e as coordenações gerais.
+
+### Ônibus e carros do retiro (migration 20261231000300)
+- `onibus`: evento_id, numero, lugares, saiu_ida, saiu_volta.
+- `onibus_contagens`: onibus_id, sentido (`ida`, `volta`), quantos (1 = entrou um; negativo = correção). **Um toque, uma linha**, e o total é a soma: dois celulares contando juntos não apagam a conta um do outro.
+- `onibus_lideres`: onibus_id, pessoa_id. No app, cada pessoa lidera um ônibus só.
+- `transporte_servos`: evento_id, pessoa_id, sentido, como (`onibus`, `dirige`, `carona`), carro_de (quem dirige), dia (conta do primeiro dia, 0; -1 = um dia antes), hora, lugar, lugares (sem contar quem dirige). Sem linha na ida, vai de ônibus; sem linha na volta, igual à ida.
+
+Não existe lista de passageiros, por decisão do grupo. Quantos vão e quantos voltam é calculado na tela. Acesso (fase B): vê quem vê a equipe do retiro; mudam a coordenação geral do grupo, a do Fanuel, a da secretaria e a da Acolhida. Os servos da secretaria e o link de convidado de quem controla os ônibus mexem só na contagem e na saída.
 
 ### `pendencias_evento` e `pendencia_entregas`: checklist genérico por participante
 Generaliza o "Saco Chorão": envelope da família, autorização assinada, pagamento, item a levar.
