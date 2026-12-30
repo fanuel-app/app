@@ -281,7 +281,7 @@ Vem antes de Financeiro e Células (decidido em 2026-12-30, [ADR-0019](tecnica/a
 
 | Etapa | Só quem cuida do sistema pode fazer | Está pronta quando |
 |---|---|---|
-| **0. Combinados** | Ok das coordenações para guardar os dados; segundo Owner | Há o ok de cada grupo e o nome do segundo Owner |
+| **0. Combinados** | Escolher o segundo Owner | O segundo Owner está definido |
 | **1. Contas** | Criar o Supabase e o projeto do login no Google | Os dois Owners entram em tudo |
 | **2. Banco de testes e quem vê o quê** | Confirmar os perfis; guardar as chaves fora do repositório e do chat | Os testes "consegue / não consegue" passam |
 | **3. Entrar com Google** | Ligar o Google no painel do Supabase; testar com duas contas | Quem está na equipe entra com o perfil certo, e quem não está não vê nada |
