@@ -9,14 +9,14 @@ O Fanuel tem várias frentes: Persê, Crisma, Goff, Master, Inter, Acorda, e as 
 O objetivo é um sistema único, amigável para quem não é técnico e fácil de estender com regras próprias de cada grupo. Ele será entregue em versões pequenas. O projeto começa do zero.
 
 **Decisões já tomadas com a usuária**
-- **Protótipo primeiro, sem login e sem servidor.** O objetivo é mostrar um protótipo bom ao coordenador geral. Só depois ele cria as contas institucionais (Google Cloud etc.) e entram o login e o banco compartilhado.
+- **Protótipo primeiro, sem login e sem servidor.** O objetivo é mostrar um protótipo bom ao coordenador geral. Só depois entram as contas, o login e o banco compartilhado. Criar as contas não depende dele ([ADR-0018](tecnica/adr/0018-supabase-em-conta-pessoal.md)).
 - **Login individual** (Google como principal e código por e-mail como alternativa), com papel definido por grupo e por ano. Entra na fase de produção.
 - **Forms continuam.** Os dados entram por **importação guiada** de planilha/CSV. Automação via Apps Script fica para depois.
 - **Offline:** consulta sem internet e edição online. Edição offline fica para o final.
 - **Primeiros focos:** Crisma (primeira entrada de dados reais) e Equipes de servos.
 - **Células** são um *ministério* dentro das equipes da Crisma, do Goff e do Master, com particularidades. Quem coordena as células é coordenação de ministério, não coordenação geral.
 - **Fotos não ficam no Supabase.** Ficam no Drive com acesso restrito. O carômetro é uma página do app que mostra as miniaturas do Drive pelo login de quem abre ([ADR-0008](tecnica/adr/0008-carometro-como-pagina-do-app.md)).
-- **Nada preso à conta pessoal da usuária.** Tudo é criado de forma transferível para a futura conta do Fanuel, com as mesmas permissões.
+- **Tudo transferível.** O Supabase da fase B é criado numa conta pessoal (2026-12-30, [ADR-0018](tecnica/adr/0018-supabase-em-conta-pessoal.md)), dentro de uma organização que pode passar para outra conta com as mesmas permissões.
 - **Painéis e análises** fazem parte do escopo.
 - **Gestão de usuários e permissões** fica na área das coordenações.
 - **Vocabulário:** não se usa "admin". O nível mais alto é o **Núcleo**: todas as coordenações gerais dos grupos mais o coordenador geral do Fanuel.
@@ -99,18 +99,20 @@ FASE C: EXPANSÃO (demais módulos)
 
 ### 2.5 Contas: transferíveis desde o início
 
-- **Regra:** nada é criado como "pessoal". Tudo fica dentro de uma organização ou projeto que aceite mais donos.
+- **Regra:** tudo fica dentro de uma organização ou projeto que aceite mais donos, com um segundo Owner desde o início.
+- **Decidido em 2026-12-30** ([ADR-0018](tecnica/adr/0018-supabase-em-conta-pessoal.md)): o Supabase da fase B é criado numa **conta pessoal**, sem depender do coordenador geral.
+- **Passo a passo:** [dar e tirar acesso](operacao/dar-e-tirar-acesso.md) e [passar o Supabase para outra conta](operacao/mudar-supabase-de-conta.md).
 
 | Serviço | Quando e como criar | Como passar para o Fanuel |
 |---|---|---|
 | GitHub | **Já na fase A**, uma **Organization** gratuita, com os repositórios dentro dela. **Feito:** `fanuel-app` | Convidar a conta Fanuel como **Owner** |
-| Supabase | Fase B, uma **Organization "Fanuel"** com 2 projetos (produção e testes) | Convidar a conta Fanuel como **Owner** |
-| Google Cloud (login Google) | Fase B, criado pelo coordenador ou pela conta Fanuel | Já nasce lá. Se for criado por outra pessoa, adicionar a conta Fanuel como **Owner** no IAM |
+| Supabase | Fase B, numa conta pessoal: uma **Organization "Fanuel"** com 2 projetos (produção e testes) | Convidar o novo dono como **Owner** (nada se move) |
+| Google Cloud (login Google) | Fase B, por quem cuida do sistema | Adicionar o novo dono como **Owner** no IAM |
 | Gmail de envio | Fase B, uma conta **dedicada ao sistema** | Trocar a senha e a recuperação para as do Fanuel |
 | Drive (fotos, modelos de Forms) | Pastas na conta dedicada ou em Drive compartilhado | Transferir a propriedade. **A confirmar no momento** |
 | Núcleo / manutenção técnica no app | O papel vem do banco e aceita várias pessoas | Incluir a pessoa ou a conta Fanuel no Núcleo ou na manutenção técnica |
 
-- **Atenção ao limite do Supabase:** são 2 projetos gratuitos por pessoa, somando todas as organizações em que ela é Owner ou Admin.
+- **Atenção ao limite do Supabase:** são 2 projetos gratuitos por pessoa, somando todas as organizações em que ela é Owner ou Admin. Os nossos 2 ocupam a cota de cada Owner.
 - **Documento `docs/operacao/contas-e-acessos.md`:** inventário das contas e um **checklist de transferência**. Nenhuma senha no repositório.
 
 ### 2.6 Consentimento LGPD e padronização dos Forms (entregável paralelo, começa já)
@@ -273,13 +275,13 @@ O histórico completo da pessoa, entre todos os grupos, fica visível só para a
 - Demonstração dos perfis pelo "Ver como".
 - **Entregável da fase A:** demonstração ao coordenador geral, com roteiro e coleta de feedback.
 
-### FASE B: Produção (com o coordenador geral)
+### FASE B: Produção
 
 **B1: Contas e infraestrutura**
 - Supabase Organization com os projetos de produção e testes.
 - Google Cloud para o login.
 - Gmail dedicado ao envio.
-- Checklist de transferência para a conta Fanuel.
+- Segundo Owner em cada serviço e [checklist de transferência](operacao/contas-e-acessos.md).
 
 **B2: Banco compartilhado e login**
 - Migrations aplicadas no Supabase.
@@ -306,7 +308,7 @@ O histórico completo da pessoa, entre todos os grupos, fica visível só para a
 - Backup semanal compactado no repositório privado.
 - Medição do tamanho do banco e alerta de backup parado ([limites e rotina](operacao/limites-supabase.md)).
 - Auditoria (`alteracoes`) e registro de acessos.
-- Teste de restauração.
+- Teste de restauração, e ensaio de [cópia para um projeto novo](operacao/mudar-supabase-de-conta.md).
 
 **B4: Uso e movimentação (área das coordenações) + saúde técnica**
 - **Na área das coordenações** (cada coordenação vê o próprio grupo; o Núcleo vê todos):
@@ -427,7 +429,7 @@ A documentação é organizada por **público**. Cada camada tem seu formato, se
 
 ## 7. Próximos passos
 
-Os passos iniciais do plano (docs, modelo de dados, identidade visual, Organization e P0) estão feitos. O que falta em cada versão está anotado na seção 5, e as pendências de cada módulo, no README dele. Para fechar a fase A faltam a validação com as planilhas reais (P1) e a demonstração ao coordenador geral (P3). As contas da fase B ficam para depois dela, com o coordenador.
+Os passos iniciais do plano (docs, modelo de dados, identidade visual, Organization e P0) estão feitos. O que falta em cada versão está anotado na seção 5, e as pendências de cada módulo, no README dele. Para fechar a fase A faltam a validação com as planilhas reais (P1) e a demonstração ao coordenador geral (P3). As contas da fase B ficam para depois dela.
 
 ---
 

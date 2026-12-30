@@ -4,7 +4,9 @@ Procedimentos passo a passo para quem cuida do sistema (manutenção técnica e 
 
 | Procedimento | Status |
 |---|---|
-| [Contas e acessos + transferência para a conta Fanuel](contas-e-acessos.md) | rascunho |
+| [Contas, riscos e transferência](contas-e-acessos.md) | rascunho |
+| [Dar e tirar acesso de outra pessoa](dar-e-tirar-acesso.md) | pronto, com pontos a validar |
+| [Passar o Supabase para outra conta](mudar-supabase-de-conta.md) | pronto para a fase B, ainda não ensaiado |
 | [Publicar o app, checagem no PR e rodar no computador](publicar.md) | pronto |
 | [Criar a chave do Google para as planilhas conectadas](chave-do-google.md) | pronto, com pontos a validar |
 | [Ligar o app ao Google, para criar planilhas](ligar-ao-google.md) | pronto, com pontos a validar |
