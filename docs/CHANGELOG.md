@@ -131,6 +131,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 - Abas "Financeiro" (coordenação geral) e "Orçamento" (coordenação de ministério) como "em breve".
 
 ### Técnico
+- **Contas da fase B (documentação):** o Supabase será criado numa conta pessoal ([ADR-0018](tecnica/adr/0018-supabase-em-conta-pessoal.md)). Guias novos para [dar e tirar acesso](operacao/dar-e-tirar-acesso.md) e [passar o Supabase para outra conta](operacao/mudar-supabase-de-conta.md), e os riscos de depender de uma conta só.
 - **Espera do retiro:** migration `20261231000200_vagas_do_retiro` (`evento_id` em `lista_espera` e `lista_espera_config`, `genero`, `vagas_femininas`, `participacoes.reinscrita_em`), `modulos/retiros/vagas.ts` e ADR-0017. Liga-se por grupo com `retiro_com_vagas`.
 - **Limites do Supabase:** [docs/operacao/limites-supabase.md](operacao/limites-supabase.md) registra os limites do plano gratuito, a rotina de acompanhamento e a estimativa de tamanho e tráfego.
 - **Escalas do retiro:** migrations `20261230000100_escalas`, `20261230000200_regras_gerais_das_escalas` e `20261230000300_escalas_por_momentos` (`escalas_config`, `escalas`, `escala_turnos`, `escala_pessoas`, `escala_regras`), `pglite-escalas.ts`, regras puras em `modulos/retiros/escalas.ts` e `grupos.config.escalas_padrao`. PDF com `jspdf` e `jspdf-autotable`, carregados só ao baixar ([ADR-0015](tecnica/adr/0015-pdf-das-escalas-com-jspdf.md)). Os retiros fictícios dos outros grupos ganharam a data do fim.
