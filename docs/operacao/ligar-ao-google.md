@@ -20,3 +20,6 @@ Faz funcionar o botão **Criar cópia no Google Planilhas** ([ADR-0016](../tecni
 Se aparecer também uma **chave secreta do cliente**, ela não é usada. Não copie, não mande a ninguém e não coloque no projeto.
 
 **Demorou para funcionar?** O Google pode levar alguns minutos para aceitar uma origem nova.
+
+## Como está hoje
+Feito em 2026-12-30, no modo **Testando** (o passo 4 ficou para a fase B, porque publicar exige uma Política de Privacidade). Nesse modo, só cria planilha a conta cadastrada em **Público-alvo › Usuários de teste**, e o Google avisa que o app está em teste. Grupo novo vai usar? Cadastre a conta dele ali. Quem só recebe a planilha compartilhada não precisa.
