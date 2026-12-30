@@ -33,6 +33,7 @@ Persê, Crisma, Goff e Master. Inter e Acorda ficam de fora até terem telas pr�
 10. **Comentário** (`comentario`): opcional, em encontro e reunião. Aparece no Cronograma para todos do grupo; não vai para a Chamada nem para o Início.
 11. **Reunião:** pede só o motivo (opcional) e o comentário; sem motivo, o nome é `Reunião equipe`. O lugar de reuniões antigas aparece no comentário ao editar.
 12. O Início mostra a próxima data, sem as reuniões e os dias sem encontro.
+13. Na lista, data de vários dias (férias, retiro) mostra o período embaixo do nome e um calendário no lugar do dia (`apoioDoPeriodo`). O lugar aparece no cartão do próximo encontro e ao editar.
 
 ## Testes
 `cronograma.test.ts`; permissão em `core/permissoes/perfis.test.ts`.
