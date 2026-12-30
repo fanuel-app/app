@@ -9,7 +9,7 @@ O Fanuel tem várias frentes: Persê, Crisma, Goff, Master, Inter, Acorda, e as 
 O objetivo é um sistema único, amigável para quem não é técnico e fácil de estender com regras próprias de cada grupo. Ele será entregue em versões pequenas. O projeto começa do zero.
 
 **Decisões já tomadas com a usuária**
-- **Protótipo primeiro, sem login e sem servidor.** As contas, o login e o banco compartilhado vêm na fase B, que não depende da demonstração ao coordenador geral: ela fica para depois da virada (2026-12-30). Criar as contas também não depende dele ([ADR-0018](tecnica/adr/0018-supabase-em-conta-pessoal.md)).
+- **Protótipo primeiro, sem login e sem servidor.** As contas, o login e o banco compartilhado vêm na fase B, que não depende do coordenador geral ([ADR-0018](tecnica/adr/0018-supabase-em-conta-pessoal.md)).
 - **Login individual** (Google como principal e código por e-mail como alternativa), com papel definido por grupo e por ano. Entra na fase de produção.
 - **Forms continuam.** Os dados entram por **importação guiada** de planilha/CSV. Automação via Apps Script fica para depois.
 - **Offline:** consulta sem internet e edição online. Edição offline fica para o final.
@@ -273,7 +273,7 @@ O histórico completo da pessoa, entre todos os grupos, fica visível só para a
 - **Avaliação dos servos** pela coordenação geral do grupo (formulário), alimentando a página "Servos" do Núcleo.
 - Tela **"Equipe e acessos"** na área das coordenações: quem tem acesso, com qual papel, e quando entrou pela última vez. No protótipo é simulada; na produção, controla o acesso de verdade.
 - Demonstração dos perfis pelo "Ver como".
-- **Fase A encerrada em 2026-12-30.** A demonstração ao coordenador geral não acontece antes da virada. O que ainda não foi construído em P1 a P3 continua anotado acima e não segura a fase B.
+- **Fase A encerrada em 2026-12-30.** O que ainda não foi construído em P1 a P3 continua anotado acima e não segura a fase B.
 
 ### FASE B: Produção
 
@@ -459,7 +459,7 @@ A documentação é organizada por **público**. Cada camada tem seu formato, se
 | `guia-visual` | Gera o guia rápido de 1 página, as "Novidades da versão" e os textos do tour de boas-vindas, usando o modelo visual do design system. |
 | `roteiro-video` | Gera o roteiro de um tutorial: objetivo, cenas com a tela e a ação, texto de narração, duração-alvo, e quais gravações automáticas usar. Também mantém a lista de vídeos e quais precisam ser regravados. |
 
-**Começa no P0:** estrutura de `docs/`, templates de todas as camadas, glossário, skill `documentacao`. As skills `guia-visual` e `roteiro-video` são criadas no P2, quando já existem telas reais. A demonstração ao coordenador, depois da virada, vai acompanhada de um guia rápido e 1 ou 2 vídeos curtos.
+**Começa no P0:** estrutura de `docs/`, templates de todas as camadas, glossário, skill `documentacao`. As skills `guia-visual` e `roteiro-video` são criadas no P2, quando já existem telas reais.
 
 ---
 
