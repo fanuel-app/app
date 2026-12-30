@@ -1,7 +1,7 @@
 import type {
   Comparacao, TipoConferencia,
   Atribuicao, FotoAjuste, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, DataDoCronograma, NovaData, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, FiltroSalvo, ModoFiltro, PessoaParecida,
-  ResumoGrupo, ResumoImportacao, RetiroComInscritos, LugarNoRetiro, FamiliaComPessoas, FamiliasDoRetiro, PessoaParaRetiro, ComoEntra, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo, StatusInscricaoRetiro,
+  ResumoGrupo, ResumoImportacao, RetiroComInscritos, EscalasDoRetiro, LugarNoRetiro, FamiliaComPessoas, FamiliasDoRetiro, PessoaParaRetiro, ComoEntra, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo, StatusInscricaoRetiro,
   AlvoInscricao, AnotacaoInscricao, DecisaoInscricao, InscricaoPronta, InscricoesDoAno, NaoAceitaPorIdade, RegraInscricao, VoltaInscricoes,
   CandidatoEquipe, EquipeDoGrupo, LinhaEquipe, NovoMembro, PapelEquipe, PessoaMontagem, PessoaParaEquipe, ResumoEquipe, Grupinho, LugarNaSalinha, AnotacaoSalinha, SalinhasDoAno, VoltaSalinha,
 } from './tipos';
@@ -47,6 +47,12 @@ export interface RepositorioDados {
   /** `familiaId: null` deixa a pessoa sem família. */
   mudarDeFamilia(eventoId: string, itens: { pessoaId: string; familiaId: string | null }[]): Promise<void>;
   renomearFamilia(id: string, nome: string): Promise<void>;
+  /** As escalas do retiro, com quem está em cada turno. Null se ninguém configurou ainda. */
+  escalasDoRetiro(eventoId: string): Promise<EscalasDoRetiro | null>;
+  /** Troca a configuração e as pessoas de todas as escalas do retiro. Devolve como estava: passe de volta para desfazer. */
+  guardarEscalas(eventoId: string, novas: EscalasDoRetiro | null): Promise<EscalasDoRetiro | null>;
+  /** Tira `sai` e coloca `entra` num turno. Para desfazer, troque os dois. */
+  trocarNaEscala(turnoId: string, sai: string | null, entra: string | null): Promise<void>;
   /** Anos com dados (mais recente primeiro). */
   anos(): Promise<number[]>;
   /** Pessoas que atendem todas as condições (ou pelo menos uma, com `modo = 'alguma'`). `ano`: ano escolhido no app, para `gruposNoAno`; sem ano = o ano ativo. */

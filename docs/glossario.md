@@ -38,6 +38,8 @@ Termos usados **igualmente** nas telas, no código de domínio e em toda a docum
 | **Cronograma** | As datas do grupo no ano: encontros, retiros, celebrações, ações e reuniões | `eventos` | "agenda", "calendário de eventos" |
 | **Reunião** | Conversa marcada de servos, pais ou coordenação. Não tem chamada | evento tipo `reuniao` | — |
 | **Retiro** | Evento maior do grupo (2 por ano na maioria) | evento tipo `retiro` | — |
+| **Escala** | Tarefa em que os servos se revezam no retiro: limpeza, refeitório, banho, intercessão | `escalas`, `escala_turnos` | — |
+| **Pontos** (da escala) | O quanto cada momento ou horário é difícil. Servem para dividir o peso entre todos | `escala_turnos.pontos` | — |
 | **Ação** | Atividade do Acorda | evento tipo `acao` | — |
 | **Chamada** | Marcar quem faltou num encontro; quem fica sem marca está presente. **Só existe na Crisma e só a Secretaria faz** | `presencas` | "check", "registro de frequência" |
 | **Saiu** | Situação de quem deixou o grupo no ano (com data e motivo). Botão: "Marcar que saiu" (só na Crisma) | `status = 'desistente'` | "desistente" (na tela) |

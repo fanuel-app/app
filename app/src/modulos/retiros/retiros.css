@@ -32,6 +32,33 @@
 .retiros__tirar svg { width: 20px; height: 20px; }
 .retiros__detalhe { padding-bottom: var(--space-3); }
 
+/* As partes do retiro numa linha só, cada uma do tamanho do nome. */
+.retiros__partes { display: flex; }
+.retiros__partes .faixas__item { flex: 1 1 auto; padding-inline: var(--space-2); }
+/* Escalas */
+.escalas__falta { color: var(--warning); font-weight: 600; }
+.escalas__acoes { display: flex; flex-wrap: wrap; align-items: center; }
+.pessoas-contagem .escalas__acoes { margin-left: auto; }
+.fnl-aviso .escalas__acoes { margin-left: calc(-1 * var(--space-3)); }
+.escalas__dia { display: grid; }
+.escalas__dia .titulo-3 { margin: 0; }
+.escalas__trocas, .escalas__bloco { display: grid; gap: var(--space-2); }
+.escalas__bloco + .escalas__bloco { padding-top: var(--space-3); border-top: 1px solid var(--border); }
+.escalas__item { display: flex; align-items: center; padding-left: var(--space-2); }
+.escalas__item .lista-servos__linha { padding-left: var(--space-1); }
+.escalas__item input { width: 22px; height: 22px; margin: 0 auto; accent-color: var(--fanuel-azul); }
+.escalas__nao-tem { color: var(--ink-muted); cursor: default; }
+.escalas__nao-tem:hover { background: none; }
+.escalas__campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.7fr); gap: var(--space-2); max-width: 420px; }
+.escalas__campos .fnl-campo__entrada { width: 100%; min-width: 0; padding-inline: var(--space-3); }
+.escalas__campos select.fnl-campo__entrada { padding-right: var(--space-6); }
+.escalas__horas { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 280px; }
+.escalas__nome { display: grid; grid-template-columns: minmax(0, 1fr) var(--toque-minimo); align-items: end; max-width: 420px; }
+.escalas__busca { display: flex; align-items: end; gap: var(--space-2); }
+.escalas__busca > * { flex: 0 1 420px; min-width: 0; }
+.escalas__busca > :last-child { flex: none; }
+.escalas__lugar { margin: 0 0 var(--space-1); }
+
 /* No computador, a mesma lista vira uma tabela. */
 @media (min-width: 900px) {
   .retiros__cartoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }

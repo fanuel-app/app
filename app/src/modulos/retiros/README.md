@@ -3,7 +3,7 @@
 > Camada 1 (técnica).
 
 ## Para que serve
-Mostrar os retiros do grupo no ano e, em cada um, quem se inscreveu, quem serve e as famílias.
+Mostrar os retiros do grupo no ano e, em cada um, quem se inscreveu, quem serve, as famílias e as escalas.
 
 ## Grupos que usam
 Persê, Crisma, Goff e Master. A **Inter** está por enquanto só com a aba Servos (`soServos`); a lista já sabe mostrar para ela os retiros de todos os grupos (`GRUPOS_COM_RETIRO`), com quantos intercederam em cada um.
@@ -15,9 +15,10 @@ Persê, Crisma, Goff e Master. A **Inter** está por enquanto só com a aba Serv
 | `/g/:grupo/retiros/:evento` | `PaginaRetiro.tsx` › `ParticipantesRetiro.tsx` | quem vê o grupo; contatos (`podeVerContatos`), saúde e observação (`podeVerObservacoes`), inscrever e cancelar (`podeEditarPessoas`) | `ver-um-retiro.md` |
 | a mesma, parte Equipe | `EquipeRetiro.tsx`, `AdicionarNaEquipe.tsx` | ver: `podeVerEquipeDoRetiro`; montar: `podeEditarEquipeDoRetiro` | `montar-equipe-do-retiro.md` |
 | a mesma, parte Famílias | `FamiliasRetiro.tsx`, `MontarFamilias.tsx`, `EscolherPais.tsx`, `sorteioFamilias.ts` | ver: `podeVerEquipeDoRetiro`; montar: `podeMontarFamilias` | `montar-familias-do-retiro.md` |
+| a mesma, parte Escalas | `EscalasRetiro.tsx`, `ConfigurarEscalas.tsx`, `MudarEscala.tsx`, `escalas.ts`, `pdfEscalas.ts` | ver: `podeVerEquipeDoRetiro`; montar: `podeMontarEscalas` | `montar-escalas-do-retiro.md` |
 
 ## Dados
-`app/src/core/dados/pglite-retiros.ts`: `retiros()`, `retiro(id)`, `mudarInscricaoNoRetiro()`, `mudarEquipeDoRetiro()` e `buscarParaRetiro()`, sobre `eventos` do tipo `retiro`, `participacoes`, `participacao_funcoes` e `inscricao_respostas`. O retiro nasce no [cronograma](../cronograma/README.md), ao importar ou conectar uma planilha de inscrição, ou no histórico (`modulos/pessoas` e `modulos/historico`).
+`app/src/core/dados/pglite-retiros.ts`: `retiros()`, `retiro(id)`, `mudarInscricaoNoRetiro()`, `mudarEquipeDoRetiro()` e `buscarParaRetiro()`, sobre `eventos` do tipo `retiro`, `participacoes`, `participacao_funcoes` e `inscricao_respostas`. As escalas ficam em `pglite-escalas.ts` (tabelas `escalas*` e `escala_*`). O retiro nasce no [cronograma](../cronograma/README.md), ao importar ou conectar uma planilha de inscrição, ou no histórico (`modulos/pessoas` e `modulos/historico`).
 
 ## Regras de negócio
 1. O retiro é o próximo até o último dia (`separarRetiros`). Na lista, um cartão por retiro, em ordem de data.
@@ -29,7 +30,10 @@ Persê, Crisma, Goff e Master. A **Inter** está por enquanto só com a aba Serv
 7. O sorteio põe as pessoas em ordem de idade e divide em faixas de famílias vizinhas (2 famílias por faixa em "bem parecidas", um terço delas em "parecidas", todas em "misturadas"). Dentro da faixa, trocas equilibram gênero, célula e escola; até 2 da mesma célula ou escola não contam contra.
 8. Pelas células só vale nos retiros de `familias_pelas_celulas` (configuração do grupo). Com menos famílias que células, as menores entram nas famílias com menos gente.
 9. Por intervalo de idade, cada família guarda o seu (`idade_de`, `idade_ate`). Quem não cabe em nenhum fica sem família, também em "Distribuir nas famílias".
-10. Quem é pai de família se marca na Equipe (`EscolherPais.tsx`). Líder de célula do grupo já é, em todos os retiros, até alguém desmarcar (`participacoes.lider_nao_e_pai`). A divisão usa todos: um homem por família enquanto houver e, com `pais_longe_da_celula`, longe de outros pais e de participantes da mesma célula. Pelas células, quem conduz fica com a sua, e os outros completam.
+10. Quem é pai de família se marca na Equipe (`EscolherPais.tsx`). Líder de célula do grupo já é, em todos os retiros, até alguém desmarcar (`participacoes.lider_nao_e_pai`). A divisão usa todos: um homem por família enquanto houver e, com `pais_longe_da_celula`, longe de outros pais e de participantes da mesma célula. Pelas células, o líder fica com a sua, e os outros completam.
+11. As escalas do dia acontecem em `MOMENTOS`, sem hora na tela; só as da noite têm hora marcada. Por dentro, cada momento tem uma hora, usada para ordenar e para saber o que é junto ou seguido. O banho é um momento que ganha a hora da refeição escolhida em cada retiro (`juntarBanho`); sem a escolha, não dá para montar. As escalas começam com momentos comuns, gente conforme o tamanho da equipe e as regras de `escalas_padrao` (configuração do grupo). Depois disso, cada retiro tem as suas.
+12. A montagem preenche primeiro o que vale mais pontos, sempre com quem pode e tem menos pontos. Depois, trocas entre duas pessoas preenchem vazios e resolvem repetição e pontos muito acima da média. Tenta algumas vezes e fica com a melhor. As regras (`escala_regras`, de todos ou de um ministério ou função) nunca são quebradas: faltando gente, o lugar fica vazio. Repetir a mesma escala não é regra, e acontece só quando falta gente.
+13. Mudar a configuração ou a equipe não tira ninguém do lugar: `problemas` mostra o que ficou vazio, a mais ou fora da regra. "Preencher vazios" só acrescenta.
 
 ## Pendências
-Famílias, escalas, cronograma do retiro, credenciamento, orçamento, Saco Chorão, vagas, lista de espera e pagamento: versão C1 do [roadmap](../../../../docs/roadmap.md).
+Cronograma do retiro, credenciamento, orçamento, Saco Chorão, vagas, lista de espera e pagamento: versão C1 do [roadmap](../../../../docs/roadmap.md).

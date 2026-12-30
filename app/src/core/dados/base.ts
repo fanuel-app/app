@@ -3,11 +3,21 @@
 import { hojeIso } from '../datas';
 import { GRUPOS, diaDoEncontro, type ConfigGrupo, type SlugGrupo, type StatusPresenca } from './tipos';
 
+/** As regras que a Acolhida da Crisma já usa nas planilhas. */
+const ESCALAS_CRISMA: ConfigGrupo['escalas_padrao'] = {
+  regras: [
+    { quem: 'braco', dia: 0, tipo: 'so', escala: 'Limpeza' }, { quem: 'braco', dia: 1, tipo: 'so', escala: 'Intercessão noturna' },
+    { quem: 'musica', dia: 0, tipo: 'so', escala: 'Intercessão noturna' }, { quem: 'musica', dia: 1, tipo: 'so', escala: 'Limpeza' },
+    { quem: 'secretaria', tipo: 'sem_madrugada' }, { quem: 'coordenacao', tipo: 'fora' }, { quem: 'Cozinha', tipo: 'fora' },
+  ],
+};
+const FORA_DAS_ESCALAS: NonNullable<ConfigGrupo['escalas_padrao']>['regras'] = [{ quem: 'coordenacao', tipo: 'fora' }, { quem: 'Cozinha', tipo: 'fora' }];
+
 export const CONFIG: Record<SlugGrupo, ConfigGrupo> = {
-  crisma: { paroquia: 'Paróquia Bom Jesus do Vale', retiro_com_inscricao: true, familias_pelas_celulas: ['kerigma'], pais_longe_da_celula: true, limite_faltas: 5, justificada_conta_desde: 2026, conferir_inscricoes_desde: 2027, feriados_perto: [-2, 1], chamada_por: 'casa', salinhas_montadas_por: ['secretaria', 'acolhida'], retiro_conta_como_encontro: true, alertas_faltas: { seguidas: 3, faixas: [5, 10] }, modulos: ['inscricoes', 'presenca', 'casas', 'salinhas', 'celulas', 'retiros'] },
-  perse: { modulos: ['retiros'] },
-  goff: { modulos: ['retiros', 'celulas'] },
-  master: { modulos: ['retiros', 'celulas'] },
+  crisma: { paroquia: 'Paróquia Bom Jesus do Vale', retiro_com_inscricao: true, escalas_padrao: ESCALAS_CRISMA, familias_pelas_celulas: ['kerigma'], pais_longe_da_celula: true, limite_faltas: 5, justificada_conta_desde: 2026, conferir_inscricoes_desde: 2027, feriados_perto: [-2, 1], chamada_por: 'casa', salinhas_montadas_por: ['secretaria', 'acolhida'], retiro_conta_como_encontro: true, alertas_faltas: { seguidas: 3, faixas: [5, 10] }, modulos: ['inscricoes', 'presenca', 'casas', 'salinhas', 'celulas', 'retiros'] },
+  perse: { modulos: ['retiros'], escalas_padrao: { sem_intercessao_noturna: true, ronda_noturna_no_semestre: 1, regras: FORA_DAS_ESCALAS } },
+  goff: { modulos: ['retiros', 'celulas'], escalas_padrao: { regras: FORA_DAS_ESCALAS } },
+  master: { modulos: ['retiros', 'celulas'], escalas_padrao: { regras: FORA_DAS_ESCALAS } },
   inter: { modulos: [] },
   acorda: { modulos: ['acoes'] },
 };

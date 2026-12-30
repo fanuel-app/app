@@ -60,6 +60,14 @@ export interface ConfigGrupo {
   familias_pelas_celulas?: string[];
   /** Fora desses retiros, os pais de família ficam longe de quem é da mesma célula. */
   pais_longe_da_celula?: boolean;
+  /** Como as escalas dos retiros começam. Cada retiro muda as suas. */
+  escalas_padrao?: {
+    sem_intercessao_noturna?: boolean;
+    /** Só no retiro deste semestre. */
+    ronda_noturna_no_semestre?: 1 | 2;
+    /** `quem`: tipo do ministério ou função do retiro. `dia`: 0 = primeiro. `escala`: nome da escala. */
+    regras: { quem: string; dia?: number; tipo: TipoRegraDaEscala; escala?: string }[];
+  };
   /** A partir deste ano, falta justificada também conta como falta. */
   justificada_conta_desde?: number;
   /** A partir deste ano, quem já está na turma também é conferido na tela Inscrições (dado faltando, ficha repetida). */
@@ -113,6 +121,8 @@ export interface ServoResumo {
 export interface RetiroInfo {
   id: string; chave: string; grupo: SlugGrupo; serie: string; nome: string; ano: number; data: string; dataFim: string | null;
   participantes: number; servos: number; intercessores: number; familias: number;
+  /** As escalas deste retiro já foram configuradas (dá para copiar para outro). */
+  temEscalas: boolean;
 }
 
 export type StatusInscricaoRetiro = 'inscrito' | 'confirmado' | 'lista_espera' | 'cancelado';
@@ -135,7 +145,7 @@ export const FUNCOES_DE_RETIRO = ['Cozinha', 'Intercessão', 'Limpeza', PAI_DE_F
 /** O que alguém faz no retiro: um ministério do grupo (`ministerioId`) ou uma função só do retiro. */
 export interface FuncaoNoRetiro { ministerioId: string | null; nome: string }
 export interface ServoNoRetiro {
-  id: string; nome: string; idade: number | null; funcoes: FuncaoNoRetiro[];
+  id: string; nome: string; idade: number | null; genero: 'feminino' | 'masculino' | null; funcoes: FuncaoNoRetiro[];
   /** Não é da equipe do grupo no ano. */
   convidado: boolean;
   /** Grupos em que serve no ano. */
@@ -154,6 +164,8 @@ export interface RetiroComInscritos {
   serie: string | null;
   /** Quantas famílias o retiro tem. */
   familias: number;
+  /** Quantas escalas foram montadas. */
+  escalas: number;
 }
 
 /** Participante ou servo, com o que conta para montar as famílias. */
@@ -175,6 +187,40 @@ export interface FamiliasDoRetiro {
 }
 /** Uma família com todos dentro (participantes e pais), para guardar ou desfazer. */
 export interface FamiliaComPessoas extends FamiliaDoRetiro { pessoas: string[] }
+
+/** Um momento ou um horário, num lugar. `dia` conta do primeiro dia do retiro (0). `inicio` e `fim` são minutos desde a meia-noite desse dia: 1560 é 2h, ainda na noite dele. */
+export interface TurnoDaEscala {
+  id: string; dia: number; inicio: number; fim: number;
+  /** O momento: "Jantar". Com ele, `inicio` e `fim` só dão a ordem e não aparecem. Sem nome, é hora marcada. */
+  nome: string | null;
+  lugar: string | null;
+  pessoas: number; pontos: number;
+  /** Lugar só de homens ou só de mulheres. */
+  genero: 'feminino' | 'masculino' | null;
+  /** Quem está no turno. Menos gente que `pessoas` = lugar vazio. */
+  quem: string[];
+}
+export interface EscalaDoRetiro { id: string; nome: string; /** Este retiro tem esta escala. */ ligada: boolean; turnos: TurnoDaEscala[] }
+/**
+ * "so": só faz a escala; "nao": não faz; "fora": fica fora de todas; "sem_madrugada": à noite, só a partir das 5h;
+ * "max_retiro" e "max_dia": no máximo `valor` escalas; "exclui": quem faz `escalaId` não faz `outraEscalaId`; "seguidas": não pega dois momentos seguidos;
+ * "descanso": quem fica na madrugada não pega outra na mesma noite nem no café da manhã; "genero": respeita os lugares só de homens e só de mulheres.
+ */
+export type TipoRegraDaEscala = 'so' | 'nao' | 'fora' | 'sem_madrugada' | 'max_retiro' | 'max_dia' | 'exclui' | 'seguidas' | 'descanso' | 'genero';
+/** Vale para quem tem a função no retiro; `funcao: null` = todos. `dia: null` = todos os dias. */
+export interface RegraDaEscala {
+  id: string; funcao: FuncaoNoRetiro | null; dia: number | null; tipo: TipoRegraDaEscala;
+  /** Em "so", "nao" e "exclui". */
+  escalaId: string | null;
+  /** Só em "exclui". */
+  outraEscalaId: string | null;
+  /** Só em "max_retiro" e "max_dia". */
+  valor: number | null;
+}
+export interface EscalasDoRetiro {
+  escalas: EscalaDoRetiro[]; regras: RegraDaEscala[];
+  montada: boolean;
+}
 
 /** Grupos que têm retiros próprios. A Inter não tem retiro próprio: intercede nos retiros de todos. */
 export const GRUPOS_COM_RETIRO: SlugGrupo[] = ['perse', 'crisma', 'goff', 'master'];
