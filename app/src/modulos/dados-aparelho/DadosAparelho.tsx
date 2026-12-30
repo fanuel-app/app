@@ -65,7 +65,7 @@ export function DadosAparelho() {
     try {
       setCopia({ nome: f.name, conteudo: lerCopia(JSON.parse(await f.text())) });
     } catch (e) {
-      setRetorno({ tipo: 'erro', titulo: textoDoErro(e, 'Este arquivo não é uma cópia do app do Fanuel. Nada foi alterado.') });
+      setRetorno({ tipo: 'erro', titulo: textoDoErro(e, 'Este arquivo não é uma cópia do FanuApp. Nada foi alterado.') });
     }
   };
 

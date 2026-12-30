@@ -5,7 +5,7 @@ Termos usados **igualmente** nas telas, no código de domínio e em toda a docum
 | Termo | Significado | No código | Evitar |
 |---|---|---|---|
 | **Fanuel** | O grupo de jovens como um todo | — | — |
-| **App** | O sistema do Fanuel, do jeito que as pessoas o chamam e usam (instalado no celular ou no computador) | — | "sistema", "plataforma" (na tela) |
+| **App** (nome: **FanuApp**) | O sistema do Fanuel, do jeito que as pessoas o chamam e usam (instalado no celular ou no computador) | — | "sistema", "plataforma" (na tela) |
 | **Grupo** | Cada frente do Fanuel: Persê, Crisma, Goff, Master, Inter, Acorda | `grupos` | "setor", "departamento" |
 | **Persê** | Grupo de 10 a 15 anos. Encontros às terças e 2 retiros/ano | `perse` | — |
 | **Crisma** | Preparação de 1 ano para o sacramento. Encontros aos domingos, 2 retiros, presença controlada | `crisma` | — |

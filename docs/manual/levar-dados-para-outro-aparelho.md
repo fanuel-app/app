@@ -30,4 +30,4 @@ atualizado_em: 2026-12-28
 |---|---|
 | "Não consegui carregar estes dados. Nada foi alterado" | O que estava no computador continua lá. Faça **Exportar tudo** de novo no outro aparelho e tente com o arquivo novo. |
 | "Esta cópia não tem nenhuma pessoa" | O arquivo foi feito num aparelho sem ninguém. Confira se você abriu o arquivo certo. |
-| "Este arquivo não é uma cópia do app do Fanuel" | Escolha o arquivo que começa com **fanuel-copia**. |
+| "Este arquivo não é uma cópia do FanuApp" | Escolha o arquivo que começa com **fanuel-copia**. |

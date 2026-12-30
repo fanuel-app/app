@@ -67,7 +67,7 @@ export function Ajuda() {
           <h2 className="sobretitulo">Sobre o app</h2>
           <section className="cartao">
             <h3 className="titulo-3" style={{ margin: 0 }}>O que é este protótipo</h3>
-            <p className="apoio">Uma demonstração do app do Fanuel. Use para ver como cada pessoa vai enxergar o app: coordenação geral (que faz parte do Núcleo), coordenação geral do Fanuel ou secretaria.</p>
+            <p className="apoio">Uma demonstração do FanuApp. Use para ver como cada pessoa vai enxergar o app: coordenação geral (que faz parte do Núcleo), coordenação geral do Fanuel ou secretaria.</p>
           </section>
           <section className="cartao">
             <h3 className="titulo-3" style={{ margin: 0 }}>Instalar como aplicativo</h3>

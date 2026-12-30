@@ -37,7 +37,7 @@ describe('Importar tudo: nunca perde o que já estava no aparelho', () => {
     await recusa({ ...boa, tabelas: { ...boa.tabelas, pessoas: [] } }, /não tem nenhuma pessoa/);
     await recusa({ ...boa, tabelas: { ...boa.tabelas, pessoas: boa.tabelas.pessoas.map((p) => ({ ...p, deleted_at: '2026-01-01' })) } }, /não tem nenhuma pessoa/);
     for (const x of [null, {}, { app: 'fanuel', versao: 1 }, { ...boa, tabelas: null }, { ...boa, tabelas: [] }, { ...boa, tabelas: { pessoas: 'x' } }, { ...boa, versao: 2 }]) {
-      await recusa(x, /não é uma cópia do app do Fanuel/);
+      await recusa(x, /não é uma cópia do FanuApp/);
     }
   }, 120_000);
 
