@@ -20,7 +20,8 @@ O app monta um .xlsx e o envia para o Drive da própria pessoa, que o Google tra
 ## Consequências
 - **Positivas:** um toque; a planilha é de quem criou, que decide com quem compartilhar; sem segredo no código.
 - **Negativas / riscos:** a tela do credenciamento carrega um programa do Google. Nomes de participantes vão para o Drive da pessoa: por isso a planilha não leva telefone nem dados de saúde. É uma cópia: o que for marcado nela não volta para o app.
-- **A validar:** com uma conta real, no computador e no iPhone, também com o app instalado. Pela documentação do Google, `drive.file` não é sensível e dispensa a tela de "app não verificado".
+- **Validado em 2026-12-30:** com uma conta real, no computador, no modo de teste do Google.
+- **A validar:** no iPhone e com o app instalado. Pela documentação do Google, `drive.file` não é sensível e dispensa a tela de "app não verificado".
 
 ## Como reverter
 Apagar `criarPlanilha.ts`, `cliente.ts` e o botão, e excluir o cliente no Google Cloud.
