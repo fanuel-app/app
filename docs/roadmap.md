@@ -9,7 +9,7 @@ O Fanuel tem várias frentes: Persê, Crisma, Goff, Master, Inter, Acorda, e as 
 O objetivo é um sistema único, amigável para quem não é técnico e fácil de estender com regras próprias de cada grupo. Ele será entregue em versões pequenas. O projeto começa do zero.
 
 **Decisões já tomadas com a usuária**
-- **Protótipo primeiro, sem login e sem servidor.** O objetivo é mostrar um protótipo bom ao coordenador geral. Só depois entram as contas, o login e o banco compartilhado. Criar as contas não depende dele ([ADR-0018](tecnica/adr/0018-supabase-em-conta-pessoal.md)).
+- **Protótipo primeiro, sem login e sem servidor.** As contas, o login e o banco compartilhado vêm na fase B, que não depende do coordenador geral ([ADR-0018](tecnica/adr/0018-supabase-em-conta-pessoal.md)).
 - **Login individual** (Google como principal e código por e-mail como alternativa), com papel definido por grupo e por ano. Entra na fase de produção.
 - **Forms continuam.** Os dados entram por **importação guiada** de planilha/CSV. Automação via Apps Script fica para depois.
 - **Offline:** consulta sem internet e edição online. Edição offline fica para o final.
@@ -54,7 +54,7 @@ O objetivo é um sistema único, amigável para quem não é técnico e fácil d
 ## 2. Estratégia em fases
 
 ```
-FASE A: PROTÓTIPO (sem login, sem servidor)   →  demonstração ao coordenador geral
+FASE A: PROTÓTIPO (sem login, sem servidor)   →  encerrada em 2026-12-30
 FASE B: PRODUÇÃO (contas, login, banco)       →  uso real: Crisma, equipes e retiros
 FASE C: EXPANSÃO (demais módulos)
 ```
@@ -236,7 +236,7 @@ O histórico completo da pessoa, entre todos os grupos, fica visível só para a
 - Docs iniciais e skills iniciais (seção 6).
 - **Entregável:** app no ar com dados fictícios e catálogo de componentes.
 
-**P1: Pessoas + importação guiada**: construído em 2026-11-29; falta validar com as planilhas reais. Baixar lista em XLSX ficou pendente. Prints do manual com Playwright em 2026-12-04; testes de tela com Playwright ainda pendentes.
+**P1: Pessoas + importação guiada**: construído em 2026-11-29 e conferido com as planilhas reais. Baixar lista em XLSX ficou pendente. Prints do manual com Playwright em 2026-12-04; testes de tela com Playwright ainda pendentes.
 - Lista de pessoas com busca tolerante a acento e erro de digitação, filtros e visões salvas.
 - Ficha da pessoa, com cadastro e edição amigáveis no celular.
 - **Assistente de importação** em 4 passos:
@@ -273,7 +273,7 @@ O histórico completo da pessoa, entre todos os grupos, fica visível só para a
 - **Avaliação dos servos** pela coordenação geral do grupo (formulário), alimentando a página "Servos" do Núcleo.
 - Tela **"Equipe e acessos"** na área das coordenações: quem tem acesso, com qual papel, e quando entrou pela última vez. No protótipo é simulada; na produção, controla o acesso de verdade.
 - Demonstração dos perfis pelo "Ver como".
-- **Entregável da fase A:** demonstração ao coordenador geral, com roteiro e coleta de feedback.
+- **Fase A encerrada em 2026-12-30.** O que ainda não foi construído em P1 a P3 continua anotado acima e não segura a fase B.
 
 ### FASE B: Produção
 
@@ -459,13 +459,13 @@ A documentação é organizada por **público**. Cada camada tem seu formato, se
 | `guia-visual` | Gera o guia rápido de 1 página, as "Novidades da versão" e os textos do tour de boas-vindas, usando o modelo visual do design system. |
 | `roteiro-video` | Gera o roteiro de um tutorial: objetivo, cenas com a tela e a ação, texto de narração, duração-alvo, e quais gravações automáticas usar. Também mantém a lista de vídeos e quais precisam ser regravados. |
 
-**Começa no P0:** estrutura de `docs/`, templates de todas as camadas, glossário, skill `documentacao`. As skills `guia-visual` e `roteiro-video` são criadas no P2, quando já existem telas reais. A demonstração ao coordenador, no fim da fase A, vai acompanhada de um guia rápido e 1 ou 2 vídeos curtos.
+**Começa no P0:** estrutura de `docs/`, templates de todas as camadas, glossário, skill `documentacao`. As skills `guia-visual` e `roteiro-video` são criadas no P2, quando já existem telas reais.
 
 ---
 
 ## 7. Próximos passos
 
-Os passos iniciais do plano (docs, modelo de dados, identidade visual, Organization e P0) estão feitos. O que falta em cada versão está anotado na seção 5, e as pendências de cada módulo, no README dele. Para fechar a fase A faltam a validação com as planilhas reais (P1) e a demonstração ao coordenador geral (P3). A fase B já tem plano em etapas (seção 5) e começa pelos combinados e pelas contas.
+Os passos iniciais do plano (docs, modelo de dados, identidade visual, Organization e P0) estão feitos. O que falta em cada versão está anotado na seção 5, e as pendências de cada módulo, no README dele. A fase A está encerrada, com as planilhas reais já conferidas. A fase B já tem plano em etapas (seção 5) e começa pelos combinados e pelas contas.
 
 ---
 
