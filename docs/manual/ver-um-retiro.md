@@ -4,7 +4,7 @@ perfis: [coord_geral, coord_ministerio, nucleo]
 grupos: [perse, crisma, goff, master]
 telas: [/g/:grupo/retiros, /g/:grupo/retiros/:evento]
 video: "não tem"
-atualizado_em: 2026-12-28
+atualizado_em: 2026-12-30
 ---
 
 # Como ver quem vai a um retiro
@@ -57,6 +57,8 @@ O retiro já aparece em **Retiros** e no **Cronograma**. Para mudar a data ou da
 ### Quando alguém desiste
 
 Toque no nome e depois em **Cancelar inscrição**. Se foi sem querer, toque em **Desfazer**.
+
+Se a pessoa responder o formulário de novo, o app avisa no alto: toque em **Inscrever de novo** ou em **Deixar cancelada**. Na Persê e no Goff, veja também [as vagas e a lista de espera](lista-de-espera-do-retiro.md).
 
 ## Deu algo errado?
 

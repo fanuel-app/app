@@ -24,6 +24,7 @@ atualizado_em: 2026-12-28
 5. No app, toque em **Conectar planilha** e, em **Que formulário é este?**, escolha:
    - **Inscrição no grupo** (ex.: **Inscrição da Crisma**): cada resposta entra na turma do **Ano** escolhido. Nas inscrições, é o ano da turma nova.
    - **Lista de espera** (Crisma): veja [Como usar a lista de espera](lista-de-espera.md).
+   - **Lista de espera de um retiro** (Persê e Goff): veja [Como usar as vagas e a lista de espera do retiro](lista-de-espera-do-retiro.md).
    - **Inscrição num retiro:** escolha **Qual retiro** e **Quem respondeu**. Se o retiro ainda não está no app, escolha **Outro retiro** e escreva o nome e o primeiro dia. As perguntas estão em [Modelo de formulário de retiro](modelo-formulario-retiro.md).
    - **Inscrição de servos:** cada resposta entra na equipe do ano, como servo, ainda sem ministério.
 6. Cole o link, toque em **Ler planilha**, confira as colunas e toque em **Conectar e trazer as respostas**. A planilha pode ter um título em cima das colunas, e a coluna do nome pode se chamar **Crismando**.
