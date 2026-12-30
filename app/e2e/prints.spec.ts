@@ -586,4 +586,35 @@ test('prints do manual', async ({ page }) => {
   await naMesa.nth(2).getByRole('button', { name: /^Cancelou/ }).click();
   await pronta(page);
   await recortar(page, 'fazer-credenciamento-do-retiro-3', [page.locator('.cred__topo'), naMesa.nth(3)], 1100);
+
+  // ---------- Como organizar os ônibus e os carros do retiro ----------
+  await abrir(page, '/g/crisma/retiros', { tipo: 'coord_geral', grupo: 'crisma' });
+  await page.locator('.retiros__cartao').last().click();
+  await pronta(page);
+  await page.locator('.retiros__partes button').filter({ hasText: 'Equipe' }).click();
+  await page.getByRole('button', { name: 'Mais opções' }).click();
+  await page.getByRole('button', { name: 'Transporte da equipe' }).click();
+  await pronta(page);
+  await page.locator('.cred__situacao').filter({ hasText: 'Vão de carro' }).click();
+  await page.locator('.lista-servos__linha').first().click();
+  await destacar(page.locator('#transporte-ida'));
+  await recortar(page, 'organizar-onibus-e-carros-do-retiro-1', [page.locator('.cred__situacoes'), page.locator('.lista-servos__detalhe')], 900);
+  await page.getByRole('button', { name: 'Carros', exact: true }).click();
+  await page.locator('.lista-servos__linha').first().click();
+  await destacar(page.getByLabel('Colocar no carro'));
+  await recorte(page, 'organizar-onibus-e-carros-do-retiro-2', page.locator('.tela .apoio').first(), page.locator('.lista-servos'));
+  await page.getByRole('button', { name: 'Equipe', exact: true }).click();
+  await page.locator('.retiros__partes button').filter({ hasText: 'Credenciamento' }).click();
+  await pronta(page);
+  await destacar(page.locator('.cred__onibus'));
+  await recorte(page, 'organizar-onibus-e-carros-do-retiro-3', page.locator('.cred__topo'));
+  await page.locator('.cred__onibus').click();
+  await pronta(page);
+  await page.locator('.lista-servos__linha').first().click();
+  await page.getByLabel('Ou escreva quantos entraram').fill('38');
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click();
+  await pronta(page);
+  await page.locator('.lista-servos__linha').first().click();
+  await destacar(page.getByRole('button', { name: 'Entrou um no ônibus 1', exact: true }), page.getByRole('button', { name: 'O ônibus 1 saiu', exact: true }));
+  await recorte(page, 'organizar-onibus-e-carros-do-retiro-4', page.locator('.cred__topo'), page.locator('.lista-servos > li').nth(1));
 });
