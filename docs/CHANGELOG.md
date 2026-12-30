@@ -132,6 +132,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 - Abas "Financeiro" (coordenação geral) e "Orçamento" (coordenação de ministério) como "em breve".
 
 ### Técnico
+- **Contas da fase B criadas:** Supabase (projetos de testes e produção) e Google Cloud para o login, no [inventário](operacao/contas-e-acessos.md). O segundo Owner ainda será convidado.
 - Plano da fase B em etapas no [roadmap](roadmap.md#fase-b-produção) e na [ADR-0019](tecnica/adr/0019-fase-b-em-etapas-e-primeira-virada.md): primeira virada com Crisma, equipes de todos os grupos e retiros, e o que fica para depois.
 - **Contas da fase B (documentação):** o Supabase será criado numa conta pessoal ([ADR-0018](tecnica/adr/0018-supabase-em-conta-pessoal.md)). Guias novos para [dar e tirar acesso](operacao/dar-e-tirar-acesso.md) e [passar o Supabase para outra conta](operacao/mudar-supabase-de-conta.md), e os riscos de depender de uma conta só.
 - **Ônibus e carros do retiro:** migration `20261231000300_onibus_e_carros_do_retiro` (`onibus`, `onibus_contagens`, `onibus_lideres`, `transporte_servos` e `credenciamento_pessoas.nao_volta_de_onibus`), `pglite-transporte.ts` e regras puras em `modulos/retiros/transporte.ts`. Cada toque na contagem é uma linha, para vários aparelhos contarem juntos na fase B.
