@@ -18,7 +18,7 @@ export function separarRetiros(retiros: RetiroInfo[], hoje: string): { proximo: 
   return { proximo, depois, passados: emOrdem.filter((r) => jaPassou(r, hoje)).reverse() };
 }
 
-const PERGUNTA_DE_SAUDE = /\b(alergi|restric|remedio|medica|saude|doenca|intoleranci)/;
+export const PERGUNTA_DE_SAUDE = /\b(alergi|restric|remedio|medica|saude|doenca|intoleranci)/;
 
 /** O que a pessoa respondeu sobre saúde na inscrição do retiro. "Não" e parecidos ficam de fora. */
 export function saudeDe(p: Pick<PessoaNoRetiro, 'respostas'>): string | null {
@@ -42,6 +42,12 @@ export function contatosWhatsapp(p: Pick<PessoaNoRetiro, 'nome' | 'telefone' | '
 export function mensagemInscricao(c: ContatoWhatsapp, participante: string, retiro: Pick<RetiroComInscritos, 'grupo' | 'nome' | 'data' | 'dataFim'>): string {
   const falta = c.quem === 'responsavel' ? `a de ${primeiroNome(participante)}` : 'a sua';
   return `Olá, ${primeiroNome(c.nome)}! Aqui é da ${nomeDoGrupo(retiro.grupo)} do Fanuel. As inscrições para o retiro ${retiro.nome} (${periodo(retiro.data, retiro.dataFim)}) estão abertas, e ainda não recebemos ${falta}. Posso mandar o link do formulário?`;
+}
+
+/** Para quem ainda não chegou no credenciamento. */
+export function mensagemNaoChegou(c: ContatoWhatsapp, participante: string, retiro: Pick<RetiroComInscritos, 'grupo' | 'nome'>): string {
+  const pergunta = c.quem === 'responsavel' ? `${primeiroNome(participante)} ainda não chegou no credenciamento do retiro ${retiro.nome}. Ainda vem?` : `Você ainda não chegou no credenciamento do retiro ${retiro.nome}. Ainda vem?`;
+  return `Olá, ${primeiroNome(c.nome)}! Aqui é da ${nomeDoGrupo(retiro.grupo)} do Fanuel. ${pergunta}`;
 }
 
 /** Identifica a função: o ministério, ou o nome quando é uma função só do retiro. */

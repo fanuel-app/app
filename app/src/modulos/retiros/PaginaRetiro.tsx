@@ -6,11 +6,13 @@ import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { useBusca } from '../../core/useBusca';
 import { periodo } from '../../core/datas';
-import { podeEditarEquipeDoRetiro, podeMontarEscalas, podeMontarFamilias, podeVerEquipeDoRetiro } from '../../core/permissoes/perfis';
+import { podeEditarEquipeDoRetiro, podeFazerCredenciamento, podeMontarEscalas, podeMontarFamilias, podeVerEquipeDoRetiro } from '../../core/permissoes/perfis';
 import type { RetiroComInscritos, SlugGrupo } from '../../core/dados/tipos';
 import { AdicionarNaEquipe } from './AdicionarNaEquipe';
 import { ConfigurarEscalas } from './ConfigurarEscalas';
 import { EquipeRetiro, type MudancaNaEquipe } from './EquipeRetiro';
+import { ConfigurarMesas } from './ConfigurarMesas';
+import { CredenciamentoRetiro, type MudancaNoCredenciamento } from './CredenciamentoRetiro';
 import { EscalasRetiro, type MudancaNasEscalas } from './EscalasRetiro';
 import { EscolherPais } from './EscolherPais';
 import { FamiliasRetiro } from './FamiliasRetiro';
@@ -18,14 +20,16 @@ import { MontarFamilias, type MudancaNasFamilias } from './MontarFamilias';
 import { ParticipantesRetiro } from './ParticipantesRetiro';
 import './retiros.css';
 
-/** A página de um retiro, em partes: participantes e, para quem pode ver, a equipe, as famílias e as escalas. */
+/** A página de um retiro, em partes: participantes e, para quem pode ver, a equipe, as famílias, as escalas e o credenciamento. */
 export function PaginaRetiro({ grupo, eventoId }: { grupo: SlugGrupo; eventoId: string }) {
   const { dados, versao, ano, perfil } = useApp();
-  const [parte, setParte] = useState<'participantes' | 'equipe' | 'familias' | 'escalas'>('participantes');
+  const [parte, setParte] = useState<'participantes' | 'equipe' | 'familias' | 'escalas' | 'credenciamento'>('participantes');
   const [adicionando, setAdicionando] = useState(false);
   const [montando, setMontando] = useState(false);
   const [escolhendoPais, setEscolhendoPais] = useState(false);
   const [configurando, setConfigurando] = useState(false);
+  const [mudandoMesas, setMudandoMesas] = useState(false);
+  const [chegadaFeito, setChegadaFeito] = useAvisoTemporario<MudancaNoCredenciamento>();
   const [escalasFeito, setEscalasFeito] = useAvisoTemporario<MudancaNasEscalas>();
   const [familiasFeito, setFamiliasFeito] = useAvisoTemporario<MudancaNasFamilias>();
   const [feito, setFeito] = useAvisoTemporario<MudancaNaEquipe>();
@@ -52,6 +56,13 @@ export function PaginaRetiro({ grupo, eventoId }: { grupo: SlugGrupo; eventoId: 
   const montaEscalas = !!perfil && podeMontarEscalas(perfil, grupo);
   if (configurando && montaEscalas) return <ConfigurarEscalas retiro={r} aoVoltar={() => setConfigurando(false)}
     aoSalvar={async (f) => { setR(await dados.retiro(eventoId)); setConfigurando(false); setEscalasFeito(f); }} />;
+  const credencia = !!perfil && podeFazerCredenciamento(perfil, grupo);
+  if (mudandoMesas && credencia) return <ConfigurarMesas retiro={r} aoVoltar={() => setMudandoMesas(false)} aoSalvar={(f) => { setMudandoMesas(false); setChegadaFeito(f); }} />;
+  const partes = [
+    ['participantes', 'Participantes', r.inscritos.length],
+    ...(verEquipe ? [['equipe', 'Equipe', r.equipe.length], ['familias', 'Famílias', r.familias], ['escalas', 'Escalas', r.escalas]] as const : []),
+    ...(verEquipe || credencia ? [['credenciamento', 'Credenciamento', r.chegaram]] as const : []),
+  ] as const;
   const naEquipe = verEquipe && parte === 'equipe';
   return (
     <div className="tela">
@@ -63,9 +74,9 @@ export function PaginaRetiro({ grupo, eventoId }: { grupo: SlugGrupo; eventoId: 
         </div>
         <p className="apoio" style={{ margin: 0 }}>{periodo(r.data, r.dataFim)}</p>
       </div>
-      {verEquipe && (
+      {partes.length > 1 && (
         <div className="faixas faixas--compactas retiros__partes" role="group" aria-label="Partes do retiro">
-          {([['participantes', 'Participantes', r.inscritos.length], ['equipe', 'Equipe', r.equipe.length], ['familias', 'Famílias', r.familias], ['escalas', 'Escalas', r.escalas]] as const).map(([chave, nome, n]) => (
+          {partes.map(([chave, nome, n]) => (
             <button key={chave} type="button" className={`faixas__item${parte === chave ? ' faixas__item--ativa' : ''}`} aria-pressed={parte === chave} onClick={() => setParte(chave)}>
               <span className="faixas__nome">{nome}</span><span className="faixas__valor">{n}</span>
             </button>
@@ -76,6 +87,7 @@ export function PaginaRetiro({ grupo, eventoId }: { grupo: SlugGrupo; eventoId: 
         ? <EquipeRetiro grupo={grupo} retiro={r} editar={editarEquipe} feito={feito} setFeito={setFeito} aoAdicionar={() => setAdicionando(true)} aoEscolherPais={() => setEscolhendoPais(true)} />
         : verEquipe && parte === 'familias' ? <FamiliasRetiro retiro={r} editar={montaFamilias} feito={familiasFeito} setFeito={setFamiliasFeito} aoMontar={() => setMontando(true)} />
         : verEquipe && parte === 'escalas' ? <EscalasRetiro retiro={r} editar={montaEscalas} feito={escalasFeito} setFeito={setEscalasFeito} aoConfigurar={() => setConfigurando(true)} />
+        : partes.length > 1 && parte === 'credenciamento' ? <CredenciamentoRetiro retiro={r} editar={credencia} feito={chegadaFeito} setFeito={setChegadaFeito} aoMudarMesas={() => setMudandoMesas(true)} />
         : <ParticipantesRetiro grupo={grupo} retiro={r} />}
     </div>
   );

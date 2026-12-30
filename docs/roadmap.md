@@ -339,8 +339,9 @@ O histórico completo da pessoa, entre todos os grupos, fica visível só para a
     - **retiro de servos:** o primeiro do ano, vai ficar no Núcleo (depois);
     - **famílias (feito em 2026-12-28):** sorteio por idade, com rigidez ajustável ou por intervalos, lista de nomes, divisão inicial dos pais e ajuste à mão; no Kerigma, pelas células;
     - **escalas (feito em 2026-12-30):** limpeza, refeitório, banho, intercessão e as que o retiro criar, em momentos do dia (só a noite tem hora marcada), com pontos e regras próprios de cada retiro; montagem automática, troca à mão, visão por pessoa e PDF;
-    - **cronograma do retiro**, com um ou mais dias (o Goff tem um retiro de 4 dias por ano, que começa na quinta à noite);
-    - **credenciamento:** exportar para uma planilha e trazer de volta a planilha preenchida;
+    - **cronograma do retiro** (adiado em 2026-12-30), com um ou mais dias (o Goff tem um retiro de 4 dias por ano, que começa na quinta à noite);
+    - **credenciamento (primeira parte feita em 2026-12-30):** mesas por letra ou por casa, planilha criada no Google Drive, com uma aba por mesa, avisos para a mesa e quem chegou, vai direto ou cancelou. Falta, na **fase B**: o **link para quem ajuda** sem ter perfil (um por retiro, com código curto, só enquanto o credenciamento está aberto, e sem telefone nem saúde) e as 12 pessoas marcando ao mesmo tempo. Depois de tudo, o **ônibus** (quem vai, ida e volta);
+    - **vagas e lista de espera do retiro (próximo passo, decidido em 2026-12-30):** só Persê e GOFF, por enquanto. A espera vem de um formulário separado, que precisa perguntar o gênero. Chama-se por ordem de inscrição, olhando o gênero (camas). Quem é chamado preenche o formulário de inscrição normal. Cancelar antes do credenciamento abre vaga; no credenciamento, não. Junto: avisar quando quem cancelou se inscreve de novo (hoje continua cancelado);
     - **orçamento** de comida e de produtos de limpeza;
     - **Saco Chorão:** só no Jovens Sarados (2º retiro da Crisma), com organização própria. É configuração do retiro, não do grupo;
     - **acesso:** por enquanto, coordenação geral, secretaria e Acolhida; as coordenações dos outros ministérios também têm funções na organização e entram depois (a definir);

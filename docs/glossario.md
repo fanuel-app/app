@@ -49,7 +49,9 @@ Termos usados **igualmente** nas telas, no código de domínio e em toda a docum
 | **Secrê** | Ministério da secretaria (forma usada no dia a dia) | ministério `secretaria` | — |
 | **Quem acompanha** (carteira) | Crismandos que um servo da secretaria acompanha | `carteira_acompanhamento` | — |
 | **Intensivão** | Encontro de reposição para quem tem muitas faltas | `formato = 'reposicao'` | — |
-| **Credenciamento** | Recepção e conferência na chegada do retiro | `checkins` | "check-in" (na tela) |
+| **Credenciamento** | Recepção e conferência na chegada do retiro | `credenciamento_pessoas` | "check-in" (na tela) |
+| **Mesa** (do credenciamento) | Onde uma parte dos inscritos é recebida: um intervalo de letras ou uma casa | `credenciamento_config` | — |
+| **Vai direto** | Inscrito que não passa no credenciamento e chega direto na casa de retiro | `credenciamento_pessoas.vai_direto` | — |
 | **Lote** | Faixa de preço da inscrição no retiro (1º lote, 2º lote) | `participacoes.lote` | — |
 | **Pregação** | Encontro de domingo da Crisma com todos juntos e uma pessoa falando | `eventos.formato = 'pregacao'` | — |
 | **Catequista** | Servo da Crisma que conduz uma salinha | `salinha_membros.funcao = 'catequista'` | "professor" |

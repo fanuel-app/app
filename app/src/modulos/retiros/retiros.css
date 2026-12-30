@@ -32,9 +32,9 @@
 .retiros__tirar svg { width: 20px; height: 20px; }
 .retiros__detalhe { padding-bottom: var(--space-3); }
 
-/* As partes do retiro numa linha só, cada uma do tamanho do nome. */
-.retiros__partes { display: flex; }
-.retiros__partes .faixas__item { flex: 1 1 auto; padding-inline: var(--space-2); }
+/* As partes do retiro: em duas linhas no celular e numa só no computador. */
+.retiros__partes { display: flex; flex-wrap: wrap; }
+.retiros__partes .faixas__item { flex: 1 1 28%; padding-inline: var(--space-2); }
 /* Escalas */
 .escalas__falta { color: var(--warning); font-weight: 600; }
 .escalas__acoes { display: flex; flex-wrap: wrap; align-items: center; }
@@ -59,14 +59,52 @@
 .escalas__busca > :last-child { flex: none; }
 .escalas__lugar { margin: 0 0 var(--space-1); }
 
+/* Credenciamento: o alto em azul-marinho, e uma cor para cada situação. */
+.cred__topo { display: grid; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--fanuel-marinho); color: var(--on-color); font: 400 15px/20px var(--font-ui); }
+.cred__topo strong { font: 700 24px/30px var(--font-ui); font-variant-numeric: tabular-nums; }
+.cred__barra { height: 8px; overflow: hidden; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--on-color) 22%, transparent); }
+.cred__barra span { display: block; height: 100%; border-radius: inherit; background: var(--success-tint); transition: width 0.2s; }
+.cred__situacoes { display: flex; gap: var(--space-2); }
+.cred__situacao { --cor: var(--warning); --fundo: var(--warning-tint); display: grid; flex: 1 1 auto; padding: var(--space-2); border: 1px solid var(--fundo); border-radius: var(--radius-md); background: var(--fundo); color: var(--cor); font: 600 13px/18px var(--font-ui); text-align: left; cursor: pointer; }
+.cred__situacao strong { font: 700 22px/28px var(--font-ui); font-variant-numeric: tabular-nums; }
+.cred__situacao[aria-pressed='true'] { border-color: var(--cor); box-shadow: inset 0 0 0 1px var(--cor); }
+.cred__situacao--chegou { --cor: var(--success); --fundo: var(--success-tint); }
+.cred__situacao--direto { --cor: var(--info); --fundo: var(--info-tint); }
+.cred__situacao--cancelou { --cor: var(--danger); --fundo: var(--danger-tint); }
+.cred__lugar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.cred__familia { padding: 2px var(--space-2); border-radius: var(--radius-sm); background: var(--fanuel-azul-tint); color: var(--fanuel-azul); font: 700 14px/20px var(--font-ui); }
+.cred__aviso { color: var(--warning); font: 600 13px/18px var(--font-ui); }
+.cred__aviso--direto { color: var(--info); }
+.cred__acoes { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 0 var(--space-4) var(--space-3); }
+.cred__acoes .fnl-btn, .cred__botao { flex: 1 1 auto; padding-inline: var(--space-2); font-size: 14px; }
+.cred__botao { min-height: var(--controle); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); font: 600 14px/20px var(--font-ui); cursor: pointer; }
+.cred__botao[aria-pressed='true'] { border-color: var(--cor); background: var(--cor); color: var(--on-color); }
+.cred__acoes .fnl-btn--secundario { border-color: var(--border-strong); }
+.cred__dias { width: 100%; }
+.cred__recado { display: flex; align-items: end; gap: var(--space-2); }
+.cred__recado .fnl-campo { flex: 1; }
+
+.cred__mesa { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 64px; padding: var(--space-2) var(--space-4); }
+.cred__letra { display: flex; align-items: center; gap: var(--space-2); }
+.cred__letra select.fnl-campo__entrada { width: 84px; padding-inline: var(--space-3) var(--space-6); }
+.cred__contatos { display: grid; }
+.cred__ligar { display: flex; align-items: center; min-height: var(--toque-minimo); justify-self: start; text-decoration: none; color: var(--fanuel-azul); font: 600 15px/20px var(--font-ui); }
+
 /* No computador, a mesma lista vira uma tabela. */
 @media (min-width: 900px) {
   .retiros__cartoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .retiros__capa { min-height: 148px; }
   .retiros__nome { max-width: calc(100% - 140px); font-size: 24px; line-height: 30px; }
   .retiros__chamas { width: 144px; }
-  .retiros__partes { max-width: 640px; }
+  .retiros__partes { max-width: 760px; }
+  .retiros__partes .faixas__item { flex-basis: auto; }
   .retiros__escolha .fnl-campo, .lista-servos__detalhe .fnl-campo { max-width: 480px; }
+  .cred__situacoes { max-width: 560px; }
+  .cred__pessoa { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .cred__pessoa > .lista-servos__detalhe { grid-column: 1 / -1; }
+  .cred__acoes { padding: var(--space-2) var(--space-4) var(--space-2) 0; }
+  .cred__acoes .fnl-btn, .cred__botao { padding-inline: var(--space-4); }
+  .cred__dias { width: auto; align-self: center; }
   .retiros__funcoes { display: flex; flex-wrap: wrap; gap: 0 var(--space-6); }
   .retiros__so-celular { display: none; }
   .retiros__so-pc { display: block; min-width: 0; overflow-wrap: anywhere; font: 400 15px/20px var(--font-ui); }

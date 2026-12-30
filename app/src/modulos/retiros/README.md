@@ -3,7 +3,7 @@
 > Camada 1 (técnica).
 
 ## Para que serve
-Mostrar os retiros do grupo no ano e, em cada um, quem se inscreveu, quem serve, as famílias e as escalas.
+Mostrar os retiros do grupo no ano e, em cada um, quem se inscreveu, quem serve, as famílias, as escalas e o credenciamento.
 
 ## Grupos que usam
 Persê, Crisma, Goff e Master. A **Inter** está por enquanto só com a aba Servos (`soServos`); a lista já sabe mostrar para ela os retiros de todos os grupos (`GRUPOS_COM_RETIRO`), com quantos intercederam em cada um.
@@ -16,9 +16,10 @@ Persê, Crisma, Goff e Master. A **Inter** está por enquanto só com a aba Serv
 | a mesma, parte Equipe | `EquipeRetiro.tsx`, `AdicionarNaEquipe.tsx` | ver: `podeVerEquipeDoRetiro`; montar: `podeEditarEquipeDoRetiro` | `montar-equipe-do-retiro.md` |
 | a mesma, parte Famílias | `FamiliasRetiro.tsx`, `MontarFamilias.tsx`, `EscolherPais.tsx`, `sorteioFamilias.ts` | ver: `podeVerEquipeDoRetiro`; montar: `podeMontarFamilias` | `montar-familias-do-retiro.md` |
 | a mesma, parte Escalas | `EscalasRetiro.tsx`, `ConfigurarEscalas.tsx`, `MudarEscala.tsx`, `escalas.ts`, `pdfEscalas.ts` | ver: `podeVerEquipeDoRetiro`; montar: `podeMontarEscalas` | `montar-escalas-do-retiro.md` |
+| a mesma, parte Credenciamento | `CredenciamentoRetiro.tsx`, `ConfigurarMesas.tsx`, `credenciamento.ts`, `planilhaCredenciamento.ts` | ver: `podeVerEquipeDoRetiro`; marcar e dividir as mesas: `podeFazerCredenciamento` (inclui os servos da secretaria) | `fazer-credenciamento-do-retiro.md` |
 
 ## Dados
-`app/src/core/dados/pglite-retiros.ts`: `retiros()`, `retiro(id)`, `mudarInscricaoNoRetiro()`, `mudarEquipeDoRetiro()` e `buscarParaRetiro()`, sobre `eventos` do tipo `retiro`, `participacoes`, `participacao_funcoes` e `inscricao_respostas`. As escalas ficam em `pglite-escalas.ts` (tabelas `escalas*` e `escala_*`). O retiro nasce no [cronograma](../cronograma/README.md), ao importar ou conectar uma planilha de inscrição, ou no histórico (`modulos/pessoas` e `modulos/historico`).
+`app/src/core/dados/pglite-retiros.ts`: `retiros()`, `retiro(id)`, `mudarInscricaoNoRetiro()`, `mudarEquipeDoRetiro()` e `buscarParaRetiro()`, sobre `eventos` do tipo `retiro`, `participacoes`, `participacao_funcoes` e `inscricao_respostas`. As escalas ficam em `pglite-escalas.ts` (tabelas `escalas*` e `escala_*`), e o credenciamento, em `pglite-credenciamento.ts` (`credenciamento_*`). O retiro nasce no [cronograma](../cronograma/README.md), ao importar ou conectar uma planilha de inscrição, ou no histórico (`modulos/pessoas` e `modulos/historico`).
 
 ## Regras de negócio
 1. O retiro é o próximo até o último dia (`separarRetiros`). Na lista, um cartão por retiro, em ordem de data.
@@ -34,6 +35,9 @@ Persê, Crisma, Goff e Master. A **Inter** está por enquanto só com a aba Serv
 11. As escalas do dia acontecem em `MOMENTOS`, sem hora na tela; só as da noite têm hora marcada. Por dentro, cada momento tem uma hora, usada para ordenar e para saber o que é junto ou seguido. O banho é um momento que ganha a hora da refeição escolhida em cada retiro (`juntarBanho`); sem a escolha, não dá para montar. As escalas começam com momentos comuns, gente conforme o tamanho da equipe e as regras de `escalas_padrao` (configuração do grupo). Depois disso, cada retiro tem as suas.
 12. A montagem preenche primeiro o que vale mais pontos, sempre com quem pode e tem menos pontos. Depois, trocas entre duas pessoas preenchem vazios e resolvem repetição e pontos muito acima da média. Tenta algumas vezes e fica com a melhor. As regras (`escala_regras`, de todos ou de um ministério ou função) nunca são quebradas: faltando gente, o lugar fica vazio. Repetir a mesma escala não é regra, e acontece só quando falta gente.
 13. Mudar a configuração ou a equipe não tira ninguém do lugar: `problemas` mostra o que ficou vazio, a mais ou fora da regra. "Preencher vazios" só acrescenta.
+14. No credenciamento, cada inscrito está em uma situação (`situacao`): falta, chegou, vai direto ou cancelou. Cancelar vale mais que tudo e é o mesmo cancelamento da inscrição. Quem foi direto e chegou conta como chegou. Marcar não tira a pessoa da lista: ela só sai quando se escolhe outra lista.
+15. As mesas começam pelo padrão do grupo (`credenciamento_padrao`): por casa na Crisma, por letra nos outros. Por letra, `iniciosPorLetra` escolhe os cortes que deixam a mesa mais cheia com o mínimo de gente. Ao criar a planilha, a divisão fica guardada, para não mudar depois.
+16. **Criar cópia no Google Planilhas** cria no Drive de quem tocou uma planilha com o Resumo e uma aba por mesa: é o que os ajudantes usam até a fase B e o plano B depois. `planilhaCredenciamento.ts` monta um .xlsx e `core/google/criarPlanilha.ts` envia (ADR-0016). O arquivo é escrito à mão, com o `fflate` só para compactar, porque precisamos de pouca coisa. Nela, o pagamento pendente vira "Falar com a secretaria", e o remédio aparece sem dizer qual. `remedioDe` lê a resposta de saúde: quando a pergunta junta alergia e remédio e a resposta não deixa claro, o aviso é "Conferir se tem remédio".
 
 ## Pendências
-Cronograma do retiro, credenciamento, orçamento, Saco Chorão, vagas, lista de espera e pagamento: versão C1 do [roadmap](../../../../docs/roadmap.md).
+Credenciamento por link, para quem ajuda sem ter perfil (precisa do servidor, fase B), ônibus, cronograma do retiro (adiado), orçamento, Saco Chorão, vagas, lista de espera e pagamento: versão C1 do [roadmap](../../../../docs/roadmap.md).
