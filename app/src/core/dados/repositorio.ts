@@ -1,7 +1,7 @@
 import type {
   Comparacao, TipoConferencia,
   Atribuicao, FotoAjuste, PessoaCarometro, Chamada, DadosPainel, Condicao, Contato, Encontro, Marca, DataDoCronograma, NovaData, EstadoDados, Ficha, NovaConexao, NovoContato, PainelFaltas, PedidoHistorico, PedidoImportacao, PessoaEntrada, PlanilhaConectada, PessoaFiltrada, PessoaLista, FiltroSalvo, ModoFiltro, PessoaParecida,
-  ResumoGrupo, ResumoImportacao, RetiroComInscritos, EscalasDoRetiro, LugarNoRetiro, FamiliaComPessoas, FamiliasDoRetiro, PessoaParaRetiro, ComoEntra, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo, StatusInscricaoRetiro,
+  ResumoGrupo, ResumoImportacao, RetiroComInscritos, EscalasDoRetiro, ConfigCredenciamento, Credenciamento, MarcaCredenciamento, LugarNoRetiro, FamiliaComPessoas, FamiliasDoRetiro, PessoaParaRetiro, ComoEntra, RetiroInfo, Saida, ServoResumo, ServoSecretaria, SlugGrupo, StatusInscricaoRetiro,
   AlvoInscricao, AnotacaoInscricao, DecisaoInscricao, InscricaoPronta, InscricoesDoAno, NaoAceitaPorIdade, RegraInscricao, VoltaInscricoes,
   CandidatoEquipe, EquipeDoGrupo, LinhaEquipe, NovoMembro, PapelEquipe, PessoaMontagem, PessoaParaEquipe, ResumoEquipe, Grupinho, LugarNaSalinha, AnotacaoSalinha, SalinhasDoAno, VoltaSalinha,
 } from './tipos';
@@ -53,6 +53,12 @@ export interface RepositorioDados {
   guardarEscalas(eventoId: string, novas: EscalasDoRetiro | null): Promise<EscalasDoRetiro | null>;
   /** Tira `sai` e coloca `entra` num turno. Para desfazer, troque os dois. */
   trocarNaEscala(turnoId: string, sai: string | null, entra: string | null): Promise<void>;
+  /** Os inscritos do retiro e quem cancelou, com o que está marcado no credenciamento. */
+  credenciamento(eventoId: string): Promise<Credenciamento>;
+  /** Troca o que está marcado para um inscrito. Devolve como estava: passe de volta para desfazer. */
+  marcarNoCredenciamento(eventoId: string, pessoaId: string, marca: MarcaCredenciamento): Promise<MarcaCredenciamento>;
+  /** Como as mesas se dividem (`null` = padrão do grupo). Devolve como estava: passe de volta para desfazer. */
+  configurarCredenciamento(eventoId: string, config: ConfigCredenciamento | null): Promise<ConfigCredenciamento | null>;
   /** Anos com dados (mais recente primeiro). */
   anos(): Promise<number[]>;
   /** Pessoas que atendem todas as condições (ou pelo menos uma, com `modo = 'alguma'`). `ano`: ano escolhido no app, para `gruposNoAno`; sem ano = o ano ativo. */
