@@ -55,7 +55,7 @@ O objetivo é um sistema único, amigável para quem não é técnico e fácil d
 
 ```
 FASE A: PROTÓTIPO (sem login, sem servidor)   →  demonstração ao coordenador geral
-FASE B: PRODUÇÃO (contas, login, banco)       →  uso real pela Crisma e pelas equipes
+FASE B: PRODUÇÃO (contas, login, banco)       →  uso real: Crisma, equipes e retiros
 FASE C: EXPANSÃO (demais módulos)
 ```
 
@@ -85,8 +85,8 @@ FASE C: EXPANSÃO (demais módulos)
   - O serviço de e-mail embutido no Supabase é só para testes. Ele envia poucos e-mails por hora e, pelo que sei, só para a equipe do projeto. **A confirmar.**
   - Por isso ele não dá conta de convidar dezenas de servos.
 - **Proposta:**
-  1. **"Entrar com Google"** como principal. Não envia e-mail e exige um projeto gratuito no Google Cloud, que o coordenador cria na fase B.
-  2. **Código por e-mail** enviado por um Gmail dedicado ao sistema, como alternativa. O limite diário é de algumas centenas de envios. **Número a confirmar.**
+  1. **"Entrar com Google"** como principal. Não envia e-mail e exige um projeto gratuito no Google Cloud, criado na fase B.
+  2. **Código por e-mail** enviado por um Gmail dedicado ao sistema, como alternativa, depois da virada ([ADR-0019](tecnica/adr/0019-fase-b-em-etapas-e-primeira-virada.md)). O limite diário é de algumas centenas de envios. **Número a confirmar.**
 - Só entra quem a coordenação cadastrou na equipe.
 
 ### 2.4 Fotos e carômetro
@@ -277,38 +277,75 @@ O histórico completo da pessoa, entre todos os grupos, fica visível só para a
 
 ### FASE B: Produção
 
-**B1: Contas e infraestrutura**
-- Supabase Organization com os projetos de produção e testes.
-- Google Cloud para o login.
-- Gmail dedicado ao envio.
+Vem antes de Financeiro e Células (decidido em 2026-12-30, [ADR-0019](tecnica/adr/0019-fase-b-em-etapas-e-primeira-virada.md)). As etapas abaixo substituem as antigas B1 a B3.
+
+**Primeira virada:** Crisma, equipes de servos de todos os grupos e retiros, com as coordenações gerais, a secretaria e a Acolhida.
+
+| Etapa | Só quem cuida do sistema pode fazer | Está pronta quando |
+|---|---|---|
+| **0. Combinados** | Ok das coordenações para guardar os dados; segundo Owner; consentimento nos formulários | Há o ok de cada grupo e o nome do segundo Owner |
+| **1. Contas** | Criar o Supabase e o projeto do login no Google | Os dois Owners entram em tudo |
+| **2. Banco de testes e quem vê o quê** | Confirmar os perfis; guardar as chaves fora do repositório e do chat | Os testes "consegue / não consegue" passam |
+| **3. Entrar com Google** | Ligar o Google no painel do Supabase; testar com duas contas | Quem está na equipe entra com o perfil certo, e quem não está não vê nada |
+| **4a. Prova com a chamada** | Testar no celular e no computador | A presença marcada num aparelho aparece no outro |
+| **4b. Crisma e equipes** | Fazer as tarefas de sempre no banco de testes | Tudo funciona em dois aparelhos |
+| **4c. Retiros** | Idem | Um retiro fictício vai do início ao fim |
+| **5. Várias pessoas ao mesmo tempo** | Testar com duas ou três pessoas | Cada uma vê na hora o que a outra marcou |
+| **6. Backup** | Criar o repositório privado e guardar os códigos | Uma cópia foi restaurada e os números bateram |
+| **7. Ensaio** | Chamar 2 ou 3 servos | Fazem as tarefas sem ajuda, com dados fictícios |
+| **8. Virada** | Exportar os dados do computador, conferir e convidar | Os números conferem e houve um encontro de verdade |
+
+**Etapa 1: Contas**
+- Supabase Organization com os projetos de produção e testes, e Google Cloud para o login.
 - Segundo Owner em cada serviço e [checklist de transferência](operacao/contas-e-acessos.md).
 
-**B2: Banco compartilhado e login**
-- Migrations aplicadas no Supabase.
-- **RLS por perfil, com testes "consegue / não consegue".**
-- Login Google e código por e-mail.
-- Planilhas conectadas: levar a chave do Google do navegador para segredo de servidor e sincronizar com o app fechado (ADR-0007).
-- **Convite gera acesso:** a pessoa é incluída na equipe e o acesso acompanha o ano.
-- O adaptador Supabase substitui o local: cópia local + atualização automática ("Atualizado há 2 min"), com edição online.
-- Migração dos dados: reimportação a partir das planilhas, ou importação do "Exportar tudo" do protótipo.
-- **Edição simultânea** (ADR-0011):
-  - **Supabase Realtime** (assinatura de mudanças no Postgres) só nas telas em que várias pessoas mexem ao mesmo tempo:
-    - Equipe (montar a equipe e os ministérios);
-    - Chamada;
-    - check-in de retiro, quando existir.
-  - As outras telas continuam com a atualização normal ao abrir ("Atualizado há X min").
-  - **Presença** (opcional) na Equipe, para mostrar quem está com a tela aberta: "Ana e João estão montando a equipe agora".
-  - **Aviso de conflito com checagem otimista pelo `updated_at`:**
-    - ao salvar, se a linha mudou desde que a pessoa abriu, o app não sobrescreve;
-    - em vez disso, mostra em PT-BR simples algo como "Fulana acabou de mudar isso", com a opção de ver a versão nova.
-    - O Realtime **mostra** o resultado, mas **não impede** que uma gravação apague a outra. Quem impede é a checagem do `updated_at`.
-  - Os avisos do Realtime respeitam o RLS. Por isso, os testes "consegue / não consegue" cobrem também o **recebimento de mudanças** (ex.: um servo não recebe mudanças de outro grupo).
+**Etapa 2: Banco de testes e quem vê o quê**
+- Migrations aplicadas no Supabase e **RLS por perfil, com testes "consegue / não consegue".**
+- Contatos numa tabela separada, para a Acolhida não receber os celulares.
+- E-mail Google na equipe, e histórico de quem mudou cada papel.
+- Só a coordenação geral do Fanuel dá o papel de coordenação geral de um grupo, e o app não deixa tirar a última coordenação geral do Fanuel.
+- Retiro sem grupo (`eventos.grupo_id` hoje é obrigatório), para o retiro de servos.
 
-**B3: Proteção e operação**
+**Etapa 3: Entrar com Google**
+- **A equipe dá o acesso:** o perfil vem do e-mail e acompanha o papel e o ano.
+- O localhost e a demonstração continuam sem login, com dados fictícios e "Ver como".
+
+**Etapa 4: Dados compartilhados**
+- O adaptador Supabase usa cópia local + atualização automática ("Atualizado há 2 min"), com edição online.
+- **A validar na 4a:** ler da cópia local (PGlite) e enviar só o que mudou, sem reescrever cada operação.
+- **Aviso de conflito em toda gravação, desde a 4a** (ADR-0011). Ao sair, a cópia do aparelho é apagada.
+- Até o servidor ler as planilhas, a leitura fica ligada em um aparelho só.
+
+**Etapa 5: Várias pessoas ao mesmo tempo** (ADR-0011)
+- **Supabase Realtime** (assinatura de mudanças no Postgres) só nas telas em que várias pessoas mexem ao mesmo tempo:
+  - Equipe (montar a equipe e os ministérios);
+  - Chamada;
+  - credenciamento do retiro.
+- As outras telas continuam com a atualização normal ao abrir ("Atualizado há X min").
+- **Presença** (opcional) na Equipe, para mostrar quem está com a tela aberta: "Ana e João estão montando a equipe agora".
+- **Aviso de conflito com checagem otimista pelo `updated_at`:**
+  - ao salvar, se a linha mudou desde que a pessoa abriu, o app não sobrescreve;
+  - em vez disso, mostra em PT-BR simples algo como "Fulana acabou de mudar isso", com a opção de ver a versão nova.
+  - O Realtime **mostra** o resultado, mas **não impede** que uma gravação apague a outra. Quem impede é a checagem do `updated_at`.
+- Os avisos do Realtime respeitam o RLS. Por isso, os testes "consegue / não consegue" cobrem também o **recebimento de mudanças** (ex.: um servo não recebe mudanças de outro grupo).
+
+**Etapa 6: Backup**
 - Backup semanal compactado no repositório privado.
 - Medição do tamanho do banco e alerta de backup parado ([limites e rotina](operacao/limites-supabase.md)).
-- Auditoria (`alteracoes`) e registro de acessos.
+- Auditoria (`alteracoes`) e registro de acessos, para já existir histórico desde a virada.
 - Teste de restauração, e ensaio de [cópia para um projeto novo](operacao/mudar-supabase-de-conta.md).
+
+**Etapa 8: Virada**
+- Dados pelo "Exportar tudo" do protótipo, ou reimportados das planilhas.
+- Primeiro entra a Crisma. Se correr bem, os outros grupos.
+- **Entregável da fase B:** Crisma, equipes e retiros usando o sistema de verdade.
+
+**Depois da virada** (ordem sugerida)
+1. **Retiro de servos**, no Núcleo. É o primeiro do ano: se o de 2027 vier antes, é organizado fora do app.
+2. **Links de convidado:** quem ajuda no credenciamento e quem controla os ônibus (C1).
+3. **Planilhas com o app fechado:** a chave do Google sai do navegador e vira segredo de servidor (ADR-0007).
+4. **Uso e saúde técnica** (B4, abaixo) e **código por e-mail**, com um Gmail dedicado ao envio.
+5. **Financeiro** (C5) e **Células** (C3).
 
 **B4: Uso e movimentação (área das coordenações) + saúde técnica**
 - **Na área das coordenações** (cada coordenação vê o próprio grupo; o Núcleo vê todos):
@@ -326,7 +363,6 @@ O histórico completo da pessoa, entre todos os grupos, fica visível só para a
     - Realtime: pico de conexões simultâneas × 200 e mensagens do mês × 2 milhões (limites do plano gratuito, ADR-0011).
   - **Tráfego:** **a validar** se o Supabase expõe esse número no plano gratuito. Se não expuser, mostro uma estimativa e um link para o painel do Supabase.
   - Avisos críticos (backup parado, banco perto do limite) aparecem também para o Núcleo.
-- **Entregável da fase B:** a Crisma e as equipes usando o sistema de verdade.
 
 ### FASE C: Expansão
 - **C1: Retiros e eventos (todos os grupos)**: a aba "Retiros" já existe no protótipo **para todos os perfis** (lista do ano com data, participantes, servos e intercessão). O que vem a seguir entra nessa aba.
@@ -338,7 +374,7 @@ O histórico completo da pessoa, entre todos os grupos, fica visível só para a
   - **pedidos da coordenação da Crisma (2026-12-28), ainda sem desenho aprovado.** Tocar num retiro abre a página dele, com partes que mudam conforme o perfil:
     - **equipe (feito em 2026-12-28):** coordenação geral, coordenação da secretaria e Acolhida; servos convidados (de fora do grupo) separados por função (cozinha, intercessão, pregação, limpeza e reforço em qualquer ministério); uma pessoa pode ter várias funções; escalas de limpeza e de intercessão;
     - **o que muda entre os grupos** (2026-12-28; a Crisma é construída primeiro, do início ao fim, com tabelas que já sirvam aos outros): famílias, equipe com convidados, pernoite e credenciamento por planilha são iguais em todos. Mudam a quantidade de convidados, as regras e os horários das escalas e o credenciamento (por casa na Crisma, por intervalo de letras nos outros). Nos outros grupos, pode haver **vagas limitadas e lista de espera**;
-    - **retiro de servos:** o primeiro do ano, vai ficar no Núcleo (depois);
+    - **retiro de servos:** o primeiro do ano, vai ficar no Núcleo, depois da virada da fase B;
     - **famílias (feito em 2026-12-28):** sorteio por idade, com rigidez ajustável ou por intervalos, lista de nomes, divisão inicial dos pais e ajuste à mão; no Kerigma, pelas células;
     - **escalas (feito em 2026-12-30):** limpeza, refeitório, banho, intercessão e as que o retiro criar, em momentos do dia (só a noite tem hora marcada), com pontos e regras próprios de cada retiro; montagem automática, troca à mão, visão por pessoa e PDF;
     - **cronograma do retiro** (adiado em 2026-12-30), com um ou mais dias (o Goff tem um retiro de 4 dias por ano, que começa na quinta à noite);
@@ -429,7 +465,7 @@ A documentação é organizada por **público**. Cada camada tem seu formato, se
 
 ## 7. Próximos passos
 
-Os passos iniciais do plano (docs, modelo de dados, identidade visual, Organization e P0) estão feitos. O que falta em cada versão está anotado na seção 5, e as pendências de cada módulo, no README dele. Para fechar a fase A faltam a validação com as planilhas reais (P1) e a demonstração ao coordenador geral (P3). As contas da fase B ficam para depois dela.
+Os passos iniciais do plano (docs, modelo de dados, identidade visual, Organization e P0) estão feitos. O que falta em cada versão está anotado na seção 5, e as pendências de cada módulo, no README dele. Para fechar a fase A faltam a validação com as planilhas reais (P1) e a demonstração ao coordenador geral (P3). A fase B já tem plano em etapas (seção 5) e começa pelos combinados e pelas contas.
 
 ---
 
