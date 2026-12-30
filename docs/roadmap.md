@@ -15,7 +15,7 @@ O objetivo é um sistema único, amigável para quem não é técnico e fácil d
 - **Offline:** consulta sem internet e edição online. Edição offline fica para o final.
 - **Primeiros focos:** Crisma (primeira entrada de dados reais) e Equipes de servos.
 - **Células** são um *ministério* dentro das equipes da Crisma, do Goff e do Master, com particularidades. Quem coordena as células é coordenação de ministério, não coordenação geral.
-- **Fotos não ficam no Supabase.** Ficam no Drive com acesso restrito. O carômetro é uma página do app que mostra as miniaturas do Drive pelo login de quem abre ([ADR-0008](tecnica/adr/0008-carometro-como-pagina-do-app.md)).
+- **Fotos não ficam no Supabase.** Ficam no Drive. O carômetro é uma página do app que mostra as miniaturas; hoje, pelo login de quem abre, e na virada, pela pasta aberta por link ([ADR-0008](tecnica/adr/0008-carometro-como-pagina-do-app.md)).
 - **Tudo transferível.** O Supabase da fase B é criado numa conta pessoal (2026-12-30, [ADR-0018](tecnica/adr/0018-supabase-em-conta-pessoal.md)), dentro de uma organização que pode passar para outra conta com as mesmas permissões.
 - **Painéis e análises** fazem parte do escopo.
 - **Gestão de usuários e permissões** fica na área das coordenações.
@@ -35,7 +35,7 @@ O objetivo é um sistema único, amigável para quem não é técnico e fácil d
   - **Na produção:** abrir o link, clicar em "Entrar com Google" e já cair na tela do seu grupo com o seu papel.
   - **Em ambos:** o app sugere "Instalar" no Chrome/Edge. No iPhone, o caminho é Compartilhar → "Adicionar à Tela de Início", com um mini tutorial dentro do app.
 - **Atualizações:** quando sai uma versão nova, o app mostra "Nova versão disponível, toque para atualizar". Ninguém reinstala nada.
-- **Nome:** "sistema" está correto, mas para os usuários vale um nome próprio, como "Portal Fanuel" ou "Fanuel App". **A decidir com você.** O nome do link e do ícone sai daí.
+- **Nome:** **FanuApp**, na aba do navegador, no ícone e nos textos. "Fanuel" é o conjunto dos grupos.
 
 ---
 
@@ -45,7 +45,7 @@ O objetivo é um sistema único, amigável para quem não é técnico e fácil d
 2. **A ficha da pessoa é o centro.** Uma ficha única reúne dados, retiros que a pessoa fez, onde serviu e em qual ministério, presença e célula.
 3. **Visões prontas em vez de planilha crua.** Filtros salvos com nome, por exemplo "Crismandos com 3+ faltas".
 4. **Desfazer em vez de "tem certeza?".** A exclusão é soft delete, com botão "Desfazer" e lixeira.
-5. **Uma ação principal por tela**, com botões grandes. No celular, o foco é chamada, busca e cadastro rápido.
+5. **Uma ação principal por tela**, com pouca informação à vista e botões pequenos, mas fáceis de tocar. No celular, o foco é chamada, busca e cadastro rápido.
 6. **Regras por grupo são configuração, não código duplicado.** A configuração de cada grupo liga ou desliga módulos e regras.
 7. **Permissão mora no banco (RLS),** não na tela. Isso vale a partir da fase de produção.
 
@@ -71,11 +71,9 @@ FASE C: EXPANSÃO (demais módulos)
 ### 2.2 Como evitar retrabalho na passagem para a produção
 
 - **Camada de dados com "adaptadores".** As telas nunca falam direto com o armazenamento. Elas usam um módulo `dados/` com uma interface única. No protótipo, o adaptador é **local**. Na produção, entra o adaptador **Supabase** (cópia local + sincronização), e as telas não mudam.
-- **Proposta a validar no P0: PGlite** (Postgres de verdade rodando no navegador, persistido em IndexedDB).
-  - **Vantagem:** as **mesmas migrations SQL** e as **mesmas views dos painéis** servem no protótipo e no Supabase. Até as políticas de RLS podem ser testadas localmente.
-  - **Risco:** o projeto ainda está em versões 0.x e a biblioteca pesa alguns MB.
-  - **Teste no P0:** desempenho com ~20 mil pessoas e ~100 mil presenças fictícias.
-  - **Alternativa** se o teste não for bem: Dexie com schemas Zod, e as migrations SQL escritas na fase B.
+- **Banco dentro do navegador (decidido em 2026-11-28, [ADR-0003](tecnica/adr/0003-pglite-no-navegador.md)): PGlite**, um Postgres que roda no próprio aparelho.
+  - **Vantagem:** é o mesmo tipo de banco do Supabase, então as **mesmas migrations SQL** servem nos dois.
+  - **Custo:** o primeiro acesso baixa cerca de 11,6 MB, e a biblioteca ainda está em versões 0.x.
 - O modelo de dados (seção 4) já é desenhado pensando no Postgres: UUID gerado no cliente, `updated_at`, `deleted_at`.
 
 ### 2.3 Login (fase B), em resumo
@@ -87,12 +85,12 @@ FASE C: EXPANSÃO (demais módulos)
 - **Proposta:**
   1. **"Entrar com Google"** como principal. Não envia e-mail e exige um projeto gratuito no Google Cloud, criado na fase B.
   2. **Código por e-mail** enviado por um Gmail dedicado ao sistema, como alternativa, depois da virada ([ADR-0019](tecnica/adr/0019-fase-b-em-etapas-e-primeira-virada.md)). O limite diário é de algumas centenas de envios. **Número a confirmar.**
-- Só entra quem a coordenação cadastrou na equipe.
+- Só entra quem está na equipe e teve o pedido de acesso liberado pela coordenação.
 
 ### 2.4 Fotos e carômetro
 
 - **Nenhuma imagem no Supabase.** O banco guarda só o **ID do arquivo no Drive**, um texto curto.
-- **Onde ficam as fotos:** numa pasta do Drive **compartilhada só com quem deve ver**. Nunca "qualquer pessoa com o link".
+- **Onde ficam as fotos:** numa pasta do Drive. Na virada, ela passa a **"qualquer pessoa com o link", só para ver**, e o link da pasta não é divulgado ([ADR-0008](tecnica/adr/0008-carometro-como-pagina-do-app.md), atualização de 2026-12-30). Até lá, só vê a foto quem tem acesso à pasta.
 - **Como entram:** o Form com upload já salva a foto no Drive. Na importação, o app extrai o ID a partir do link que vem na planilha.
 - **Carômetro (decidido em 2026-12-03, [ADR-0008](tecnica/adr/0008-carometro-como-pagina-do-app.md)):** uma página do app, por grupo e ano, separada por casa, salinha ou célula, com busca e impressão. As fotos são miniaturas do Drive carregadas pelo login do Google do navegador: quem não tem acesso à pasta vê a inicial. Sem Apps Script.
 - **A validar:** Safari do iPhone, Chrome do Android e Edge. No Chrome do computador, a prova de conceito com fotos fictícias carregou 750 cartões em 2,5 s.
@@ -283,7 +281,7 @@ Vem antes de Financeiro e Células (decidido em 2026-12-30, [ADR-0019](tecnica/a
 
 | Etapa | Só quem cuida do sistema pode fazer | Está pronta quando |
 |---|---|---|
-| **0. Combinados** | Ok das coordenações para guardar os dados; segundo Owner; consentimento nos formulários | Há o ok de cada grupo e o nome do segundo Owner |
+| **0. Combinados** | Escolher o segundo Owner | O segundo Owner está definido |
 | **1. Contas** | Criar o Supabase e o projeto do login no Google | Os dois Owners entram em tudo |
 | **2. Banco de testes e quem vê o quê** | Confirmar os perfis; guardar as chaves fora do repositório e do chat | Os testes "consegue / não consegue" passam |
 | **3. Entrar com Google** | Ligar o Google no painel do Supabase; testar com duas contas | Quem está na equipe entra com o perfil certo, e quem não está não vê nada |
@@ -293,7 +291,7 @@ Vem antes de Financeiro e Células (decidido em 2026-12-30, [ADR-0019](tecnica/a
 | **5. Várias pessoas ao mesmo tempo** | Testar com duas ou três pessoas | Cada uma vê na hora o que a outra marcou |
 | **6. Backup** | Criar o repositório privado e guardar os códigos | Uma cópia foi restaurada e os números bateram |
 | **7. Ensaio** | Chamar 2 ou 3 servos | Fazem as tarefas sem ajuda, com dados fictícios |
-| **8. Virada** | Exportar os dados do computador, conferir e convidar | Os números conferem e houve um encontro de verdade |
+| **8. Virada** | Ligar os 2 passos em todas as contas; trazer o histórico da Crisma, conectar as planilhas de 2027, conferir e liberar os acessos | Os números conferem e houve um encontro de verdade |
 
 **Etapa 1: Contas**
 - Supabase Organization com os projetos de produção e testes, e Google Cloud para o login.
@@ -301,13 +299,16 @@ Vem antes de Financeiro e Células (decidido em 2026-12-30, [ADR-0019](tecnica/a
 
 **Etapa 2: Banco de testes e quem vê o quê**
 - Migrations aplicadas no Supabase e **RLS por perfil, com testes "consegue / não consegue".**
-- Contatos numa tabela separada, para a Acolhida não receber os celulares.
-- E-mail Google na equipe, e histórico de quem mudou cada papel.
+- O **celular da pessoa** não é dado restrito: aparece para quem vê a ficha, inclusive a Acolhida do grupo. Endereço, CPF, sacramentos e contato dos responsáveis continuam restritos e ficam em tabelas separadas.
+- Conta Google ligada à pessoa, pedidos de acesso e histórico de quem liberou e de quem mudou cada papel.
 - Só a coordenação geral do Fanuel dá o papel de coordenação geral de um grupo, e o app não deixa tirar a última coordenação geral do Fanuel.
 - Retiro sem grupo (`eventos.grupo_id` hoje é obrigatório), para o retiro de servos.
 
 **Etapa 3: Entrar com Google**
-- **A equipe dá o acesso:** o perfil vem do e-mail e acompanha o papel e o ano.
+- **A equipe dá o acesso.** Só entra quem usa o app: coordenações gerais, secretaria e Acolhida. Os outros servos não precisam de e-mail cadastrado.
+- **A pessoa pede acesso:** entra com o Google e vê que o pedido foi enviado. A coordenação escolhe quem é na equipe e toca em **Liberar**. Até lá, a pessoa não vê nada. Ninguém digita e-mail.
+- A ligação é feita uma vez. Depois, o perfil acompanha o papel e a equipe do ano.
+- O primeiro acesso, da coordenação geral do Fanuel ou de quem cuida do sistema, é configurado direto no banco.
 - O localhost e a demonstração continuam sem login, com dados fictícios e "Ver como".
 
 **Etapa 4: Dados compartilhados**
@@ -336,7 +337,9 @@ Vem antes de Financeiro e Células (decidido em 2026-12-30, [ADR-0019](tecnica/a
 - Teste de restauração, e ensaio de [cópia para um projeto novo](operacao/mudar-supabase-de-conta.md).
 
 **Etapa 8: Virada**
-- Dados pelo "Exportar tudo" do protótipo, ou reimportados das planilhas.
+- **Começa vazia.** O protótipo não tem dados reais, então nada é copiado dele.
+- Só depois de tudo testado: trazer o histórico da Crisma (**Trazer histórico**) e conectar as planilhas de 2027 (**Conectar planilha**).
+- O que não vem de planilha, como o cronograma, é preenchido no app.
 - Primeiro entra a Crisma. Se correr bem, os outros grupos.
 - **Entregável da fase B:** Crisma, equipes e retiros usando o sistema de verdade.
 

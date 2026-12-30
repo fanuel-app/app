@@ -38,3 +38,9 @@ As etapas e como saber que cada uma está pronta ficam no [roadmap](../../roadma
 
 ## Como reverter
 Até a virada, nada muda para quem usa o protótipo. Se a primeira virada ficar grande demais, dá para tirar os retiros (etapa 4c) e a Acolhida e fazer uma segunda virada.
+
+## Atualização (2026-12-30): celular não é dado restrito
+A usuária decidiu que o celular da pessoa não precisa ser tratado como dado sensível. Quem vê a ficha vê o celular, inclusive a Acolhida do próprio grupo. Muda o item 2 da decisão: a separação em outra tabela passa a valer só para endereço, sacramentos e contato dos responsáveis (o CPF já fica separado). O app muda na etapa 2.
+
+## Atualização (2026-12-30): a pessoa pede acesso
+A coordenação não digita e-mails. A pessoa entra com o Google, o pedido aparece para a coordenação, que escolhe quem é na equipe e libera. Até a liberação, ela não vê nada. Completa o item 3 da decisão. O e-mail já vem confirmado pelo Google, e não há erro de digitação. O cuidado é conferir se quem pediu é mesmo a pessoa: a tela mostra o nome e o e-mail da conta.
