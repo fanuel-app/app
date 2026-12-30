@@ -14,6 +14,7 @@ const FORMATOS = {
   longo: { weekday: 'long', day: 'numeric', month: 'long' },
   /** "8 de fevereiro" */
   diaMes: { day: 'numeric', month: 'long' },
+  mesCurto: { month: 'short' },
   /** "sáb., 08/02" */
   curto: { weekday: 'short', day: '2-digit', month: '2-digit' },
   /** "08/02" */

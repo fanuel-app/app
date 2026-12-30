@@ -470,13 +470,15 @@ export interface Encontro {
 
 // ---------- Cronograma ----------
 export type TipoData = 'encontro' | 'retiro' | 'celebracao' | 'acao' | 'reuniao' | 'sem_encontro';
+/** Férias são um período `sem_encontro` com esse nome. */
+export const FERIAS = 'Férias';
 export interface DataDoCronograma {
   id: string; tipo: TipoData; data: string; /** Só quando dura mais de um dia. */ dataFim: string | null;
-  formato: Encontro['formato']; nome: string; conteudo: string | null; pregador: string | null; local: string | null;
+  formato: Encontro['formato']; nome: string; conteudo: string | null; pregador: string | null; local: string | null; comentario: string | null;
   /** Já tem chamada ou inscrições: não dá para apagar. */
   emUso: boolean;
 }
-export type NovaData = { grupo: SlugGrupo; ano: number } & Pick<DataDoCronograma, 'tipo' | 'data' | 'nome'> & Partial<Pick<DataDoCronograma, 'dataFim' | 'formato' | 'conteudo' | 'pregador' | 'local'>>;
+export type NovaData = { grupo: SlugGrupo; ano: number } & Pick<DataDoCronograma, 'tipo' | 'data' | 'nome'> & Partial<Pick<DataDoCronograma, 'dataFim' | 'formato' | 'conteudo' | 'pregador' | 'local' | 'comentario'>>;
 
 export interface PessoaChamada {
   id: string; nome: string; nomeBusca: string;

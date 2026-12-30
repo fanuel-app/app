@@ -3,19 +3,21 @@ import { RepositorioPGliteLocal } from '../../core/dados/pglite-local';
 import type { DataDoCronograma, NovaData } from '../../core/dados/tipos';
 import { apoioDaData, conteudoDoEncontro, emDestaque, nomeDoSemestre, porMes, separar, temaDoEncontro, tituloDaData } from './regras';
 
-const data = (d: Partial<DataDoCronograma>): DataDoCronograma => ({ id: d.data ?? 'x', tipo: 'encontro', data: '2026-03-01', dataFim: null, formato: null, nome: 'Encontro de domingo', conteudo: null, pregador: null, local: null, emUso: false, ...d });
+const data = (d: Partial<DataDoCronograma>): DataDoCronograma => ({ id: d.data ?? 'x', tipo: 'encontro', data: '2026-03-01', dataFim: null, formato: null, nome: 'Encontro de domingo', conteudo: null, pregador: null, local: null, comentario: null, emUso: false, ...d });
 
 describe('regras do cronograma', () => {
   it('título e apoio dizem o que é, sem repetir', () => {
     expect(tituloDaData(data({}))).toBe('Encontro de domingo');
     expect(tituloDaData(data({ pregador: 'João Exemplo' }))).toBe('Pregação');
     expect(tituloDaData(data({ conteudo: 'Pregação: Igreja' }))).toBe('Pregação: Igreja');
-    expect([tituloDaData(data({ tipo: 'sem_encontro', nome: 'Férias' })), apoioDaData(data({ tipo: 'sem_encontro', nome: 'Férias', dataFim: '2026-01-31' })), apoioDaData(data({ tipo: 'sem_encontro', nome: 'Sem encontro' }))]).toEqual(['Sem encontro', 'Férias · até 31 de janeiro', '']);
+    expect([tituloDaData(data({ tipo: 'sem_encontro', nome: 'Férias' })), apoioDaData(data({ tipo: 'sem_encontro', nome: 'Férias', dataFim: '2026-01-31' })), apoioDaData(data({ tipo: 'sem_encontro', nome: 'Sem encontro' }))]).toEqual(['Férias', 'até 31 de janeiro', '']);
+    expect([tituloDaData(data({ tipo: 'sem_encontro', nome: 'Recesso' })), apoioDaData(data({ tipo: 'sem_encontro', nome: 'Recesso' }))]).toEqual(['Sem encontro', 'Recesso']);
     expect(tituloDaData(data({ tipo: 'retiro', nome: 'Kerigma' }))).toBe('Retiro Kerigma');
     expect(tituloDaData(data({ tipo: 'retiro', nome: 'Retiro 1º semestre' }))).toBe('Retiro 1º semestre');
     expect(['2026-06-30', '2026-07-01', ''].map(nomeDoSemestre)).toEqual(['Retiro 1º semestre', 'Retiro 2º semestre', '']);
     expect(apoioDaData(data({ tipo: 'retiro', nome: 'Kerigma', dataFim: '2026-05-03', local: 'Sítio' }))).toBe('até 3 de maio · Sítio');
-    expect(apoioDaData(data({ tipo: 'reuniao', nome: 'Reunião de pais', local: 'Salão' }))).toBe('Salão');
+    expect(apoioDaData(data({ tipo: 'reuniao', nome: 'Reunião equipe' }))).toBe('');
+    expect(apoioDaData(data({ tipo: 'reuniao', nome: 'Avaliar o retiro' }))).toBe('Reunião equipe');
     expect(apoioDaData(data({ tipo: 'celebracao', nome: 'Missa de envio' }))).toBe('Celebração');
   });
 
@@ -62,8 +64,8 @@ describe('cronograma no repositório', () => {
     expect((await repo.retiros()).find((r) => r.id === retiro)).toMatchObject({ nome: 'Retiro Goff 1', data: '2026-05-01', participantes: 0 });
     await expect(salvar({ tipo: 'retiro', data: '2026-09-04', nome: 'retiro goff 1' })).rejects.toThrow(/Já existe um retiro/);
 
-    await salvar({ tipo: 'encontro', data: '2026-06-05', nome: 'Encontro de sexta', conteudo: 'Perdão', pregador: '' }, encontro);
-    expect((await repo.cronograma('goff', 2026)).find((d) => d.id === encontro)).toMatchObject({ conteudo: 'Perdão', pregador: null, emUso: false });
+    await salvar({ tipo: 'encontro', data: '2026-06-05', nome: 'Encontro de sexta', conteudo: 'Perdão', pregador: '', comentario: 'Trazer a Bíblia' }, encontro);
+    expect((await repo.cronograma('goff', 2026)).find((d) => d.id === encontro)).toMatchObject({ conteudo: 'Perdão', pregador: null, comentario: 'Trazer a Bíblia', emUso: false });
     await repo.apagarData(encontro);
     expect((await repo.cronograma('goff', 2026)).some((d) => d.id === encontro)).toBe(false);
     await repo.restaurarData(encontro);
@@ -102,7 +104,14 @@ describe('cronograma no repositório', () => {
     expect((await repo.encontros('crisma', 2027)).reverse()[0].data).toBe('2027-02-07');
     expect((await repo.resumoGrupo('crisma', 2027)).proximaData?.data).toBe('2027-02-07');
     await expect(repo.salvarData({ ...base, tipo: 'encontro', data: '2027-01-10', nome: 'x' })).rejects.toThrow(/sem encontro/);
-    await expect(repo.salvarData({ ...base, tipo: 'sem_encontro', data: '2027-01-10', nome: 'Feriado' })).rejects.toThrow(/sem encontro/);
+    await expect(repo.salvarData({ ...base, tipo: 'sem_encontro', data: '2027-01-10', nome: 'Feriado' })).rejects.toThrow(/Já tem férias/);
+    // férias não se cruzam: nem por dentro, nem por fora, nem só na ponta. Encostar pode, e salvar sem mudar os dias também.
+    const outras = (data: string, dataFim: string, id?: string) => repo.salvarData({ ...base, tipo: 'sem_encontro', data, dataFim, nome: 'Férias' }, id);
+    for (const [de, ate] of [['2027-01-10', '2027-01-12'], ['2027-01-01', '2027-02-11'], ['2027-01-31', '2027-02-05']]) {
+      await expect(outras(de, ate)).rejects.toThrow('Já tem férias marcadas: 3 a 31 de janeiro.');
+    }
+    await repo.apagarData(await outras('2027-02-01', '2027-02-02'));
+    await outras('2027-01-03', '2027-01-31', ferias);
     await repo.apagarData(ferias);
     expect((await repo.cronograma('crisma', 2027))[0]).toMatchObject({ id: primeiro.id, conteudo: 'Pregação: Igreja' });
 
