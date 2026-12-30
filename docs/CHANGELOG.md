@@ -126,6 +126,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 - Abas "Financeiro" (coordenação geral) e "Orçamento" (coordenação de ministério) como "em breve".
 
 ### Técnico
+- **Limites do Supabase:** [docs/operacao/limites-supabase.md](operacao/limites-supabase.md) registra os limites do plano gratuito, a rotina de acompanhamento e a estimativa de tamanho e tráfego.
 - Migration `20261228001100`: coluna `eventos.comentario`. Férias são `sem_encontro` com o nome `Férias`, sem tipo novo no banco.
 - Migration `20261228001000`: `participacoes.lider_nao_e_pai`, a exceção à regra de que líder de célula é pai de família (`E_PAI`, em `pglite-retiros.ts`).
 - Migration `20261228000900`: `idade_de` e `idade_ate` em `retiro_familias`.
