@@ -304,7 +304,7 @@ O histórico completo da pessoa, entre todos os grupos, fica visível só para a
 
 **B3: Proteção e operação**
 - Backup semanal compactado no repositório privado.
-- Medição do tamanho do banco e alerta de backup parado.
+- Medição do tamanho do banco e alerta de backup parado ([limites e rotina](operacao/limites-supabase.md)).
 - Auditoria (`alteracoes`) e registro de acessos.
 - Teste de restauração.
 
