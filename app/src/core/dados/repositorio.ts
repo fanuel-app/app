@@ -8,6 +8,7 @@ import type {
 
 /** Todas as tabelas, linha por linha ("Exportar tudo" / "Importar tudo"). */
 import type { RepoEspera } from './tipos-espera';
+import type { Sentido, Transporte, Trecho } from './tipos-transporte';
 
 export interface Copia {
   app: 'fanuel';
@@ -59,6 +60,21 @@ export interface RepositorioDados {
   marcarNoCredenciamento(eventoId: string, pessoaId: string, marca: MarcaCredenciamento): Promise<MarcaCredenciamento>;
   /** Como as mesas se dividem (`null` = padrão do grupo). Devolve como estava: passe de volta para desfazer. */
   configurarCredenciamento(eventoId: string, config: ConfigCredenciamento | null): Promise<ConfigCredenciamento | null>;
+  /** Os ônibus do retiro e como cada servo vai e volta. */
+  transporte(eventoId: string): Promise<Transporte>;
+  /** Como o servo vai ou volta. `null`: na ida, ônibus; na volta, igual à ida. */
+  mudarTransporte(eventoId: string, pessoaId: string, sentido: Sentido, t: Trecho | null): Promise<void>;
+  /** Adiciona o próximo ônibus do retiro. */
+  adicionarOnibus(eventoId: string, lugares: number): Promise<void>;
+  mudarLugaresDoOnibus(onibusId: string, lugares: number): Promise<void>;
+  /** `tirar: false` desfaz. */
+  tirarOnibus(onibusId: string, tirar: boolean): Promise<void>;
+  /** Um toque: quantos entraram no ônibus, ou uma correção (negativo). Cada toque fica guardado separado. */
+  contarNoOnibus(onibusId: string, sentido: Sentido, quantos: number): Promise<void>;
+  /** `quando: null` = ainda não saiu. */
+  marcarSaidaDoOnibus(onibusId: string, sentido: Sentido, quando: string | null): Promise<void>;
+  /** O ônibus que a pessoa lidera, um só. `null`: não é líder. */
+  liderarOnibus(eventoId: string, pessoaId: string, onibusId: string | null): Promise<void>;
   /** Anos com dados (mais recente primeiro). */
   anos(): Promise<number[]>;
   /** Pessoas que atendem todas as condições (ou pelo menos uma, com `modo = 'alguma'`). `ano`: ano escolhido no app, para `gruposNoAno`; sem ano = o ano ativo. */

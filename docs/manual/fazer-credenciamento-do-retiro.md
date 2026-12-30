@@ -21,6 +21,7 @@ atualizado_em: 2026-12-30
 2. Toque em **Mais opções** e em **Configurar as mesas**. Escolha por letra ou por casa, quantas são e em que letra cada uma começa. Toque em **Salvar mesas**.
 3. Para avisar a mesa de alguma coisa, toque no nome da pessoa. Marque **Pagamento pendente** ou **Falta a autorização**, ou escreva uma **observação**, como "sai domingo às 12h".
 4. Quem já avisou que não vai passar no credenciamento: toque em **Vai direto** e escolha o dia.
+5. Quem sai mais cedo ou volta com os pais: toque no nome e marque **Não volta de ônibus**. Veja [Como organizar os ônibus e os carros do retiro](organizar-onibus-e-carros-do-retiro.md).
 
 ![As mesas do credenciamento](img/fazer-credenciamento-do-retiro-1.jpg)
 

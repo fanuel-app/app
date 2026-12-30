@@ -31,6 +31,7 @@ const caminhos = {
   trocar: <path d="M17 3l4 4-4 4M21 7H8M7 21l-4-4 4-4M3 17h13" />,
   // Retiros: a chama, que lembra as chamas do logo do Fanuel.
   chama: <path d="M12 10.94c2.33-3.31.17-7.82-1-8.94 0 3.4-2.24 5.3-3.67 6.71C5.9 10.1 5 12 5 14.29 5 18 8.13 21 12 21s7-3 7-6.71c0-1.71-1.23-4.4-2.33-5.59-2.08 3.35-3.26 3.35-4.67 2.24" />,
+  onibus: <><path d="M8 6v6M15 6v6M2 12h19.6M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2s-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3M9 18h5" /><circle cx="7" cy="18" r="2" /><circle cx="16" cy="18" r="2" /></>,
   // Equipe: o crachá de servo.
   cracha: <><path d="M10 6H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-6" /><rect x="10" y="3" width="4" height="5" rx="1" /><rect x="7" y="12" width="3" height="4" /><path d="M14 12h4M14 16h2" /></>,
   // Servos (Núcleo): a cruz, de contorno.

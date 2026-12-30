@@ -186,10 +186,12 @@ export interface MarcaCredenciamento {
   /** Não passa no credenciamento: chega direto na casa de retiro, no dia `chegaDia` (0 = primeiro; null = não se sabe). */
   vaiDireto: boolean; chegaDia: number | null;
   faltaAutorizacao: boolean; pagamentoPendente: boolean;
+  /** Sai mais cedo ou volta com os pais: não conta nos ônibus da volta. */
+  naoVoltaDeOnibus: boolean;
   /** O que a mesa precisa saber: "sai domingo às 12h". */
   recado: string | null;
 }
-export const SEM_MARCA: MarcaCredenciamento = { chegou: false, vaiDireto: false, chegaDia: null, faltaAutorizacao: false, pagamentoPendente: false, recado: null };
+export const SEM_MARCA: MarcaCredenciamento = { chegou: false, vaiDireto: false, chegaDia: null, faltaAutorizacao: false, pagamentoPendente: false, naoVoltaDeOnibus: false, recado: null };
 /** Inscrito no retiro, ou quem se inscreveu e cancelou (`cancelou`). */
 export interface PessoaNoCredenciamento extends PessoaNoRetiro, MarcaCredenciamento { /** `numero`: a posição na lista de famílias do retiro, a partir de 1. */ familia: { numero: number; nome: string } | null; casa: string | null }
 /** `config: null` = ninguém mudou, vale o padrão do grupo. */

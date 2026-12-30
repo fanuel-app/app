@@ -16,9 +16,9 @@ import { apoioDoServo, porFuncao } from './regras';
 export interface MudancaNaEquipe { texto: string; antes: LugarNoRetiro[] }
 
 /** Quem serve no retiro, por função. Tocar no nome mostra (e muda) o que a pessoa faz. */
-export function EquipeRetiro({ grupo, retiro, editar, feito, setFeito, aoAdicionar, aoEscolherPais }: {
+export function EquipeRetiro({ grupo, retiro, editar, feito, setFeito, aoAdicionar, aoEscolherPais, aoVerTransporte }: {
   grupo: SlugGrupo; retiro: RetiroComInscritos; editar: boolean;
-  feito: Feito<MudancaNaEquipe> | null; setFeito: (f: Feito<MudancaNaEquipe> | null) => void; aoAdicionar: () => void; aoEscolherPais: () => void;
+  feito: Feito<MudancaNaEquipe> | null; setFeito: (f: Feito<MudancaNaEquipe> | null) => void; aoAdicionar: () => void; aoEscolherPais: () => void; /** Só para quem cuida do transporte. */ aoVerTransporte?: () => void;
 }) {
   const { dados, atualizarEstado } = useApp();
   const [ministerios, setMinisterios] = useState<MinisterioEquipe[]>([]);
@@ -59,6 +59,7 @@ export function EquipeRetiro({ grupo, retiro, editar, feito, setFeito, aoAdicion
         <p className="apoio" role="status"><strong>{equipe.length}</strong> {equipe.length === 1 ? 'pessoa' : 'pessoas'}{convidados > 0 && ` · ${plural(convidados, 'convidado', 'convidados')}`}</p>
         <MaisOpcoes>
           {editar && <button type="button" onClick={aoEscolherPais}><Icone nome="pessoas" />Escolher pais de família</button>}
+          {aoVerTransporte && <button type="button" onClick={aoVerTransporte}><Icone nome="onibus" />Transporte da equipe</button>}
           <button type="button" onClick={baixar}><Icone nome="baixar" />Baixar planilha</button>
         </MaisOpcoes>
       </div>
