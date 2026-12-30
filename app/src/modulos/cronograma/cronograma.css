@@ -4,7 +4,8 @@
 .cronograma__mes .titulo-3::first-letter { text-transform: uppercase; }
 .cronograma__dia { flex: none; width: 36px; display: grid; justify-items: center; font: 400 13px/16px var(--font-ui); color: var(--ink-muted); }
 .cronograma__dia strong { font: 700 20px/24px var(--font-ui); color: var(--ink); }
-.cronograma__dias { flex: none; display: flex; align-items: center; gap: var(--space-2); font: 400 15px/20px var(--font-ui); color: var(--ink-muted); }
+.cronograma__dia svg { width: 22px; height: 22px; }
+.cronograma__periodo { color: var(--ink); }
 .cronograma__hoje { color: var(--fanuel-azul); }
 .cronograma__so-ver, .cronograma__so-ver:hover { cursor: default; background: none; }
 .cronograma__form { display: grid; gap: var(--space-3); }

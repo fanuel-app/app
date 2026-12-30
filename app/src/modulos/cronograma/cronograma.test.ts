@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RepositorioPGliteLocal } from '../../core/dados/pglite-local';
 import type { DataDoCronograma, NovaData } from '../../core/dados/tipos';
-import { apoioDaData, conteudoDoEncontro, emDestaque, nomeDoSemestre, porMes, separar, temaDoEncontro, tituloDaData } from './regras';
+import { apoioDaData, apoioDoPeriodo, conteudoDoEncontro, emDestaque, nomeDoSemestre, porMes, separar, temaDoEncontro, tituloDaData } from './regras';
 
 const data = (d: Partial<DataDoCronograma>): DataDoCronograma => ({ id: d.data ?? 'x', tipo: 'encontro', data: '2026-03-01', dataFim: null, formato: null, nome: 'Encontro de domingo', conteudo: null, pregador: null, local: null, comentario: null, emUso: false, ...d });
 
@@ -16,6 +16,8 @@ describe('regras do cronograma', () => {
     expect(tituloDaData(data({ tipo: 'retiro', nome: 'Retiro 1º semestre' }))).toBe('Retiro 1º semestre');
     expect(['2026-06-30', '2026-07-01', ''].map(nomeDoSemestre)).toEqual(['Retiro 1º semestre', 'Retiro 2º semestre', '']);
     expect(apoioDaData(data({ tipo: 'retiro', nome: 'Kerigma', dataFim: '2026-05-03', local: 'Sítio' }))).toBe('até 3 de maio · Sítio');
+    expect(apoioDoPeriodo(data({ tipo: 'retiro', nome: 'Kerigma', data: '2026-05-01', dataFim: '2026-05-03', local: 'Sítio' }))).toBe('1 a 3 de maio');
+    expect(['Férias', 'Recesso'].map((nome) => apoioDoPeriodo(data({ tipo: 'sem_encontro', nome, data: '2026-01-01', dataFim: '2026-02-11' })))).toEqual(['1 de janeiro a 11 de fevereiro', 'Recesso · 1 de janeiro a 11 de fevereiro']);
     expect(apoioDaData(data({ tipo: 'reuniao', nome: 'Reunião equipe' }))).toBe('');
     expect(apoioDaData(data({ tipo: 'reuniao', nome: 'Avaliar o retiro' }))).toBe('Reunião equipe');
     expect(apoioDaData(data({ tipo: 'celebracao', nome: 'Missa de envio' }))).toBe('Celebração');

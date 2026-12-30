@@ -9,6 +9,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 ## [Não lançado]
 
 ### Para quem usa
+- **Período inteiro no Cronograma:** férias e retiros mostram o primeiro e o último dia juntos, embaixo do nome, como "1 de janeiro a 11 de fevereiro". O lugar do retiro saiu da lista e aparece ao tocar nele.
 - **Férias e comentário no Cronograma:** em **Adicionar**, escolha **Férias** e marque o primeiro e o último dia. Elas aparecem coloridas na lista, e o app avisa se já houver férias nesses dias; os encontros do período saem da lista e voltam se as férias forem apagadas. Cada encontro também pode ter um **Comentário**, que todos do grupo veem. A reunião virou **Reunião equipe**, com **Motivo** e **Comentário**. Na lista, a seta mostra que dá para tocar e editar.
 - **Botões mais limpos:** botões com texto, como **Editar ficha** e **Ajustes da lista**, ficaram sem ícone, e o lápis dos outros lugares ficou mais simples.
 - **Adicionar retiro:** em **Retiros**, as coordenações gerais adicionam um retiro só com a data, e ele já aparece ali e no **Cronograma**. Sem nome, ele fica **Retiro 1º semestre** ou **Retiro 2º semestre**. No Cronograma, **Nova data** agora se chama **Adicionar**.

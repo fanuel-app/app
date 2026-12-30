@@ -1,5 +1,5 @@
 // Regras do cronograma, sem tela.
-import { dataEscrita } from '../../core/datas';
+import { dataEscrita, periodo } from '../../core/datas';
 import { FERIAS, tituloDoRetiro, type DataDoCronograma, type TipoData } from '../../core/dados/tipos';
 
 export const NOME_TIPO: Record<TipoData, string> = { encontro: 'Encontro', retiro: 'Retiro', celebracao: 'Celebração', acao: 'Ação', reuniao: 'Reunião equipe', sem_encontro: 'Não vai ter encontro' };
@@ -22,6 +22,10 @@ export function apoioDaData(d: DataDoCronograma): string {
   const tipo = d.tipo === 'encontro' || d.tipo === 'retiro' || d.nome.toLowerCase().startsWith(NOME_TIPO[d.tipo].split(' ')[0].toLowerCase()) ? null : NOME_TIPO[d.tipo];
   return [tipo, d.pregador, d.dataFim && `até ${dataEscrita(d.dataFim, 'diaMes')}`, d.local].filter(Boolean).join(' · ');
 }
+
+/** Apoio de uma data de vários dias na lista: o período inteiro. O lugar fica de fora, para caber em duas linhas. */
+export const apoioDoPeriodo = (d: Pick<DataDoCronograma, 'tipo' | 'nome' | 'conteudo' | 'pregador' | 'data' | 'dataFim'>) =>
+  [d.tipo === 'sem_encontro' && d.nome !== tituloDaData(d) && d.nome, periodo(d.data, d.dataFim)].filter(Boolean).join(' · ');
 
 /** O último dia da data: é ele que diz se já passou. */
 export const ultimoDia = (d: Pick<DataDoCronograma, 'data' | 'dataFim'>) => d.dataFim ?? d.data;

@@ -10,7 +10,7 @@ import { podeEditarCronograma } from '../../core/permissoes/perfis';
 import { useBusca } from '../../core/useBusca';
 import { AvisoFeriado } from './AvisoFeriado';
 import { FormularioData } from './FormularioData';
-import { apoioDaData, ehFerias, emDestaque, porMes, semTema, separar, tituloDaData } from './regras';
+import { apoioDaData, apoioDoPeriodo, ehFerias, emDestaque, porMes, semTema, separar, tituloDaData } from './regras';
 import './cronograma.css';
 
 /** O ano inteiro de encontros é uma lista longa: os outros meses abrem no toque. */
@@ -115,20 +115,17 @@ function Destaque({ grupo, d }: { grupo: SlugGrupo; d: DataDoCronograma }) {
 function Linha({ grupo, d }: { grupo: SlugGrupo; d: DataDoCronograma }) {
   const hoje = hojeIso();
   const ehHoje = d.data <= hoje && (d.dataFim ?? d.data) >= hoje;
-  // Nas férias, o primeiro e o último dia têm o mesmo peso.
-  const fimDasFerias = ehFerias(d) ? d.dataFim : null;
-  const apoio = fimDasFerias ? '' : apoioDaData(d);
-  const dia = (data: string, formato: 'semanaCurta' | 'mesCurto') => <span className="cronograma__dia"><strong>{Number(data.slice(8))}</strong>{dataEscrita(data, formato).replace('.', '')}</span>;
+  const apoio = d.dataFim ? apoioDoPeriodo(d) : apoioDaData(d);
   return (
     <>
-      {fimDasFerias
-        ? <span className="cronograma__dias">{dia(d.data, 'mesCurto')}<span>a</span>{dia(fimDasFerias, 'mesCurto')}</span>
-        : dia(d.data, 'semanaCurta')}
+      {d.dataFim
+        ? <span className="cronograma__dia"><Icone nome="calendario" /></span>
+        : <span className="cronograma__dia"><strong>{Number(d.data.slice(8))}</strong>{dataEscrita(d.data, 'semanaCurta').replace('.', '')}</span>}
       <span className="lista-servos__pessoa">
         {(d.tipo === 'sem_encontro' && !ehFerias(d)) || (semTema(d) && d.data >= hoje)
           ? <span className="cronograma__vago">{d.tipo === 'sem_encontro' ? tituloDaData(d) : 'Tema a definir'}</span>
           : <span className="fnl-chamada__nome">{tituloDaData(d)}</span>}
-        {(ehHoje || apoio) && <span className="fnl-chamada__apoio">{ehHoje && <strong className="cronograma__hoje">Hoje</strong>}{ehHoje && apoio ? ' · ' : ''}{apoio}</span>}
+        {(ehHoje || apoio) && <span className={`fnl-chamada__apoio${d.dataFim ? ' cronograma__periodo' : ''}`}>{ehHoje && <strong className="cronograma__hoje">Hoje</strong>}{ehHoje && apoio ? ' · ' : ''}{apoio}</span>}
         {d.comentario && <span className="fnl-chamada__apoio cronograma__comentario">{d.comentario}</span>}
         <AvisoFeriado grupo={grupo} d={d} />
       </span>
