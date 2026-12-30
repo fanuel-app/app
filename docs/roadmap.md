@@ -35,7 +35,7 @@ O objetivo é um sistema único, amigável para quem não é técnico e fácil d
   - **Na produção:** abrir o link, clicar em "Entrar com Google" e já cair na tela do seu grupo com o seu papel.
   - **Em ambos:** o app sugere "Instalar" no Chrome/Edge. No iPhone, o caminho é Compartilhar → "Adicionar à Tela de Início", com um mini tutorial dentro do app.
 - **Atualizações:** quando sai uma versão nova, o app mostra "Nova versão disponível, toque para atualizar". Ninguém reinstala nada.
-- **Nome:** "sistema" está correto, mas para os usuários vale um nome próprio, como "Portal Fanuel" ou "Fanuel App". **A decidir com você.** O nome do link e do ícone sai daí.
+- **Nome:** **FanuApp**, na aba do navegador, no ícone e nos textos. "Fanuel" é o conjunto dos grupos.
 
 ---
 
@@ -45,7 +45,7 @@ O objetivo é um sistema único, amigável para quem não é técnico e fácil d
 2. **A ficha da pessoa é o centro.** Uma ficha única reúne dados, retiros que a pessoa fez, onde serviu e em qual ministério, presença e célula.
 3. **Visões prontas em vez de planilha crua.** Filtros salvos com nome, por exemplo "Crismandos com 3+ faltas".
 4. **Desfazer em vez de "tem certeza?".** A exclusão é soft delete, com botão "Desfazer" e lixeira.
-5. **Uma ação principal por tela**, com botões grandes. No celular, o foco é chamada, busca e cadastro rápido.
+5. **Uma ação principal por tela**, com pouca informação à vista e botões pequenos, mas fáceis de tocar. No celular, o foco é chamada, busca e cadastro rápido.
 6. **Regras por grupo são configuração, não código duplicado.** A configuração de cada grupo liga ou desliga módulos e regras.
 7. **Permissão mora no banco (RLS),** não na tela. Isso vale a partir da fase de produção.
 
@@ -71,11 +71,9 @@ FASE C: EXPANSÃO (demais módulos)
 ### 2.2 Como evitar retrabalho na passagem para a produção
 
 - **Camada de dados com "adaptadores".** As telas nunca falam direto com o armazenamento. Elas usam um módulo `dados/` com uma interface única. No protótipo, o adaptador é **local**. Na produção, entra o adaptador **Supabase** (cópia local + sincronização), e as telas não mudam.
-- **Proposta a validar no P0: PGlite** (Postgres de verdade rodando no navegador, persistido em IndexedDB).
-  - **Vantagem:** as **mesmas migrations SQL** e as **mesmas views dos painéis** servem no protótipo e no Supabase. Até as políticas de RLS podem ser testadas localmente.
-  - **Risco:** o projeto ainda está em versões 0.x e a biblioteca pesa alguns MB.
-  - **Teste no P0:** desempenho com ~20 mil pessoas e ~100 mil presenças fictícias.
-  - **Alternativa** se o teste não for bem: Dexie com schemas Zod, e as migrations SQL escritas na fase B.
+- **Banco dentro do navegador (decidido em 2026-11-28, [ADR-0003](tecnica/adr/0003-pglite-no-navegador.md)): PGlite**, um Postgres que roda no próprio aparelho.
+  - **Vantagem:** é o mesmo tipo de banco do Supabase, então as **mesmas migrations SQL** servem nos dois.
+  - **Custo:** o primeiro acesso baixa cerca de 11,6 MB, e a biblioteca ainda está em versões 0.x.
 - O modelo de dados (seção 4) já é desenhado pensando no Postgres: UUID gerado no cliente, `updated_at`, `deleted_at`.
 
 ### 2.3 Login (fase B), em resumo
