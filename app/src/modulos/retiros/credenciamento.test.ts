@@ -6,7 +6,7 @@ import { avisosDe, configInicial, iniciosPorLetra, mesasDe, nomeDaFamilia, remed
 import { gerarPlanilha } from './planilhaCredenciamento';
 
 const pessoa = (nome: string, x: Partial<PessoaNoCredenciamento> = {}): PessoaNoCredenciamento =>
-  ({ ...SEM_MARCA, id: nome, nome, nomeBusca: normalizar(nome), idade: 14, telefone: null, responsaveis: [], observacoes: null, respostas: [], cancelou: false, familia: null, casa: null, ...x });
+  ({ ...SEM_MARCA, id: nome, nome, nomeBusca: normalizar(nome), idade: 14, dataNascimento: null, genero: null, telefone: null, responsaveis: [], observacoes: null, respostas: [], cancelou: false, familia: null, casa: null, ...x });
 const letras = (texto: string) => [...texto].map((l, i) => pessoa(`${l}${i}`));
 const saude = (resposta: string, pergunta = 'Alergia, restrição alimentar ou remédio de uso contínuo') => ({ respostas: [{ campo: null, pergunta, resposta }] });
 

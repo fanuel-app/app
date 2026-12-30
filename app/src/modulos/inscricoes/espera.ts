@@ -1,23 +1,24 @@
 // Regras da lista de espera: ler a planilha, a ordem da fila, as vagas abertas e a mensagem de chamada. Funções puras.
-import type { Inscricao, PessoaEntrada, RegraInscricao } from '../../core/dados/tipos';
+import type { Inscricao, PessoaComparavel, PessoaEntrada, RegraInscricao } from '../../core/dados/tipos';
 import type { NovaEspera, PessoaEspera } from '../../core/dados/tipos-espera';
 import type { Planilha } from '../../core/importacao/planilha';
 import { converterLinha, mapearColunas } from '../pessoas/campos';
 import { semelhantes } from '../pessoas/semelhantes';
-import { comoComparavel, desistencias, idadeNaRegra, primeiroNome, problemaDeIdade, quemJaSeInscreveu } from './regras';
+import { comoComparavel, comparavel, desistencias, idadeNaRegra, primeiroNome, problemaDeIdade, quemJaSeInscreveu } from './regras';
 
-/** As pessoas da aba da espera. `null`: a aba não tem as colunas de nome e de nascimento. */
-export function lerEspera(p: Planilha): NovaEspera[] | null {
+/** As pessoas da aba da espera. `null`: faltam as colunas de nome e de nascimento (na de retiro, que pergunta menos, basta um celular). */
+export function lerEspera(p: Planilha, deRetiro = false): NovaEspera[] | null {
   const mapa = mapearColunas(p.cabecalhos);
   const campos = Object.values(mapa);
-  if (!campos.includes('nome') || !campos.includes('dataNascimento')) return null;
+  const temCelular = campos.includes('telefone') || campos.includes('resp1Telefone');
+  if (!campos.includes('nome') || !(campos.includes('dataNascimento') || (deRetiro && temCelular))) return null;
   return p.linhas.flatMap((valores, i) => {
     const { dados: d, lidos } = converterLinha(valores, p.cabecalhos, mapa, p.linhaTitulos + i + 1);
     if (!d.nome) return [];
     const r = d.responsaveis?.[0];
     return [{
       linha: p.linhaTitulos + i + 1, nome: d.nome, dataNascimento: d.dataNascimento ?? null,
-      nascimentoEscrito: lidos.find((x) => x.campo === 'dataNascimento')?.valor ?? null,
+      nascimentoEscrito: lidos.find((x) => x.campo === 'dataNascimento')?.valor ?? null, genero: d.genero ?? null,
       telefone: d.telefone ?? null, responsavelNome: r?.nome ?? null, responsavelTelefone: r?.telefone ?? null,
     }];
   });
@@ -58,13 +59,20 @@ function acharRepetidosNaEspera(pessoas: PessoaEspera[]) {
 
 /** A fila na ordem da planilha. Quem não pode ser chamado, ou já se inscreveu, vai para o fim, sem número. */
 export function filaDeEspera(pessoas: PessoaEspera[], regra: RegraInscricao | null, inscricoes: Inscricao[]): ItemEspera[] {
-  const jaVeio = quemJaSeInscreveu(pessoas.map((p) => ({ id: p.id, dados: dadosDaEspera(p) })), inscricoes);
+  return montarFila(pessoas, regra, inscricoes.map(comparavel), true);
+}
+
+/** A fila de um retiro: sem regra de idade, e o nascimento pode faltar. */
+export const filaDoRetiro = (pessoas: PessoaEspera[], inscritos: PessoaComparavel[]): ItemEspera[] => montarFila(pessoas, null, inscritos, false);
+
+function montarFila(pessoas: PessoaEspera[], regra: RegraInscricao | null, inscritos: PessoaComparavel[], pedeNascimento: boolean): ItemEspera[] {
+  const jaVeio = quemJaSeInscreveu(pessoas.map((p) => ({ id: p.id, dados: dadosDaEspera(p) })), inscritos);
   const { repetidaDe, homonimos } = acharRepetidosNaEspera(pessoas);
   let posicao = 0;
   return [...pessoas].sort((a, b) => a.linha - b.linha).map((pessoa) => {
     const situacao: SituacaoEspera = jaVeio.has(pessoa.id) ? 'inscrito'
       : repetidaDe.has(pessoa.id) ? 'repetida'
-      : !pessoa.dataNascimento ? 'sem_nascimento'
+      : pedeNascimento && !pessoa.dataNascimento ? 'sem_nascimento'
         : problemaDeIdade(pessoa.dataNascimento, regra) ? 'fora_da_regra' : 'fila';
     return { pessoa, situacao, idade: idadeNaRegra(pessoa.dataNascimento, regra), posicao: situacao === 'fila' ? ++posicao : null,
       repetidaDe: repetidaDe.get(pessoa.id) ?? null, homonimo: homonimos.has(pessoa.id) };
@@ -96,16 +104,17 @@ export function contarVagas(total: number | null, inscricoes: Inscricao[], fila:
 
 export const podeChamarEscrito = (n: number) => (n === 0 ? 'Ninguém para chamar agora' : n === 1 ? 'Pode chamar 1 pessoa' : `Pode chamar ${n} pessoas`);
 
-/** O texto que o app sugere. As palavras entre chaves são trocadas na hora de abrir o WhatsApp. */
-export const mensagemPadrao = (paraResponsavel: boolean, grupo: string, temLink: boolean) =>
-  `Olá, ${paraResponsavel ? '{responsável}' : '{nome}'}! Aqui é da ${grupo} do Fanuel. Abriu uma vaga para ${paraResponsavel ? '{nome}' : 'você'} na turma de {ano}. ${temLink ? 'Para garantir, é só preencher este formulário: {link}' : 'Posso mandar o link do formulário?'}`;
+/** O texto que o app sugere. As palavras entre chaves são trocadas na hora de abrir o WhatsApp. `doGrupo`: "da Crisma". */
+export const mensagemPadrao = (paraResponsavel: boolean, doGrupo: string, temLink: boolean, deRetiro = false) =>
+  `Olá, ${paraResponsavel ? '{responsável}' : '{nome}'}! Aqui é ${doGrupo} do Fanuel. Abriu uma vaga para ${paraResponsavel ? '{nome}' : 'você'} ${deRetiro ? 'no retiro {retiro}' : 'na turma de {ano}'}. ${temLink ? 'Para garantir, é só preencher este formulário: {link}' : 'Posso mandar o link do formulário?'}`;
 
 /** Mensagem pronta para o WhatsApp. `responsavel`: o nome, quando é para ele; sem nome, fala direto com quem vai participar. */
-export function mensagemVaga(p: { nome: string; responsavel: string | null }, grupo: string, ano: number, link: string | null, textos: { responsavel: string | null; participante: string | null }): string {
-  const texto = (p.responsavel ? textos.responsavel : textos.participante) ?? mensagemPadrao(!!p.responsavel, grupo, !!link);
+export function mensagemVaga(p: { nome: string; responsavel: string | null }, doGrupo: string, ano: number, link: string | null, textos: { responsavel: string | null; participante: string | null }, retiro: string | null = null): string {
+  const texto = (p.responsavel ? textos.responsavel : textos.participante) ?? mensagemPadrao(!!p.responsavel, doGrupo, !!link, retiro != null);
   return texto
     .split('{responsável}').join(p.responsavel ? primeiroNome(p.responsavel) : '')
     .split('{nome}').join(primeiroNome(p.nome))
     .split('{ano}').join(String(ano))
+    .split('{retiro}').join(retiro ?? '')
     .split('{link}').join(link ?? '');
 }

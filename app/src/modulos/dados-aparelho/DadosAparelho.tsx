@@ -9,7 +9,6 @@ import { esquecerChave } from '../../core/google/chave';
 import { esquecerToken } from '../../core/google/planilhas';
 import { textoDoErro } from '../../core/erros';
 import { plural } from '../../core/plural';
-import { esperasConectadas } from '../inscricoes/atualizarEspera';
 import { esquecerNomes } from '../../core/nomesNoAparelho';
 import { lerCopia } from '../../core/dados/copia';
 import { podeUsarDados } from '../../core/permissoes/perfis';
@@ -134,7 +133,7 @@ export function DadosAparelho() {
 
 /** As planilhas de um grupo: conectadas e histórico. Quem usa Dados em mais de um grupo escolhe qual. */
 function PlanilhasDoGrupo() {
-  const { dados, perfil, anos, versao } = useApp();
+  const { dados, perfil, versao } = useApp();
   const [busca, setBusca] = useSearchParams();
   const grupos = perfil ? GRUPOS.filter((g) => podeUsarDados(perfil, g.slug)) : [];
   const proprio = perfil && perfil.tipo !== 'coord_geral_fanuel' ? perfil.grupo : null;
@@ -146,10 +145,10 @@ function PlanilhasDoGrupo() {
     if (!slug) return;
     let vale = true;
     setConectadas(null);
-    Promise.all([dados.planilhasConectadas(slug), esperasConectadas(dados, slug, anos)])
+    Promise.all([dados.planilhasConectadas(slug), dados.esperasConectadas(slug)])
       .then(([lista, esperas]) => { if (vale) setConectadas(lista.length + esperas.length); }, console.error);
     return () => { vale = false; };
-  }, [dados, slug, anos, versao]);
+  }, [dados, slug, versao]);
   if (!grupo) return null;
   return (
     <>

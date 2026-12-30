@@ -235,6 +235,7 @@ export function gerarDatasetFicticio(op: OpcoesSeed = {}): Dataset {
   }
   inscricoesFicticias(d, ano, grupoId.crisma, anoId);
   esperaFicticia(d, ano, grupoId.crisma, anoId);
+  retiroComEspera(d, hoje, grupoId.perse, anoId);
   saudeNosRetiros(d);
   funcoesNosRetiros(d);
   return d;
@@ -287,6 +288,36 @@ function esperaFicticia(d: Dataset, ano: number, grupoId: string, anoId: string)
   ].map((p, i) => ({
     id: uuid(), grupo_id: grupoId, ano_id: anoId, chave: `ficticia-${i}`, linha: i + 2, telefone: `319000200${i}1`,
     responsavel_nome: `Responsável Exemplo ${p.nome.split(' ')[0]}`, responsavel_telefone: `319000200${i}2`, ...p,
+  }));
+}
+
+/** O próximo retiro da Persê, quase cheio e com lista de espera. Se os do ano já passaram, inventa um para daqui a três semanas. Sem sorteio. */
+function retiroComEspera(d: Dataset, hoje: Date, grupoId: string, anoId: string) {
+  const daPerse = d.eventos.filter((e) => e.tipo === 'retiro' && e.grupo_id === grupoId && e.ano_id === anoId).sort((a, b) => String(a.data_inicio).localeCompare(String(b.data_inicio)));
+  let proximo = daPerse.find((e) => String(e.data_inicio) > iso(hoje));
+  if (!proximo) {
+    const dia = (n: number) => { const x = new Date(hoje); x.setDate(x.getDate() + n); return iso(x); };
+    proximo = { id: uuid(), grupo_id: grupoId, ano_id: anoId, tipo: 'retiro', serie: 'extra', nome: 'Retiro de férias', data_inicio: dia(21), data_fim: dia(23) };
+    d.eventos.push(proximo);
+  }
+  const ja = new Set(d.participacoes.filter((p) => p.evento_id === proximo.id).map((p) => p.pessoa_id));
+  const doAnterior = d.participacoes.filter((p) => p.evento_id === daPerse[0].id && p.tipo === 'participante' && !ja.has(p.pessoa_id)).slice(0, 119);
+  const pessoa = new Map(d.pessoas.map((p) => [p.id, p]));
+  doAnterior.forEach((p, i) => d.participacoes.push({
+    id: uuid(), evento_id: proximo.id, pessoa_id: p.pessoa_id, tipo: 'participante',
+    // O último cancelou e respondeu o formulário de novo.
+    ...(i === 118 ? { status_inscricao: 'cancelado', reinscrita_em: iso(hoje) } : { status_inscricao: 'inscrito' }),
+  }));
+  const meninas = doAnterior.slice(0, 118).filter((p) => pessoa.get(p.pessoa_id)?.genero === 'feminino').length;
+  d.lista_espera_config.push({ id: uuid(), grupo_id: grupoId, ano_id: anoId, evento_id: proximo.id, vagas: 120, vagas_femininas: meninas + 1 });
+  const ano = hoje.getFullYear();
+  const naFila: [string, string][] = [
+    ['Yasmin Exemplo Prates', 'feminino'], ['Otávio Exemplo Lemos', 'masculino'], ['Bianca Exemplo Tavares', 'feminino'], ['Clara Exemplo Moura', 'feminino'],
+    ['Enzo Exemplo Barros', 'masculino'], ['Lorena Exemplo Pinho', 'feminino'], ['Caio Exemplo Freitas', 'masculino'],
+  ];
+  naFila.forEach(([nome, genero], i) => d.lista_espera.push({
+    id: uuid(), grupo_id: grupoId, ano_id: anoId, evento_id: proximo.id, chave: `ficticia-${i}`, linha: i + 2, nome, genero, data_nascimento: `${ano - 11 - (i % 4)}-0${i + 1}-12`,
+    telefone: `319000300${i}1`, responsavel_nome: `Responsável Exemplo ${nome.split(' ')[0]}`, responsavel_telefone: `319000300${i}2`,
   }));
 }
 

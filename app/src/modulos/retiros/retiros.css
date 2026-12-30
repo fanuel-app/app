@@ -16,9 +16,9 @@
 .retiros__pessoas > li + li { border-top: 1px solid var(--border); }
 .retiros__colunas, .retiros__so-pc { display: none; }
 /* Botões baixos à vista; a área de toque continua com a altura mínima. */
-.retiros__whatsapp { align-items: center; min-height: var(--toque-minimo); }
-.retiros__whatsapp .fnl-btn:not(.fnl-btn--discreto) { position: relative; min-height: 28px; padding-inline: var(--space-2); border-color: var(--border); border-radius: var(--radius-sm); font: 600 13px/16px var(--font-ui); }
-.retiros__whatsapp .fnl-btn::after { content: ''; position: absolute; inset: 50% 0 auto; height: var(--toque-minimo); transform: translateY(-50%); }
+.retiros__whatsapp, .retiros__voltou { align-items: center; min-height: var(--toque-minimo); }
+.retiros__whatsapp .fnl-btn:not(.fnl-btn--discreto), .retiros__voltou .fnl-btn { position: relative; min-height: 28px; padding-inline: var(--space-2); border-color: var(--border); border-radius: var(--radius-sm); font: 600 13px/16px var(--font-ui); }
+.retiros__whatsapp .fnl-btn::after, .retiros__voltou .fnl-btn::after { content: ''; position: absolute; inset: 50% 0 auto; height: var(--toque-minimo); transform: translateY(-50%); }
 .retiros__funcoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-3); }
 .retiros__funcao { min-height: 48px; }
 .retiros__escolha { display: grid; gap: var(--space-3); }

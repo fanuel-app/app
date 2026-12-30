@@ -39,6 +39,8 @@ export const NOME_EXIBIDO: Record<SlugGrupo, string> = { perse: 'persê', crisma
 
 /** "Retiro Kerigma", sem repetir a palavra em "Retiro 1º semestre". */
 export const tituloDoRetiro = (nome: string) => (/^retiro\b/i.test(nome) ? nome : `Retiro ${nome}`);
+/** Para escrever depois da palavra "retiro": "Retiro de férias" vira "de férias". */
+export const depoisDeRetiro = (nome: string) => nome.replace(/^retiro\s+/i, '');
 export function nomeDoGrupo(slug: SlugGrupo): string {
   return GRUPOS.find((g) => g.slug === slug)?.nome ?? slug;
 }
@@ -56,6 +58,8 @@ export interface ConfigGrupo {
   modulos?: string[];
   /** Quem vai a retiro já se inscreveu no grupo: no histórico, um nome só parecido e não confirmado fica de fora. */
   retiro_com_inscricao?: boolean;
+  /** Os retiros têm limite de vagas e lista de espera. */
+  retiro_com_vagas?: boolean;
   /** Retiros (pela série) em que as famílias podem ser as próprias células. */
   familias_pelas_celulas?: string[];
   /** Fora desses retiros, os pais de família ficam longe de quem é da mesma célula. */
@@ -130,7 +134,7 @@ export interface RetiroInfo {
 export type StatusInscricaoRetiro = 'inscrito' | 'confirmado' | 'lista_espera' | 'cancelado';
 /** Quem se inscreveu num retiro, ou é da turma e ainda não se inscreveu. */
 export interface PessoaNoRetiro {
-  id: string; nome: string; nomeBusca: string; idade: number | null; telefone: string | null;
+  id: string; nome: string; nomeBusca: string; idade: number | null; dataNascimento: string | null; genero: 'feminino' | 'masculino' | null; telefone: string | null;
   responsaveis: ResponsavelEntrada[];
   observacoes: string | null;
   /** O que respondeu na inscrição deste retiro. */
@@ -160,6 +164,8 @@ export interface PessoaParaRetiro { id: string; nome: string; idade: number | nu
 export interface RetiroComInscritos {
   id: string; grupo: SlugGrupo; ano: number; nome: string; data: string; dataFim: string | null;
   inscritos: PessoaNoRetiro[];
+  /** Cancelaram e responderam o formulário de novo: alguém decide se voltam. */
+  voltaram: { id: string; nome: string }[];
   /** Quem é da turma e não se inscreveu. Null nos grupos sem turma fixa. */
   semInscricao: PessoaNoRetiro[] | null;
   equipe: ServoNoRetiro[];

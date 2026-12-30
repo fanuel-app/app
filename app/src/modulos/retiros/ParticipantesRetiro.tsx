@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAvisoTemporario } from '../../design-system/avisoTemporario';
 import { Aviso, AvisoDesfazer, Botao, CampoBusca, ChaveVista, EstadoVazio, Filtros, MaisOpcoes } from '../../design-system/componentes';
@@ -9,18 +9,23 @@ import { hojeIso } from '../../core/datas';
 import { textoDoErro } from '../../core/erros';
 import { gerarCsv } from '../../core/importacao/planilha';
 import { buscaCombina } from '../../core/importacao/texto';
+import { retiroComVagas } from '../../core/dados/base';
+import type { Espera } from '../../core/dados/tipos-espera';
 import type { PessoaNoRetiro, RetiroComInscritos, SlugGrupo, StatusInscricaoRetiro } from '../../core/dados/tipos';
 import { podeEditarPessoas, podeUsarDados, podeVerContatos, podeVerObservacoes } from '../../core/permissoes/perfis';
 import { formatarIdade, formatarTelefone } from '../pessoas/formato';
+import { filaDoRetiro } from '../inscricoes/espera';
 import { BotoesWhatsapp } from './BotoesWhatsapp';
+import { EsperaDoRetiro } from './EsperaDoRetiro';
 import { contatosWhatsapp, jaPassou, mensagemInscricao, saudeDe } from './regras';
+import { comparavelDoRetiro, contarVagasDoRetiro, vagasEscritas } from './vagas';
 
 const POR_PAGINA = 100;
-type Vista = 'inscritos' | 'sem';
+type Vista = 'inscritos' | 'sem' | 'espera';
 
 /** Quem vai ao retiro e, onde há turma fixa, quem falta se inscrever. Tocar no nome mostra o resto. */
 export function ParticipantesRetiro({ grupo, retiro }: { grupo: SlugGrupo; retiro: RetiroComInscritos }) {
-  const { dados, perfil, atualizarEstado } = useApp();
+  const { dados, perfil, versao, atualizarEstado } = useApp();
   const [vista, setVista] = useState<Vista>('inscritos');
   const [busca, setBusca] = useState('');
   const [soSaude, setSoSaude] = useState(false);
@@ -28,15 +33,21 @@ export function ParticipantesRetiro({ grupo, retiro }: { grupo: SlugGrupo; retir
   const [aberta, setAberta] = useState<string | null>(null);
   const [feito, setFeito] = useAvisoTemporario<{ texto: string; pessoaId: string; antes: StatusInscricaoRetiro | null }>();
   const [erro, setErro] = useState<string | null>(null);
+  const [espera, setEspera] = useState<Espera | null>(null);
+  const passou = jaPassou(retiro, hojeIso());
+  const editar = !!perfil && podeEditarPessoas(perfil, grupo);
+  const temEspera = retiroComVagas(grupo) && editar && !passou;
+  const lerEspera = useCallback(async () => setEspera(temEspera ? await dados.listaEspera(grupo, retiro.ano, retiro.id) : null), [dados, temEspera, grupo, retiro.ano, retiro.id]);
+  useEffect(() => { lerEspera().catch((e: unknown) => setErro(textoDoErro(e, 'Não consegui abrir a lista de espera. Recarregue a página.'))); }, [lerEspera, versao]);
+  const fila = useMemo(() => (espera ? filaDoRetiro(espera.pessoas, retiro.inscritos.map(comparavelDoRetiro)) : []), [espera, retiro.inscritos]);
   if (!perfil) return null;
 
-  const editar = podeEditarPessoas(perfil, grupo);
+  const vagas = espera && contarVagasDoRetiro(espera.config, retiro.inscritos, fila);
   const contatos = podeVerContatos(perfil);
   const verSaude = podeVerObservacoes(perfil, grupo);
-  const passou = jaPassou(retiro, hojeIso());
   // Depois do retiro, não há mais o que inscrever.
   const semInscricao = passou ? null : retiro.semInscricao;
-  const inscritos = vista === 'inscritos' || !semInscricao;
+  const inscritos = vista !== 'sem' || !semInscricao;
   const todos = inscritos ? retiro.inscritos : semInscricao;
   const comSaude = inscritos && verSaude;
   const visiveis = todos.filter((p) => buscaCombina(busca, p.nomeBusca) && (!comSaude || !soSaude || !!saudeDe(p)));
@@ -44,7 +55,7 @@ export function ParticipantesRetiro({ grupo, retiro }: { grupo: SlugGrupo; retir
   const limpar = () => { setBusca(''); setSoSaude(false); setMostrar(POR_PAGINA); };
   const colunas = [contatos && 'retiros__linha--contatos', comSaude && 'retiros__linha--saude'].filter(Boolean).join(' ');
 
-  const mudar = async (p: PessoaNoRetiro, status: StatusInscricaoRetiro, texto: string) => {
+  const mudar = async (p: Pick<PessoaNoRetiro, 'id'>, status: StatusInscricaoRetiro, texto: string) => {
     setErro(null);
     try {
       const antes = await dados.mudarInscricaoNoRetiro(retiro.id, p.id, status);
@@ -68,11 +79,21 @@ export function ParticipantesRetiro({ grupo, retiro }: { grupo: SlugGrupo; retir
     <>
       {feito && <AvisoDesfazer feito={feito} mudar={setFeito} titulo={feito.texto} desfazer={async () => { await dados.mudarInscricaoNoRetiro(retiro.id, feito.pessoaId, feito.antes); await atualizarEstado(); }} />}
       {erro && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>}
-      {semInscricao && (
+      {editar && !passou && retiro.voltaram.map((p) => (
+        <Aviso key={p.id} tipo="atencao" titulo={`${p.nome} tinha cancelado e se inscreveu de novo`}>
+          <div className="linha-botoes retiros__voltou">
+            <Botao variante="secundario" onClick={() => mudar(p, 'inscrito', `${p.nome}: inscrição feita`)}>Inscrever de novo</Botao>
+            <Botao variante="discreto" onClick={() => mudar(p, 'cancelado', `${p.nome} continua fora do retiro`)}>Deixar cancelada</Botao>
+          </div>
+        </Aviso>
+      ))}
+      {(semInscricao || espera) && (
         <ChaveVista<Vista> rotulo="Quem mostrar" valor={vista} aoMudar={(v) => { setVista(v); setAberta(null); limpar(); }}
-          opcoes={[['inscritos', `Inscritos ${retiro.inscritos.length}`], ['sem', `Sem inscrição ${semInscricao.length}`]]} />
+          opcoes={[['inscritos', `Inscritos ${retiro.inscritos.length}`], ...(semInscricao ? [['sem', `Sem inscrição ${semInscricao.length}`] as [Vista, string]] : []),
+            ...(espera ? [['espera', `Lista de espera ${fila.filter((x) => x.situacao !== 'inscrito').length}`] as [Vista, string]] : [])]} />
       )}
-      {todos.length === 0 ? (inscritos
+      {vista === 'espera' && espera ? <EsperaDoRetiro grupo={grupo} retiro={retiro} espera={espera} fila={fila} aoMudar={lerEspera} />
+      : todos.length === 0 ? (inscritos
         ? <EstadoVazio icone="pessoas" titulo={passou ? 'Ninguém anotado neste retiro' : 'Ninguém inscrito ainda'}
           acao={podeUsarDados(perfil, grupo) ? <Link to={`/dados/${grupo}/planilhas`} className="fnl-btn fnl-btn--secundario">Conectar a planilha</Link> : undefined}>As inscrições chegam pela planilha.</EstadoVazio>
         : <EstadoVazio icone="check" titulo="Toda a turma se inscreveu" />
@@ -83,7 +104,7 @@ export function ParticipantesRetiro({ grupo, retiro }: { grupo: SlugGrupo; retir
             {comSaude && <label className="filtros__marcar"><input type="checkbox" checked={soSaude} onChange={(e) => setSoSaude(e.target.checked)} />Só com alergia, restrição ou remédio</label>}
           </Filtros>
           <div className="pessoas-contagem">
-            <p className="apoio" role="status"><strong>{visiveis.length}</strong> {visiveis.length === 1 ? 'pessoa' : 'pessoas'}{filtrando && ` de ${todos.length}`}</p>
+            <p className="apoio" role="status"><strong>{visiveis.length}</strong> {visiveis.length === 1 ? 'pessoa' : 'pessoas'}{filtrando ? ` de ${todos.length}` : inscritos && vagas ? ` · ${vagasEscritas(vagas)}` : ''}</p>
             <MaisOpcoes>
               <button type="button" onClick={baixar}><Icone nome="baixar" />Baixar planilha</button>
             </MaisOpcoes>

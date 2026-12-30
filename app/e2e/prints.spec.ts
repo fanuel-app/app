@@ -501,7 +501,7 @@ test('prints do manual', async ({ page }) => {
   await page.locator('.lista-servos__linha').first().click();
   await recorte(page, 'montar-familias-do-retiro-2', page.locator('.pessoas-contagem'), page.locator('.lista-servos__detalhe'));
   await abrir(page, '/g/perse/retiros', { tipo: 'coord_geral', grupo: 'perse' });
-  await page.locator('.retiros__cartao').last().click();
+  await page.locator('.retiros__cartao').filter({ hasText: '2º semestre' }).click();
   await pronta(page);
   await parteFamilias.click();
   await page.getByRole('button', { name: 'Montar famílias' }).click();
@@ -539,9 +539,25 @@ test('prints do manual', async ({ page }) => {
   await page.locator('.lista-servos__linha').filter({ hasNotText: 'Sem escala' }).first().click();
   await recorte(page, 'montar-escalas-do-retiro-5', page.locator('.pessoas-contagem'), page.locator('.lista-servos__detalhe'));
 
+  // ---------- Como usar as vagas e a lista de espera do retiro ----------
+  await abrir(page, '/g/perse/retiros', { tipo: 'coord_geral', grupo: 'perse' });
+  await page.locator('.retiros__cartao').filter({ hasText: 'férias' }).click();
+  await pronta(page);
+  await recorte(page, 'lista-de-espera-do-retiro-4', page.locator('.retiros__voltou').locator('xpath=ancestor::*[contains(@class,"fnl-aviso ")][1]'));
+  await page.getByRole('button', { name: /^Lista de espera/ }).click();
+  await page.getByRole('button', { name: 'Vagas e mensagens' }).click();
+  await page.getByLabel('Link do formulário de inscrição').fill('https://forms.gle/exemplo');
+  await recortar(page, 'lista-de-espera-do-retiro-1', [page.getByRole('button', { name: 'Vagas e mensagens' }), page.getByText('Vai na mensagem de quem você chamar.')], 700);
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click();
+  await pronta(page);
+  await recortar(page, 'lista-de-espera-do-retiro-2', [page.locator('.inscricoes__espera-topo'), page.locator('.inscricoes__fila').nth(1).locator('li').first()], 800);
+  await page.locator('.inscricoes__fila .lista-servos__linha').first().click();
+  await destacar(page.locator('.inscricoes__acoes a').first(), page.getByRole('button', { name: 'Marcar que chamei' }));
+  await recorte(page, 'lista-de-espera-do-retiro-3', page.locator('.inscricoes__fila li').first());
+
   // ---------- Como fazer o credenciamento do retiro ----------
   await abrir(page, '/g/perse/retiros', { tipo: 'coord_geral', grupo: 'perse' });
-  await page.locator('.retiros__cartao').last().click();
+  await page.locator('.retiros__cartao').filter({ hasText: '2º semestre' }).click();
   await pronta(page);
   await page.locator('.retiros__partes button').filter({ hasText: 'Famílias' }).click();
   await page.getByRole('button', { name: 'Montar famílias' }).click();

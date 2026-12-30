@@ -41,7 +41,7 @@ O Início do grupo avisa quantas esperam. A aba **Salinhas** (`/g/:grupo/inscric
 `espera.test.ts` (fila, vagas, mensagem e banco), `regras.test.ts` e `core/dados/pglite-inscricoes.test.ts` (inclui abrir um banco anterior à tela com 320 inscrições inventadas).
 
 ## Pendências
-- Pagamento, retiros e outros grupos: fora do escopo (o modelo tem `evento_id`; a lista de espera de retiro é outra coisa, em `participacoes`).
+- Pagamento, retiros e outros grupos: fora do escopo (a lista de espera do retiro usa a mesma `ListaEspera.tsx`; ver [retiros](../retiros/README.md)).
 - Lista de espera: não há **Apagar de vez** (quem é tirado fica guardado, escondido), e a leitura com planilha do Google real está **a validar**.
 - Duas fichas na turma, as duas com história: o app não junta sozinho.
 - **A validar:** tempo de guarda dos não aceitos; regra de acesso no banco (fase B).

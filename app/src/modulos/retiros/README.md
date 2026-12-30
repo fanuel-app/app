@@ -13,6 +13,7 @@ Persê, Crisma, Goff e Master. A **Inter** está por enquanto só com a aba Serv
 |---|---|---|---|
 | `/g/:grupo/retiros` | `Retiros.tsx` | quem vê o grupo | `ver-um-retiro.md` |
 | `/g/:grupo/retiros/:evento` | `PaginaRetiro.tsx` › `ParticipantesRetiro.tsx` | quem vê o grupo; contatos (`podeVerContatos`), saúde e observação (`podeVerObservacoes`), inscrever e cancelar (`podeEditarPessoas`) | `ver-um-retiro.md` |
+| a mesma, Participantes › Lista de espera | `EsperaDoRetiro.tsx`, `vagas.ts` e a `ListaEspera.tsx` do módulo [inscricoes](../inscricoes/README.md) | `podeEditarPessoas`, nos grupos com `retiro_com_vagas` | `lista-de-espera-do-retiro.md` |
 | a mesma, parte Equipe | `EquipeRetiro.tsx`, `AdicionarNaEquipe.tsx` | ver: `podeVerEquipeDoRetiro`; montar: `podeEditarEquipeDoRetiro` | `montar-equipe-do-retiro.md` |
 | a mesma, parte Famílias | `FamiliasRetiro.tsx`, `MontarFamilias.tsx`, `EscolherPais.tsx`, `sorteioFamilias.ts` | ver: `podeVerEquipeDoRetiro`; montar: `podeMontarFamilias` | `montar-familias-do-retiro.md` |
 | a mesma, parte Escalas | `EscalasRetiro.tsx`, `ConfigurarEscalas.tsx`, `MudarEscala.tsx`, `escalas.ts`, `pdfEscalas.ts` | ver: `podeVerEquipeDoRetiro`; montar: `podeMontarEscalas` | `montar-escalas-do-retiro.md` |
@@ -24,7 +25,7 @@ Persê, Crisma, Goff e Master. A **Inter** está por enquanto só com a aba Serv
 ## Regras de negócio
 1. O retiro é o próximo até o último dia (`separarRetiros`). Na lista, um cartão por retiro, em ordem de data.
 2. **Sem inscrição** só existe onde a turma é matrícula (`TURMA_DO_GRUPO`), e só até o retiro acabar. Quem serve no retiro não entra.
-3. Cancelar guarda `status_inscricao = 'cancelado'`: a releitura da planilha não traz a pessoa de volta.
+3. Cancelar guarda `status_inscricao = 'cancelado'`: a releitura da planilha não traz a pessoa de volta. Se ela responder de novo, `reinscrita_em` acende o aviso na tela até alguém decidir. Vagas e espera: [ADR-0017](../../../../docs/tecnica/adr/0017-espera-do-retiro-nas-mesmas-tabelas.md).
 4. Saúde vem da resposta à pergunta de saúde do formulário do retiro, reconhecida por palavras do título (`saudeDe`); "não" e parecidos ficam de fora.
 5. Função é um ministério do grupo ou uma das `FUNCOES_DE_RETIRO`. Quem tem várias conta uma vez no total. Quem tem "Intercessão" conta como intercessor na lista da Inter.
 6. Convidado é quem não está na equipe do grupo no ano. Participante inscrito não entra na equipe sem cancelar a inscrição.
@@ -40,4 +41,4 @@ Persê, Crisma, Goff e Master. A **Inter** está por enquanto só com a aba Serv
 16. **Criar cópia no Google Planilhas** cria no Drive de quem tocou uma planilha com o Resumo e uma aba por mesa: é o que os ajudantes usam até a fase B e o plano B depois. `planilhaCredenciamento.ts` monta um .xlsx e `core/google/criarPlanilha.ts` envia (ADR-0016). O arquivo é escrito à mão, com o `fflate` só para compactar, porque precisamos de pouca coisa. Nela, o pagamento pendente vira "Falar com a secretaria", e o remédio aparece sem dizer qual. `remedioDe` lê a resposta de saúde: quando a pergunta junta alergia e remédio e a resposta não deixa claro, o aviso é "Conferir se tem remédio".
 
 ## Pendências
-Credenciamento por link, para quem ajuda sem ter perfil (precisa do servidor, fase B), ônibus, cronograma do retiro (adiado), orçamento, Saco Chorão, vagas, lista de espera e pagamento: versão C1 do [roadmap](../../../../docs/roadmap.md).
+Credenciamento por link, para quem ajuda sem ter perfil (precisa do servidor, fase B), ônibus, cronograma do retiro (adiado), orçamento, Saco Chorão e pagamento: versão C1 do [roadmap](../../../../docs/roadmap.md).

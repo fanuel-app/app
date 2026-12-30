@@ -1,7 +1,7 @@
 // Regras dos retiros, sem tela.
 import { periodo } from '../../core/datas';
 import {
-  FUNCOES_DE_RETIRO, nomeDoGrupo, type FuncaoNoRetiro, type MinisterioEquipe, type PessoaNoRetiro, type RetiroComInscritos, type RetiroInfo, type ServoNoRetiro,
+  depoisDeRetiro, doGrupo, FUNCOES_DE_RETIRO, nomeDoGrupo, type FuncaoNoRetiro, type MinisterioEquipe, type PessoaNoRetiro, type RetiroComInscritos, type RetiroInfo, type ServoNoRetiro,
 } from '../../core/dados/tipos';
 import { normalizar, observacaoRelevante } from '../../core/importacao/texto';
 import { primeiroNome } from '../inscricoes/regras';
@@ -41,13 +41,13 @@ export function contatosWhatsapp(p: Pick<PessoaNoRetiro, 'nome' | 'telefone' | '
 /** Para quem ainda não se inscreveu. O app só prepara a mensagem: quem envia é a pessoa. */
 export function mensagemInscricao(c: ContatoWhatsapp, participante: string, retiro: Pick<RetiroComInscritos, 'grupo' | 'nome' | 'data' | 'dataFim'>): string {
   const falta = c.quem === 'responsavel' ? `a de ${primeiroNome(participante)}` : 'a sua';
-  return `Olá, ${primeiroNome(c.nome)}! Aqui é da ${nomeDoGrupo(retiro.grupo)} do Fanuel. As inscrições para o retiro ${retiro.nome} (${periodo(retiro.data, retiro.dataFim)}) estão abertas, e ainda não recebemos ${falta}. Posso mandar o link do formulário?`;
+  return `Olá, ${primeiroNome(c.nome)}! Aqui é ${doGrupo(retiro.grupo)} do Fanuel. As inscrições para o retiro ${depoisDeRetiro(retiro.nome)} (${periodo(retiro.data, retiro.dataFim)}) estão abertas, e ainda não recebemos ${falta}. Posso mandar o link do formulário?`;
 }
 
 /** Para quem ainda não chegou no credenciamento. */
 export function mensagemNaoChegou(c: ContatoWhatsapp, participante: string, retiro: Pick<RetiroComInscritos, 'grupo' | 'nome'>): string {
-  const pergunta = c.quem === 'responsavel' ? `${primeiroNome(participante)} ainda não chegou no credenciamento do retiro ${retiro.nome}. Ainda vem?` : `Você ainda não chegou no credenciamento do retiro ${retiro.nome}. Ainda vem?`;
-  return `Olá, ${primeiroNome(c.nome)}! Aqui é da ${nomeDoGrupo(retiro.grupo)} do Fanuel. ${pergunta}`;
+  const pergunta = c.quem === 'responsavel' ? `${primeiroNome(participante)} ainda não chegou no credenciamento do retiro ${depoisDeRetiro(retiro.nome)}. Ainda vem?` : `Você ainda não chegou no credenciamento do retiro ${depoisDeRetiro(retiro.nome)}. Ainda vem?`;
+  return `Olá, ${primeiroNome(c.nome)}! Aqui é ${doGrupo(retiro.grupo)} do Fanuel. ${pergunta}`;
 }
 
 /** Identifica a função: o ministério, ou o nome quando é uma função só do retiro. */

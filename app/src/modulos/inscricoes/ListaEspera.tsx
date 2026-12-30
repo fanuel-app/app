@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useAvisoTemporario } from '../../design-system/avisoTemporario';
 import { Aviso, AvisoDesfazer, Botao, EstadoVazio, Filtros } from '../../design-system/componentes';
@@ -6,7 +6,7 @@ import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { podeUsarDados } from '../../core/permissoes/perfis';
 import { hojeIso } from '../../core/datas';
-import { ErroAmigavel, nomeDoGrupo, type SlugGrupo } from '../../core/dados/tipos';
+import { depoisDeRetiro, doGrupo, ErroAmigavel, type SlugGrupo } from '../../core/dados/tipos';
 import type { ConfigEspera, Espera, PessoaEspera, RepoEspera } from '../../core/dados/tipos-espera';
 import { buscaCombina, normalizar } from '../../core/importacao/texto';
 import { formatarData, formatarIdade, formatarTelefone, linkWhatsapp } from '../pessoas/formato';
@@ -18,9 +18,30 @@ import './espera.css';
 const POR_PAGINA = 30;
 const pessoas = (n: number) => (n === 1 ? '1 pessoa nova' : `${n} pessoas novas`);
 
+/** A espera da turma do ano. */
+export function EsperaDaTurma({ conferencia, espera, ...resto }: { grupo: SlugGrupo; conferencia: Conferencia; repo: RepoEspera; espera: Espera; aoMudar: () => Promise<void> }) {
+  // Comparar com todas as inscrições do ano custa caro: só quando a lista ou as inscrições mudam.
+  const itens = useMemo(() => filaDeEspera(espera.pessoas, conferencia.regra, conferencia.inscricoes), [espera.pessoas, conferencia]);
+  const contar = (total: number | null) => contarVagas(total, conferencia.inscricoes, itens);
+  const vagas = contar(espera.config.vagas);
+  return (
+    <ListaEspera {...resto} espera={espera} secoes={[{ titulo: null, itens }]}
+      resumo={vagas && <Aviso tipo={vagas.podeChamar ? 'sucesso' : 'info'} titulo={podeChamarEscrito(vagas.podeChamar)}>{situacaoDasVagas(espera.config.vagas!, vagas)}</Aviso>}
+      explicarVagas={(total) => { const c = contar(total); return c && `${c.naTurma} na turma agora. ${podeChamarEscrito(c.podeChamar)} da lista de espera.`; }} />
+  );
+}
+
 /** Quem espera abrir vaga, na ordem da fila. O app só prepara a mensagem: quem chama é a pessoa. */
-export function ListaEspera({ grupo, conferencia, repo, espera, aoMudar }: {
-  grupo: SlugGrupo; conferencia: Conferencia; repo: RepoEspera; espera: Espera;
+export function ListaEspera({ grupo, retiro, secoes, resumo, explicarVagas, repo, espera, aoMudar }: {
+  grupo: SlugGrupo; repo: RepoEspera; espera: Espera;
+  /** Sem ele, a espera é da turma. */
+  retiro?: { id: string; nome: string };
+  /** A fila, inteira ou separada (meninas e meninos). */
+  secoes: { titulo: string | null; itens: ItemEspera[] }[];
+  /** Quantas pessoas dá para chamar; vazio enquanto ninguém disse o total de vagas. */
+  resumo: ReactNode;
+  /** A conta mostrada nos ajustes enquanto a pessoa escreve o total. */
+  explicarVagas: (total: number) => string | null;
   /** Busca a lista de novo: a espera não muda nada nas outras telas, então não precisa reler o resto. */
   aoMudar: () => Promise<void>;
 }) {
@@ -30,16 +51,12 @@ export function ListaEspera({ grupo, conferencia, repo, espera, aoMudar }: {
   const [ajustando, setAjustando] = useState(false);
   const [aberta, setAberta] = useState<string | null>(null);
   const [busca, setBusca] = useState('');
-  const [mostrar, setMostrar] = useState(POR_PAGINA);
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [lido, setLido] = useAvisoTemporario<{ texto: string }>();
   const [tirada, setTirada] = useAvisoTemporario<{ id: string; nome: string }>();
 
-  // Comparar com todas as inscrições do ano custa caro: só quando a lista ou as inscrições mudam.
-  const itens = useMemo(() => filaDeEspera(espera.pessoas, conferencia.regra, conferencia.inscricoes), [espera.pessoas, conferencia]);
-  const vagas = contarVagas(config.vagas, conferencia.inscricoes, itens);
-  const visiveis = itens.filter((x) => buscaCombina(busca, normalizar(x.pessoa.nome)));
+  const visiveis = secoes.map((s) => ({ ...s, itens: s.itens.filter((x) => buscaCombina(busca, normalizar(x.pessoa.nome))) })).filter((s) => s.itens.length > 0);
 
   const tentar = async (acao: () => Promise<void>) => {
     setErro(null); setOcupado(true);
@@ -50,19 +67,17 @@ export function ListaEspera({ grupo, conferencia, repo, espera, aoMudar }: {
     setOcupado(false);
   };
   const atualizar = () => tentar(async () => {
-    const novas = await atualizarEspera(repo, grupo, ano);
+    const novas = await atualizarEspera(repo, grupo, ano, retiro?.id);
     setLido({ texto: novas ? `Lista atualizada: ${pessoas(novas)}.` : 'Lista atualizada: ninguém novo.' });
   });
 
   return (
     <>
       <div className="inscricoes__espera-topo">
-        {vagas
-          ? <Aviso tipo={vagas.podeChamar ? 'sucesso' : 'info'} titulo={podeChamarEscrito(vagas.podeChamar)}>{situacaoDasVagas(config.vagas!, vagas)}</Aviso>
-          : <p className="apoio">Escreva o total de vagas para o app dizer quantas pessoas dá para chamar.</p>}
+        {resumo || <p className="apoio">Escreva o total de vagas para o app dizer quantas pessoas dá para chamar.</p>}
         <div className="linha-botoes">
           {config.googleId && <Botao variante="secundario" icone="trocar" disabled={ocupado} onClick={atualizar}>{ocupado ? 'Lendo…' : 'Atualizar lista'}</Botao>}
-          <Botao variante="discreto" aria-expanded={ajustando} onClick={() => setAjustando(!ajustando)}>Ajustes da lista</Botao>
+          <Botao variante="discreto" aria-expanded={ajustando} onClick={() => setAjustando(!ajustando)}>{retiro ? 'Vagas e mensagens' : 'Ajustes da lista'}</Botao>
         </div>
       </div>
 
@@ -74,15 +89,15 @@ export function ListaEspera({ grupo, conferencia, repo, espera, aoMudar }: {
       )}
 
       {ajustando && (
-        <Ajustes grupo={grupo} espera={espera} contar={(total) => contarVagas(total, conferencia.inscricoes, itens)} ocupado={ocupado}
-          aoSalvar={(mudancas) => tentar(async () => { await repo.salvarEspera(grupo, ano, mudancas); setAjustando(false); })}
+        <Ajustes grupo={grupo} espera={espera} retiro={retiro} explicarVagas={explicarVagas} ocupado={ocupado}
+          aoSalvar={(mudancas) => tentar(async () => { await repo.salvarEspera(grupo, ano, mudancas, retiro?.id); setAjustando(false); })}
           aoCancelar={() => setAjustando(false)} />
       )}
 
       {espera.pessoas.length > 8 && (
         <Filtros resumo={[busca.trim() && `busca “${busca.trim()}”`]} aoLimpar={busca ? () => setBusca('') : undefined}>
           <label className="fnl-campo filtros__busca" htmlFor="busca-espera"><span className="fnl-campo__rotulo">Buscar pelo nome</span>
-            <input id="busca-espera" type="search" className="fnl-campo__entrada" value={busca} onChange={(e) => { setBusca(e.target.value); setMostrar(POR_PAGINA); }} placeholder="Ex.: Ana Souza" autoComplete="off" /></label>
+            <input id="busca-espera" type="search" className="fnl-campo__entrada" value={busca} onChange={(e) => { setBusca(e.target.value); }} placeholder="Ex.: Ana Souza" autoComplete="off" /></label>
         </Filtros>
       )}
 
@@ -91,17 +106,28 @@ export function ListaEspera({ grupo, conferencia, repo, espera, aoMudar }: {
           ? <EstadoVazio icone="busca" titulo="Ninguém com essa busca" acao={<Botao variante="secundario" onClick={() => setBusca('')}>Ver todos</Botao>} />
           : <EstadoVazio icone="pessoas" titulo="Ninguém na lista de espera" acao={usaDados ? <Link to={`/dados/${grupo}/planilhas`} className="fnl-btn fnl-btn--secundario">Conectar a planilha</Link> : undefined}>A lista chega pela aba do formulário da lista de espera.</EstadoVazio>
       ) : (
-        <ul className="lista-servos lista-pessoas">
-          {visiveis.slice(0, mostrar).map((x) => (
-            <Linha key={x.pessoa.id} item={x} grupo={grupo} config={config} ocupado={ocupado}
+        visiveis.map((s) => (
+          <Secao key={`${s.titulo}-${busca}`} titulo={s.titulo} itens={s.itens} linha={(x) => (
+            <Linha key={x.pessoa.id} item={x} grupo={grupo} retiro={retiro ? depoisDeRetiro(retiro.nome) : null} config={config} ocupado={ocupado}
               aberta={aberta === x.pessoa.id} aoAbrir={() => setAberta(aberta === x.pessoa.id ? null : x.pessoa.id)}
               aoChamar={(dia) => tentar(() => repo.marcarChamada(x.pessoa.id, dia))}
               aoTirar={(p) => tentar(async () => { await repo.tirarDaEspera(p.id, true); setAberta(null); setTirada({ id: p.id, nome: p.nome }); })} />
-          ))}
-        </ul>
+          )} />
+        ))
       )}
-      {visiveis.length > mostrar && <Botao variante="secundario" onClick={() => setMostrar((m) => m + POR_PAGINA)}>Mostrar mais ({visiveis.length - mostrar})</Botao>}
     </>
+  );
+}
+
+/** Uma fila. O título só aparece quando há mais de uma. */
+function Secao({ titulo, itens, linha }: { titulo: string | null; itens: ItemEspera[]; linha: (x: ItemEspera) => ReactNode }) {
+  const [mostrar, setMostrar] = useState(POR_PAGINA);
+  return (
+    <section className="inscricoes__fila">
+      {titulo && <h2 className="titulo-3">{titulo}</h2>}
+      <ul className="lista-servos lista-pessoas">{itens.slice(0, mostrar).map(linha)}</ul>
+      {itens.length > mostrar && <Botao variante="secundario" onClick={() => setMostrar((m) => m + POR_PAGINA)}>Mostrar mais ({itens.length - mostrar})</Botao>}
+    </section>
   );
 }
 
@@ -124,8 +150,8 @@ function situacaoEscrita({ situacao, idade, pessoa, repetidaDe, homonimo }: Item
   ].filter(Boolean).join(' · ');
 }
 
-function Linha({ item, grupo, config, ocupado, aberta, aoAbrir, aoChamar, aoTirar }: {
-  item: ItemEspera; grupo: SlugGrupo; config: ConfigEspera; ocupado: boolean; aberta: boolean; aoAbrir: () => void;
+function Linha({ item, grupo, retiro, config, ocupado, aberta, aoAbrir, aoChamar, aoTirar }: {
+  item: ItemEspera; grupo: SlugGrupo; retiro: string | null; config: ConfigEspera; ocupado: boolean; aberta: boolean; aoAbrir: () => void;
   aoChamar: (dia: string | null) => void; aoTirar: (p: PessoaEspera) => void;
 }) {
   const { ano } = useApp();
@@ -158,7 +184,7 @@ function Linha({ item, grupo, config, ocupado, aberta, aoAbrir, aoChamar, aoTira
               <span className="apoio">WhatsApp</span>
               {contatos.map((c) => (
                 <a key={c.quem} className="fnl-btn fnl-btn--secundario" target="_blank" rel="noreferrer" aria-label={`WhatsApp do ${c.quem.toLowerCase()}`}
-                  href={`${linkWhatsapp(c.telefone!)}?text=${encodeURIComponent(mensagemVaga({ nome: p.nome, responsavel: c.para }, nomeDoGrupo(grupo), ano, config.linkFormulario, { responsavel: config.mensagemResponsavel, participante: config.mensagemParticipante }))}`}>
+                  href={`${linkWhatsapp(c.telefone!)}?text=${encodeURIComponent(mensagemVaga({ nome: p.nome, responsavel: c.para }, doGrupo(grupo), ano, config.linkFormulario, { responsavel: config.mensagemResponsavel, participante: config.mensagemParticipante }, retiro))}`}>
                   {c.quem}
                 </a>
               ))}
@@ -176,50 +202,58 @@ function Linha({ item, grupo, config, ocupado, aberta, aoAbrir, aoChamar, aoTira
   );
 }
 
-function Ajustes({ grupo, espera, contar, ocupado, aoSalvar, aoCancelar }: {
-  grupo: SlugGrupo; espera: Espera; contar: (total: number) => Vagas | null; ocupado: boolean; aoCancelar: () => void;
+function Ajustes({ grupo, espera, retiro, explicarVagas, ocupado, aoSalvar, aoCancelar }: {
+  grupo: SlugGrupo; espera: Espera; retiro?: { nome: string }; explicarVagas: (total: number) => string | null; ocupado: boolean; aoCancelar: () => void;
   aoSalvar: (mudancas: Partial<Espera['config']>) => void;
 }) {
   const { config } = espera;
   const { perfil } = useApp();
   const usaDados = !!perfil && podeUsarDados(perfil, grupo);
   const [vagas, setVagas] = useState(config.vagas?.toString() ?? '');
+  const [femininas, setFemininas] = useState(config.vagasFemininas?.toString() ?? '');
   const [formulario, setFormulario] = useState(config.linkFormulario ?? '');
   // `null`: a pessoa não mexeu no texto, e o padrão acompanha o link.
   const [responsavel, setResponsavel] = useState(config.mensagemResponsavel);
   const [participante, setParticipante] = useState(config.mensagemParticipante);
   const n = vagas.trim() ? Number(vagas) : null;
   const vagasErradas = n != null && (!Number.isInteger(n) || n < 1);
+  const m = retiro && n != null && femininas.trim() ? Number(femininas) : null;
+  const femininasErradas = m != null && (!Number.isInteger(m) || m < 0 || m > n!);
   const formularioErrado = !!formulario.trim() && !/^https?:\/\/\S+$/i.test(formulario.trim());
-  const conta = n != null && !vagasErradas ? contar(n) : null;
-  const erro = vagasErradas ? 'Escreva as vagas só com números, a partir de 1.' : formularioErrado ? 'O link do formulário começa com https://.' : null;
+  const conta = n != null && !vagasErradas ? explicarVagas(n) : null;
+  const erro = vagasErradas ? 'Escreva as vagas só com números, a partir de 1.' : femininasErradas ? 'As vagas de meninas não podem passar do total.' : formularioErrado ? 'O link do formulário começa com https://.' : null;
 
   const salvar = (e: FormEvent) => {
     e.preventDefault();
     if (!erro) {
       const proprio = (texto: string | null, paraResponsavel: boolean) =>
-        !texto?.trim() || [true, false].some((l) => texto.trim() === mensagemPadrao(paraResponsavel, nomeDoGrupo(grupo), l)) ? null : texto.trim();
-      aoSalvar({ vagas: n, linkFormulario: formulario.trim() || null, mensagemResponsavel: proprio(responsavel, true), mensagemParticipante: proprio(participante, false) });
+        !texto?.trim() || [true, false].some((l) => texto.trim() === mensagemPadrao(paraResponsavel, doGrupo(grupo), l, !!retiro)) ? null : texto.trim();
+      aoSalvar({ vagas: n, ...(retiro ? { vagasFemininas: m } : {}), linkFormulario: formulario.trim() || null, mensagemResponsavel: proprio(responsavel, true), mensagemParticipante: proprio(participante, false) });
     }
   };
 
   return (
     <form className="cartao" onSubmit={salvar} aria-label="Ajustes da lista de espera" noValidate>
-      <label className="fnl-campo" htmlFor="vagas-turma"><span className="fnl-campo__rotulo">Total de vagas na turma</span>
+      <label className="fnl-campo" htmlFor="vagas-turma"><span className="fnl-campo__rotulo">{retiro ? 'Total de vagas no retiro' : 'Total de vagas na turma'}</span>
         <input id="vagas-turma" type="number" inputMode="numeric" min={1} className="fnl-campo__entrada" value={vagas} onChange={(e) => setVagas(e.target.value)} />
-        {conta && <span className="fnl-campo__ajuda" role="status">{conta.naTurma} na turma agora. {podeChamarEscrito(conta.podeChamar)} da lista de espera.</span>}</label>
-      <label className="fnl-campo" htmlFor="link-formulario"><span className="fnl-campo__rotulo">Link do formulário principal</span>
+        {conta && <span className="fnl-campo__ajuda" role="status">{conta}</span>}</label>
+      {retiro && n != null && !vagasErradas && (
+        <label className="fnl-campo" htmlFor="vagas-meninas"><span className="fnl-campo__rotulo">Dessas vagas, quantas são para meninas</span>
+          <input id="vagas-meninas" type="number" inputMode="numeric" min={0} max={n} className="fnl-campo__entrada" value={femininas} onChange={(e) => setFemininas(e.target.value)} />
+          <span className="fnl-campo__ajuda" role="status">{m != null && !femininasErradas ? `Ficam ${n - m} para meninos.` : 'Com esse número, o app diz se a vaga livre é de menina ou de menino.'}</span></label>
+      )}
+      <label className="fnl-campo" htmlFor="link-formulario"><span className="fnl-campo__rotulo">{retiro ? 'Link do formulário de inscrição' : 'Link do formulário principal'}</span>
         <input id="link-formulario" type="url" inputMode="url" autoComplete="off" className="fnl-campo__entrada" value={formulario} onChange={(e) => setFormulario(e.target.value)} />
         <span className="fnl-campo__ajuda">Vai na mensagem de quem você chamar.</span></label>
       {([['responsavel', 'Mensagem para o responsável', responsavel, setResponsavel, true], ['participante', 'Mensagem para o participante', participante, setParticipante, false]] as const).map(([id, rotulo, texto, mudar, paraResponsavel]) => {
-        const valor = texto ?? mensagemPadrao(paraResponsavel, nomeDoGrupo(grupo), !!formulario.trim());
+        const valor = texto ?? mensagemPadrao(paraResponsavel, doGrupo(grupo), !!formulario.trim(), !!retiro);
         return (
           <label key={id} className="fnl-campo" htmlFor={`mensagem-${id}`}><span className="fnl-campo__rotulo">{rotulo}</span>
             <textarea id={`mensagem-${id}`} rows={4} className="fnl-campo__entrada inscricoes__mensagem" value={valor} onChange={(e) => mudar(e.target.value)} />
             {!!formulario.trim() && !valor.includes('{link}') && <span className="fnl-campo__ajuda">Sem {'{link}'}, o formulário não vai na mensagem.</span>}</label>
         );
       })}
-      <p className="apoio">O app troca <strong>{'{nome}'}</strong>, <strong>{'{responsável}'}</strong>, <strong>{'{ano}'}</strong> e <strong>{'{link}'}</strong> pelos dados de cada pessoa. Para voltar ao texto do app, apague tudo e salve.</p>
+      <p className="apoio">O app troca <strong>{'{nome}'}</strong>, <strong>{'{responsável}'}</strong>, <strong>{retiro ? '{retiro}' : '{ano}'}</strong> e <strong>{'{link}'}</strong> pelos dados de cada pessoa. Para voltar ao texto do app, apague tudo e salve.</p>
       {usaDados && <p className="apoio">A planilha da lista é conectada em <Link to={`/dados/${grupo}/planilhas`}>Planilhas conectadas</Link>.</p>}
       {erro && <Aviso tipo="erro" titulo={erro} />}
       <div className="linha-botoes">
