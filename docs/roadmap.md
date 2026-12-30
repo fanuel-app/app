@@ -299,7 +299,7 @@ Vem antes de Financeiro e Células (decidido em 2026-12-30, [ADR-0019](tecnica/a
 
 **Etapa 2: Banco de testes e quem vê o quê**
 - Migrations aplicadas no Supabase e **RLS por perfil, com testes "consegue / não consegue".**
-- Contatos numa tabela separada, para a Acolhida não receber os celulares.
+- O **celular da pessoa** não é dado restrito: aparece para quem vê a ficha, inclusive a Acolhida do grupo. Endereço, CPF, sacramentos e contato dos responsáveis continuam restritos e ficam em tabelas separadas.
 - E-mail Google na equipe, e histórico de quem mudou cada papel.
 - Só a coordenação geral do Fanuel dá o papel de coordenação geral de um grupo, e o app não deixa tirar a última coordenação geral do Fanuel.
 - Retiro sem grupo (`eventos.grupo_id` hoje é obrigatório), para o retiro de servos.
