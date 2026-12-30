@@ -283,7 +283,7 @@ Vem antes de Financeiro e Células (decidido em 2026-12-30, [ADR-0019](tecnica/a
 
 | Etapa | Só quem cuida do sistema pode fazer | Está pronta quando |
 |---|---|---|
-| **0. Combinados** | Ok das coordenações para guardar os dados; segundo Owner; consentimento nos formulários | Há o ok de cada grupo e o nome do segundo Owner |
+| **0. Combinados** | Ok das coordenações para guardar os dados; segundo Owner | Há o ok de cada grupo e o nome do segundo Owner |
 | **1. Contas** | Criar o Supabase e o projeto do login no Google | Os dois Owners entram em tudo |
 | **2. Banco de testes e quem vê o quê** | Confirmar os perfis; guardar as chaves fora do repositório e do chat | Os testes "consegue / não consegue" passam |
 | **3. Entrar com Google** | Ligar o Google no painel do Supabase; testar com duas contas | Quem está na equipe entra com o perfil certo, e quem não está não vê nada |
@@ -293,7 +293,7 @@ Vem antes de Financeiro e Células (decidido em 2026-12-30, [ADR-0019](tecnica/a
 | **5. Várias pessoas ao mesmo tempo** | Testar com duas ou três pessoas | Cada uma vê na hora o que a outra marcou |
 | **6. Backup** | Criar o repositório privado e guardar os códigos | Uma cópia foi restaurada e os números bateram |
 | **7. Ensaio** | Chamar 2 ou 3 servos | Fazem as tarefas sem ajuda, com dados fictícios |
-| **8. Virada** | Exportar os dados do computador, conferir e convidar | Os números conferem e houve um encontro de verdade |
+| **8. Virada** | Ligar os 2 passos em todas as contas; trazer o histórico da Crisma, conectar as planilhas de 2027, conferir e liberar os acessos | Os números conferem e houve um encontro de verdade |
 
 **Etapa 1: Contas**
 - Supabase Organization com os projetos de produção e testes, e Google Cloud para o login.
@@ -336,7 +336,9 @@ Vem antes de Financeiro e Células (decidido em 2026-12-30, [ADR-0019](tecnica/a
 - Teste de restauração, e ensaio de [cópia para um projeto novo](operacao/mudar-supabase-de-conta.md).
 
 **Etapa 8: Virada**
-- Dados pelo "Exportar tudo" do protótipo, ou reimportados das planilhas.
+- **Começa vazia.** O protótipo não tem dados reais, então nada é copiado dele.
+- Só depois de tudo testado: trazer o histórico da Crisma (**Trazer histórico**) e conectar as planilhas de 2027 (**Conectar planilha**).
+- O que não vem de planilha, como o cronograma, é preenchido no app.
 - Primeiro entra a Crisma. Se correr bem, os outros grupos.
 - **Entregável da fase B:** Crisma, equipes e retiros usando o sistema de verdade.
 
