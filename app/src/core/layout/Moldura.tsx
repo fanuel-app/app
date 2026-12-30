@@ -113,7 +113,7 @@ function AvisoDemonstracao() {
           <Icone nome="x" />
         </button>
       }>
-        Os dados estão só neste aparelho. Nada é enviado para a internet.
+        Os dados estão só neste aparelho. Nada vai para a internet sem você pedir.
       </Aviso>
     </div>
   );

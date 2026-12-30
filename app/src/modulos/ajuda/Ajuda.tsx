@@ -77,7 +77,7 @@ export function Ajuda() {
           </section>
           <section className="cartao">
             <h3 className="titulo-3" style={{ margin: 0 }}>Onde ficam os dados</h3>
-            <p className="apoio">Só neste aparelho. Nada é enviado para a internet. Se você limpar os dados do navegador, eles somem. Para não perder, use <strong>Exportar tudo</strong> em <strong>Dados</strong>.</p>
+            <p className="apoio">Só neste aparelho. Nada vai para a internet sem você pedir. Se você limpar os dados do navegador, eles somem. Para não perder, use <strong>Exportar tudo</strong> em <strong>Dados</strong>.</p>
           </section>
         </section>
       )}
