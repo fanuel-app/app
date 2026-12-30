@@ -4,6 +4,7 @@
 .cronograma__mes .titulo-3::first-letter { text-transform: uppercase; }
 .cronograma__dia { flex: none; width: 36px; display: grid; justify-items: center; font: 400 13px/16px var(--font-ui); color: var(--ink-muted); }
 .cronograma__dia strong { font: 700 20px/24px var(--font-ui); color: var(--ink); }
+.cronograma__dias { flex: none; display: flex; align-items: center; gap: var(--space-2); font: 400 15px/20px var(--font-ui); color: var(--ink-muted); }
 .cronograma__hoje { color: var(--fanuel-azul); }
 .cronograma__so-ver, .cronograma__so-ver:hover { cursor: default; background: none; }
 .cronograma__form { display: grid; gap: var(--space-3); }
@@ -11,6 +12,9 @@
 .lista-servos .cronograma__form { padding: var(--space-4); }
 .cronograma__erro { font: 600 15px/20px var(--font-ui); color: var(--danger); }
 .cronograma__vago { font: 400 16px/22px var(--font-ui); color: var(--ink-muted); }
+/* Férias: um fundo leve na cor do grupo, para o período aparecer no meio dos encontros. */
+.cronograma__ferias { background: color-mix(in srgb, var(--grupo) 10%, var(--surface)); }
+.cronograma__comentario { white-space: pre-line; overflow-wrap: anywhere; }
 .cronograma__mais { justify-self: start; }
 /* O próximo encontro: a lateral na cor do grupo e as letras maiores o separam da lista. */
 .cartao.cronograma__proxima { padding: 0; overflow: hidden; border-left: 6px solid var(--grupo); }

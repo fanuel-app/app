@@ -1,8 +1,10 @@
 // Regras do cronograma, sem tela.
 import { dataEscrita } from '../../core/datas';
-import { tituloDoRetiro, type DataDoCronograma, type TipoData } from '../../core/dados/tipos';
+import { FERIAS, tituloDoRetiro, type DataDoCronograma, type TipoData } from '../../core/dados/tipos';
 
-export const NOME_TIPO: Record<TipoData, string> = { encontro: 'Encontro', retiro: 'Retiro', celebracao: 'Celebração', acao: 'Ação', reuniao: 'Reunião', sem_encontro: 'Não vai ter encontro' };
+export const NOME_TIPO: Record<TipoData, string> = { encontro: 'Encontro', retiro: 'Retiro', celebracao: 'Celebração', acao: 'Ação', reuniao: 'Reunião equipe', sem_encontro: 'Não vai ter encontro' };
+
+export const ehFerias = (d: Pick<DataDoCronograma, 'tipo' | 'nome'>) => d.tipo === 'sem_encontro' && d.nome === FERIAS;
 
 /** Encontro que o app criou no dia do grupo e a coordenação ainda não completou. */
 export const semTema = (d: Pick<DataDoCronograma, 'tipo' | 'conteudo' | 'pregador'>) => d.tipo === 'encontro' && !d.conteudo && !d.pregador;
@@ -10,14 +12,14 @@ export const semTema = (d: Pick<DataDoCronograma, 'tipo' | 'conteudo' | 'pregado
 /** O que vai acontecer: o tema do encontro, o nome do retiro... */
 export function tituloDaData(d: Pick<DataDoCronograma, 'tipo' | 'nome' | 'conteudo' | 'pregador'>): string {
   if (d.tipo === 'encontro') return d.conteudo || (d.pregador ? 'Pregação' : d.nome);
-  if (d.tipo === 'sem_encontro') return 'Sem encontro';
+  if (d.tipo === 'sem_encontro') return ehFerias(d) ? FERIAS : 'Sem encontro';
   return d.tipo === 'retiro' ? tituloDoRetiro(d.nome) : d.nome;
 }
 
 /** Linha de apoio: quem conduz, até quando vai, onde é. O tipo só entra quando o título não diz. */
 export function apoioDaData(d: DataDoCronograma): string {
-  if (d.tipo === 'sem_encontro') return [d.nome !== 'Sem encontro' && d.nome, d.dataFim && `até ${dataEscrita(d.dataFim, 'diaMes')}`].filter(Boolean).join(' · ');
-  const tipo = d.tipo === 'encontro' || d.tipo === 'retiro' || d.nome.toLowerCase().startsWith(NOME_TIPO[d.tipo].toLowerCase()) ? null : NOME_TIPO[d.tipo];
+  if (d.tipo === 'sem_encontro') return [d.nome !== tituloDaData(d) && d.nome, d.dataFim && `até ${dataEscrita(d.dataFim, 'diaMes')}`].filter(Boolean).join(' · ');
+  const tipo = d.tipo === 'encontro' || d.tipo === 'retiro' || d.nome.toLowerCase().startsWith(NOME_TIPO[d.tipo].split(' ')[0].toLowerCase()) ? null : NOME_TIPO[d.tipo];
   return [tipo, d.pregador, d.dataFim && `até ${dataEscrita(d.dataFim, 'diaMes')}`, d.local].filter(Boolean).join(' · ');
 }
 

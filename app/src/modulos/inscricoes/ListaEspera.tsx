@@ -62,7 +62,7 @@ export function ListaEspera({ grupo, conferencia, repo, espera, aoMudar }: {
           : <p className="apoio">Escreva o total de vagas para o app dizer quantas pessoas dá para chamar.</p>}
         <div className="linha-botoes">
           {config.googleId && <Botao variante="secundario" icone="trocar" disabled={ocupado} onClick={atualizar}>{ocupado ? 'Lendo…' : 'Atualizar lista'}</Botao>}
-          <Botao variante="discreto" icone="editar" aria-expanded={ajustando} onClick={() => setAjustando(!ajustando)}>Ajustes da lista</Botao>
+          <Botao variante="discreto" aria-expanded={ajustando} onClick={() => setAjustando(!ajustando)}>Ajustes da lista</Botao>
         </div>
       </div>
 

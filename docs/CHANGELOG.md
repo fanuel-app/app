@@ -9,6 +9,8 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 ## [Não lançado]
 
 ### Para quem usa
+- **Férias e comentário no Cronograma:** em **Adicionar**, escolha **Férias** e marque o primeiro e o último dia. Elas aparecem coloridas na lista, e o app avisa se já houver férias nesses dias; os encontros do período saem da lista e voltam se as férias forem apagadas. Cada encontro também pode ter um **Comentário**, que todos do grupo veem. A reunião virou **Reunião equipe**, com **Motivo** e **Comentário**. Na lista, a seta mostra que dá para tocar e editar.
+- **Botões mais limpos:** botões com texto, como **Editar ficha** e **Ajustes da lista**, ficaram sem ícone, e o lápis dos outros lugares ficou mais simples.
 - **Adicionar retiro:** em **Retiros**, as coordenações gerais adicionam um retiro só com a data, e ele já aparece ali e no **Cronograma**. Sem nome, ele fica **Retiro 1º semestre** ou **Retiro 2º semestre**. No Cronograma, **Nova data** agora se chama **Adicionar**.
 - **Retiros em cartões:** cada retiro do ano tem um cartão na cor do grupo, com inscritos, equipe e famílias. Fora da Crisma, os retiros de exemplo se chamam **Retiro 1º semestre** e **Retiro 2º semestre** até os nomes serem escolhidos.
 - **Famílias do retiro:** o app sorteia os inscritos em famílias pela idade (com a rigidez que você escolher, ou por intervalos de idade que você define), equilibra meninos e meninas, espalha célula e escola, usa a sua lista de nomes e já divide os pais. Os líderes de célula já são pais de família em todos os retiros, e dá para desmarcar ou completar na equipe do retiro; cada família fica com pelo menos um homem e, na Crisma, os pais ficam longe da própria célula. Depois é só ajustar. No Kerigma, as famílias podem ser as próprias células.
@@ -123,6 +125,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 - Abas "Financeiro" (coordenação geral) e "Orçamento" (coordenação de ministério) como "em breve".
 
 ### Técnico
+- Migration `20261228001100`: coluna `eventos.comentario`. Férias são `sem_encontro` com o nome `Férias`, sem tipo novo no banco.
 - Migration `20261228001000`: `participacoes.lider_nao_e_pai`, a exceção à regra de que líder de célula é pai de família (`E_PAI`, em `pglite-retiros.ts`).
 - Migration `20261228000900`: `idade_de` e `idade_ate` em `retiro_familias`.
 - Migration `20261228000800`: tabela `retiro_familias` e coluna `participacoes.familia_id` (participante ou pai de família). Sorteio em `modulos/retiros/sorteioFamilias.ts`. `familias_pelas_celulas`, na configuração do grupo, diz em quais retiros (pela série) vale a opção Pelas células; `pais_longe_da_celula`, se os pais evitam a própria célula.

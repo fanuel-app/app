@@ -36,7 +36,7 @@ export function RegraIdade({ grupo, conferencia, fazer }: { grupo: SlugGrupo; co
         <p className="apoio">
           {sugestao ? `Ainda não há regra para ${ano}. Em ${regraAnterior!.ano} era: ${descreverRegra(regraAnterior!.regra)} Confira e salve.` : 'Sem regra: a idade não é conferida.'}
         </p>
-        <div className="linha-botoes"><Botao variante={sugestao ? 'principal' : 'secundario'} icone="editar" onClick={abrir}>{sugestao ? `Conferir a regra de ${ano}` : 'Escrever a regra'}</Botao></div>
+        <div className="linha-botoes"><Botao variante={sugestao ? 'principal' : 'secundario'} onClick={abrir}>{sugestao ? `Conferir a regra de ${ano}` : 'Escrever a regra'}</Botao></div>
       </section>
     );
   }

@@ -123,7 +123,7 @@ Os encontros de domingo da Crisma têm dois formatos: **pregação** (todos junt
 
 ### `eventos`
 grupo_id, ano_id, tipo (`encontro` | `retiro` | `acao` | `celebracao` | `reuniao` | `sem_encontro`), nome, data_inicio, data_fim, local, vagas, tema (catequese).
-- `formato` (encontros): `pregacao` | `salinhas` | `reposicao`. Também guarda `conteudo` (tema ou nome de quem pregou, como na linha da planilha de chamadas) e `pregador` (quem prega, em encontro criado no app; o histórico importado continua só em `conteudo`).
+- `formato` (encontros): `pregacao` | `salinhas` | `reposicao`. Também guarda `conteudo` (tema ou nome de quem pregou, como na linha da planilha de chamadas) e `pregador` (quem prega, em encontro criado no app; o histórico importado continua só em `conteudo`). `comentario` é um recado opcional do encontro ou da reunião, mostrado no Cronograma.
 - `serie` (só para retiros): identifica o retiro que se repete todo ano com o mesmo nome. Exemplos: na Crisma, `kerigma` e `jovens_sarados`; nos outros grupos, outros nomes. Com isso dá para comparar "Kerigma 2025 × Kerigma 2026" e calcular o retiro obrigatório ("fez pelo menos um entre as séries X e Y"). A tabela `series_retiro` (grupo_id, slug, nome) guarda os nomes por grupo.
 
 ### `participacoes`

@@ -10,7 +10,7 @@ import { podeEditarCronograma } from '../../core/permissoes/perfis';
 import { useBusca } from '../../core/useBusca';
 import { AvisoFeriado } from './AvisoFeriado';
 import { FormularioData } from './FormularioData';
-import { apoioDaData, emDestaque, porMes, semTema, separar, tituloDaData } from './regras';
+import { apoioDaData, ehFerias, emDestaque, porMes, semTema, separar, tituloDaData } from './regras';
 import './cronograma.css';
 
 /** O ano inteiro de encontros é uma lista longa: os outros meses abrem no toque. */
@@ -45,11 +45,11 @@ export function Cronograma({ grupo }: { grupo: SlugGrupo }) {
       <h2 className="titulo-3">{dataEscrita(`${mes}-01`, 'mes')}</h2>
       <ul className="lista-servos">
         {doMes.map((d) => (
-          <li key={d.id}>
+          <li key={d.id} className={ehFerias(d) ? 'cronograma__ferias' : undefined}>
             {aberta === d.id
               ? formulario(d)
               : editar
-                ? <button type="button" className="lista-servos__linha" onClick={() => setAberta(d.id)}><Linha grupo={grupo} d={d} /><Icone nome="editar" className="lista-servos__seta" /></button>
+                ? <button type="button" className="lista-servos__linha" onClick={() => setAberta(d.id)}><Linha grupo={grupo} d={d} /><Icone nome="seta" className="lista-servos__seta" /></button>
                 : <div className="lista-servos__linha cronograma__so-ver"><Linha grupo={grupo} d={d} /></div>}
           </li>
         ))}
@@ -58,7 +58,7 @@ export function Cronograma({ grupo }: { grupo: SlugGrupo }) {
   ));
 
   return (
-    <div className="tela">
+    <div className="tela" style={{ ['--grupo' as string]: `var(--grupo-${grupo})` }}>
       <div className="pessoas-topo">
         <CabecalhoPagina titulo="Cronograma" />
         {editar && aberta !== 'nova' && <Botao icone="mais" onClick={() => setAberta('nova')}>Adicionar</Botao>}
@@ -82,11 +82,11 @@ export function Cronograma({ grupo }: { grupo: SlugGrupo }) {
       ) : (
         <>
           {destaque && (
-            <section className="cartao cronograma__proxima" style={{ ['--grupo' as string]: `var(--grupo-${grupo})` }} aria-label="Próxima data">
+            <section className="cartao cronograma__proxima" aria-label="Próxima data">
               {aberta === destaque.id
                 ? formulario(destaque)
                 : editar
-                  ? <button type="button" className="cronograma__abrir" onClick={() => setAberta(destaque.id)}><Destaque grupo={grupo} d={destaque} /><Icone nome="editar" className="lista-servos__seta" /></button>
+                  ? <button type="button" className="cronograma__abrir" onClick={() => setAberta(destaque.id)}><Destaque grupo={grupo} d={destaque} /><Icone nome="seta" className="lista-servos__seta" /></button>
                   : <div className="cronograma__abrir"><Destaque grupo={grupo} d={destaque} /></div>}
             </section>
           )}
@@ -106,6 +106,7 @@ function Destaque({ grupo, d }: { grupo: SlugGrupo; d: DataDoCronograma }) {
       <span className="sobretitulo">{d.data <= hojeIso() ? 'Hoje' : d.tipo === 'encontro' ? 'Próximo encontro' : 'Próxima data'} · {dataEscrita(d.data, 'longo')}</span>
       <strong className="titulo-2">{semTema(d) ? 'Tema a definir' : tituloDaData(d)}</strong>
       {apoio && <span className="titulo-3">{apoio}</span>}
+      {d.comentario && <span className="apoio cronograma__comentario">{d.comentario}</span>}
       <AvisoFeriado grupo={grupo} d={d} />
     </span>
   );
@@ -114,15 +115,21 @@ function Destaque({ grupo, d }: { grupo: SlugGrupo; d: DataDoCronograma }) {
 function Linha({ grupo, d }: { grupo: SlugGrupo; d: DataDoCronograma }) {
   const hoje = hojeIso();
   const ehHoje = d.data <= hoje && (d.dataFim ?? d.data) >= hoje;
-  const apoio = apoioDaData(d);
+  // Nas férias, o primeiro e o último dia têm o mesmo peso.
+  const fimDasFerias = ehFerias(d) ? d.dataFim : null;
+  const apoio = fimDasFerias ? '' : apoioDaData(d);
+  const dia = (data: string, formato: 'semanaCurta' | 'mesCurto') => <span className="cronograma__dia"><strong>{Number(data.slice(8))}</strong>{dataEscrita(data, formato).replace('.', '')}</span>;
   return (
     <>
-      <span className="cronograma__dia"><strong>{Number(d.data.slice(8))}</strong>{dataEscrita(d.data, 'semanaCurta').replace('.', '')}</span>
+      {fimDasFerias
+        ? <span className="cronograma__dias">{dia(d.data, 'mesCurto')}<span>a</span>{dia(fimDasFerias, 'mesCurto')}</span>
+        : dia(d.data, 'semanaCurta')}
       <span className="lista-servos__pessoa">
-        {d.tipo === 'sem_encontro' || (semTema(d) && d.data >= hoje)
+        {(d.tipo === 'sem_encontro' && !ehFerias(d)) || (semTema(d) && d.data >= hoje)
           ? <span className="cronograma__vago">{d.tipo === 'sem_encontro' ? tituloDaData(d) : 'Tema a definir'}</span>
           : <span className="fnl-chamada__nome">{tituloDaData(d)}</span>}
         {(ehHoje || apoio) && <span className="fnl-chamada__apoio">{ehHoje && <strong className="cronograma__hoje">Hoje</strong>}{ehHoje && apoio ? ' · ' : ''}{apoio}</span>}
+        {d.comentario && <span className="fnl-chamada__apoio cronograma__comentario">{d.comentario}</span>}
         <AvisoFeriado grupo={grupo} d={d} />
       </span>
     </>
