@@ -52,7 +52,17 @@ Para as coordenações gerais.
 
 ![O formulário para adicionar um retiro, com o dia e o último dia](img/ver-um-retiro-4.jpg)
 
-O retiro já aparece em **Retiros** e no **Cronograma**. Para mudar a data ou dar o nome depois, toque nele no [Cronograma](usar-o-cronograma.md).
+O retiro já aparece em **Retiros** e no **Cronograma**.
+
+### Mudar o nome, os dias ou o lugar
+
+Para as coordenações gerais.
+
+1. Em **Retiros**, toque no retiro.
+2. Toque em **Editar**, ao lado da data.
+3. Mude o que precisar e toque em **Salvar retiro**.
+
+A mudança vale também no [Cronograma](usar-o-cronograma.md). Para apagar um retiro sem inscrições, use o Cronograma.
 
 ### Quando alguém desiste
 

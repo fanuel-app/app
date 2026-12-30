@@ -6,10 +6,11 @@ import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { useBusca } from '../../core/useBusca';
 import { periodo } from '../../core/datas';
-import { podeEditarEquipeDoRetiro, podeFazerCredenciamento, podeMontarEscalas, podeMontarFamilias, podeVerEquipeDoRetiro } from '../../core/permissoes/perfis';
+import { podeEditarCronograma, podeEditarEquipeDoRetiro, podeFazerCredenciamento, podeMontarEscalas, podeMontarFamilias, podeVerEquipeDoRetiro } from '../../core/permissoes/perfis';
 import type { RetiroComInscritos, SlugGrupo } from '../../core/dados/tipos';
 import { AdicionarNaEquipe } from './AdicionarNaEquipe';
 import { ConfigurarEscalas } from './ConfigurarEscalas';
+import { EditarRetiro } from './EditarRetiro';
 import { EquipeRetiro, type MudancaNaEquipe } from './EquipeRetiro';
 import { ConfigurarMesas } from './ConfigurarMesas';
 import { CredenciamentoRetiro, type MudancaNoCredenciamento } from './CredenciamentoRetiro';
@@ -24,6 +25,7 @@ import './retiros.css';
 export function PaginaRetiro({ grupo, eventoId }: { grupo: SlugGrupo; eventoId: string }) {
   const { dados, versao, ano, perfil } = useApp();
   const [parte, setParte] = useState<'participantes' | 'equipe' | 'familias' | 'escalas' | 'credenciamento'>('participantes');
+  const [editando, setEditando] = useState(false);
   const [adicionando, setAdicionando] = useState(false);
   const [montando, setMontando] = useState(false);
   const [escolhendoPais, setEscolhendoPais] = useState(false);
@@ -63,6 +65,7 @@ export function PaginaRetiro({ grupo, eventoId }: { grupo: SlugGrupo; eventoId: 
     ...(verEquipe ? [['equipe', 'Equipe', r.equipe.length], ['familias', 'Famílias', r.familias], ['escalas', 'Escalas', r.escalas]] as const : []),
     ...(verEquipe || credencia ? [['credenciamento', 'Credenciamento', r.chegaram]] as const : []),
   ] as const;
+  const editar = !!perfil && podeEditarCronograma(perfil, grupo);
   const naEquipe = verEquipe && parte === 'equipe';
   return (
     <div className="tela">
@@ -72,8 +75,12 @@ export function PaginaRetiro({ grupo, eventoId }: { grupo: SlugGrupo; eventoId: 
           <h1 className="titulo-1" style={{ margin: 0 }}>{r.nome}</h1>
           {naEquipe && editarEquipe && r.equipe.length > 0 && <Botao variante="secundario" icone="mais" onClick={() => setAdicionando(true)}>Adicionar</Botao>}
         </div>
-        <p className="apoio" style={{ margin: 0 }}>{periodo(r.data, r.dataFim)}</p>
+        <div className="retiros__data">
+          <p className="apoio" style={{ margin: 0 }}>{periodo(r.data, r.dataFim)}</p>
+          {editar && !editando && <Botao variante="discreto" aria-label="Editar retiro" onClick={() => setEditando(true)}>Editar</Botao>}
+        </div>
       </div>
+      {editando && editar && <EditarRetiro retiro={r} aoFechar={() => setEditando(false)} aoSalvar={async () => { setR(await dados.retiro(eventoId)); setEditando(false); }} />}
       {partes.length > 1 && (
         <div className="faixas faixas--compactas retiros__partes" role="group" aria-label="Partes do retiro">
           {partes.map(([chave, nome, n]) => (

@@ -115,3 +115,5 @@
   .retiros__linha { min-height: 52px; }
   .retiros__colunas { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border); color: var(--ink-muted); font: 600 13px/16px var(--font-ui); }
 }
+
+.retiros__data { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
