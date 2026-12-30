@@ -12,7 +12,7 @@ import { Salinhas } from '../salinhas/Salinhas';
 import type { Espera } from '../../core/dados/tipos-espera';
 import { conferencia, confirmarProntas, type Conferencia } from './carregar';
 import { filaDeEspera } from './espera';
-import { ListaEspera } from './ListaEspera';
+import { EsperaDaTurma } from './ListaEspera';
 import { LinhaInscricao } from './LinhaInscricao';
 import { ParaConvidar } from './ParaConvidar';
 import { RegraIdade } from './RegraIdade';
@@ -126,7 +126,7 @@ export function Inscricoes({ grupo }: { grupo: SlugGrupo }) {
       {aba === 'salinhas' ? (
         c.salinhas && <Salinhas grupo={grupo} info={c.salinhas} />
       ) : aba === 'espera' ? (
-        <ListaEspera key={`espera-${chave}`} grupo={grupo} conferencia={c} repo={dados} espera={c.espera}
+        <EsperaDaTurma key={`espera-${chave}`} grupo={grupo} conferencia={c} repo={dados} espera={c.espera}
           aoMudar={async () => { const espera = await dados.listaEspera(grupo, ano); setC((v) => v && { ...v, espera }); }} />
       ) : aba === 'convidar' ? (
         <ParaConvidar grupo={grupo} convites={convites} temNaoAceitas={c.naoAceitasAntes.length > 0} aoMarcar={async (id, dia) => { await dados.marcarConvite(id, ano, dia); await atualizarEstado(); }} />

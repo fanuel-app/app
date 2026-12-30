@@ -1,6 +1,7 @@
 // Para onde vão as respostas de uma planilha (que formulário é, ano, retiro) e como descrever uma importação feita.
 import { useEffect, useState } from 'react';
 import { useApp } from '../../core/contexto';
+import { retiroComVagas } from '../../core/dados/base';
 import { type ResumoImportacao, type RetiroInfo, type SlugGrupo, type TipoFormulario } from '../../core/dados/tipos';
 
 /** Para onde vão as respostas: que formulário é, o ano e (nos retiros) qual retiro. */
@@ -16,8 +17,11 @@ export interface Destino {
 
 export const destinoInicial = (ano: number): Destino => ({ tipo: 'turma', ano, retiroId: '', retiroNome: '', retiroData: '', como: 'participante' });
 
-export const destinoPronto = (d: Destino) =>
-  d.tipo !== 'retiro' || (d.retiroId === 'novo' ? d.retiroNome.trim().length > 1 && !!d.retiroData : !!d.retiroId);
+/** A lista de espera é de um retiro (Persê, GOFF) ou da turma (Crisma)? */
+export const esperaDeRetiro = (grupo: SlugGrupo, d: Destino) => d.tipo === 'espera' && retiroComVagas(grupo);
+
+export const destinoPronto = (grupo: SlugGrupo, d: Destino) =>
+  esperaDeRetiro(grupo, d) ? !!d.retiroId && d.retiroId !== 'novo' : d.tipo !== 'retiro' || (d.retiroId === 'novo' ? d.retiroNome.trim().length > 1 && !!d.retiroData : !!d.retiroId);
 
 /** Retiros do grupo no ano escolhido (para o seletor). */
 export function useRetiros(grupo: SlugGrupo, ano: number): RetiroInfo[] {

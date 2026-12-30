@@ -163,6 +163,7 @@ export interface RepositorioDados {
   listaEspera: RepoEspera['listaEspera'];
   salvarEspera: RepoEspera['salvarEspera'];
   guardarEspera: RepoEspera['guardarEspera'];
+  esperasConectadas: RepoEspera['esperasConectadas'];
   marcarChamada: RepoEspera['marcarChamada'];
   tirarDaEspera: RepoEspera['tirarDaEspera'];
 

@@ -363,6 +363,10 @@ async function porNoRetiro(db: Banco, pessoaId: string, eventoId: string, tipo: 
     `insert into participacoes as t (id, evento_id, pessoa_id, tipo, status_inscricao) values ($1, $2, $3, $4, 'inscrito')
      on conflict (evento_id, pessoa_id) do update set deleted_at = null, tipo = excluded.tipo, status_inscricao = 'inscrito'
      where t.deleted_at is not null returning t.id`, [crypto.randomUUID(), eventoId, pessoaId, tipo]);
+  // Tinha cancelado e respondeu de novo: não volta sozinho, mas a tela do retiro avisa.
+  if (!r.rows[0] && tipo === 'participante') {
+    await db.query(`update participacoes set reinscrita_em = current_date where evento_id = $1 and pessoa_id = $2 and tipo = 'participante' and status_inscricao = 'cancelado'`, [eventoId, pessoaId]);
+  }
   return r.rows[0] ? { tabela: 'participacoes', id: r.rows[0].id } : null;
 }
 

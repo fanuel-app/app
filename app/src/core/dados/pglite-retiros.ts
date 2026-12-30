@@ -44,7 +44,7 @@ export async function retiros(db: Banco): Promise<RetiroInfo[]> {
 }
 
 export async function retiro(db: Banco, id: string): Promise<RetiroComInscritos | null> {
-  const ev = await db.query<Omit<RetiroComInscritos, 'inscritos' | 'semInscricao' | 'equipe'> & { grupoId: string; anoId: string }>(
+  const ev = await db.query<Omit<RetiroComInscritos, 'inscritos' | 'voltaram' | 'semInscricao' | 'equipe'> & { grupoId: string; anoId: string }>(
     `select e.id, g.slug as grupo, a.ano, e.nome, e.serie, to_char(e.data_inicio, 'YYYY-MM-DD') as data, to_char(e.data_fim, 'YYYY-MM-DD') as "dataFim",
             (select count(*) from retiro_familias f where f.evento_id = e.id and f.deleted_at is null)::int as familias,
             (select count(*) from escalas x join escalas_config ec on ec.evento_id = x.evento_id where x.evento_id = e.id and ec.montada and x.ligada and x.deleted_at is null and ec.deleted_at is null)::int as escalas,
@@ -67,8 +67,12 @@ export async function retiro(db: Banco, id: string): Promise<RetiroComInscritos 
     `select p.id, p.nome, to_char(p.data_nascimento, 'YYYY-MM-DD') as nasc, p.genero, ${FUNCOES} as funcoes, ${serveEm('e.ano_id')} as "serveEm"
      from participacoes pa join eventos e on e.id = pa.evento_id join pessoas p on p.id = pa.pessoa_id
      where e.id = $1 and pa.tipo = 'servo' and ${VALE} order by p.nome_busca`, [id]);
+  const voltaram = await db.query<{ id: string; nome: string }>(
+    `select p.id, p.nome from participacoes pa join pessoas p on p.id = pa.pessoa_id
+     where pa.evento_id = $1 and pa.tipo = 'participante' and pa.status_inscricao = 'cancelado' and pa.reinscrita_em is not null and pa.deleted_at is null and p.deleted_at is null order by p.nome_busca`, [id]);
   return {
     ...dados,
+    voltaram: voltaram.rows,
     equipe: equipe.rows.map(({ nasc, ...p }) => ({ ...p, idade: idadeEm(nasc), convidado: !p.serveEm.includes(dados.grupo) })),
     inscritos: await pessoasNoRetiro(db, id, inscritos.rows.map((x) => x.id)),
     semInscricao: faltam && await pessoasNoRetiro(db, id, faltam.rows.map((x) => x.id)),
@@ -76,15 +80,15 @@ export async function retiro(db: Banco, id: string): Promise<RetiroComInscritos 
 }
 
 export async function pessoasNoRetiro(db: Banco, eventoId: string, ids: string[]): Promise<PessoaNoRetiro[]> {
-  const r = await db.query<Omit<PessoaNoRetiro, 'idade'> & { nasc: string | null }>(
-    `select p.id, p.nome, p.nome_busca as "nomeBusca", to_char(p.data_nascimento, 'YYYY-MM-DD') as nasc, p.telefone, p.observacoes,
+  const r = await db.query<Omit<PessoaNoRetiro, 'idade' | 'dataNascimento'> & { nasc: string | null }>(
+    `select p.id, p.nome, p.nome_busca as "nomeBusca", to_char(p.data_nascimento, 'YYYY-MM-DD') as nasc, p.genero, p.telefone, p.observacoes,
             coalesce((select json_agg(json_build_object('nome', r.nome, 'parentesco', r.parentesco, 'telefone', r.telefone) order by r.ordem)
                       from responsaveis r where r.pessoa_id = p.id and r.deleted_at is null), '[]') as responsaveis,
             coalesce((select json_agg(json_build_object('campo', ir.campo, 'pergunta', ir.pergunta, 'resposta', ir.resposta) order by ir.created_at, ir.pergunta)
                       from inscricao_respostas ir where ir.pessoa_id = p.id and ir.evento_id = $1 and ir.deleted_at is null), '[]') as respostas,
             exists (select 1 from participacoes pa where pa.evento_id = $1 and pa.pessoa_id = p.id and pa.tipo = 'participante' and pa.status_inscricao = 'cancelado' and pa.deleted_at is null) as cancelou
      from pessoas p where p.id = any($2::uuid[]) and p.deleted_at is null order by p.nome_busca`, [eventoId, ids]);
-  return r.rows.map(({ nasc, ...p }) => ({ ...p, idade: idadeEm(nasc), observacoes: observacaoRelevante(p.observacoes) }));
+  return r.rows.map(({ nasc, ...p }) => ({ ...p, idade: idadeEm(nasc), dataNascimento: nasc, observacoes: observacaoRelevante(p.observacoes) }));
 }
 
 /** `status: null` tira a inscrição. Devolve como estava, para o "Desfazer". */
@@ -97,7 +101,7 @@ export async function mudarInscricaoNoRetiro(db: PGlite, eventoId: string, pesso
     if (!atual) {
       if (status) await tx.query(`insert into participacoes (id, evento_id, pessoa_id, tipo, status_inscricao) values ($1, $2, $3, 'participante', $4)`, [crypto.randomUUID(), eventoId, pessoaId, status]);
     } else if (status) {
-      await tx.query(`update participacoes set familia_id = case when tipo = 'participante' then familia_id end, tipo = 'participante', status_inscricao = $2, deleted_at = null where id = $1`, [atual.id, status]);
+      await tx.query(`update participacoes set familia_id = case when tipo = 'participante' then familia_id end, tipo = 'participante', status_inscricao = $2, reinscrita_em = null, deleted_at = null where id = $1`, [atual.id, status]);
     } else {
       await tx.query(`update participacoes set deleted_at = now() where id = $1`, [atual.id]);
     }

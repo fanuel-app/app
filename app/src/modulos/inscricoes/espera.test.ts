@@ -38,7 +38,7 @@ describe('lista de espera: regras', () => {
 
   it('reconhece quem respondeu duas vezes com o nome um pouco diferente, sem juntar homônimos', () => {
     const p = (nome: string, linha: number, dataNascimento: string): PessoaEspera => ({
-      id: `espera:${linha}`, linha, nome, dataNascimento, nascimentoEscrito: null, telefone: null, responsavelNome: null, responsavelTelefone: null, chamadaEm: null,
+      id: `espera:${linha}`, linha, nome, dataNascimento, nascimentoEscrito: null, genero: null, telefone: null, responsavelNome: null, responsavelTelefone: null, chamadaEm: null,
     });
     const fila = filaDeEspera([
       p('Mariana Inventada Souza', 2, '2012-01-01'), p('Mariana Inventada Sousa', 3, '2012-01-01'),
@@ -63,12 +63,12 @@ describe('lista de espera: regras', () => {
   it('a mensagem fala com quem vai receber e leva o link; o texto escrito por quem usa vale no lugar do padrão', () => {
     const semTexto = { responsavel: null, participante: null };
     const quem = { nome: 'Ana Inventada', responsavel: 'Rita Inventada' };
-    const padrao = mensagemVaga(quem, 'Crisma', 2027, 'https://forms.exemplo/x', semTexto);
+    const padrao = mensagemVaga(quem, 'da Crisma', 2027, 'https://forms.exemplo/x', semTexto);
     expect(padrao).toContain('Olá, Rita!');
     expect(padrao).toContain('uma vaga para Ana na turma de 2027');
     expect(padrao).toContain('https://forms.exemplo/x');
-    expect(mensagemVaga({ ...quem, responsavel: null }, 'Crisma', 2027, null, semTexto)).toMatch(/Olá, Ana!.*para você.*Posso mandar o link/);
-    expect(mensagemVaga(quem, 'Crisma', 2027, 'https://f.x', { responsavel: 'Oi {responsável}, {nome} tem vaga em {ano}: {link}', participante: null }))
+    expect(mensagemVaga({ ...quem, responsavel: null }, 'da Crisma', 2027, null, semTexto)).toMatch(/Olá, Ana!.*para você.*Posso mandar o link/);
+    expect(mensagemVaga(quem, 'da Crisma', 2027, 'https://f.x', { responsavel: 'Oi {responsável}, {nome} tem vaga em {ano}: {link}', participante: null }))
       .toBe('Oi Rita, Ana tem vaga em 2027: https://f.x');
   });
 });

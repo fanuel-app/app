@@ -12,12 +12,13 @@ import { lerLinkPlanilha } from '../../core/importacao/linkGoogle';
 import type { Planilha } from '../../core/importacao/planilha';
 import { plural } from '../../core/plural';
 import { CabecalhoPagina } from '../../core/layout/CabecalhoPagina';
-import { esperasConectadas, pessoasDaAba, type EsperaConectada } from '../inscricoes/atualizarEspera';
+import type { EsperaConectada } from '../../core/dados/tipos-espera';
+import { pessoasDaAba } from '../inscricoes/atualizarEspera';
 import { PlanilhaEspera } from '../inscricoes/PlanilhaEspera';
 import { MOTIVO } from './analise';
 import { assinatura, mapearColunas, rotuloCampo, TEXTO_COLUNAS, type CampoFicha } from './campos';
 import { ColunasPlanilha } from './ColunasPlanilha';
-import { destinoInicial, destinoPronto, useRetiros, type Destino } from './destino';
+import { destinoInicial, destinoPronto, esperaDeRetiro, useRetiros, type Destino } from './destino';
 import { EscolhaFormulario } from './EscolhaFormulario';
 import { ImportacoesFeitas } from './ImportacoesFeitas';
 import { CampoLinkPlanilha, CopiarEmail } from './LinkPlanilha';
@@ -30,7 +31,7 @@ const msg = (e: unknown) => textoDoErro(e, 'Não deu certo. Tente de novo.');
 
 /** Planilhas do Google conectadas: liga a chave, conecta pelo link, atualiza e confere as dúvidas. */
 export function Planilhas({ grupo }: { grupo: SlugGrupo }) {
-  const { dados, anos, versao, atualizarEstado } = useApp();
+  const { dados, versao, atualizarEstado } = useApp();
   const [esperas, setEsperas] = useState<EsperaConectada[]>([]);
   const [chave, setChave] = useState<ChaveGoogle | null | undefined>(undefined);
   const [lista, setLista] = useState<PlanilhaConectada[]>([]);
@@ -50,8 +51,8 @@ export function Planilhas({ grupo }: { grupo: SlugGrupo }) {
   useEffect(() => { lerChave().then(setChave, () => setChave(null)); }, []);
   useEffect(() => { void recarregar(); }, [recarregar, versao, estados]);
   const recarregarEspera = useCallback(async () => {
-    setEsperas(await esperasConectadas(dados, grupo, anos));
-  }, [dados, grupo, anos]);
+    setEsperas(await dados.esperasConectadas(grupo));
+  }, [dados, grupo]);
   useEffect(() => { recarregarEspera().catch((e: unknown) => setErro(textoDoErro(e, 'Não consegui abrir as planilhas. Recarregue a página.'))); }, [recarregarEspera, versao]);
 
   const atualizar = async (c: PlanilhaConectada) => { if (await sincronizarAgora(dados, c)) await atualizarEstado(); };
@@ -79,7 +80,7 @@ export function Planilhas({ grupo }: { grupo: SlugGrupo }) {
         </>
       )}
       {lista.length === 0 && esperas.length === 0 && chave && !conectando && <EstadoVazio icone="dados" titulo="Nenhuma planilha conectada">Conecte a planilha de respostas do formulário.</EstadoVazio>}
-      {esperas.map((x) => <PlanilhaEspera key={x.ano} grupo={grupo} espera={x} temChave={!!chave} aoMudar={recarregarEspera} />)}
+      {esperas.map((x) => <PlanilhaEspera key={x.retiro?.id ?? x.ano} grupo={grupo} espera={x} temChave={!!chave} aoMudar={recarregarEspera} />)}
       {lista.map((c) => {
         const e = estados[c.id];
         const r = e?.resultado;
@@ -178,6 +179,7 @@ function Conectar({ grupo, chave, aoConectar, aoConectarEspera, aoCancelar }: {
   const l = link.trim() ? lerLinkPlanilha(link) : null;
   // A lista de espera não vira ficha nem entra na turma: não há colunas para conferir.
   const daEspera = destino.tipo === 'espera';
+  const noRetiroDaEspera = esperaDeRetiro(grupo, destino) ? destino.retiroId : undefined;
   const [naEspera, setNaEspera] = useState<number | null>(null);
   // Outro formulário ou outro ano: a planilha é lida de novo, porque as colunas mudam de sentido.
   const escolher = (d: Destino) => {
@@ -190,7 +192,7 @@ function Conectar({ grupo, chave, aoConectar, aoConectarEspera, aoCancelar }: {
     setOcupado(true); setErro(null);
     try {
       const p = await lerPlanilhaGoogle(chave, l.googleId, l.gid);
-      if (destino.tipo === 'espera') setNaEspera(pessoasDaAba(p.planilha).length);
+      if (destino.tipo === 'espera') setNaEspera(pessoasDaAba(p.planilha, esperaDeRetiro(grupo, destino)).length);
       else setMapa(mapearColunas(p.planilha.cabecalhos, await dados.mapeamentoLembrado(assinatura(p.planilha.cabecalhos)), destino.tipo));
       setLida(p);
     } catch (e) { setErro(msg(e)); } finally { setOcupado(false); }
@@ -200,9 +202,9 @@ function Conectar({ grupo, chave, aoConectar, aoConectarEspera, aoCancelar }: {
     setOcupado(true);
     try {
       if (destino.tipo === 'espera') {
-        const pessoas = pessoasDaAba(lida.planilha);
-        await dados.salvarEspera(grupo, destino.ano, { googleId: l.googleId, gid: l.gid });
-        await dados.guardarEspera(grupo, destino.ano, pessoas, lida.nome);
+        const pessoas = pessoasDaAba(lida.planilha, !!noRetiroDaEspera);
+        await dados.salvarEspera(grupo, destino.ano, { googleId: l.googleId, gid: l.gid }, noRetiroDaEspera);
+        await dados.guardarEspera(grupo, destino.ano, pessoas, lida.nome, noRetiroDaEspera);
         aoConectarEspera();
         return;
       }
@@ -231,7 +233,7 @@ function Conectar({ grupo, chave, aoConectar, aoConectarEspera, aoCancelar }: {
         <h2 className="titulo-3" style={{ margin: 0 }}>Conectar planilha</h2>
         {erro && <Aviso tipo="erro" titulo="Não deu certo">{erro}</Aviso>}
         <CampoLinkPlanilha valor={link} aoMudar={setLink} desabilitado={!!lida} ajuda="Abra a aba com as respostas e copie o endereço lá do alto." />
-        {lida && destino.tipo === 'espera' && <p className="apoio"><strong>{lida.nome}</strong> · {plural(naEspera ?? 0, 'pessoa', 'pessoas')} na lista de espera. Ninguém entra na turma.</p>}
+        {lida && destino.tipo === 'espera' && <p className="apoio"><strong>{lida.nome}</strong> · {plural(naEspera ?? 0, 'pessoa', 'pessoas')} na lista de espera. Ninguém entra {esperaDeRetiro(grupo, destino) ? 'no retiro' : 'na turma'}.</p>}
         {lida && destino.tipo !== 'espera' && (
           <>
             <p className="apoio"><strong>{lida.nome}</strong> · {lida.planilha.linhas.length} respostas. Confira para onde vai cada coluna. {TEXTO_COLUNAS}</p>
@@ -239,7 +241,7 @@ function Conectar({ grupo, chave, aoConectar, aoConectarEspera, aoCancelar }: {
           </>
         )}
         <div className="formulario__acoes">
-          {lida ? <Botao disabled={ocupado || !destinoPronto(destino) || (!daEspera && !Object.values(mapa).includes('nome'))} onClick={conectar}>{ocupado ? 'Conectando…' : 'Conectar e trazer as respostas'}</Botao>
+          {lida ? <Botao disabled={ocupado || !destinoPronto(grupo, destino) || (!daEspera && !Object.values(mapa).includes('nome'))} onClick={conectar}>{ocupado ? 'Conectando…' : 'Conectar e trazer as respostas'}</Botao>
             : <Botao disabled={ocupado || !l?.ok} onClick={ler}>{ocupado ? 'Lendo…' : 'Ler planilha'}</Botao>}
           <Botao variante="discreto" onClick={aoCancelar}>Cancelar</Botao>
         </div>

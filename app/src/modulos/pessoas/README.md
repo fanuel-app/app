@@ -71,6 +71,6 @@ Na turma de um grupo com a tela [Inscrições](../inscricoes/README.md), as resp
 
 ## Pendências
 - **A validar:** conta de serviço e planilha reais.
-- Avisar quando uma linha some da planilha. Pagamento, camisa, restrição alimentar, vagas e lista de espera do retiro (C1).
+- Avisar quando uma linha some da planilha. Pagamento, camisa, restrição alimentar (C1).
 - Baixar em .xlsx (hoje, CSV). Testes Playwright e prints automáticos.
 - Marcar que saiu, com data e motivo (P2). Lixeira de fichas apagadas (fase B).

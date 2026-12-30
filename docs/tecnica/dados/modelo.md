@@ -127,7 +127,7 @@ grupo_id, ano_id, tipo (`encontro` | `retiro` | `acao` | `celebracao` | `reuniao
 - `serie` (só para retiros): identifica o retiro que se repete todo ano com o mesmo nome. Exemplos: na Crisma, `kerigma` e `jovens_sarados`; nos outros grupos, outros nomes. Com isso dá para comparar "Kerigma 2025 × Kerigma 2026" e calcular o retiro obrigatório ("fez pelo menos um entre as séries X e Y"). A tabela `series_retiro` (grupo_id, slug, nome) guarda os nomes por grupo.
 
 ### `participacoes`
-evento_id, pessoa_id, tipo (`participante` | `servo`), funcao (sem uso desde a migration 20261228000700, ver `participacao_funcoes`), status_inscricao (`inscrito` | `confirmado` | `lista_espera` | `cancelado`), status_pagamento (`pago` | `pendente` | `isento` | null).
+evento_id, pessoa_id, tipo (`participante` | `servo`), funcao (sem uso desde a migration 20261228000700, ver `participacao_funcoes`), status_inscricao (`inscrito` | `confirmado` | `lista_espera` | `cancelado`), status_pagamento (`pago` | `pendente` | `isento` | null), reinscrita_em (cancelou e respondeu o formulário de novo; vazia quando alguém decide).
 
 Quem sai da equipe ou cancela a inscrição fica com `status_inscricao = 'cancelado'`, para a releitura da planilha não trazer de volta.
 
@@ -163,7 +163,7 @@ O painel do evento mostra o que falta por casa, célula ou salinha, gera a lista
 ### Retiros: campos da participação
 `participacoes` ganha: tamanho_camisa, nome_cracha (servos), casa_id (crismando), lote (`1` | `2` | ...), valor, desconto, parcelado (bool), comprovante_drive_id, autorizacao_responsavel (bool), brindes (bool), observacoes_logistica (dias, saída mais cedo).
 - **Check-in:** `checkins` (participacao_id, tipo `chegada` | `saida`, horario, feito_por).
-- **Lista de espera:** status_inscricao `lista_espera` + ordem. A ação "chamar da lista" muda o status e registra o contato.
+- **Lista de espera:** já existe, fora de `participacoes`: ver `lista_espera`, abaixo.
 
 ### Celebração
 Evento do tipo `celebracao` com várias **datas/turnos** (`evento_sessoes`: evento_id, data, descricao). Na participação: sessao_id escolhida, padrinho_nome, padrinho_telefone, padrinho_requisitos_ok (bool), padrinho_presente (bool), confessou (bool), horario_confissao, pegou_camisa (bool). Crisma de adultos = mesma estrutura, com outro público.
@@ -237,6 +237,7 @@ pessoa_id, grupo_id, ano_id, evento_id (retiro; vazio = turma), campo (`ano_esco
 ### `lista_espera_config` e `lista_espera` (migration 20261228000400, ADR-0013)
 - `lista_espera_config`: uma por grupo e ano. vagas, link_formulario (vai na mensagem), google_id e aba_gid (a aba da espera), nome_planilha, lida_em.
 - `lista_espera`: grupo_id, ano_id, chave (nome + nascimento; identifica a mesma pessoa numa nova leitura), linha (ordem da fila), nome, data_nascimento, nascimento_escrito, telefone, responsavel_nome, responsavel_telefone, chamada_em. `deleted_at` = tirada da lista, e a leitura não traz de volta.
+- Desde a migration 20261231000200 ([ADR-0017](../adr/0017-espera-do-retiro-nas-mesmas-tabelas.md)), as duas têm `evento_id` (vazio = a turma; preenchido = aquele retiro). `lista_espera` ganha `genero`; `lista_espera_config`, `vagas_femininas` (das vagas do retiro, quantas são de meninas; vazio = não divide).
 - Quem espera não tem ficha em `pessoas`.
 - Acesso na fase B (RLS, a escrever): o mesmo de `inscricoes`.
 

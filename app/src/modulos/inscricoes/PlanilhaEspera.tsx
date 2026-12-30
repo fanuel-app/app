@@ -4,13 +4,15 @@ import { Aviso, Botao } from '../../design-system/componentes';
 import { Icone } from '../../design-system/icones';
 import { useApp } from '../../core/contexto';
 import { textoDoErro } from '../../core/erros';
-import type { SlugGrupo } from '../../core/dados/tipos';
+import { tituloDoRetiro, type SlugGrupo } from '../../core/dados/tipos';
+import type { EsperaConectada } from '../../core/dados/tipos-espera';
 import { formatarData } from '../pessoas/formato';
-import { atualizarEspera, type EsperaConectada } from './atualizarEspera';
+import { atualizarEspera } from './atualizarEspera';
 
 /** A lista de espera em Planilhas conectadas. */
 export function PlanilhaEspera({ grupo, espera, temChave, aoMudar }: { grupo: SlugGrupo; espera: EsperaConectada; temChave: boolean; aoMudar: () => Promise<void> }) {
   const { dados, atualizarEstado } = useApp();
+  const { retiro } = espera;
   const [ocupado, setOcupado] = useState(false);
   const [resultado, setResultado] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -21,16 +23,16 @@ export function PlanilhaEspera({ grupo, espera, temChave, aoMudar }: { grupo: Sl
     setOcupado(false);
   };
   const atualizar = () => tentar(async () => {
-    const novas = await atualizarEspera(dados, grupo, espera.ano);
+    const novas = await atualizarEspera(dados, grupo, espera.ano, retiro?.id);
     setResultado(novas === 1 ? '1 nova' : `${novas} novas`);
     await atualizarEstado();
   });
-  const desconectar = () => tentar(() => dados.salvarEspera(grupo, espera.ano, { googleId: null, gid: null }));
+  const desconectar = () => tentar(() => dados.salvarEspera(grupo, espera.ano, { googleId: null, gid: null }, retiro?.id));
 
   return (
     <section className="cartao">
       <div>
-        <p className="sobretitulo">Lista de espera de {espera.ano}</p>
+        <p className="sobretitulo">{retiro ? `${tituloDoRetiro(retiro.nome)} · lista de espera` : `Lista de espera de ${espera.ano}`}</p>
         <h2 className="titulo-3 planilha__nome">{espera.nomePlanilha}</h2>
         <p className="apoio" role="status">
           {ocupado ? 'Atualizando…' : espera.lidaEm ? `Atualizada em ${formatarData(espera.lidaEm)}` : 'Ainda não atualizada'}
@@ -38,7 +40,7 @@ export function PlanilhaEspera({ grupo, espera, temChave, aoMudar }: { grupo: Sl
         </p>
       </div>
       {erro && <Aviso tipo="erro" titulo="Não consegui atualizar">{erro}</Aviso>}
-      <Link to={`/g/${grupo}/inscricoes`} className="voltar"><Icone nome="seta" />Ver a lista em Inscrições</Link>
+      <Link to={retiro ? `/g/${grupo}/retiros/${retiro.id}` : `/g/${grupo}/inscricoes`} className="voltar"><Icone nome="seta" />{retiro ? 'Abrir o retiro' : 'Ver a lista em Inscrições'}</Link>
       <div className="linha-botoes">
         <Botao variante="secundario" icone="trocar" disabled={!temChave || ocupado} onClick={atualizar}>Atualizar agora</Botao>
         <Botao variante="discreto" disabled={ocupado} onClick={desconectar}>Desconectar</Botao>

@@ -15,8 +15,8 @@ const FORA_DAS_ESCALAS: NonNullable<ConfigGrupo['escalas_padrao']>['regras'] = [
 
 export const CONFIG: Record<SlugGrupo, ConfigGrupo> = {
   crisma: { paroquia: 'Paróquia Bom Jesus do Vale', retiro_com_inscricao: true, escalas_padrao: ESCALAS_CRISMA, credenciamento_padrao: { por: 'casa' }, familias_pelas_celulas: ['kerigma'], pais_longe_da_celula: true, limite_faltas: 5, justificada_conta_desde: 2026, conferir_inscricoes_desde: 2027, feriados_perto: [-2, 1], chamada_por: 'casa', salinhas_montadas_por: ['secretaria', 'acolhida'], retiro_conta_como_encontro: true, alertas_faltas: { seguidas: 3, faixas: [5, 10] }, modulos: ['inscricoes', 'presenca', 'casas', 'salinhas', 'celulas', 'retiros'] },
-  perse: { modulos: ['retiros'], escalas_padrao: { sem_intercessao_noturna: true, ronda_noturna_no_semestre: 1, regras: FORA_DAS_ESCALAS }, credenciamento_padrao: { avisa_remedio: true } },
-  goff: { modulos: ['retiros', 'celulas'], escalas_padrao: { regras: FORA_DAS_ESCALAS } },
+  perse: { modulos: ['retiros'], retiro_com_vagas: true, escalas_padrao: { sem_intercessao_noturna: true, ronda_noturna_no_semestre: 1, regras: FORA_DAS_ESCALAS }, credenciamento_padrao: { avisa_remedio: true } },
+  goff: { modulos: ['retiros', 'celulas'], retiro_com_vagas: true, escalas_padrao: { regras: FORA_DAS_ESCALAS } },
   master: { modulos: ['retiros', 'celulas'], escalas_padrao: { regras: FORA_DAS_ESCALAS } },
   inter: { modulos: [] },
   acorda: { modulos: ['acoes'] },
@@ -26,6 +26,8 @@ export const CONFIG: Record<SlugGrupo, ConfigGrupo> = {
 export const temInscricoes = (grupo: SlugGrupo): boolean => !!CONFIG[grupo].modulos?.includes('inscricoes');
 /** O grupo monta salinhas? A aba fica dentro de Inscrições. */
 export const temSalinhas = (grupo: SlugGrupo): boolean => temInscricoes(grupo) && !!CONFIG[grupo].modulos?.includes('salinhas');
+/** Os retiros do grupo têm limite de vagas e lista de espera? */
+export const retiroComVagas = (grupo: SlugGrupo): boolean => !!CONFIG[grupo].retiro_com_vagas;
 /** Neste retiro, as famílias podem ser as próprias células? */
 export const familiasPelasCelulas = (grupo: SlugGrupo, serie: string | null): boolean => !!serie && !!CONFIG[grupo].familias_pelas_celulas?.includes(serie);
 /** Os pais não ficam com gente da própria célula neste retiro? */

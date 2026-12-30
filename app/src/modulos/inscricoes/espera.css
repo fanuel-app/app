@@ -13,3 +13,6 @@
 .inscricoes__tirar { margin-left: auto; }
 /* Texto de várias linhas: o campo padrão tem a altura de uma. */
 .inscricoes__mensagem { height: auto; padding-block: var(--space-2); line-height: 22px; resize: vertical; max-width: 560px; }
+.inscricoes__fila { display: grid; gap: var(--space-2); }
+.inscricoes__fila .titulo-3 { margin: var(--space-2) 0 0; }
+.inscricoes__fila > .fnl-btn { justify-self: start; }
