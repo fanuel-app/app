@@ -11,7 +11,8 @@ import { gerarCsv } from '../../core/importacao/planilha';
 import { buscaCombina } from '../../core/importacao/texto';
 import type { PessoaNoRetiro, RetiroComInscritos, SlugGrupo, StatusInscricaoRetiro } from '../../core/dados/tipos';
 import { podeEditarPessoas, podeUsarDados, podeVerContatos, podeVerObservacoes } from '../../core/permissoes/perfis';
-import { formatarIdade, formatarTelefone, linkWhatsapp } from '../pessoas/formato';
+import { formatarIdade, formatarTelefone } from '../pessoas/formato';
+import { BotoesWhatsapp } from './BotoesWhatsapp';
 import { contatosWhatsapp, jaPassou, mensagemInscricao, saudeDe } from './regras';
 
 const POR_PAGINA = 100;
@@ -138,16 +139,7 @@ function Linha({ grupo, p, retiro, inscrito, colunas, contatos, saude, editar, a
             {daSaude && <Dado rotulo="Saúde">{daSaude}</Dado>}
             {saude && p.observacoes && <Dado rotulo="Observação">{p.observacoes}</Dado>}
           </dl>
-          {whatsapp.length > 0 && (
-            <div className="linha-botoes retiros__whatsapp">
-              <span className="apoio">WhatsApp</span>
-              {whatsapp.map((c) => (
-                <a key={c.quem} className="fnl-btn fnl-btn--secundario" target="_blank" rel="noreferrer"
-                  href={`${linkWhatsapp(c.telefone)}${inscrito ? '' : `?text=${encodeURIComponent(mensagemInscricao(c, p.nome, retiro))}`}`}
-                  aria-label={`WhatsApp do ${c.quem === 'responsavel' ? 'responsável' : 'participante'}, ${c.nome}`}>{c.quem === 'responsavel' ? 'Responsável' : 'Participante'}</a>
-              ))}
-            </div>
-          )}
+          <BotoesWhatsapp contatos={whatsapp} mensagem={inscrito ? undefined : (c) => mensagemInscricao(c, p.nome, retiro)} />
           <div className="linha-botoes">
             <Link to={`/g/${grupo}/pessoas/${p.id}`} state={{ voltar: { para: `/g/${grupo}/retiros/${retiro.id}`, rotulo: retiro.nome } }} className="fnl-btn fnl-btn--discreto">Ver ficha</Link>
             {editar && <Botao variante="discreto" onClick={aoMudar}>{inscrito ? 'Cancelar inscrição' : 'Inscrever'}</Botao>}

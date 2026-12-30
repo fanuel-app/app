@@ -146,6 +146,12 @@ evento_id, ordem, nome, idade_de, idade_ate (só nas famílias por intervalo de 
 
 Como cada grupo começa: `grupos.config.escalas_padrao`. Lugares vazios, repetições e regras não cumpridas são calculados na tela, não guardados. Acesso (fase B): igual ao de `retiro_familias`.
 
+### Credenciamento do retiro (migration 20261231000100)
+- `credenciamento_config`: evento_id (uma linha por retiro), por (`letra`, `casa`), inicios (por letra: a primeira letra de cada mesa), avisa_remedio. Sem linha, vale `grupos.config.credenciamento_padrao`.
+- `credenciamento_pessoas`: evento_id, pessoa_id, chegou, vai_direto (não passa no credenciamento), chega_dia (conta do primeiro dia, 0; vazio = não se sabe), falta_autorizacao, pagamento_pendente, recado. Quem cancela fica em `participacoes.status_inscricao`.
+
+Fica separado de `participacoes` para que, na fase B, quem ajuda numa mesa pelo link mexa só nisto e no cancelamento. Acesso (fase B): vê quem vê a equipe do retiro; marcam a secretaria do grupo e as coordenações gerais.
+
 ### `pendencias_evento` e `pendencia_entregas`: checklist genérico por participante
 Generaliza o "Saco Chorão": envelope da família, autorização assinada, pagamento, item a levar.
 - `pendencias_evento`: evento_id, nome (ex.: "Envelope da família"), prazo, obrigatoria.

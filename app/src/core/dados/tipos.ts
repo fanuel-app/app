@@ -68,6 +68,8 @@ export interface ConfigGrupo {
     /** `quem`: tipo do ministério ou função do retiro. `dia`: 0 = primeiro. `escala`: nome da escala. */
     regras: { quem: string; dia?: number; tipo: TipoRegraDaEscala; escala?: string }[];
   };
+  /** Como o credenciamento dos retiros começa. Sem isto: por letras e sem o aviso de remédio. Cada retiro muda o seu. */
+  credenciamento_padrao?: { por?: 'letra' | 'casa'; avisa_remedio?: boolean };
   /** A partir deste ano, falta justificada também conta como falta. */
   justificada_conta_desde?: number;
   /** A partir deste ano, quem já está na turma também é conferido na tela Inscrições (dado faltando, ficha repetida). */
@@ -166,7 +168,26 @@ export interface RetiroComInscritos {
   familias: number;
   /** Quantas escalas foram montadas. */
   escalas: number;
+  /** Quantos inscritos já chegaram. */
+  chegaram: number;
 }
+
+/** Como as mesas do credenciamento se dividem. `inicios`: por letra, a primeira letra de cada mesa. */
+export interface ConfigCredenciamento { por: 'letra' | 'casa'; inicios: string[]; /** A mesa vê quem tem remédio, sem dizer qual. */ avisaRemedio: boolean }
+/** O que está marcado para um inscrito no credenciamento. */
+export interface MarcaCredenciamento {
+  chegou: boolean;
+  /** Não passa no credenciamento: chega direto na casa de retiro, no dia `chegaDia` (0 = primeiro; null = não se sabe). */
+  vaiDireto: boolean; chegaDia: number | null;
+  faltaAutorizacao: boolean; pagamentoPendente: boolean;
+  /** O que a mesa precisa saber: "sai domingo às 12h". */
+  recado: string | null;
+}
+export const SEM_MARCA: MarcaCredenciamento = { chegou: false, vaiDireto: false, chegaDia: null, faltaAutorizacao: false, pagamentoPendente: false, recado: null };
+/** Inscrito no retiro, ou quem se inscreveu e cancelou (`cancelou`). */
+export interface PessoaNoCredenciamento extends PessoaNoRetiro, MarcaCredenciamento { /** `numero`: a posição na lista de famílias do retiro, a partir de 1. */ familia: { numero: number; nome: string } | null; casa: string | null }
+/** `config: null` = ninguém mudou, vale o padrão do grupo. */
+export interface Credenciamento { config: ConfigCredenciamento | null; pessoas: PessoaNoCredenciamento[] }
 
 /** Participante ou servo, com o que conta para montar as famílias. */
 export interface PessoaDaFamilia {

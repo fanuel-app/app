@@ -22,6 +22,7 @@ A página **Ajuda** do app mostra estes artigos, nesta ordem e com estes título
 - [Como montar a equipe do retiro](montar-equipe-do-retiro.md)
 - [Como montar as famílias do retiro](montar-familias-do-retiro.md)
 - [Como montar as escalas do retiro](montar-escalas-do-retiro.md)
+- [Como fazer o credenciamento do retiro](fazer-credenciamento-do-retiro.md)
 
 ### Servos
 - [Como montar o ano novo (todos os grupos)](montar-o-ano.md)

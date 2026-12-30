@@ -14,8 +14,8 @@ const ESCALAS_CRISMA: ConfigGrupo['escalas_padrao'] = {
 const FORA_DAS_ESCALAS: NonNullable<ConfigGrupo['escalas_padrao']>['regras'] = [{ quem: 'coordenacao', tipo: 'fora' }, { quem: 'Cozinha', tipo: 'fora' }];
 
 export const CONFIG: Record<SlugGrupo, ConfigGrupo> = {
-  crisma: { paroquia: 'Paróquia Bom Jesus do Vale', retiro_com_inscricao: true, escalas_padrao: ESCALAS_CRISMA, familias_pelas_celulas: ['kerigma'], pais_longe_da_celula: true, limite_faltas: 5, justificada_conta_desde: 2026, conferir_inscricoes_desde: 2027, feriados_perto: [-2, 1], chamada_por: 'casa', salinhas_montadas_por: ['secretaria', 'acolhida'], retiro_conta_como_encontro: true, alertas_faltas: { seguidas: 3, faixas: [5, 10] }, modulos: ['inscricoes', 'presenca', 'casas', 'salinhas', 'celulas', 'retiros'] },
-  perse: { modulos: ['retiros'], escalas_padrao: { sem_intercessao_noturna: true, ronda_noturna_no_semestre: 1, regras: FORA_DAS_ESCALAS } },
+  crisma: { paroquia: 'Paróquia Bom Jesus do Vale', retiro_com_inscricao: true, escalas_padrao: ESCALAS_CRISMA, credenciamento_padrao: { por: 'casa' }, familias_pelas_celulas: ['kerigma'], pais_longe_da_celula: true, limite_faltas: 5, justificada_conta_desde: 2026, conferir_inscricoes_desde: 2027, feriados_perto: [-2, 1], chamada_por: 'casa', salinhas_montadas_por: ['secretaria', 'acolhida'], retiro_conta_como_encontro: true, alertas_faltas: { seguidas: 3, faixas: [5, 10] }, modulos: ['inscricoes', 'presenca', 'casas', 'salinhas', 'celulas', 'retiros'] },
+  perse: { modulos: ['retiros'], escalas_padrao: { sem_intercessao_noturna: true, ronda_noturna_no_semestre: 1, regras: FORA_DAS_ESCALAS }, credenciamento_padrao: { avisa_remedio: true } },
   goff: { modulos: ['retiros', 'celulas'], escalas_padrao: { regras: FORA_DAS_ESCALAS } },
   master: { modulos: ['retiros', 'celulas'], escalas_padrao: { regras: FORA_DAS_ESCALAS } },
   inter: { modulos: [] },
