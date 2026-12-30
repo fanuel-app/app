@@ -13,7 +13,7 @@ Tudo fica dentro de uma **organização** ou **projeto** que aceite mais de um d
 
 | Serviço | Para quê | Dono atual | Outros Owners | Criado em | 2FA |
 |---|---|---|---|---|---|
-| GitHub Organization `fanuel-app` | Código e site (Pages: https://fanuel-app.github.io/app/) | Laura | _a convidar: coordenação geral da Persê_ | 2026-12-02 | _a confirmar_ |
+| GitHub Organization `fanuel-app` | Código e site (Pages: https://fanuel-app.github.io/app/) | Laura | _a convidar_ | 2026-12-02 | _a confirmar_ |
 | Repositório privado de backups | Backups do banco | _fase B_ | | | |
 | Supabase Organization `Fanuel` | Banco e login. Projetos `fanuel-testes` e `fanuel-producao`, em São Paulo (a região não muda depois) | Laura | _a convidar_ | 2026-12-30 | _a confirmar_ |
 | Google Cloud project (planilhas) | Chave das planilhas conectadas e [criar planilhas](ligar-ao-google.md) | Crisma | _nenhum ainda_ | 2026-12-03 | _a confirmar_ |
