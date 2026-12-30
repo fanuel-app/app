@@ -538,4 +538,36 @@ test('prints do manual', async ({ page }) => {
   await page.getByRole('button', { name: 'Por pessoa', exact: true }).click();
   await page.locator('.lista-servos__linha').filter({ hasNotText: 'Sem escala' }).first().click();
   await recorte(page, 'montar-escalas-do-retiro-5', page.locator('.pessoas-contagem'), page.locator('.lista-servos__detalhe'));
+
+  // ---------- Como fazer o credenciamento do retiro ----------
+  await abrir(page, '/g/perse/retiros', { tipo: 'coord_geral', grupo: 'perse' });
+  await page.locator('.retiros__cartao').last().click();
+  await pronta(page);
+  await page.locator('.retiros__partes button').filter({ hasText: 'Famílias' }).click();
+  await page.getByRole('button', { name: 'Montar famílias' }).click();
+  await pronta(page);
+  await page.getByRole('button', { name: 'Sortear famílias' }).click();
+  await pronta(page);
+  await page.locator('.retiros__partes button').filter({ hasText: 'Credenciamento' }).click();
+  await pronta(page);
+  await page.getByRole('button', { name: 'Mais opções' }).click();
+  await page.getByRole('button', { name: 'Configurar as mesas' }).click();
+  await pronta(page);
+  await recortar(page, 'fazer-credenciamento-do-retiro-1', [page.getByRole('heading', { name: 'Mesas do credenciamento', level: 1 }), page.getByRole('button', { name: 'Salvar mesas' })], 1100);
+  await page.getByRole('button', { name: 'Salvar mesas' }).click();
+  await pronta(page);
+  const naMesa = page.locator('.cred__pessoa');
+  await naMesa.nth(3).locator('.lista-servos__linha').click();
+  await naMesa.nth(3).getByLabel('Falta a autorização').check();
+  await page.getByLabel('Observação').fill('sai domingo às 12h');
+  await destacar(naMesa.nth(3).locator('label').filter({ hasText: 'Falta a autorização' }), page.getByLabel('Observação'));
+  await semAviso(page);
+  await recorte(page, 'fazer-credenciamento-do-retiro-2', naMesa.nth(3));
+  await naMesa.nth(3).locator('.lista-servos__linha').click();
+  await naMesa.nth(0).getByRole('button', { name: /^Chegou/ }).click();
+  await naMesa.nth(1).getByRole('button', { name: /^Vai direto/ }).click();
+  await naMesa.nth(1).getByRole('button', { name: 'Sábado' }).click();
+  await naMesa.nth(2).getByRole('button', { name: /^Cancelou/ }).click();
+  await pronta(page);
+  await recortar(page, 'fazer-credenciamento-do-retiro-3', [page.locator('.cred__topo'), naMesa.nth(3)], 1100);
 });
