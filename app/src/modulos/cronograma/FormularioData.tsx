@@ -64,10 +64,13 @@ export function FormularioData({ grupo, atual, soTipo, aoSalvar, aoFechar, aoApa
       await aoSalvar();
     }, 'Não consegui salvar a data. Tente de novo.');
   };
+  // Uma data que já está fora do ano não pode travar o resto: sem isso, nem o nome salvaria.
+  const foraDoAno = [atual?.data, atual?.dataFim].some((d) => d && !d.startsWith(`${ano}-`));
+  const limites = foraDoAno ? {} : { min: `${ano}-01-01`, max: `${ano}-12-31` };
   const dia = (id: string, rotulo: string, valor: string, mudar: (v: string) => void, obrigatorio?: boolean) => (
     <label className="fnl-campo" htmlFor={id}>
       <span className="fnl-campo__rotulo">{rotulo}</span>
-      <input id={id} type="date" className="fnl-campo__entrada" required={obrigatorio} min={`${ano}-01-01`} max={`${ano}-12-31`} value={valor} onChange={(e) => mudar(e.target.value)} />
+      <input id={id} type="date" className="fnl-campo__entrada" required={obrigatorio} {...limites} value={valor} onChange={(e) => mudar(e.target.value)} />
     </label>
   );
   const texto = (id: string, rotulo: string, valor: string, mudar: (v: string) => void, obrigatorio?: boolean, exemplo?: string) => (
@@ -100,14 +103,14 @@ export function FormularioData({ grupo, atual, soTipo, aoSalvar, aoFechar, aoApa
       )}
       {erro && <p className="cronograma__erro" role="alert">{erro}</p>}
       <div className="formulario__acoes">
-        <Botao type="submit" disabled={ocupado}>{atual ? 'Salvar data' : 'Adicionar'}</Botao>
+        <Botao type="submit" disabled={ocupado}>{!atual ? 'Adicionar' : tipo === 'retiro' ? 'Salvar retiro' : 'Salvar data'}</Botao>
         <Botao variante="discreto" onClick={aoFechar}>Cancelar</Botao>
         {encontro && atual && !atual.emUso && <Botao variante="discreto" onClick={() => { setEscolha('sem_encontro'); setNome(avisosDeFeriado(data, feriadosPerto(grupo))[0]?.nome ?? ''); }}>Não vai ter encontro</Botao>}
         {editando && aoApagar && !editando.emUso && !noDiaDoGrupo && (
           <Botao variante="discreto" icone={semEncontro && !ferias ? undefined : 'lixeira'} disabled={ocupado} onClick={() => void tentar(async () => { await dados.apagarData(editando.id); await aoApagar(); }, 'Não consegui apagar a data. Tente de novo.')}>{semEncontro && !ferias ? 'Vai ter encontro' : 'Apagar'}</Botao>
         )}
       </div>
-      {atual?.emUso && <p className="apoio">Já tem chamada ou inscrições, por isso não dá para apagar.</p>}
+      {aoApagar && atual?.emUso && <p className="apoio">Já tem chamada ou inscrições, por isso não dá para apagar.</p>}
     </form>
   );
 }

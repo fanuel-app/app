@@ -13,6 +13,7 @@ Persê, Crisma, Goff e Master. A **Inter** está por enquanto só com a aba Serv
 |---|---|---|---|
 | `/g/:grupo/retiros` | `Retiros.tsx` | quem vê o grupo | `ver-um-retiro.md` |
 | `/g/:grupo/retiros/:evento` | `PaginaRetiro.tsx` › `ParticipantesRetiro.tsx` | quem vê o grupo; contatos (`podeVerContatos`), saúde e observação (`podeVerObservacoes`), inscrever e cancelar (`podeEditarPessoas`) | `ver-um-retiro.md` |
+| a mesma, **Editar** | `EditarRetiro.tsx`, com o `FormularioData.tsx` do módulo [cronograma](../cronograma/README.md) | `podeEditarCronograma` | `ver-um-retiro.md` |
 | a mesma, Participantes › Lista de espera | `EsperaDoRetiro.tsx`, `vagas.ts` e a `ListaEspera.tsx` do módulo [inscricoes](../inscricoes/README.md) | `podeEditarPessoas`, nos grupos com `retiro_com_vagas` | `lista-de-espera-do-retiro.md` |
 | a mesma, parte Equipe | `EquipeRetiro.tsx`, `AdicionarNaEquipe.tsx` | ver: `podeVerEquipeDoRetiro`; montar: `podeEditarEquipeDoRetiro` | `montar-equipe-do-retiro.md` |
 | a mesma, parte Famílias | `FamiliasRetiro.tsx`, `MontarFamilias.tsx`, `EscolherPais.tsx`, `sorteioFamilias.ts` | ver: `podeVerEquipeDoRetiro`; montar: `podeMontarFamilias` | `montar-familias-do-retiro.md` |
