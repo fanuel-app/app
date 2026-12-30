@@ -26,3 +26,10 @@ O roadmap previa um botão "Gerar carômetro": o app montaria a lista e um Apps 
 
 ## Atualização (2026-12-28)
 O carômetro do grupo deixou de ser uma página separada: são as telas **Participantes** e **Servos** em **Fotos**, com os mesmos filtros da lista. O do Núcleo continua em `/nucleo/carometro`. A forma de carregar as fotos não mudou.
+
+## Atualização (2026-12-30): pasta aberta por link na virada
+- **Decisão da usuária:** na virada da fase B, a pasta de fotos passa a "qualquer pessoa com o link", só para ver. O link da pasta não é divulgado.
+- **Por quê:** ninguém precisa receber acesso à pasta, um por um. Também pode resolver o bloqueio de cookies do Safari, porque a foto deixa de depender do login do Google (**a validar**).
+- **Consequência:** o Drive deixa de controlar quem vê. Quem tiver o link da pasta vê todas as fotos, e quem tiver o código de uma foto vê essa foto, mesmo depois de sair da equipe. O app entrega esse código a quem pode ver a ficha.
+- **A validar antes da virada:** com uma pasta de fotos fictícias, no iPhone, no Android e sem conta Google aberta. Conferir também se a pasta criada pelo Form aceita esse compartilhamento.
+- **Alternativas:** um grupo do Google com acesso à pasta (mais uma lista para manter) ou o app buscar as fotos no servidor (precisa ser construído). As duas continuam possíveis: basta voltar a pasta para "Restrito".

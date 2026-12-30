@@ -15,7 +15,7 @@ O objetivo é um sistema único, amigável para quem não é técnico e fácil d
 - **Offline:** consulta sem internet e edição online. Edição offline fica para o final.
 - **Primeiros focos:** Crisma (primeira entrada de dados reais) e Equipes de servos.
 - **Células** são um *ministério* dentro das equipes da Crisma, do Goff e do Master, com particularidades. Quem coordena as células é coordenação de ministério, não coordenação geral.
-- **Fotos não ficam no Supabase.** Ficam no Drive com acesso restrito. O carômetro é uma página do app que mostra as miniaturas do Drive pelo login de quem abre ([ADR-0008](tecnica/adr/0008-carometro-como-pagina-do-app.md)).
+- **Fotos não ficam no Supabase.** Ficam no Drive. O carômetro é uma página do app que mostra as miniaturas; hoje, pelo login de quem abre, e na virada, pela pasta aberta por link ([ADR-0008](tecnica/adr/0008-carometro-como-pagina-do-app.md)).
 - **Tudo transferível.** O Supabase da fase B é criado numa conta pessoal (2026-12-30, [ADR-0018](tecnica/adr/0018-supabase-em-conta-pessoal.md)), dentro de uma organização que pode passar para outra conta com as mesmas permissões.
 - **Painéis e análises** fazem parte do escopo.
 - **Gestão de usuários e permissões** fica na área das coordenações.
@@ -90,7 +90,7 @@ FASE C: EXPANSÃO (demais módulos)
 ### 2.4 Fotos e carômetro
 
 - **Nenhuma imagem no Supabase.** O banco guarda só o **ID do arquivo no Drive**, um texto curto.
-- **Onde ficam as fotos:** numa pasta do Drive **compartilhada só com quem deve ver**. Nunca "qualquer pessoa com o link".
+- **Onde ficam as fotos:** numa pasta do Drive. Na virada, ela passa a **"qualquer pessoa com o link", só para ver**, e o link da pasta não é divulgado ([ADR-0008](tecnica/adr/0008-carometro-como-pagina-do-app.md), atualização de 2026-12-30). Até lá, só vê a foto quem tem acesso à pasta.
 - **Como entram:** o Form com upload já salva a foto no Drive. Na importação, o app extrai o ID a partir do link que vem na planilha.
 - **Carômetro (decidido em 2026-12-03, [ADR-0008](tecnica/adr/0008-carometro-como-pagina-do-app.md)):** uma página do app, por grupo e ano, separada por casa, salinha ou célula, com busca e impressão. As fotos são miniaturas do Drive carregadas pelo login do Google do navegador: quem não tem acesso à pasta vê a inicial. Sem Apps Script.
 - **A validar:** Safari do iPhone, Chrome do Android e Edge. No Chrome do computador, a prova de conceito com fotos fictícias carregou 750 cartões em 2,5 s.
