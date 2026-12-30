@@ -338,7 +338,7 @@ O histórico completo da pessoa, entre todos os grupos, fica visível só para a
     - **o que muda entre os grupos** (2026-12-28; a Crisma é construída primeiro, do início ao fim, com tabelas que já sirvam aos outros): famílias, equipe com convidados, pernoite e credenciamento por planilha são iguais em todos. Mudam a quantidade de convidados, as regras e os horários das escalas e o credenciamento (por casa na Crisma, por intervalo de letras nos outros). Nos outros grupos, pode haver **vagas limitadas e lista de espera**;
     - **retiro de servos:** o primeiro do ano, vai ficar no Núcleo (depois);
     - **famílias (feito em 2026-12-28):** sorteio por idade, com rigidez ajustável ou por intervalos, lista de nomes, divisão inicial dos pais e ajuste à mão; no Kerigma, pelas células;
-    - **escalas (próximo passo, sem desenho aprovado):** intercessão, limpeza, refeitório e banho. Preencher sozinho e trocar à mão; ver todas as escalas de uma pessoa; pontos de dificuldade por escala, para ninguém ficar só com as piores; ninguém em dois lugares na mesma hora; repetir alguém só quando falta gente, com aviso;
+    - **escalas (feito em 2026-12-30):** limpeza, refeitório, banho, intercessão e as que o retiro criar, em momentos do dia (só a noite tem hora marcada), com pontos e regras próprios de cada retiro; montagem automática, troca à mão, visão por pessoa e PDF;
     - **cronograma do retiro**, com um ou mais dias (o Goff tem um retiro de 4 dias por ano, que começa na quinta à noite);
     - **credenciamento:** exportar para uma planilha e trazer de volta a planilha preenchida;
     - **orçamento** de comida e de produtos de limpeza;

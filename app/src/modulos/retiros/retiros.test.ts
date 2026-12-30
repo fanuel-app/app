@@ -4,7 +4,7 @@ import type { RetiroInfo, ServoNoRetiro } from '../../core/dados/tipos';
 import { apoioDoServo, contatosWhatsapp, mensagemInscricao, opcoesDeFuncao, porFuncao, saudeDe, separarRetiros } from './regras';
 
 const retiro = (nome: string, data: string, dataFim: string | null = null): RetiroInfo =>
-  ({ id: nome, chave: nome, grupo: 'crisma', serie: nome, nome, ano: 2027, data, dataFim, participantes: 0, servos: 0, intercessores: 0, familias: 0 });
+  ({ id: nome, chave: nome, grupo: 'crisma', serie: nome, nome, ano: 2027, data, dataFim, participantes: 0, servos: 0, intercessores: 0, familias: 0, temEscalas: false });
 
 describe('retiros', () => {
   it('escreve o período', () => {
@@ -43,7 +43,7 @@ describe('retiros', () => {
 
   it('equipe por função: quem faz duas coisas aparece nas duas; sem função vem primeiro', () => {
     const f = (nome: string, ministerioId: string | null = null) => ({ nome, ministerioId });
-    const p = (nome: string, funcoes: ServoNoRetiro['funcoes'], extra: Partial<ServoNoRetiro> = {}): ServoNoRetiro => ({ id: nome, nome, idade: 20, funcoes, convidado: false, serveEm: ['crisma'], ...extra });
+    const p = (nome: string, funcoes: ServoNoRetiro['funcoes'], extra: Partial<ServoNoRetiro> = {}): ServoNoRetiro => ({ id: nome, nome, idade: 20, genero: null, funcoes, convidado: false, serveEm: ['crisma'], ...extra });
     const ana = p('Ana', [f('Catequese', 'm1'), f('Limpeza')]);
     const beto = p('Beto', [f('Limpeza')], { convidado: true, serveEm: ['master'] });
     expect(porFuncao([ana, beto, p('Caio', [])]).map((s) => [s.nome, s.pessoas.map((x) => x.nome)])).toEqual([['Sem função ainda', ['Caio']], ['Catequese', ['Ana']], ['Limpeza', ['Ana', 'Beto']]]);

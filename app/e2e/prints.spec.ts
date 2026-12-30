@@ -509,4 +509,33 @@ test('prints do manual', async ({ page }) => {
   await page.getByLabel('Idades em cada família').selectOption('intervalo');
   await destacar(page.getByLabel('Idades em cada família'), page.getByRole('button', { name: 'Adicionar intervalo' }));
   await recortar(page, 'montar-familias-do-retiro-3', [page.getByRole('heading', { name: 'Montar famílias', level: 1 }), page.getByRole('button', { name: 'Adicionar intervalo' })], 700);
+
+  // ---------- Como montar as escalas do retiro ----------
+  await abrir(page, '/g/crisma/retiros', { tipo: 'coord_geral', grupo: 'crisma' });
+  await page.locator('.retiros__cartao').last().click();
+  await pronta(page);
+  await page.locator('.retiros__partes button').filter({ hasText: 'Escalas' }).click();
+  await page.getByRole('button', { name: 'Montar escalas' }).click();
+  await pronta(page);
+  const linhaDaLimpeza = page.locator('.lista-servos__linha').filter({ hasText: 'Limpeza' });
+  await recorte(page, 'montar-escalas-do-retiro-1', page.getByRole('heading', { name: 'Escalas deste retiro' }), page.getByRole('button', { name: 'Adicionar escala' }));
+  await linhaDaLimpeza.click();
+  await pronta(page);
+  await recorte(page, 'montar-escalas-do-retiro-2', page.getByRole('heading', { name: 'Lugares' }), page.getByLabel('Quem').nth(1));
+  await page.getByRole('button', { name: 'Pronto' }).click();
+  await page.locator('#banho-0').selectOption('Almoço');
+  await page.locator('#banho-1').selectOption('Café da manhã');
+  await destacar(page.locator('#banho-0'), page.locator('#banho-1'));
+  await recorte(page, 'montar-escalas-do-retiro-3', cartaoCom(page, 'Em que refeição ele acontece?'));
+  await page.evaluate(() => { Math.random = () => 0.5; });
+  await page.getByRole('button', { name: 'Montar escalas' }).click();
+  await page.getByText('Baixar PDF').waitFor();
+  await semAviso(page);
+  await linhaDaLimpeza.click();
+  await page.locator('.retiros__abrir').first().click();
+  await destacar(page.locator('.escalas__trocas select'));
+  await recorte(page, 'montar-escalas-do-retiro-4', page.locator('.pessoas-contagem'), page.locator('.escalas__trocas'));
+  await page.getByRole('button', { name: 'Por pessoa', exact: true }).click();
+  await page.locator('.lista-servos__linha').filter({ hasNotText: 'Sem escala' }).first().click();
+  await recorte(page, 'montar-escalas-do-retiro-5', page.locator('.pessoas-contagem'), page.locator('.lista-servos__detalhe'));
 });

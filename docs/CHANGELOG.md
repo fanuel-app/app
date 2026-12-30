@@ -9,6 +9,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 ## [Não lançado]
 
 ### Para quem usa
+- **Escalas do retiro:** na página do retiro, a parte **Escalas** divide a equipe entre limpeza, refeitório, banho e intercessão, ou outra que você criar, como a ronda noturna. Cada retiro tem os seus momentos (café da manhã, almoço, jantar), pontos e regras, para todos ou só para um ministério, como "no máximo 3 escalas no retiro". O banho é durante uma refeição, que você escolhe em cada retiro. O app monta sozinho com pontos parecidos para todos, avisa se alguém repete ou se falta gente, e você troca à mão. Dá para ver **Por escala** ou **Por pessoa** e **Baixar PDF**, para a parede ou para o WhatsApp.
 - **Período inteiro no Cronograma:** férias e retiros mostram o primeiro e o último dia juntos, embaixo do nome, como "1 de janeiro a 11 de fevereiro". O lugar do retiro saiu da lista e aparece ao tocar nele.
 - **Férias e comentário no Cronograma:** em **Adicionar**, escolha **Férias** e marque o primeiro e o último dia. Elas aparecem coloridas na lista, e o app avisa se já houver férias nesses dias; os encontros do período saem da lista e voltam se as férias forem apagadas. Cada encontro também pode ter um **Comentário**, que todos do grupo veem. A reunião virou **Reunião equipe**, com **Motivo** e **Comentário**. Na lista, a seta mostra que dá para tocar e editar.
 - **Botões mais limpos:** botões com texto, como **Editar ficha** e **Ajustes da lista**, ficaram sem ícone, e o lápis dos outros lugares ficou mais simples.
@@ -127,6 +128,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 
 ### Técnico
 - **Limites do Supabase:** [docs/operacao/limites-supabase.md](operacao/limites-supabase.md) registra os limites do plano gratuito, a rotina de acompanhamento e a estimativa de tamanho e tráfego.
+- **Escalas do retiro:** migrations `20261230000100_escalas`, `20261230000200_regras_gerais_das_escalas` e `20261230000300_escalas_por_momentos` (`escalas_config`, `escalas`, `escala_turnos`, `escala_pessoas`, `escala_regras`), `pglite-escalas.ts`, regras puras em `modulos/retiros/escalas.ts` e `grupos.config.escalas_padrao`. PDF com `jspdf` e `jspdf-autotable`, carregados só ao baixar ([ADR-0015](tecnica/adr/0015-pdf-das-escalas-com-jspdf.md)). Os retiros fictícios dos outros grupos ganharam a data do fim.
 - Migration `20261228001100`: coluna `eventos.comentario`. Férias são `sem_encontro` com o nome `Férias`, sem tipo novo no banco.
 - Migration `20261228001000`: `participacoes.lider_nao_e_pai`, a exceção à regra de que líder de célula é pai de família (`E_PAI`, em `pglite-retiros.ts`).
 - Migration `20261228000900`: `idade_de` e `idade_ate` em `retiro_familias`.

@@ -7,6 +7,7 @@ Cada decisão importante vira um arquivo numerado. As ADRs não são apagadas: s
 | [0001](0001-stack.md) | Stack do aplicativo | aceita |
 | [0002](0002-prototipo-local-adaptadores.md) | Protótipo local + camada de dados por adaptadores | aceita |
 | [0003](0003-pglite-no-navegador.md) | PGlite como banco local do protótipo | aceita |
+| [0015](0015-pdf-das-escalas-com-jspdf.md) | PDF das escalas gerado no aparelho, com jsPDF | proposta |
 | [0012](0012-inscricoes-conferidas-antes-da-turma.md) | Inscrições conferidas antes da turma; "apagar de vez" como exceção ao soft delete | aceita |
 | [0013](0013-lista-de-espera-da-turma.md) | Lista de espera da turma, fora das inscrições | aceita |
 | [0014](0014-planilhas-so-pelo-link.md) | Planilhas entram só pelo link do Google | aceita |

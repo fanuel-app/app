@@ -303,10 +303,11 @@ function equipePorGrupo(d: Dataset): Map<string, string[]> {
 }
 
 /** Retiros de cada grupo. Kerigma e Jovens Sarados são os nomes da Crisma; os outros grupos ainda vão escolher os deles. */
-const RETIROS_POR_GRUPO: Record<SlugGrupo, { serie: string; nome: string; mes: string }[]> = {
+/** `dias`: quando não é o fim de semana de três dias. */
+const RETIROS_POR_GRUPO: Record<SlugGrupo, { serie: string; nome: string; mes: string; dias?: number }[]> = {
   crisma: [{ serie: 'kerigma', nome: 'Kerigma', mes: '05-01' }, { serie: 'jovens_sarados', nome: 'Jovens Sarados', mes: '09-18' }],
   perse: [{ serie: 'mandamentos', nome: 'Retiro 1º semestre', mes: '04-17' }, { serie: 'milagres', nome: 'Retiro 2º semestre', mes: '10-09' }],
-  goff: [{ serie: 'ecclesiae', nome: 'Retiro 1º semestre', mes: '03-20' }, { serie: 'raizes', nome: 'Retiro 2º semestre', mes: '08-14' }],
+  goff: [{ serie: 'ecclesiae', nome: 'Retiro 1º semestre', mes: '03-19', dias: 4 }, { serie: 'raizes', nome: 'Retiro 2º semestre', mes: '08-13', dias: 4 }],
   master: [{ serie: 'master_1', nome: 'Retiro 1º semestre', mes: '06-05' }, { serie: 'master_2', nome: 'Retiro 2º semestre', mes: '11-06' }],
   inter: [],
   acorda: [],
@@ -385,7 +386,9 @@ function gerarHistorico(d: Dataset, c: CtxHistorico): unknown[] {
         }
         const id = uuid();
         const ini = `${a}-${r.mes}`;
-        d.eventos.push({ id, grupo_id: c.grupoId[g.slug], ano_id: anoIdPor.get(a), tipo: 'retiro', serie: r.serie, nome: r.nome, data_inicio: ini });
+        const fim = new Date(`${ini}T12:00:00`);
+        fim.setDate(fim.getDate() + (r.dias ?? 3) - 1);
+        d.eventos.push({ id, grupo_id: c.grupoId[g.slug], ano_id: anoIdPor.get(a), tipo: 'retiro', serie: r.serie, nome: r.nome, data_inicio: ini, data_fim: iso(fim) });
         retiro.set(`${g.slug}:${r.serie}:${a}`, { id, passou: ini <= iso(c.hoje) });
       }
     }

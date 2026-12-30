@@ -137,6 +137,15 @@ participacao_id, ministerio_id **ou** funcao (sempre um dos dois). O que o servo
 ### `retiro_familias` (migrations 20261228000800 e 0900)
 evento_id, ordem, nome, idade_de, idade_ate (só nas famílias por intervalo de idade). As famílias de um retiro. Quem é da família aponta para ela em `participacoes.familia_id`: o participante é filho; o servo é pai ou mãe, se tiver a função "Pai de família" em `participacao_funcoes` ou se for líder de célula do grupo no ano do retiro. Líder que não vai ser pai: `participacoes.lider_nao_e_pai` (migration 20261228001000). Montar de novo cria famílias novas e apaga as antigas (soft delete). Acesso (fase B): vê quem vê a equipe do retiro; muda quem monta a equipe e a coordenação da Acolhida do grupo.
 
+### Escalas do retiro (migration 20261230000100)
+- `escalas_config`: evento_id (uma linha por retiro) e montada.
+- `escalas`: evento_id, ordem, nome, ligada (o retiro tem ou não).
+- `escala_turnos`: escala_id, ordem, dia, inicio, fim, nome (o momento, como "Jantar"; vazio = hora marcada), lugar ("Cozinha"), pessoas, pontos, genero. `dia` conta do primeiro dia do retiro (0) e `inicio`/`fim` são minutos desde a meia-noite dele: 1560 é 2h da manhã seguinte, na "noite de sexta". Com nome, `inicio` e `fim` só dão a ordem e não aparecem na tela. O momento "Banho" tem a hora da refeição em que acontece; com 17h, falta escolher.
+- `escala_pessoas`: turno_id, pessoa_id. Quem sai da equipe do retiro deixa de aparecer, e o lugar fica vazio.
+- `escala_regras`: evento_id, ordem, ministerio_id **ou** funcao (os dois vazios = vale para todos), dia (vazio = todos), tipo (`so`, `nao`, `fora`, `sem_madrugada`, `max_retiro`, `max_dia`, `exclui`, `seguidas`, `descanso`, `genero`), escala_id (só em `so`, `nao` e `exclui`), outra_escala_id (só em `exclui`), valor (número de escalas, só em `max_retiro` e `max_dia`).
+
+Como cada grupo começa: `grupos.config.escalas_padrao`. Lugares vazios, repetições e regras não cumpridas são calculados na tela, não guardados. Acesso (fase B): igual ao de `retiro_familias`.
+
 ### `pendencias_evento` e `pendencia_entregas`: checklist genérico por participante
 Generaliza o "Saco Chorão": envelope da família, autorização assinada, pagamento, item a levar.
 - `pendencias_evento`: evento_id, nome (ex.: "Envelope da família"), prazo, obrigatoria.

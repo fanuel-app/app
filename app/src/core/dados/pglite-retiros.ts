@@ -34,6 +34,7 @@ export async function retiros(db: Banco): Promise<RetiroInfo[]> {
             to_char(e.data_inicio, 'YYYY-MM-DD') as data, to_char(e.data_fim, 'YYYY-MM-DD') as "dataFim",
             ${contar(`pa.tipo = 'participante'`)} as participantes,
             (select count(*) from retiro_familias f where f.evento_id = e.id and f.deleted_at is null)::int as familias,
+            exists (select 1 from escalas_config ec where ec.evento_id = e.id and ec.deleted_at is null) as "temEscalas",
             ${contar(`pa.tipo = 'servo' and not ${INTERCEDE}`)} as servos,
             ${contar(`pa.tipo = 'servo' and ${INTERCEDE}`)} as intercessores
      from eventos e join grupos g on g.id = e.grupo_id join anos a on a.id = e.ano_id
@@ -45,7 +46,8 @@ export async function retiros(db: Banco): Promise<RetiroInfo[]> {
 export async function retiro(db: Banco, id: string): Promise<RetiroComInscritos | null> {
   const ev = await db.query<Omit<RetiroComInscritos, 'inscritos' | 'semInscricao' | 'equipe'> & { grupoId: string; anoId: string }>(
     `select e.id, g.slug as grupo, a.ano, e.nome, e.serie, to_char(e.data_inicio, 'YYYY-MM-DD') as data, to_char(e.data_fim, 'YYYY-MM-DD') as "dataFim",
-            (select count(*) from retiro_familias f where f.evento_id = e.id and f.deleted_at is null)::int as familias, g.id as "grupoId", a.id as "anoId"
+            (select count(*) from retiro_familias f where f.evento_id = e.id and f.deleted_at is null)::int as familias,
+            (select count(*) from escalas x join escalas_config ec on ec.evento_id = x.evento_id where x.evento_id = e.id and ec.montada and x.ligada and x.deleted_at is null and ec.deleted_at is null)::int as escalas, g.id as "grupoId", a.id as "anoId"
      from eventos e join grupos g on g.id = e.grupo_id join anos a on a.id = e.ano_id
      where e.id = $1 and e.tipo = 'retiro' and e.deleted_at is null`, [id]);
   if (!ev.rows[0]) return null;
@@ -61,7 +63,7 @@ export async function retiro(db: Banco, id: string): Promise<RetiroComInscritos 
        and not exists (select 1 from participacoes pa where pa.evento_id = $1 and pa.pessoa_id = cm.pessoa_id and pa.deleted_at is null and coalesce(pa.status_inscricao, '') <> 'cancelado')`,
     [id, anoId, grupoId]) : null;
   const equipe = await db.query<Omit<ServoNoRetiro, 'idade' | 'convidado'> & { nasc: string | null }>(
-    `select p.id, p.nome, to_char(p.data_nascimento, 'YYYY-MM-DD') as nasc, ${FUNCOES} as funcoes, ${serveEm('e.ano_id')} as "serveEm"
+    `select p.id, p.nome, to_char(p.data_nascimento, 'YYYY-MM-DD') as nasc, p.genero, ${FUNCOES} as funcoes, ${serveEm('e.ano_id')} as "serveEm"
      from participacoes pa join eventos e on e.id = pa.evento_id join pessoas p on p.id = pa.pessoa_id
      where e.id = $1 and pa.tipo = 'servo' and ${VALE} order by p.nome_busca`, [id]);
   return {

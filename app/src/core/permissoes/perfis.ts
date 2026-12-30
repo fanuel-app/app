@@ -156,6 +156,9 @@ export function podeMontarFamilias(p: Perfil, grupo: SlugGrupo): boolean {
   return podeEditarEquipeDoRetiro(p, grupo) || (p.tipo === 'coord_ministerio' && p.ministerio === 'acolhida' && p.grupo === grupo);
 }
 
+/** Configurar e montar as escalas de um retiro: os mesmos que montam as famílias. */
+export const podeMontarEscalas = podeMontarFamilias;
+
 /** Criar, mudar e apagar datas do Cronograma: só a coordenação geral do próprio grupo e a do Fanuel. Todos os perfis do grupo veem. */
 export function podeEditarCronograma(p: Perfil, grupo: SlugGrupo): boolean {
   return p.tipo === 'coord_geral_fanuel' || (p.tipo === 'coord_geral' && p.grupo === grupo);
