@@ -85,7 +85,7 @@ FASE C: EXPANSÃO (demais módulos)
 - **Proposta:**
   1. **"Entrar com Google"** como principal. Não envia e-mail e exige um projeto gratuito no Google Cloud, criado na fase B.
   2. **Código por e-mail** enviado por um Gmail dedicado ao sistema, como alternativa, depois da virada ([ADR-0019](tecnica/adr/0019-fase-b-em-etapas-e-primeira-virada.md)). O limite diário é de algumas centenas de envios. **Número a confirmar.**
-- Só entra quem a coordenação cadastrou na equipe.
+- Só entra quem está na equipe e teve o pedido de acesso liberado pela coordenação.
 
 ### 2.4 Fotos e carômetro
 
@@ -300,12 +300,15 @@ Vem antes de Financeiro e Células (decidido em 2026-12-30, [ADR-0019](tecnica/a
 **Etapa 2: Banco de testes e quem vê o quê**
 - Migrations aplicadas no Supabase e **RLS por perfil, com testes "consegue / não consegue".**
 - O **celular da pessoa** não é dado restrito: aparece para quem vê a ficha, inclusive a Acolhida do grupo. Endereço, CPF, sacramentos e contato dos responsáveis continuam restritos e ficam em tabelas separadas.
-- E-mail Google na equipe, e histórico de quem mudou cada papel.
+- Conta Google ligada à pessoa, pedidos de acesso e histórico de quem liberou e de quem mudou cada papel.
 - Só a coordenação geral do Fanuel dá o papel de coordenação geral de um grupo, e o app não deixa tirar a última coordenação geral do Fanuel.
 - Retiro sem grupo (`eventos.grupo_id` hoje é obrigatório), para o retiro de servos.
 
 **Etapa 3: Entrar com Google**
-- **A equipe dá o acesso:** o perfil vem do e-mail e acompanha o papel e o ano.
+- **A equipe dá o acesso.** Só entra quem usa o app: coordenações gerais, secretaria e Acolhida. Os outros servos não precisam de e-mail cadastrado.
+- **A pessoa pede acesso:** entra com o Google e vê que o pedido foi enviado. A coordenação escolhe quem é na equipe e toca em **Liberar**. Até lá, a pessoa não vê nada. Ninguém digita e-mail.
+- A ligação é feita uma vez. Depois, o perfil acompanha o papel e a equipe do ano.
+- O primeiro acesso, da coordenação geral do Fanuel ou de quem cuida do sistema, é configurado direto no banco.
 - O localhost e a demonstração continuam sem login, com dados fictícios e "Ver como".
 
 **Etapa 4: Dados compartilhados**
