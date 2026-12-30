@@ -170,11 +170,11 @@ export function ChaveVista<T extends string>({ rotulo, opcoes, valor, aoMudar }:
 }
 
 /** Ações menos usadas de uma tela, guardadas atrás de um botão. Fecha ao escolher, ao tocar fora ou com Esc. */
-export function MaisOpcoes({ children }: { children: ReactNode }) {
+export function MaisOpcoes({ rotulo = 'Mais opções', children }: { rotulo?: string; children: ReactNode }) {
   const [aberto, setAberto] = useState(false);
   return (
     <div className="mais-opcoes nao-imprimir" onKeyDown={(e) => { if (e.key === 'Escape') setAberto(false); }}>
-      <button type="button" className="fnl-btn fnl-btn--discreto" aria-expanded={aberto} onClick={() => setAberto(!aberto)}>Mais opções<Icone nome="seta" className="mais-opcoes__seta" /></button>
+      <button type="button" className="fnl-btn fnl-btn--discreto" aria-expanded={aberto} onClick={() => setAberto(!aberto)}>{rotulo}<Icone nome="seta" className="mais-opcoes__seta" /></button>
       {aberto && <div className="mais-opcoes__fundo" onClick={() => setAberto(false)} aria-hidden="true" />}
       {aberto && <div className="mais-opcoes__lista" onClick={() => setAberto(false)}>{children}</div>}
     </div>
