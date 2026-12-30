@@ -6,7 +6,7 @@ Faz funcionar o botão **Criar cópia no Google Planilhas** ([ADR-0016](../tecni
 
 1. Entre em https://console.cloud.google.com e escolha, no alto, o projeto das planilhas (veja [contas-e-acessos.md](contas-e-acessos.md)).
 2. Busque **Google Drive API**, abra e toque em **Ativar**.
-3. Busque **Google Auth Platform** (antes "Tela de permissão OAuth") e toque em **Começar**. Nome do app: `Fanuel`. Público: **Externo**. Preencha os e-mails de contato.
+3. Busque **Google Auth Platform** (antes "Tela de permissão OAuth") e toque em **Começar**. Nome do app: `FanuApp`. Público: **Externo**. Preencha os e-mails de contato.
 4. Em **Público-alvo**, toque em **Publicar app**. Sem isso, só entram as pessoas cadastradas como teste.
 5. Em **Clientes**, toque em **Criar cliente**. Tipo: **Aplicativo da Web**. Nome: `App Fanuel`.
 6. Em **Origens JavaScript autorizadas**, adicione uma por vez:

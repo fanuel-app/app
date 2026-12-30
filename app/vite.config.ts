@@ -13,8 +13,8 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['marca/*.png', 'icones/*.png'],
       manifest: {
-        name: 'Fanuel',
-        short_name: 'Fanuel',
+        name: 'FanuApp',
+        short_name: 'FanuApp',
         description: 'Chamada, fichas, equipes e painéis dos grupos do Fanuel.',
         lang: 'pt-BR',
         start_url: './',

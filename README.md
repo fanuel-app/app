@@ -1,4 +1,4 @@
-# Sistema Fanuel
+# FanuApp (Sistema Fanuel)
 
 Aplicativo para organizar os grupos do Fanuel: pessoas, equipes de servos, Crisma, retiros, células e painéis. Feito para ser simples de usar, inclusive por quem não tem familiaridade com tecnologia.
 
