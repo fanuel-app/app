@@ -289,7 +289,7 @@ function Linha({ info, salinha, vinculos, mover, editar, expandida, alternar }: 
               </ul>
             </>
           )}
-          <div className="linha-botoes"><Botao variante="secundario" icone="editar" onClick={editar}>Editar salinha ou mover vários</Botao></div>
+          <div className="linha-botoes"><Botao variante="secundario" onClick={editar}>Editar salinha ou mover vários</Botao></div>
         </div>
       )}
     </li>
@@ -528,7 +528,7 @@ function Tamanhos({ info, executar }: { info: SalinhasDoAno; executar: Executar 
         <p className="salinhas__texto">
           {escritas === 0 ? 'Todas do mesmo tamanho' : `${info.salinhas.length - livres} com número definido`} · {nomeVelhos ? `mais velhos em ${nomeVelhos}` : 'sem salinha dos mais velhos'}
         </p>
-        <div className="linha-botoes"><Botao variante="secundario" icone="editar" aria-expanded={false} onClick={() => setAberto(true)}>Definir tamanhos e mais velhos</Botao></div>
+        <div className="linha-botoes"><Botao variante="secundario" aria-expanded={false} onClick={() => setAberto(true)}>Definir tamanhos e mais velhos</Botao></div>
       </>
     );
   }

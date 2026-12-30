@@ -90,7 +90,7 @@ export function FichaPessoa({ grupo, pessoaId }: { grupo: SlugGrupo; pessoaId: s
             {telefone && telefone.length === 11 && <a href={linkWhatsapp(telefone)} target="_blank" rel="noreferrer" className="fnl-btn fnl-btn--secundario">WhatsApp</a>}
             {telefone && <a href={`tel:${telefone}`} className="fnl-btn fnl-btn--secundario">Ligar</a>}
             {editar && ficha.fotoDriveId && <Botao variante="secundario" onClick={() => setAjustando(true)}>Ajustar foto</Botao>}
-            {editar && <Link to="editar" className="fnl-btn fnl-btn--secundario"><Icone nome="editar" />Editar ficha</Link>}
+            {editar && <Link to="editar" className="fnl-btn fnl-btn--secundario">Editar ficha</Link>}
           </div>
         )}
       </section>

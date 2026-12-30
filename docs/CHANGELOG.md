@@ -9,6 +9,7 @@ O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/)
 ## [Não lançado]
 
 ### Para quem usa
+- **Botões mais limpos:** botões com texto, como **Editar ficha** e **Ajustes da lista**, ficaram sem ícone, e o lápis dos outros lugares ficou mais simples.
 - **Adicionar retiro:** em **Retiros**, as coordenações gerais adicionam um retiro só com a data, e ele já aparece ali e no **Cronograma**. Sem nome, ele fica **Retiro 1º semestre** ou **Retiro 2º semestre**. No Cronograma, **Nova data** agora se chama **Adicionar**.
 - **Retiros em cartões:** cada retiro do ano tem um cartão na cor do grupo, com inscritos, equipe e famílias. Fora da Crisma, os retiros de exemplo se chamam **Retiro 1º semestre** e **Retiro 2º semestre** até os nomes serem escolhidos.
 - **Famílias do retiro:** o app sorteia os inscritos em famílias pela idade (com a rigidez que você escolher, ou por intervalos de idade que você define), equilibra meninos e meninas, espalha célula e escola, usa a sua lista de nomes e já divide os pais. Os líderes de célula já são pais de família em todos os retiros, e dá para desmarcar ou completar na equipe do retiro; cada família fica com pelo menos um homem e, na Crisma, os pais ficam longe da própria célula. Depois é só ajustar. No Kerigma, as famílias podem ser as próprias células.
